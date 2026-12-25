@@ -1,0 +1,45 @@
+# Installation settings and secrets
+config.ini
+.env
+.env.*
+*.key
+*.pem
+*.p12
+
+# Installation data: database, images, cache, logs, backups
+/var/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.log
+*.mmdb
+*.bak
+*.dump
+*.zip
+*.tar.gz
+
+# Music library sources and exports
+/libraries/
+/data/
+Library.xml
+last-fm-*.json
+*.mp3
+*.m4a
+*.flac
+
+# Python (macOS agent and tools)
+.venv/
+__pycache__/
+*.pyc
+
+# macOS, editors and local assistants
+.DS_Store
+._*
+.idea/
+.vscode/
+*.swp
+.claude/
+CLAUDE.local.md
