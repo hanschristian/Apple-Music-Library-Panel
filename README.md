@@ -2,7 +2,7 @@
 
 Fast, accessible website and control panel for a personal Apple Music library. PHP 8 + SQLite, works without JavaScript.
 
-**Status:** early development. Version 0.7.1 has the database, the website, the control panel, the Mac agent and the analytics. A guide to install it on a server comes next.
+**Status:** early development. Version 0.8.0 has the database, the website, the control panel, the Mac agent, the analytics and [the publication on a server](docs/publishing.md). An installer for other hosting services comes next.
 
 ## What it will do
 
@@ -41,7 +41,7 @@ The minimum versions will be listed with the first version that can be installed
 | `agent/` | Mac agent, in Python. It is not served, but the panel needs it to make the download |
 | `sample/` | Invented library, for development and tests |
 | `tests/` | Tests, which use only the invented library |
-| `tools/` | Command line tools: translations, database installation, import, reading of the access log and reset of the account of the panel |
+| `tools/` | Command line tools: translations, database installation, import, reading of the access log, backups, publication and reset of the account of the panel |
 | `docs/` | Documentation |
 
 ## Song IDs
@@ -56,7 +56,7 @@ Every push is scanned for passwords, keys, email addresses, <abbr title="Interne
 
 ## Development
 
-Changes are made and reviewed in a development environment on the Mac, with its own settings and database. They are published in production only once they are approved.
+Changes are made and reviewed in a development environment on the Mac, with its own settings and database. They are [published in production](docs/publishing.md) only once they are approved.
 
 To see the website with the invented library, copy `config.sample.ini` as `config.ini`, write the paths of `database`, `images` and `cache` and a `session_secret` in it, and run these commands. The website is then at `http://localhost:8000/music/`, and the panel at `http://localhost:8000/music/admin/`:
 

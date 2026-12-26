@@ -14,6 +14,7 @@ final class Request
      * @param array<string, array<string, mixed>> $files uploaded, as in $_FILES
      * @param string $address of the visitor
      * @param string|null $body null: that of this request
+     * @param bool $isPlain it came with HTTP, as far as the server knows
      */
     public function __construct(
         public readonly string $path,
@@ -25,6 +26,7 @@ final class Request
         public readonly array $files = [],
         public readonly string $address = '',
         private readonly ?string $body = null,
+        public readonly bool $isPlain = false,
     ) {
     }
 
@@ -47,7 +49,10 @@ final class Request
             $_COOKIE,
             $headers,
             $_FILES,
-            $_SERVER['REMOTE_ADDR'] ?? ''
+            $_SERVER['REMOTE_ADDR'] ?? '',
+            // A proxy in front of the server says what the browser used.
+            isPlain: in_array(strtolower($_SERVER['HTTPS'] ?? ''), ['', 'off'], true)
+                && ($headers['x-forwarded-proto'] ?? '') !== 'https'
         );
     }
 

@@ -10,7 +10,7 @@ namespace MusicLibrary;
  */
 final class Config
 {
-    /** @var list<array<string, array<string, string>>> */
+    /** @var array<string, array<string, array<string, string>>> */
     private array $files = [];
 
     public function __construct(?string $root = null)
@@ -19,9 +19,15 @@ final class Config
         $outside = getenv('MUSIC_CONFIG') ?: dirname($root) . '/config.ini';
         foreach ([$outside, $root . '/config.ini'] as $file) {
             if (is_readable($file)) {
-                $this->files[] = parse_ini_file($file, true, INI_SCANNER_RAW) ?: [];
+                $this->files[$file] = parse_ini_file($file, true, INI_SCANNER_RAW) ?: [];
             }
         }
+    }
+
+    /** @return list<string> files that were read */
+    public function files(): array
+    {
+        return array_keys($this->files);
     }
 
     public function get(string $section, string $name, string $default = ''): string

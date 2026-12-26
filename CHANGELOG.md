@@ -2,6 +2,18 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.8.0 · 26 Dec 2026
+
+### Added
+- `tools/publish.sh` publishes the website on a server over SSH: it runs the tests, makes a backup, changes the program and goes back by itself if the new version does not work. Described in `docs/publishing.md`.
+- First installation outside the public folder, tried inside the server before it is shown. What the public folder had before is kept, and can come back.
+- Encrypted backups: `tools/backup.php`, for a cron job, and `tools/backup_restore.php`. The key that opens them is not on the server.
+- Address `health`, which says whether each part works, and a workflow of GitHub that asks for it twice an hour.
+- `tools/agent_download.php`, which writes the download of the Mac agent without the panel.
+
+### Changed
+- HTTP redirects to HTTPS when `base_url` has HTTPS.
+
 ## 0.7.1 · 26 Dec 2026
 
 ### Added

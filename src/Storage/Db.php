@@ -59,6 +59,19 @@ final class Db
         return $applied;
     }
 
+    /** Writes a whole copy in a new file, also while the database is in use. */
+    public function copyTo(string $file): void
+    {
+        $this->run('VACUUM INTO ?', [$file]);
+        chmod($file, 0600);
+    }
+
+    /** Whether the file has no damage. */
+    public function isSound(): bool
+    {
+        return $this->value('PRAGMA integrity_check') === 'ok';
+    }
+
     /** @param array<int|string, scalar|null> $values */
     public function run(string $sql, array $values = []): PDOStatement
     {

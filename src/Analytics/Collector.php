@@ -33,7 +33,7 @@ final class Collector
     private const FIRST = 60;
 
     /** Sections that are not for visitors. */
-    private const PRIVATE = '~^(admin|api)(/|$)~';
+    private const PRIVATE = '~^((admin|api)(/|$)|health$)~';
 
     /** What the script asks for on every page. The first one is that of the static website that came before. */
     private const SIGNS = ['nowplaying.json', 'nowplaying'];

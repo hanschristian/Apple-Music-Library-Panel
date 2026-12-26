@@ -35,7 +35,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.7.1';
+    public const VERSION = '0.8.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -107,6 +107,9 @@ final class App
                 : new Response('', 404);
         }
         $path = substr($request->path, strlen($this->base));
+        if ($path === 'health') {
+            return $this->health();
+        }
         if ($path === 'preferences') {
             return $this->savePreferences($request);
         }
@@ -143,6 +146,18 @@ final class App
             'search/' => $this->search($request),
             default => $this->page($request, $path),
         };
+    }
+
+    /** For the program that looks every now and then whether the website works (docs/publishing.md). */
+    private function health(): Response
+    {
+        $checks = (new Health($this->config))->checks(time());
+        $isWell = !in_array(false, $checks, true);
+        return new Response(
+            json_encode(['status' => $isWell ? 'ok' : 'error', 'version' => self::VERSION, 'checks' => $checks], JSON_THROW_ON_ERROR),
+            $isWell ? 200 : 503,
+            ['Content-Type' => 'application/json; charset=utf-8', 'Cache-Control' => 'no-store']
+        );
     }
 
     /** What to show when the website cannot answer, such as when it has no database yet. */
@@ -518,12 +533,13 @@ final class App
             : new Response($body, $status, $headers);
     }
 
-    /** The website has one address: other names of the server redirect to it. */
+    /** The website has one address: other names of the server, and HTTP when it has HTTPS, redirect to it. */
     private function mainHost(Request $request): ?Response
     {
         $main = parse_url($this->config->get('site', 'base_url'));
         $host = ($main['host'] ?? '') . (isset($main['port']) ? ":{$main['port']}" : '');
-        return $this->devel || $host === '' || $request->method === 'POST' || $request->header('host') === $host
+        $isRight = $request->header('host') === $host && !($request->isPlain && ($main['scheme'] ?? '') === 'https');
+        return $this->devel || $host === '' || $request->method === 'POST' || $isRight
             ? null
             : Response::redirect("{$main['scheme']}://$host" . ($_SERVER['REQUEST_URI'] ?? $this->base));
     }

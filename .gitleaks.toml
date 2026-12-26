@@ -21,5 +21,5 @@ id = "ipv4-address"
 description = "IPv4 address"
 regex = '''\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b'''
 [[rules.allowlists]]
-description = "Loopback, unspecified and documentation addresses"
-regexes = ['''^(?:127\.0\.0\.1|0\.0\.0\.0|192\.0\.2\.\d+|198\.51\.100\.\d+|203\.0\.113\.\d+)$''']
+description = "Loopback, unspecified and documentation addresses, and versions of browsers such as 150.0.0.0"
+regexes = ['''^\d+\.0\.0\.0$''', '''^(?:127\.0\.0\.1|0\.0\.0\.0|192\.0\.2\.\d+|198\.51\.100\.\d+|203\.0\.113\.\d+)$''']
