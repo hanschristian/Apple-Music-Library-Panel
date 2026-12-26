@@ -1,0 +1,192 @@
+<?php
+/** Tests of the visits. run.php loads this file, which uses its functions and the ones of panel.php. */
+declare(strict_types=1);
+
+use MusicLibrary\Analytics\AccessLog;
+use MusicLibrary\Analytics\Collector;
+use MusicLibrary\Analytics\Countries;
+use MusicLibrary\Analytics\Reports;
+use MusicLibrary\Analytics\UserAgent;
+use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\SearchStore;
+use MusicLibrary\Storage\VisitStore;
+
+const SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15';
+const PHONE = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36';
+
+/** A small MaxMind DB file: 192.0.2.0/24 is in Spain and 2001:db8::/32 in Japan. */
+function countriesFile(int $bits): string
+{
+    $text = static fn (string $t): string => chr(2 << 5 | strlen($t)) . $t;
+    $number = static fn (int $n): string => chr(6 << 5 | 4) . pack('N', $n);
+    $map = static fn (int $size): string => chr(7 << 5 | $size);
+    $values = $map(1) . $text('country') . $map(1) . $text('iso_code') . $text('ES');
+    $japan = strlen($values);
+    // The keys are pointers to the ones of the first value.
+    $values .= $map(1) . "\x20\x01" . $map(1) . "\x20\x0A" . $text('JP');
+    $tree = [[null, null]];
+    foreach ([[inet_pton('::192.0.2.0'), 120, 0], [inet_pton('2001:db8::'), 32, $japan]] as [$address, $length, $value]) {
+        $node = 0;
+        for ($i = 0; $i < $length; $i++) {
+            $side = ord($address[$i >> 3]) >> (7 - ($i & 7)) & 1;
+            if ($i === $length - 1) {
+                $tree[$node][$side] = "v$value";
+            } elseif ($tree[$node][$side] === null) {
+                $tree[] = [null, null];
+                $tree[$node][$side] = count($tree) - 1;
+            }
+            $node = $tree[$node][$side];
+        }
+    }
+    $total = count($tree);
+    $nodes = '';
+    foreach ($tree as $sides) {
+        [$left, $right] = array_map(static fn (int|string|null $side): int => match (true) {
+            $side === null => $total,
+            is_string($side) => $total + 16 + (int) substr($side, 1),
+            default => $side,
+        }, $sides);
+        $nodes .= match ($bits) {
+            24 => substr(pack('N', $left), 1) . substr(pack('N', $right), 1),
+            28 => substr(pack('N', $left), 1) . chr($left >> 24 << 4 | $right >> 24) . substr(pack('N', $right), 1),
+            32 => pack('NN', $left, $right),
+        };
+    }
+    return $nodes . str_repeat("\0", 16) . $values . "\xAB\xCD\xEFMaxMind.com" . $map(3)
+        . $text('node_count') . $number($total) . $text('record_size') . $number($bits) . $text('ip_version') . $number(6);
+}
+
+/** A line of the access log. */
+function logLine(int $time, string $target, string $agent = SAFARI, int $status = 200, string $address = '192.0.2.7', string $referrer = '-', string $method = 'GET'): string
+{
+    return sprintf(
+        "%s - - [%s] \"%s %s HTTP/2.0\" %d 512 \"%s\" \"%s\"\n",
+        $address, gmdate('d/M/Y:H:i:s +0000', $time), $method, $target, $status, $referrer, $agent
+    );
+}
+
+// Countries
+foreach ([24, 28, 32] as $bits) {
+    file_put_contents("$folder/countries.mmdb", countriesFile($bits));
+    $countries = new Countries("$folder/countries.mmdb");
+    same("countries with $bits bits", ['ES', null, 'JP', null, null], array_map($countries->find(...), [
+        '192.0.2.200', '198.51.100.1', '2001:db8::1', '2001:db9::1', 'not an address',
+    ]));
+}
+
+// Programs
+$programs = [
+    SAFARI => [null, 'desktop', 'Safari', 'macOS'], PHONE => [null, 'mobile', 'Chrome', 'Android'],
+    'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) Safari/604.1' => [null, 'tablet', 'Safari', 'iOS'],
+    'Mozilla/5.0 (Windows NT 10.0) Chrome/130.0 Safari/537.36 Edg/130.0' => [null, 'desktop', 'Edge', 'Windows'],
+];
+foreach ($programs as $text => $expected) {
+    $agent = new UserAgent($text);
+    same("program: $text", $expected, [$agent->bot(), $agent->device(), $agent->browser(), $agent->system()]);
+}
+foreach (['Mozilla/5.0 (compatible; Googlebot/2.1)' => 'Googlebot', 'curl/8.0' => 'curl', '-' => '(no user agent)'] as $text => $name) {
+    same("bot: $text", $name, (new UserAgent($text))->bot());
+}
+
+// Reading of the log
+$zone = new DateTimeZone('Atlantic/Azores');
+$noon = (new DateTimeImmutable('2026-03-10 12:00', $zone))->getTimestamp();
+$log = "$folder/access.log";
+$visits = new Db(':memory:');
+$visits->migrate("$root/sql/analytics");
+$store = new VisitStore($visits);
+$search = new SearchStore($library);
+$collector = new Collector(
+    $store,
+    new AccessLog($log, "$folder/access-{month}.gz"),
+    new Countries("$folder/countries.mmdb"),
+    '/music/',
+    'www.example.com',
+    $zone,
+    $search->count(...)
+);
+$none = ['pageviews' => 0, 'searches' => 0, 'notfound' => 0, 'bots' => 0];
+file_put_contents("$folder/access-Mar-2026.gz", gzencode(
+    logLine($noon - 90000, '/music/albums/', referrer: 'https://www.example.org/list')
+    . "not a line\n"
+));
+file_put_contents($log, implode('', [
+    logLine($noon, '/music/', referrer: 'https://example.com/music/albums/'),
+    logLine($noon + 1, '/music/site.js?lang=ja&v=1'),
+    logLine($noon + 2, '/music/nowplaying'),
+    logLine($noon + 3, '/music/search/?q=lan&format=json'),
+    logLine($noon + 5, '/music/search/?q=lanterns&format=json'),
+    logLine($noon + 6, '/music/search/?q=lanterns'),
+    logLine($noon + 1700, '/music/songs/', status: 304),
+    logLine($noon + 4000, '/music/songs/'),
+    logLine($noon + 10, '/music/', PHONE, address: '2001:db8::5'),
+    logLine($noon + 11, '/music/search/?q=no+such+thing', PHONE, address: '2001:db8::5'),
+    logLine($noon + 12, '/music/nothing/', status: 404),
+    logLine($noon + 13, '/music/', 'Mozilla/5.0 (compatible; Googlebot/2.1)'),
+    logLine($noon + 14, '/music/artists', status: 301),
+    logLine($noon + 15, '/music/preferences', status: 303, method: 'POST'),
+    logLine($noon + 16, '/music/admin/analytics/'),
+    logLine($noon + 17, '/music/api/state', 'AppleMusicLibraryPanelAgent/1.0'),
+    logLine($noon + 18, '/other/'),
+    logLine($noon + 5000, '/music/genres/'),
+]));
+$now = $noon + 5030;
+same('first reading', ['pageviews' => 7, 'searches' => 2, 'notfound' => 1, 'bots' => 1], $collector->run($now, 12));
+same('the last minute waits', [], $visits->rows("SELECT 1 FROM dict WHERE value = '/music/genres/'"));
+same('a line counts once', $none, $collector->run($now, 12));
+same('days', [
+    ['day' => 20260309, 'pageviews' => 1, 'visitors' => 1, 'sessions' => 1, 'bot_hits' => 0, 'notfound' => 0],
+    ['day' => 20260310, 'pageviews' => 6, 'visitors' => 2, 'sessions' => 3, 'bot_hits' => 1, 'notfound' => 1],
+], $visits->rows('SELECT * FROM daily'));
+same('no address is kept', [], array_filter(
+    $visits->rows('SELECT value FROM dict UNION ALL SELECT query FROM search UNION ALL SELECT value FROM state'),
+    static fn (array $row): bool => (bool) preg_match('/192\.0\.2|2001:db8/', $row['value'])
+));
+
+// After the day is over, its random value is deleted, but only when all its lines have been read
+same('one salt', ['salt.20260310'], array_column($visits->rows("SELECT name FROM state WHERE name LIKE 'salt.%'"), 'name'));
+$salt = $store->salt(20260310);
+file_put_contents($log, logLine($noon + 5040, '/music/'), FILE_APPEND);
+same('second reading', ['pageviews' => 2] + $none, $collector->run($noon + 6000, 12));
+same('the same visitor and session', [2, 3], array_values($visits->rows('SELECT visitors, sessions FROM daily WHERE day = 20260310')[0]));
+same('the same salt', $salt, $store->salt(20260310));
+$collector->run($noon + 86400, 12);
+same('no salt after the day', [], $visits->rows("SELECT name FROM state WHERE name = 'salt.20260310'"));
+
+// Reports
+$reports = new Reports($visits, 'all', new DateTimeImmutable('2026-03-11', $zone), 'en');
+$lists = [
+    'pages' => ['/music/' => 3, '/music/songs/' => 2, '/music/albums/' => 1, '/music/genres/' => 1, '/music/search/' => 2],
+    'entry' => ['/music/' => 2, '/music/albums/' => 1, '/music/songs/' => 1],
+    'referrers' => ['example.org' => 1], 'countries' => ['ES' => 2, 'JP' => 1], 'languages' => ['en' => 2, 'ja' => 1],
+    'devices' => ['desktop' => 7, 'mobile' => 2], 'searches' => ['lanterns' => 1, 'no such thing' => 1],
+    'searches_empty' => ['no such thing' => 1], 'notfound' => ['/music/nothing/' => 1], 'bots' => ['Googlebot' => 1],
+];
+foreach ($lists as $list => $expected) {
+    $rows = array_column($reports->top($list, 15)['rows'], 'total', 'name');
+    ksort($rows);
+    ksort($expected);
+    same("list: $list", $expected, $rows);
+}
+same('last reading', $noon + 86400, $reports->lastReading());
+
+// Old visits are deleted, with their texts
+$collector->run((new DateTimeImmutable('2026-09-10 12:00', $zone))->getTimestamp(), 6);
+same('old visits', [20260310], array_column($visits->rows('SELECT day FROM daily'), 'day'));
+same('old texts', [], $visits->rows("SELECT 1 FROM dict WHERE value IN ('example.org', '/music/albums/')"));
+
+// A log that cannot be read changes nothing
+$before = $store->get('read_until');
+unlink($log);
+$error = null;
+try {
+    $collector->run(time(), 12);
+} catch (RuntimeException $exception) {
+    $error = $exception::class;
+}
+same('no log', [RuntimeException::class, $before], [$error, $store->get('read_until')]);
+
+// The language of a visitor is in the log once a day
+$script = visit('site.js', query: ['lang' => 'es']);
+same('script for a day', 1, preg_match('/^public, max-age=(\d+)$/', $script->headers['Cache-Control'], $match));
+same('until midnight', true, (int) $match[1] <= 86400 + 3600);

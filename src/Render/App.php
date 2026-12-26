@@ -35,7 +35,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.5.0';
+    public const VERSION = '0.6.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -116,7 +116,13 @@ final class App
         return match ($path) {
             'favicon.svg' => $this->file($request, $this->asset($path), 'image/svg+xml', 'public, max-age=2592000'),
             'style.css' => $this->text($request, $this->stylesheet(), 'text/css'),
-            'site.js' => $this->text($request, $this->script($request->text('lang')), 'text/javascript'),
+            'site.js' => $this->answer(
+                $request,
+                $this->script($request->text('lang')),
+                type: 'text/javascript',
+                // Asked for once a day, so that the access log has the language of each visitor (docs/analytics.md).
+                cache: $this->devel ? 'no-cache' : 'public, max-age=' . (strtotime('tomorrow') - time())
+            ),
             'sitemap.xml' => $this->sitemap($request),
             'nowplaying' => $this->answer($request, $this->nowPlaying($this->view($this->language($request)))),
             'search.php' => Response::redirect("{$this->base}search/?q=" . rawurlencode($request->text('q'))),
@@ -195,6 +201,7 @@ final class App
             $this->config->get('storage', 'images'),
             new Access(new AccountStore($this->db), $secret, new Passkey($origin), $request, $now),
             $this->config->get('storage', 'analytics'),
+            $this->languages()[0],
             $now
         );
         return (new Panel($desk, [
@@ -487,7 +494,7 @@ final class App
             'Content-Type' => "$type; charset=utf-8",
             'Cache-Control' => $cache,
             'ETag' => 'W/"' . substr(sha1($body), 0, 20) . '"',
-            'Vary' => $cache === self::FOREVER ? 'Accept-Encoding' : 'Accept-Encoding, Accept-Language, Cookie',
+            'Vary' => str_starts_with($cache, 'public') ? 'Accept-Encoding' : 'Accept-Encoding, Accept-Language, Cookie',
         ];
         if ($status === 200 && $request->header('if-none-match') === $headers['ETag']) {
             return new Response('', 304, $headers);

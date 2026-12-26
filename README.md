@@ -2,7 +2,7 @@
 
 Fast, accessible website and control panel for a personal Apple Music library. PHP 8 + SQLite, works without JavaScript.
 
-**Status:** early development. Version 0.5.0 has the database, the website, the control panel and the Mac agent. A guide to install it on a server comes next.
+**Status:** early development. Version 0.6.0 has the database, the website, the control panel, the Mac agent and the analytics. A guide to install it on a server comes next.
 
 ## What it will do
 
@@ -26,6 +26,7 @@ The minimum versions will be listed with the first version that can be installed
 - **Page cache:** each page is written to disk on its first visit, in each language and theme, and all of them are removed when the data changes.
 - **Languages:** each page has one address. The visitor chooses the language in the footer, and a cookie remembers it. Until then, the page is in the language of the browser. Search engines see the default language.
 - **Mac agent:** it reads the Music library and the tags of the audio files, then sends only the differences to an authenticated API. [How it works](docs/agent.md).
+- **Analytics:** a cron job reads the access log of the server. There are no cookies, and no <abbr title="Internet Protocol">IP</abbr> address is kept. [How it works](docs/analytics.md).
 - **JavaScript:** optional wherever possible. Without it, the panel shows a Save button.
 
 ## Folders
@@ -40,7 +41,7 @@ The minimum versions will be listed with the first version that can be installed
 | `agent/` | Mac agent, in Python. It is not served, but the panel needs it to make the download |
 | `sample/` | Invented library, for development and tests |
 | `tests/` | Tests, which use only the invented library |
-| `tools/` | Command line tools: translations, database installation, import and reset of the account of the panel |
+| `tools/` | Command line tools: translations, database installation, import, reading of the access log and reset of the account of the panel |
 | `docs/` | Documentation |
 
 ## Song IDs

@@ -1,0 +1,46 @@
+# Analytics
+
+The section **Analytics** of the [control panel](panel.md) shows the visits. They come from the access log that the web server writes anyway: the pages have no tracking code and no cookie for this.
+
+## Setting up
+
+1. In `config.ini`, write the path of the database in `analytics`, and the path of the log in `access_log`. It has to be in the format called "combined", which is the usual one in Apache and nginx.
+2. If the server moves the log to a file for each month, write it in `access_log_archive`, with `{month}` in the place of the month. In cPanel, for example:
+
+   ```
+   access_log = "<home folder>/access-logs/example.com-ssl_log"
+   access_log_archive = "<home folder>/logs/example.com-ssl_log-{month}.gz"
+   ```
+
+3. Add a cron job that runs every hour:
+
+   ```
+   17 * * * * php <project folder>/tools/analytics_update.php
+   ```
+
+It only writes something when there is a problem, so the server can send it by email. `--verbose` shows what was added.
+
+The first time, it reads up to 60 days back, if the server still has them. Then it goes on from the last line that it read. If the log cannot be read, or the server is moving it at that moment, nothing changes and the next run reads everything that is pending.
+
+## What is counted
+
+| Figure | What it is |
+|---|---|
+| Page views | Pages opened by people. The panel, the API, the images and the redirects do not count |
+| Visitors | Different visitors of each day, added up |
+| Sessions | Pages of one visitor with less than 30 minutes between them |
+| Not found | Requests for addresses that do not exist |
+| Bots | Requests of programs that say what they are. One that pretends to be a browser counts as a person |
+| Languages | The one in which each visitor sees the website. It is known from the address of `site.js`, which the browser asks for once a day. Without JavaScript, it counts as the default one |
+| Searches | The suggestions ask while the visitor types, so only the last search of each 15 seconds counts |
+
+## Privacy
+
+- No IP address is kept. A visitor is a hash of the address, the browser and a random value.
+- That value changes every day and is deleted when the day is over. Nobody can be followed from one day to the next.
+- The country is looked up on the server, in the free list [DB-IP Lite](https://db-ip.com), which is downloaded once a month beside the database.
+- Visits are deleted after 6 months, 1 year or 2 years, as chosen in the panel.
+
+## Code
+
+`tools/analytics_update.php` is the cron job. In `src/Analytics/`, `AccessLog.php` reads the lines, `Collector.php` decides what each one is, `UserAgent.php` and `Countries.php` say where it comes from, and `Reports.php` makes the figures of the panel. `src/Storage/VisitStore.php` writes the database, which is described in `sql/analytics/`.

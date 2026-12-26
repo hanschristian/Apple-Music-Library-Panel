@@ -28,6 +28,7 @@ final class Analytics extends Section
             'template' => 'analytics', 'title' => $this->t('nav.analytics'), 'period' => $period, 'lists' => $lists,
             'totals' => $reports?->totals(), 'series' => $reports?->series() ?? [],
             'byMonth' => $reports?->isByMonth() ?? false, 'lastDay' => $reports?->lastDay(),
+            'lastReading' => $reports?->lastReading(),
         ];
     }
 
@@ -74,6 +75,6 @@ final class Analytics extends Section
         $db = new Db($this->desk->analytics);
         $db->migrate(dirname(__DIR__, 3) . '/sql/analytics');
         $zone = new DateTimeZone($this->desk->view->settings['site.timezone'] ?? 'UTC');
-        return new Reports($db, $period, new DateTimeImmutable('today', $zone));
+        return new Reports($db, $period, new DateTimeImmutable('today', $zone), $this->desk->language);
     }
 }

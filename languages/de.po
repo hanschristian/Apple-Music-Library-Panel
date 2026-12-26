@@ -2663,6 +2663,18 @@ msgstr "Nichts in diesem Zeitraum."
 msgid "panel.visits_until"
 msgstr "Besuche bis {date}."
 
+msgid "panel.visits_read"
+msgstr "Das Protokoll des Servers wurde zuletzt am {date} gelesen."
+
+msgid "panel.visits_never_read"
+msgstr "Das Protokoll des Servers wurde noch nicht gelesen."
+
+msgid "panel.visits_countries"
+msgstr "Länderdaten von DB-IP.com"
+
+msgid "panel.visits_countries_title"
+msgstr "DB-IP, die kostenlose Liste, die das Land jedes Besuchs angibt"
+
 #. Add country
 msgid "panel.add_country"
 msgstr "Land hinzufügen"

@@ -12,42 +12,50 @@ final class Reports
     /** First day of each period, from today. */
     public const PERIODS = ['7d' => '-6 days', '30d' => '-29 days', '12m' => 'first day of -11 months', 'all' => null];
 
-    /** Name and value of each list. ? is the first day of the period. */
+    /** Name and value of each list, from the day :start. */
     private const LISTS = [
         'pages' => 'SELECT d.value AS name, COUNT(*) AS total FROM pageview v JOIN dict d ON d.id = v.path
-             WHERE v.day >= ? GROUP BY v.path',
+             WHERE v.day >= :start GROUP BY v.path',
         'entry' => 'SELECT d.value AS name, COUNT(*) AS total FROM (
-                 SELECT path, MIN(ts) FROM pageview WHERE day >= ? GROUP BY session) v
+                 SELECT path, MIN(ts) FROM pageview WHERE day >= :start GROUP BY session) v
              JOIN dict d ON d.id = v.path GROUP BY v.path',
         'exit' => 'SELECT d.value AS name, COUNT(*) AS total FROM (
-                 SELECT path, MAX(ts) FROM pageview WHERE day >= ? GROUP BY session) v
+                 SELECT path, MAX(ts) FROM pageview WHERE day >= :start GROUP BY session) v
              JOIN dict d ON d.id = v.path GROUP BY v.path',
-        'referrers' => 'SELECT d.value AS name, COUNT(DISTINCT v.session) AS total FROM pageview v
-             JOIN dict d ON d.id = v.referrer WHERE v.day >= ? GROUP BY v.referrer',
-        'countries' => "SELECT COALESCE(country, '') AS name, COUNT(DISTINCT session) AS total FROM pageview
-             WHERE day >= ? GROUP BY country",
-        'languages' => 'SELECT lang AS name, COUNT(*) AS total FROM visitor_lang WHERE day >= ? GROUP BY lang',
-        'devices' => 'SELECT d.value AS name, COUNT(DISTINCT v.session) AS total FROM pageview v
-             JOIN dict d ON d.id = v.device WHERE v.day >= ? GROUP BY v.device',
-        'browsers' => 'SELECT d.value AS name, COUNT(DISTINCT v.session) AS total FROM pageview v
-             JOIN dict d ON d.id = v.browser WHERE v.day >= ? GROUP BY v.browser',
-        'systems' => 'SELECT d.value AS name, COUNT(DISTINCT v.session) AS total FROM pageview v
-             JOIN dict d ON d.id = v.os WHERE v.day >= ? GROUP BY v.os',
-        'searches' => 'SELECT LOWER(query) AS name, COUNT(*) AS total FROM search WHERE day >= ? GROUP BY LOWER(query)',
+        'referrers' => 'SELECT d.value AS name, COUNT(*) AS total FROM pageview v
+             JOIN dict d ON d.id = v.referrer WHERE v.day >= :start GROUP BY v.referrer',
+        'countries' => "SELECT COALESCE(country, '') AS name, COUNT(DISTINCT visitor || ':' || day) AS total
+             FROM pageview WHERE day >= :start GROUP BY country",
+        // Only a browser that runs the script says its language. The other ones see the default one.
+        'languages' => 'SELECT name, SUM(total) AS total FROM (
+                 SELECT lang AS name, COUNT(*) AS total FROM visitor_lang WHERE day >= :start GROUP BY lang
+                 UNION ALL SELECT :language, COALESCE((SELECT SUM(visitors) FROM daily WHERE day >= :start), 0)
+                     - (SELECT COUNT(*) FROM visitor_lang WHERE day >= :start))
+             GROUP BY name HAVING SUM(total) > 0',
+        'devices' => 'SELECT d.value AS name, COUNT(*) AS total FROM pageview v
+             JOIN dict d ON d.id = v.device WHERE v.day >= :start GROUP BY v.device',
+        'browsers' => 'SELECT d.value AS name, COUNT(*) AS total FROM pageview v
+             JOIN dict d ON d.id = v.browser WHERE v.day >= :start GROUP BY v.browser',
+        'systems' => 'SELECT d.value AS name, COUNT(*) AS total FROM pageview v
+             JOIN dict d ON d.id = v.os WHERE v.day >= :start GROUP BY v.os',
+        'searches' => 'SELECT LOWER(query) AS name, COUNT(*) AS total FROM search WHERE day >= :start
+             GROUP BY LOWER(query)',
         'searches_empty' => 'SELECT LOWER(query) AS name, COUNT(*) AS total FROM search
-             WHERE day >= ? AND results = 0 GROUP BY LOWER(query)',
+             WHERE day >= :start AND results = 0 GROUP BY LOWER(query)',
         'notfound' => 'SELECT d.value AS name, SUM(n.hits) AS total FROM notfound n JOIN dict d ON d.id = n.path
-             WHERE n.day >= ? GROUP BY n.path',
+             WHERE n.day >= :start GROUP BY n.path',
         'bots' => 'SELECT d.value AS name, SUM(b.hits) AS total FROM bot b JOIN dict d ON d.id = b.name
-             WHERE b.day >= ? GROUP BY b.name',
+             WHERE b.day >= :start GROUP BY b.name',
     ];
 
     private readonly int $start;
 
+    /** @param string $language the default one of the website */
     public function __construct(
         private readonly Db $db,
         private readonly string $period,
         private readonly DateTimeImmutable $today,
+        private readonly string $language,
     ) {
         $since = self::PERIODS[$period];
         $this->start = $since === null ? 0 : (int) $today->modify($since)->format('Ymd');
@@ -107,9 +115,10 @@ final class Reports
     public function top(string $list, int $limit): array
     {
         $sql = self::LISTS[$list];
+        $values = ['start' => $this->start] + ($list === 'languages' ? ['language' => $this->language] : []);
         return [
-            'rows' => $this->db->rows("$sql ORDER BY total DESC, name LIMIT ?", [$this->start, $limit]),
-            'total' => (int) $this->db->value("SELECT SUM(total) FROM ($sql)", [$this->start]),
+            'rows' => $this->db->rows("$sql ORDER BY total DESC, name LIMIT :limit", $values + ['limit' => $limit]),
+            'total' => (int) $this->db->value("SELECT SUM(total) FROM ($sql)", $values),
         ];
     }
 
@@ -117,5 +126,11 @@ final class Reports
     public function lastDay(): ?int
     {
         return ((int) $this->db->value('SELECT MAX(day) FROM daily')) ?: null;
+    }
+
+    /** @return int|null when the access log was last read */
+    public function lastReading(): ?int
+    {
+        return ((int) $this->db->value("SELECT value FROM state WHERE name = 'read_at'")) ?: null;
     }
 }

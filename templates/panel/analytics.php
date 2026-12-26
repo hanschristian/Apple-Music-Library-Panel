@@ -6,6 +6,7 @@
  * @var bool $byMonth
  * @var array<string, array{rows: list<array{name: string, total: int}>, total: int}> $lists
  * @var int|null $lastDay
+ * @var int|null $lastReading
  */
 use MusicLibrary\Analytics\Reports;
 use MusicLibrary\I18n\Languages;
@@ -68,4 +69,7 @@ $text = function (string $list, string $name) use ($form): string {
 <?php endif ?>
 <section class="card" aria-labelledby="visit_settings-h"><?= $form->head('visit_settings') ?>
 <?= $form->open('settings', 'data-autosave', 'fields') ?><?= $form->setting('analytics.retention_months') ?><?= $form->save() ?>
+
+<p class="hint"><?= $lastReading === null ? $form->t('visits_never_read') : $form->t('visits_read', ['date' => $this->text->dateTime($lastReading)]) ?></p>
+<p class="hint"><?= $this->external('https://db-ip.com', $this->text->t('panel.visits_countries'), $this->text->t('panel.visits_countries_title')) ?></p>
 </section>

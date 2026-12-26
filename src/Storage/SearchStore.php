@@ -65,15 +65,13 @@ final class SearchStore
     public function find(string $text, CatalogStore $catalog, ?int $limit = null): array
     {
         $query = Text::words($text);
-        $words = array_slice(array_values(array_unique(explode(' ', $query))), 0, self::MAX_WORDS);
         if ($query === '') {
             return [];
         }
-        // Only letters, numbers and spaces are left in the words, so none is a wildcard.
+        $words = self::split($query);
         $rows = $this->db->rows(
-            'SELECT text, kind, item_id, popularity FROM search WHERE '
-            . implode(' AND ', array_fill(0, count($words), 'text LIKE ?')),
-            array_map(static fn (string $word): string => "%$word%", $words)
+            'SELECT text, kind, item_id, popularity FROM search WHERE ' . self::condition($words),
+            self::values($words)
         );
         $scores = [];
         foreach ($rows as $row) {
@@ -88,6 +86,40 @@ final class SearchStore
             }
         }
         return $found;
+    }
+
+    /** How many results a search has. */
+    public function count(string $text): int
+    {
+        $query = Text::words($text);
+        $words = self::split($query);
+        return $query === '' ? 0 : (int) $this->db->value(
+            'SELECT COUNT(*) FROM search WHERE ' . self::condition($words),
+            self::values($words)
+        );
+    }
+
+    /** @return list<string> */
+    private static function split(string $query): array
+    {
+        return array_slice(array_values(array_unique(explode(' ', $query))), 0, self::MAX_WORDS);
+    }
+
+    /** @param list<string> $words */
+    private static function condition(array $words): string
+    {
+        return implode(' AND ', array_fill(0, count($words), 'text LIKE ?'));
+    }
+
+    /**
+     * Only letters, numbers and spaces are left in the words, so none is a wildcard.
+     *
+     * @param list<string> $words
+     * @return list<string>
+     */
+    private static function values(array $words): array
+    {
+        return array_map(static fn (string $word): string => "%$word%", $words);
     }
 
     /** @param list<string> $words */

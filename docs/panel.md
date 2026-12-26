@@ -32,7 +32,7 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Theme | Colours, gradients, lights, glass, sizes and lists |
 | Mac agent | State of the [agent](agent.md), its download, its token and its jobs |
 | Agent guide | How to install, use and remove the agent, and what it sends |
-| Analytics | Visits, from the database of the setting `storage.analytics` |
+| Analytics | Visits, [read from the access log](analytics.md) of the server |
 | Account | Email, password, passkeys, second step and open sessions |
 
 Each field is saved when it is changed, and blocks and stations can be dragged. Without JavaScript there is a Save button in each form, and arrows to move things. The only exception are the passkeys, which browsers only offer to JavaScript.

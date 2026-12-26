@@ -2,6 +2,21 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.6.0 · 26 Dec 2026
+
+### Added
+- `tools/analytics_update.php`, for a cron job of the server: it reads the new lines of the access log and adds the visits to the analytics of the panel. Described in `docs/analytics.md`.
+- Settings `access_log` and `access_log_archive`.
+- Country of each visit, from a free list of DB-IP that is downloaded once a month. No address is sent anywhere or kept.
+- The analytics say when the log was last read.
+- Tests of the analytics.
+
+### Changed
+- Referrers, devices, browsers and systems count page views, and countries count the visitors of each day, as the static website did.
+- The list of languages includes the visitors who see the default one.
+- Browsers ask for `site.js` once a day, so that the log has the language of each visitor.
+- The panel only says that the agent is old when the agent itself has changed.
+
 ## 0.5.0 · 26 Dec 2026
 
 ### Added

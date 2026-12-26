@@ -10,6 +10,13 @@ final class Download
 
     private const FOLDER = 'Apple Music Library Panel Agent';
 
+    /** The version of the agent, which only changes when the agent does. */
+    public static function version(): string
+    {
+        $settings = (string) file_get_contents(dirname(__DIR__, 2) . '/agent/settings.py');
+        return preg_match('/^VERSION = "([\d.]+)"/m', $settings, $match) ? $match[1] : '';
+    }
+
     /**
      * @param string $address of the website
      * @param array<string, string> $texts of the menu, by the name they have in it

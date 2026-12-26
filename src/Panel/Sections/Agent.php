@@ -6,7 +6,6 @@ namespace MusicLibrary\Panel\Sections;
 use MusicLibrary\Panel\Desk;
 use MusicLibrary\Panel\Outcome;
 use MusicLibrary\Panel\Section;
-use MusicLibrary\Render\App;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Sync\Download;
@@ -32,7 +31,7 @@ final class Agent extends Section
         return [
             'template' => 'agent', 'title' => $this->t('nav.agent'), 'seen' => $seen,
             'isHere' => $seen !== null && $this->desk->now - $seen['at'] < self::AWAY,
-            'isOld' => $seen !== null && version_compare($seen['version'], App::VERSION, '<'),
+            'isOld' => $seen !== null && version_compare($seen['version'], Download::version(), '<'),
             'isPaused' => (bool) $store->get('paused', false),
             'sync' => $jobs['sync'] ?? null, 'jobs' => $jobs,
             'fanart' => (string) $store->get('fanart_key', ''),

@@ -2009,6 +2009,18 @@ msgstr "Nothing in this period."
 msgid "panel.visits_until"
 msgstr "With visits until {date}."
 
+msgid "panel.visits_read"
+msgstr "The log of the server was last read on {date}."
+
+msgid "panel.visits_never_read"
+msgstr "The log of the server has not been read yet."
+
+msgid "panel.visits_countries"
+msgstr "Data of countries from DB-IP.com"
+
+msgid "panel.visits_countries_title"
+msgstr "DB-IP, the free list that gives the country of each visit"
+
 msgid "panel.add_country"
 msgstr "Add country"
 

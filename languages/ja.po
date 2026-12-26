@@ -2643,6 +2643,18 @@ msgstr "この期間のデータはありません。"
 msgid "panel.visits_until"
 msgstr "{date}までの訪問。"
 
+msgid "panel.visits_read"
+msgstr "サーバーのログの最終読み取り：{date}。"
+
+msgid "panel.visits_never_read"
+msgstr "サーバーのログはまだ読み取られていません。"
+
+msgid "panel.visits_countries"
+msgstr "国のデータ：DB-IP.com"
+
+msgid "panel.visits_countries_title"
+msgstr "DB-IP：各訪問の国を示す無料リスト"
+
 #. Add country
 msgid "panel.add_country"
 msgstr "国を追加"
