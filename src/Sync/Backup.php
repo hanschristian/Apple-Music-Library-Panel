@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Sync;
 
+use ArrayIterator;
 use FilesystemIterator;
 use MusicLibrary\Config;
 use MusicLibrary\Storage\Db;
@@ -38,26 +39,29 @@ final class Backup
         }
         $work = self::workFolder($folder);
         try {
-            $tar = new PharData("$work/backup.tar");
+            $contents = [];
             foreach (['library' => 'database', 'analytics' => 'analytics'] as $name => $setting) {
                 $file = $config->get('storage', $setting);
                 if ($file !== '' && is_file($file)) {
                     (new Db($file))->copyTo("$work/$name.db");
-                    $tar->addFile("$work/$name.db", "$name.db");
+                    $contents["$name.db"] = "$work/$name.db";
                 }
             }
-            if (!isset($tar['library.db'])) {
+            if (!isset($contents['library.db'])) {
                 throw new RuntimeException('There is no database to copy.');
             }
             foreach (array_slice($config->files(), 0, 1) as $file) {
-                $tar->addFile($file, 'config.ini');
+                $contents['config.ini'] = $file;
             }
             $images = rtrim($config->get('storage', 'images'), '/');
             foreach (self::IMAGES as $kind) {
                 foreach (is_dir("$images/$kind") ? self::files("$images/$kind") : [] as $file) {
-                    $tar->addFile($file, 'images' . substr($file, strlen($images)));
+                    $contents['images' . substr($file, strlen($images))] = $file;
                 }
             }
+            // All at once: with addFile() the whole archive would be written again for each file.
+            $tar = new PharData("$work/backup.tar");
+            $tar->buildFromIterator(new ArrayIterator($contents));
             $tar->compress(Phar::GZ);
             unset($tar);
             $name = self::NAME . gmdate('Ymd-His', $now) . self::ENDING;

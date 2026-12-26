@@ -2,7 +2,7 @@
 
 Fast, accessible website and control panel for a personal Apple Music library. PHP 8 + SQLite, works without JavaScript.
 
-**Status:** early development. Version 0.8.0 has the database, the website, the control panel, the Mac agent, the analytics and [the publication on a server](docs/publishing.md). An installer for other hosting services comes next.
+**Status:** early development. Version 0.8.1 has the database, the website, the control panel, the Mac agent, the analytics and [the publication on a server](docs/publishing.md). An installer for other hosting services comes next.
 
 ## What it will do
 
