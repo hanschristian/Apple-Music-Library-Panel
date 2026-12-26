@@ -16,6 +16,8 @@ Apple Music Library Panel publishes the library of your Mac and your listening h
 - **A page for everything:** each artist, album, song, genre, language, country, decade and playlist.
 - **Your listening history in your own database:** what you play in Music, and what you had in Last.fm.
 - **Charts and statistics:** by week, month, year or since the beginning.
+- **Combinations:** a genre, a decade, a country and a language at the same time, with their statistics.
+- **A search that reads everything:** names, lyrics, biographies and credits, also with typing mistakes.
 - **An agent on the Mac** that sends only what changes.
 - **A control panel** to change colours, blocks, languages, playlists and texts.
 - **Seven languages** and a light and a dark theme.

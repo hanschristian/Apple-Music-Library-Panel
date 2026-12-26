@@ -7,6 +7,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+# The agent of the Mac
+
 #. Beats per minute
 msgid "abbr.BPM"
 msgstr "1分あたりの拍数"
@@ -367,6 +369,9 @@ msgstr "お気に入り"
 msgid "nav.library"
 msgstr "ライブラリ"
 
+msgid "nav.combine"
+msgstr "組み合わせ"
+
 #. Everything I have listened to, newest first
 msgid "nav_titles.recent"
 msgstr "これまでに聴いたすべての曲（新しい順）"
@@ -419,9 +424,8 @@ msgstr "ライブラリを検索"
 msgid "nav_titles.radios"
 msgstr "聴いているインターネットラジオ局"
 
-#. Browse the library by date, language and country
 msgid "nav_titles.explore"
-msgstr "年代、言語、国からライブラリを見る"
+msgstr "年代、言語、国、またはそのすべてからライブラリを見る"
 
 #. My listening: charts, statistics, loved songs and playlists
 msgid "nav_titles.personal"
@@ -438,6 +442,9 @@ msgstr "チャートとお気に入りをひと目で"
 #. Songs and albums I love, from Apple Music and Last.fm
 msgid "nav_titles.loved"
 msgstr "Apple MusicとLast.fmのお気に入りの曲とアルバム"
+
+msgid "nav_titles.combine"
+msgstr "ジャンル、年代、国、言語を組み合わせて統計とともに見る"
 
 #. Genres
 msgid "index.genre"
@@ -663,9 +670,8 @@ msgstr "最近の検索を消去"
 msgid "search.clear_title"
 msgstr "このブラウザに保存された最近の検索を消去"
 
-#. Type the name of a song, album, artist, genre, grouping, language, country or playlist.
 msgid "search.hint"
-msgstr "曲、アルバム、アーティスト、ジャンル、グループ、言語、国、プレイリストの名前を入力してください。"
+msgstr "曲、アルバム、アーティスト、ジャンル、国、年、歌詞、経歴、クレジットなど、サイトのすべてを検索します。"
 
 #. Searches are never stored on the server.
 msgid "search.privacy"
@@ -706,6 +712,15 @@ msgstr "国"
 #. Playlists
 msgid "search.kinds.playlist"
 msgstr "プレイリスト"
+
+msgid "search.kinds.radio"
+msgstr "ラジオ局"
+
+msgid "search.kinds.year"
+msgstr "年"
+
+msgid "search.kinds.decade"
+msgstr "年代"
 
 #. Now playing
 msgid "nowplaying.label"
@@ -1711,9 +1726,8 @@ msgstr "Apple Music または Last.fm で最近お気に入りにした曲。"
 msgid "pages.artists_description"
 msgstr "ライブラリの全{n}組のアーティスト。"
 
-#. All {n} albums in the library, {order}.
 msgid "pages.albums_description"
-msgstr "ライブラリの全{n}枚のアルバム（{order}）。"
+msgstr "ライブラリの全{n}枚のアルバム。"
 
 #. All {n} songs in the library, A to Z.
 msgid "pages.songs_description"
@@ -1787,46 +1801,6 @@ msgstr "よく聴いているもの。"
 msgid "pages.search_description"
 msgstr "ライブラリを検索。"
 
-#. recently added first
-msgid "pages.album_orders.added_newest"
-msgstr "追加日の新しい順"
-
-#. first added first
-msgid "pages.album_orders.added_oldest"
-msgstr "追加日の古い順"
-
-#. newest year first
-msgid "pages.album_orders.year_newest"
-msgstr "年の新しい順"
-
-#. oldest year first
-msgid "pages.album_orders.year_oldest"
-msgstr "年の古い順"
-
-#. name A to Z
-msgid "pages.album_orders.name_a_z"
-msgstr "タイトル A〜Z"
-
-#. name Z to A
-msgid "pages.album_orders.name_z_a"
-msgstr "タイトル Z〜A"
-
-#. artist A to Z
-msgid "pages.album_orders.artist_a_z"
-msgstr "アーティスト A〜Z"
-
-#. artist Z to A
-msgid "pages.album_orders.artist_z_a"
-msgstr "アーティスト Z〜A"
-
-#. most played first
-msgid "pages.album_orders.plays_most"
-msgstr "再生回数の多い順"
-
-#. least played first
-msgid "pages.album_orders.plays_least"
-msgstr "再生回数の少ない順"
-
 #. Statistics
 msgid "pages.stats.title"
 msgstr "統計"
@@ -1899,10 +1873,6 @@ msgstr "再生履歴：{plays}。"
 msgid "pages.term_summary"
 msgstr "{artists}による{albums}の{songs}。"
 
-#. {albums}, {order}
-msgid "pages.albums_summary"
-msgstr "{albums}・{order}"
-
 #. {songs} · {length}
 msgid "pages.songs_summary"
 msgstr "{songs}・{length}"
@@ -1935,13 +1905,50 @@ msgstr "すべてのセクション"
 msgid "sort.label"
 msgstr "アルバムの並べ替え"
 
-#. Show the albums {order}
 msgid "sort.title"
-msgstr "アルバムを表示：{order}"
+msgstr "{column}で並べ替え：{direction}"
 
-#. Three ways into the library besides artists, albums and genres.
+msgid "sort.text_asc"
+msgstr "昇順"
+
+msgid "sort.text_desc"
+msgstr "降順"
+
+msgid "sort.date_asc"
+msgstr "古い順"
+
+msgid "sort.date_desc"
+msgstr "新しい順"
+
+msgid "sort.number_asc"
+msgstr "少ない順"
+
+msgid "sort.number_desc"
+msgstr "多い順"
+
+msgid "sort.place_asc"
+msgstr "プレイリストの順"
+
+msgid "sort.place_desc"
+msgstr "プレイリストの逆順"
+
+msgid "sort.added"
+msgstr "追加日"
+
+msgid "sort.year"
+msgstr "年"
+
+msgid "sort.name"
+msgstr "名前"
+
+msgid "sort.artist"
+msgstr "アーティスト"
+
+msgid "sort.plays"
+msgstr "再生回数"
+
 msgid "explore.intro"
-msgstr "アーティスト、アルバム、ジャンル以外にライブラリを見る3つの方法。"
+msgstr "アーティスト、アルバム、ジャンル以外にライブラリを見る4つの方法。"
 
 #. Songs by decade and year of release.
 msgid "explore.dates"
@@ -1954,6 +1961,12 @@ msgstr "歌われている言語ごとの曲。"
 #. Artists, albums and songs by the artist’s country of origin.
 msgid "explore.countries"
 msgstr "アーティストの出身国ごとのアーティスト、アルバム、曲。"
+
+msgid "explore.combine"
+msgstr "ジャンル、年代、国、言語を同時に選び、統計とともに表示。"
+
+msgid "explore.combine_chip"
+msgstr "4つの条件"
 
 #. Top artists
 msgid "personal.artists"
@@ -2119,9 +2132,41 @@ msgstr "「{q}」に一致する結果はありません"
 msgid "search.results_for"
 msgstr "「{q}」の検索結果：{results}"
 
-#. , showing {n}
-msgid "search.showing"
-msgstr "（{n}件を表示）"
+msgid "search.decade"
+msgstr "{n}年代"
+
+msgid "search.tip"
+msgstr "引用符で囲んだ語句は、そのままの並びで検索します。"
+
+msgid "search.best"
+msgstr "最も関連する結果"
+
+msgid "search.filter"
+msgstr "種類ごとの結果"
+
+msgid "search.everything"
+msgstr "すべて"
+
+msgid "search.everything_title"
+msgstr "関連度の高い順にすべての結果を表示"
+
+msgid "search.only_title"
+msgstr "「{kind}」の結果だけを表示"
+
+msgid "search.more"
+msgstr "{n}件すべて見る"
+
+msgid "search.corrected"
+msgstr "「{q}」の結果はありません。「{other}」の結果を表示しています。"
+
+msgid "search.partial"
+msgstr "すべての語を含む結果はありません。一部の語を含む結果を表示しています。"
+
+msgid "search.combine"
+msgstr "{names}を組み合わせる"
+
+msgid "search.combine_title"
+msgstr "すべてに当てはまる曲を統計とともに見る"
 
 #. Search
 msgid "js.title"
@@ -2139,13 +2184,11 @@ msgstr "曲、アルバム、アーティスト、ジャンル、プレイリス
 msgid "js.results"
 msgstr "検索結果"
 
-#. Nothing found for “{q}”
 msgid "js.none"
-msgstr "「{q}」に一致する結果はありません"
+msgstr "名前に「{q}」を含むものはありません"
 
-#. Try a song title, an album, an artist, a genre, a language, a country or a playlist.
 msgid "js.none_hint"
-msgstr "曲名、アルバム、アーティスト、ジャンル、言語、国、プレイリストで試してください。"
+msgstr "歌詞、経歴など、サイト全体でも検索できます。"
 
 #. Recent searches · only on this device
 msgid "js.recent"
@@ -2167,9 +2210,8 @@ msgstr "「{q}」をもう一度検索"
 msgid "js.move"
 msgstr "移動"
 
-#. open
 msgid "js.open"
-msgstr "開く"
+msgstr "選択中の項目を開く"
 
 #. or
 msgid "js.or"
@@ -2194,6 +2236,9 @@ msgstr "検索内容がサーバーに保存されることはありません。
 #. Search is not available right now.
 msgid "js.error"
 msgstr "現在、検索は利用できません。"
+
+msgid "js.enter"
+msgstr "すべての結果を見る"
 
 #. Language
 msgid "preferences.language"
@@ -3482,6 +3527,9 @@ msgstr "チャート"
 msgid "panel.page_types.personal"
 msgstr "パーソナル"
 
+msgid "panel.page_types.combine"
+msgstr "組み合わせ"
+
 #. All groupings, languages or countries
 msgid "panel.page_types.terms"
 msgstr "グループ・言語・国の一覧"
@@ -4769,8 +4817,6 @@ msgid "panel.codes_left"
 msgid_plural "panel.codes_left"
 msgstr[0] "残りの復旧コード：{n}個"
 
-# The agent of the Mac
-
 msgid "panel.nav_groups.mac"
 msgstr "Mac"
 
@@ -5300,6 +5346,54 @@ msgstr "別のインストールが進行中です。このページを読み込
 msgid "install.problems.unexpected"
 msgstr "サイトをインストールできませんでした。何も保存されていません。理由はサーバーのエラーログにあります。"
 
+msgid "combine.title"
+msgstr "組み合わせ"
+
+msgid "combine.description"
+msgstr "同じジャンル、年代、国、言語の曲、アルバム、アーティストと統計。"
+
+msgid "combine.intro"
+msgstr "1つ以上を自由な順番で選んでください。数字は、現在の条件に合う曲の数です。"
+
+msgid "combine.any.genre"
+msgstr "すべてのジャンル"
+
+msgid "combine.any.decade"
+msgstr "すべての年代"
+
+msgid "combine.any.country"
+msgstr "すべての国"
+
+msgid "combine.any.language"
+msgstr "すべての言語"
+
+msgid "combine.button"
+msgstr "表示"
+
+msgid "combine.button_title"
+msgstr "選んだ条件をすべて満たす曲を表示"
+
+msgid "combine.clear"
+msgstr "最初から"
+
+msgid "combine.clear_title"
+msgstr "選択をすべて解除"
+
+msgid "combine.share"
+msgstr "ライブラリの曲の{songs}、再生回数の{plays}"
+
+msgid "combine.none"
+msgstr "すべての条件に合う曲はありません。条件を1つ減らしてください。"
+
+msgid "combine.add_title"
+msgstr "{name}を条件に追加"
+
+msgid "combine.from"
+msgstr "ほかの条件と組み合わせる"
+
+msgid "combine.from_title"
+msgstr "{name}をジャンル、年代、国、言語と組み合わせる"
+
 #. Tools of the owner
 msgid "panel.edit.bar"
 msgstr "オーナー用ツール"
@@ -5383,3 +5477,9 @@ msgstr "{name}で入力中です。入力した言語でのみ表示されます
 #. Also written in: {names}.
 msgid "panel.edit.text_others"
 msgstr "他に入力済みの言語：{names}。"
+
+msgid "panel.blocks.breakdown"
+msgstr "内訳"
+
+msgid "panel.blocks.plays_year"
+msgstr "年ごとの再生回数"

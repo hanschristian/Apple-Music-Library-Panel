@@ -17,10 +17,12 @@ use MusicLibrary\Panel\Picture;
 use MusicLibrary\Storage\AccountStore;
 use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\CatalogStore;
+use MusicLibrary\Storage\Combination;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\InsightStore;
 use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\RelatedStore;
+use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\SearchStore;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Storage\UrlStore;
@@ -37,7 +39,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.11.0';
+    public const VERSION = '0.12.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -46,13 +48,20 @@ final class App
         'artists' => 'artists/', 'albums' => 'albums/', 'songs' => 'songs/', 'genres' => 'genres/',
         'radios' => 'radio/',
         'explore' => [
-            'explore_overview' => 'explore/', 'dates' => 'date/', 'languages' => 'language/',
-            'countries' => 'country/',
+            'explore_overview' => 'explore/', 'combine' => 'combine/', 'dates' => 'date/',
+            'languages' => 'language/', 'countries' => 'country/',
         ],
         'personal' => [
             'personal_overview' => 'personal/', 'charts' => 'charts/', 'stats' => 'stats/', 'loved' => 'loved/',
             'playlists' => 'playlist/',
         ],
+    ];
+
+    /** Orders of the list of albums that had an address of their own. */
+    private const ALBUM_ORDERS = [
+        'albums/added/oldest/' => 'added-asc', 'albums/year/' => 'year-desc', 'albums/year/oldest/' => 'year-asc',
+        'albums/name/' => 'name-asc', 'albums/name/z-a/' => 'name-desc', 'albums/artist/' => 'artist-asc',
+        'albums/artist/z-a/' => 'artist-desc', 'albums/plays/' => 'plays-desc', 'albums/plays/least/' => 'plays-asc',
     ];
 
     /** Addresses that sections had before. */
@@ -278,13 +287,28 @@ final class App
     // Pages
 
     /**
+     * The redirect to the address of a combination that says only what was found, if it is another one.
+     *
+     * @param array<string, mixed>|null $page
+     */
+    private function cleanCombination(Request $request, ?array $page): ?Response
+    {
+        return isset($page['combination']) && !$page['combination']->isClean()
+            ? Response::redirect(rtrim("$request->path?" . $page['combination']->query(), '?'), 302)
+            : null;
+    }
+
+    /**
      * A page with the tools of the owner. It is never in the cache, neither that of the website nor
      * that of the browser, so nobody else receives them.
      */
     private function ownerPage(Request $request, string $path, Access $access): Response
     {
         $view = $this->view($this->language($request));
-        $page = (new Pages($view))->find($path);
+        $page = (new Pages($view, $request->query))->find($path);
+        if ($better = $this->cleanCombination($request, $page)) {
+            return $better;
+        }
         $status = 200;
         if ($page === null) {
             $page = $this->oldPage($view, $path);
@@ -319,15 +343,20 @@ final class App
         }
         $language = $this->language($request);
         $theme = $this->theme($request);
+        // A list in another order and a combination have too many addresses to keep them.
+        $isKept = !array_intersect_key($request->query, array_flip(['sort', 'add', ...Combination::KINDS]));
         $view = $this->view($language);
         // The home page has blocks that change every day, and the others can have them too.
         $day = $path === '' || $view->layout->changesDaily() ? date('Y-m-d') : '';
         $key = implode('|', [self::VERSION, $language, $theme, $path, $day]);
-        $stored = $this->cache->get($key);
+        $stored = $isKept ? $this->cache->get($key) : null;
         if ($stored !== null) {
             return $this->answer($request, $stored, static fn (): View => $view);
         }
-        $page = (new Pages($view))->find($path);
+        $page = (new Pages($view, $isKept ? [] : $request->query))->find($path);
+        if ($better = $this->cleanCombination($request, $page)) {
+            return $better;
+        }
         if ($page === null) {
             $page = $this->oldPage($view, $path);
             if ($page instanceof Response) {
@@ -339,7 +368,9 @@ final class App
             return $this->answer($request, $html, status: 404);
         }
         // A page that is completed on every visit is not worth compressing.
-        $this->cache->put($key, str_contains($html, NowPlaying::MARK) ? $html : (string) gzencode($html, 9));
+        if ($isKept) {
+            $this->cache->put($key, str_contains($html, NowPlaying::MARK) ? $html : (string) gzencode($html, 9));
+        }
         return $this->answer($request, $html, static fn (): View => $view);
     }
 
@@ -350,6 +381,12 @@ final class App
      */
     private function oldPage(View $view, string $path): Response|array|null
     {
+        preg_match('~^(.+/)(page/\d+/)?$~U', $path, $match);
+        if (isset(self::ALBUM_ORDERS[$match[1] ?? ''])) {
+            return Response::redirect(
+                "{$this->base}albums/" . ($match[2] ?? '') . '?sort=' . self::ALBUM_ORDERS[$match[1]]
+            );
+        }
         $moved = self::MOVED[$path] ?? (string) preg_replace('~(^|/)index\.(html|php)$~', '$1', $path);
         if ($moved !== $path) {
             return Response::redirect($this->base . $moved);
@@ -396,22 +433,22 @@ final class App
     {
         $query = $request->text('q');
         $view = $this->view($this->language($request));
-        $json = $request->text('format') === 'json';
-        $found = (new SearchStore($this->db))->find($query, $view->catalog, $json ? self::SUGGESTIONS : null);
-        if ($json) {
+        if ($request->text('format') === 'json') {
+            $found = (new SearchStore($this->db))->find($query, $view->catalog, self::SUGGESTIONS);
             return $this->answer(
                 $request,
                 (string) json_encode($this->suggestions($view, $found), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 type: 'application/json'
             );
         }
-        $title = $view->text->t('search.title');
-        return $this->answer($request, $this->render($view, [
-            'template' => 'search', 'path' => 'search/', 'name' => $title, 'query' => $query, 'found' => $found,
-            'title' => $query === '' ? $title : $view->text->t('search.title_query', ['q' => $query]),
-            'description' => $view->text->t('pages.search_description'), 'index' => $query === '', 'pager' => null,
-            'return' => 'search/' . ($query === '' ? '' : '?q=' . rawurlencode($query)),
-        ], $this->theme($request)));
+        $index = new SearchIndex($this->db);
+        // The first search after an update of the program writes the index.
+        if ($index->isEmpty()) {
+            $index->fill();
+        }
+        $page = (new SearchPage($view, $index, new SearchStore($this->db)))
+            ->find($query, $request->text('in'), max(1, (int) $request->text('page', 6)));
+        return $this->answer($request, $this->render($view, $page, $this->theme($request)));
     }
 
     /**
@@ -435,10 +472,8 @@ final class App
             }
             $groups[] = ['name' => $text->t("search.kinds.$kind"), 'items' => $items];
         }
-        $total = array_sum(array_column($found, 'total'));
         return [
-            'groups' => $groups, 'summary' => $text->n('units.result', $total),
-            'more' => $total > array_sum(array_map(static fn (array $f): int => count($f['items']), $found)),
+            'groups' => $groups, 'summary' => $text->n('units.result', array_sum(array_column($found, 'total'))),
         ];
     }
 

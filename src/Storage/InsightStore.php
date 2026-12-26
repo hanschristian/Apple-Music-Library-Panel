@@ -58,6 +58,17 @@ final class InsightStore
         return $this->artists('plays', $limit);
     }
 
+    /** @return list<array<string, mixed>> artists of the songs of a scope, by the plays of those songs */
+    public function topArtistsOf(Scope $scope, int $limit): array
+    {
+        return $this->db->rows(
+            "SELECT a.name AS artist, a.path AS artist_path, SUM(s.plays) AS value FROM songs s
+             JOIN artists a ON a.id = s.artist_id WHERE {$scope->condition} AND a.is_various = 0
+             GROUP BY a.id HAVING value > 0 ORDER BY value DESC, a.sort LIMIT ?",
+            [...$scope->values, $limit]
+        );
+    }
+
     /** @return list<array<string, mixed>> */
     public function lastArtists(int $limit): array
     {
@@ -90,7 +101,7 @@ final class InsightStore
     /** @return list<array<string, mixed>> */
     public function recentlyAdded(int $limit): array
     {
-        return $this->catalog->albums('added', true, $limit);
+        return $this->catalog->albums(Order::by('added', Order::COLUMNS['albums']), $limit);
     }
 
     /** @return array{total: int, first: ?int, last: ?int} */
@@ -231,18 +242,29 @@ final class InsightStore
      *
      * @return list<array<string, mixed>> song (or null), artist, title, apple and lastfm
      */
-    public function loved(int $limit = -1, int $offset = 0): array
+    public function loved(?Order $order = null, int $limit = -1, int $offset = 0): array
     {
+        // Without an order, those of Music go first, and the newest of each source.
+        $by = $order === null ? 'song_id IS NULL, apple DESC, at DESC, id' : $order->sql([
+            'title' => 'by_title %1$s, by_artist, id',
+            'artist' => 'by_artist %1$s, by_title, id',
+            'album' => 'by_album IS NULL, by_album %1$s, by_title, id',
+            'source' => '(1 - apple) * 2 + lastfm %1$s, at DESC, id',
+        ][$order->column]);
         $rows = $this->db->rows(
-            'SELECT * FROM (SELECT s.id AS song_id, a.name AS artist, s.title, 1 AS apple,
+            "SELECT * FROM (SELECT s.id AS song_id, a.name AS artist, s.title,
+                 s.sort AS by_title, a.sort AS by_artist, b.sort AS by_album, 1 AS apple,
                  EXISTS (SELECT 1 FROM lastfm_loved l WHERE l.song_id = s.id) AS lastfm,
                  s.added_at AS at, s.id AS id
-             FROM songs s JOIN artists a ON a.id = s.artist_id WHERE s.loved = 1 AND s.path IS NOT NULL
+             FROM songs s JOIN artists a ON a.id = s.artist_id JOIN albums b ON b.id = s.album_id
+             WHERE s.loved = 1 AND s.path IS NOT NULL
              UNION ALL
-             SELECT l.song_id, l.artist, l.title, 0, 1, MAX(COALESCE(l.loved_at, 0)), l.id
-             FROM lastfm_loved l LEFT JOIN songs s ON s.id = l.song_id
+             SELECT l.song_id, l.artist, l.title,
+                 COALESCE(s.sort, LOWER(l.title)), COALESCE(a.sort, LOWER(l.artist)), b.sort, 0, 1, MAX(COALESCE(l.loved_at, 0)), l.id
+             FROM lastfm_loved l LEFT JOIN songs s ON s.id = l.song_id LEFT JOIN albums b ON b.id = s.album_id
+             LEFT JOIN artists a ON a.id = s.artist_id
              WHERE COALESCE(s.loved, 0) = 0 GROUP BY COALESCE(l.song_id, -l.id))
-             ORDER BY song_id IS NULL, apple DESC, at DESC, id LIMIT ? OFFSET ?',
+             ORDER BY $by LIMIT ? OFFSET ?",
             [$limit, $offset]
         );
         $songs = $this->catalog->songsById(array_filter(array_column($rows, 'song_id')));
@@ -280,11 +302,14 @@ final class InsightStore
     }
 
     /** @return array<string, int> plays by year */
-    public function playsByYear(): array
+    public function playsByYear(?Scope $scope = null): array
     {
+        $songs = $scope === null ? ''
+            : " AND h.song_id IN (SELECT s.id FROM songs s WHERE {$scope->condition})";
         return $this->db->pairs(
-            "SELECT strftime('%Y', played_at, 'unixepoch') AS year, COUNT(*) FROM plays
-             WHERE duplicate = 0 GROUP BY year ORDER BY year"
+            "SELECT strftime('%Y', p.played_at, 'unixepoch') AS year, COUNT(*) "
+            . self::HEARD . "$songs GROUP BY year ORDER BY year",
+            $scope->values ?? []
         );
     }
 

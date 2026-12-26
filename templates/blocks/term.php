@@ -23,6 +23,9 @@ return $tops + [
 <?php if ($page['decades']): ?>
 <p class="chips"><?= implode(' ', array_map($this->decade(...), $page['decades'])) ?></p>
 <?php endif ?>
+<?php if ($term['kind'] !== 'grouping'): ?>
+<form action="<?= $this->url('combine/') ?>"><button class="btn small" name="<?= $term['kind'] ?>" value="<?= self::e(basename($term['path'])) ?>" title="<?= $this->t('combine.from_title', ['name' => $page['name']]) ?>"><?= $this->t('combine.from') ?></button></form>
+<?php endif ?>
 </div></section>
 <?php },
 

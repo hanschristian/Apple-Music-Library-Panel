@@ -68,6 +68,7 @@ final class OwnStore
             ['text_id', 'language']
         );
         $this->db->run("DELETE FROM text_versions WHERE text_id = ? AND title = '' AND html = ''", [$id]);
+        $this->index();
     }
 
     /** One that was never written is forgotten. The others can be restored. */
@@ -78,10 +79,18 @@ final class OwnStore
             [$id]
         );
         $this->db->run('UPDATE texts SET deleted_at = ? WHERE id = ?', [$now, $id]);
+        $this->index();
     }
 
     public function restoreText(int $id): void
     {
         $this->db->run('UPDATE texts SET deleted_at = NULL WHERE id = ?', [$id]);
+        $this->index();
+    }
+
+    /** So that the search finds what is on the pages now. */
+    private function index(): void
+    {
+        (new SearchIndex($this->db))->refresh('texts');
     }
 }

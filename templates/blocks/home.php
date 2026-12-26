@@ -142,7 +142,7 @@ return [
 
     'loved_recent' => function (array $page, array $block) use ($card): void {
         $songs = [];
-        foreach ($this->insights->loved($block['limit']) as $row) {
+        foreach ($this->insights->loved(limit: $block['limit']) as $row) {
             if ($row['song']) {
                 $songs[] = ['value' => $row['song']['plays']] + $row['song'];
             }

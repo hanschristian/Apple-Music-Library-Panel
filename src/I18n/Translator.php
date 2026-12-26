@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace MusicLibrary\I18n;
 
+use Collator;
 use DateTimeImmutable;
 use DateTimeZone;
 use IntlDateFormatter;
@@ -72,6 +73,27 @@ final class Translator
             $this->numbers[$decimals] = $format;
         }
         return (string) $this->numbers[$decimals]->format($number);
+    }
+
+    /** A part of a total: 12.5%. */
+    public function percent(int|float $part, int|float $total): string
+    {
+        $format = new NumberFormatter($this->locale, NumberFormatter::PERCENT);
+        $format->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 1);
+        return (string) $format->format($total > 0 ? $part / $total : 0);
+    }
+
+    /**
+     * Puts the rows in the alphabetical order of the language.
+     *
+     * @param array<array<string, mixed>> $rows
+     * @return list<array<string, mixed>>
+     */
+    public function sorted(array $rows, string $column): array
+    {
+        $collator = new Collator($this->locale);
+        usort($rows, static fn (array $a, array $b): int => (int) $collator->compare($a[$column], $b[$column]));
+        return $rows;
     }
 
     public function date(int $time): string

@@ -44,6 +44,11 @@ same('they are never kept', ['no-store', 'DENY'], array_map(
 ));
 same('a visitor has no tools after the owner', [false, false], $tools(visit($artist)));
 same('the blocks are the same', substr_count(visit($artist)->body, '<section'), substr_count(owner($artist)->body, '<section'));
+same('the owner can put a list in another order', true, str_contains(owner('songs/', ['sort' => 'plays-asc'])->body, 'aria-sort="ascending"'));
+same('and combine', [true, '/music/combine/?genre=jazz'], [
+    str_contains(owner('combine/', ['genre' => 'bossa-nova'])->body, 'content="noindex'),
+    owner('combine/', ['genre' => 'jazz', 'decade' => ''])->headers['Location'] ?? null,
+]);
 $settings->edit('paging.table_rows', 5);
 same('later pages of a list go to the first one', '/music/songs/?edit', owner('songs/page/2/', ['edit' => ''])->headers['Location'] ?? null);
 $settings->edit('paging.table_rows', null);
@@ -57,7 +62,7 @@ same('an earlier session goes on', [200, $session], [$earlier->status, $earlier-
 
 // Every kind of page, in every language
 $wrong = [];
-$paths = ['', 'artists/', 'albums/', 'songs/', 'genres/', 'grouping/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/', 'recent/',
+$paths = ['', 'artists/', 'albums/', 'songs/', 'genres/', 'grouping/', 'date/', 'explore/', 'combine/', 'personal/', 'charts/', 'stats/', 'loved/', 'recent/',
     'radio/', 'playlist/', 'credits/', $artist, 'playlist/moods/'];
 foreach (['albums', 'songs', 'stations'] as $table) {
     $paths[] = $library->value("SELECT path FROM $table WHERE path IS NOT NULL");

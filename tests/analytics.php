@@ -8,7 +8,7 @@ use MusicLibrary\Analytics\Countries;
 use MusicLibrary\Analytics\Reports;
 use MusicLibrary\Analytics\UserAgent;
 use MusicLibrary\Storage\Db;
-use MusicLibrary\Storage\SearchStore;
+use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\VisitStore;
 
 const SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15';
@@ -96,7 +96,7 @@ $log = "$folder/access.log";
 $visits = new Db(':memory:');
 $visits->migrate("$root/sql/analytics");
 $store = new VisitStore($visits);
-$search = new SearchStore($library);
+$search = new SearchIndex($library);
 $collector = new Collector(
     $store,
     new AccessLog($log, "$folder/access-{month}.gz", "$log.bkup"),
@@ -120,6 +120,9 @@ file_put_contents($log, implode('', [
     logLine($noon + 3, '/music/search/?q=lan&format=json'),
     logLine($noon + 5, '/music/search/?q=lanterns&format=json'),
     logLine($noon + 6, '/music/search/?q=lanterns'),
+    // Another page of the same results is a page, not a search. Another order of a list is neither.
+    logLine($noon + 7, '/music/search/?q=lanterns&in=song&page=2'),
+    logLine($noon + 8, '/music/songs/?sort=plays-desc'),
     logLine($noon + 1700, '/music/songs/', status: 304),
     logLine($noon + 4000, '/music/songs/'),
     logLine($noon + 10, '/music/', PHONE, address: '2001:db8::5'),
@@ -144,12 +147,12 @@ file_put_contents($log, implode('', [
     logLine($noon + 5000, '/music/genres/'),
 ]));
 $now = $noon + 5030;
-same('first reading', ['pageviews' => 7, 'searches' => 2, 'notfound' => 1, 'bots' => 1], $collector->run($now, 12));
+same('first reading', ['pageviews' => 8, 'searches' => 2, 'notfound' => 1, 'bots' => 1], $collector->run($now, 12));
 same('the last minute waits', [], $visits->rows("SELECT 1 FROM dict WHERE value = '/music/genres/'"));
 same('a line counts once', $none, $collector->run($now, 12));
 same('days', [
     ['day' => 20260309, 'pageviews' => 1, 'visitors' => 1, 'sessions' => 1, 'bot_hits' => 0, 'notfound' => 0],
-    ['day' => 20260310, 'pageviews' => 6, 'visitors' => 2, 'sessions' => 3, 'bot_hits' => 3, 'notfound' => 1],
+    ['day' => 20260310, 'pageviews' => 7, 'visitors' => 2, 'sessions' => 3, 'bot_hits' => 3, 'notfound' => 1],
 ], $visits->rows('SELECT * FROM daily'));
 same('no address is kept', [], array_filter(
     $visits->rows('SELECT value FROM dict UNION ALL SELECT query FROM search UNION ALL SELECT value FROM state'),
@@ -180,10 +183,10 @@ same('nothing waits after the day', [[], []], [$visits->rows('SELECT * FROM wait
 // Reports
 $reports = new Reports($visits, 'all', new DateTimeImmutable('2026-03-11', $zone), 'en');
 $lists = [
-    'pages' => ['/music/' => 3, '/music/songs/' => 2, '/music/albums/' => 1, '/music/date/' => 1, '/music/genres/' => 1, '/music/search/' => 2],
+    'pages' => ['/music/' => 3, '/music/songs/' => 2, '/music/albums/' => 1, '/music/date/' => 1, '/music/genres/' => 1, '/music/search/' => 3],
     'entry' => ['/music/' => 2, '/music/albums/' => 1, '/music/date/' => 1, '/music/songs/' => 1],
     'referrers' => ['example.org/list' => 1], 'channels' => ['direct' => 4, 'referral' => 1], 'countries' => ['' => 1, 'ES' => 2, 'JP' => 1], 'languages' => ['en' => 3, 'ja' => 1],
-    'devices' => ['desktop' => 8, 'mobile' => 2], 'searches' => ['lanterns' => 1, 'no such thing' => 1],
+    'devices' => ['desktop' => 9, 'mobile' => 2], 'searches' => ['lanterns' => 1, 'no such thing' => 1],
     'searches_empty' => ['no such thing' => 1], 'notfound' => ['/music/nothing/' => 1], 'bots' => ['Googlebot' => 1, 'disguised' => 2],
 ];
 foreach ($lists as $list => $expected) {

@@ -23,20 +23,32 @@ final class CatalogStore
              a.id AS artist_id, a.name AS artist, a.path AS artist_path, a.is_various
          FROM albums b JOIN artists a ON a.id = b.artist_id';
 
-    /** Orders of the list of albums, by name and direction. */
+    /** Orders of each list, by the columns of Order::COLUMNS. */
     private const ALBUM_ORDERS = [
-        'added' => 'b.added_at %s, b.id',
-        'year' => 'COALESCE(b.year, 0) %1$s, b.added_at %1$s, b.id',
+        'added' => 'b.added_at %1$s, b.id',
+        'year' => 'b.year IS NULL, b.year %1$s, b.added_at %1$s, b.id',
         'name' => 'b.sort %1$s, a.sort %1$s',
         'artist' => 'a.sort %1$s, COALESCE(b.year, 0) %1$s, b.sort %1$s',
         'plays' => 'b.plays %1$s, b.added_at %1$s, b.id',
     ];
 
     private const SONG_ORDERS = [
-        'title' => 's.sort, a.sort, s.id',
-        'album' => 's.sort, b.year, s.id',
-        'year' => 's.year, s.sort, s.id',
-        'plays' => 's.plays DESC, s.sort, s.id',
+        'title' => 's.sort %1$s, a.sort, b.year, s.id',
+        'artist' => 'a.sort %1$s, b.year, b.sort, COALESCE(s.disc, 1), COALESCE(s.track, 999), s.sort, s.id',
+        'album' => 'b.sort %1$s, b.id, COALESCE(s.disc, 1), COALESCE(s.track, 999), s.sort, s.id',
+        'year' => 's.year IS NULL, s.year %1$s, s.sort, s.id',
+        'time' => 'COALESCE(s.length, 0) %1$s, s.sort, s.id',
+        'plays' => 's.plays %1$s, s.sort, s.id',
+        'position' => 'i.position %1$s',
+    ];
+
+    private const ARTIST_ORDERS = [
+        'artist' => 'a.sort %1$s, a.id',
+        // Artists without a country go last in both directions.
+        'country' => 'c.id IS NULL, c.sort %1$s, a.sort, a.id',
+        'albums' => 'a.albums %1$s, a.sort, a.id',
+        'songs' => 'a.songs %1$s, a.sort, a.id',
+        'plays' => 'a.plays %1$s, a.sort, a.id',
     ];
 
     /** @var array<int, array{songs: int, length: float}>|null */
@@ -62,10 +74,11 @@ final class CatalogStore
     // Songs
 
     /** @return list<array<string, mixed>> */
-    public function songs(Scope $scope, string $order, int $limit, int $offset = 0): array
+    public function songs(Scope $scope, Order $order, int $limit, int $offset = 0): array
     {
         return $this->db->rows(
-            self::SONG . " WHERE {$scope->condition} ORDER BY " . self::SONG_ORDERS[$order] . ' LIMIT ? OFFSET ?',
+            self::SONG . " WHERE {$scope->condition} ORDER BY " . $order->sql(self::SONG_ORDERS[$order->column])
+            . ' LIMIT ? OFFSET ?',
             [...$scope->values, $limit, $offset]
         );
     }
@@ -75,6 +88,18 @@ final class CatalogStore
     {
         return $this->db->rows(
             "SELECT COUNT(*) AS songs, COALESCE(SUM(s.length), 0) AS length FROM songs s WHERE {$scope->condition}",
+            $scope->values
+        )[0];
+    }
+
+    /** @return array{songs: int, albums: int, artists: int, length: float, plays: int, loved: int} */
+    public function summary(Scope $scope): array
+    {
+        return $this->db->rows(
+            "SELECT COUNT(*) AS songs, COUNT(DISTINCT s.album_id) AS albums, COUNT(DISTINCT s.artist_id) AS artists,
+                 COALESCE(SUM(s.length), 0) AS length, COALESCE(SUM(s.plays), 0) AS plays,
+                 COALESCE(SUM(s.loved), 0) AS loved
+             FROM songs s WHERE {$scope->condition}",
             $scope->values
         )[0];
     }
@@ -141,11 +166,11 @@ final class CatalogStore
     // Albums
 
     /** @return list<array<string, mixed>> */
-    public function albums(string $order, bool $descending, int $limit, int $offset = 0): array
+    public function albums(Order $order, int $limit, int $offset = 0): array
     {
-        $order = sprintf(self::ALBUM_ORDERS[$order], $descending ? 'DESC' : 'ASC');
         return $this->db->rows(
-            self::ALBUM . " WHERE b.path IS NOT NULL ORDER BY $order LIMIT ? OFFSET ?",
+            self::ALBUM . ' WHERE b.path IS NOT NULL ORDER BY ' . $order->sql(self::ALBUM_ORDERS[$order->column])
+            . ' LIMIT ? OFFSET ?',
             [$limit, $offset]
         );
     }
@@ -224,12 +249,13 @@ final class CatalogStore
     // Artists
 
     /** @return list<array<string, mixed>> */
-    public function artists(int $limit, int $offset = 0): array
+    public function artists(Order $order, int $limit, int $offset = 0): array
     {
         return $this->db->rows(
             'SELECT a.name AS artist, a.path AS artist_path, a.albums, a.songs, a.plays, c.kind, c.name, c.path
              FROM artists a LEFT JOIN terms c ON c.id = a.country_id
-             WHERE a.path IS NOT NULL ORDER BY a.sort, a.id LIMIT ? OFFSET ?',
+             WHERE a.path IS NOT NULL ORDER BY ' . $order->sql(self::ARTIST_ORDERS[$order->column])
+            . ' LIMIT ? OFFSET ?',
             [$limit, $offset]
         );
     }
@@ -304,6 +330,29 @@ final class CatalogStore
     public function term(string $path): ?array
     {
         return $this->row('SELECT * FROM terms WHERE path = ?', [$path]);
+    }
+
+    /** @return list<array<string, mixed>> terms of the songs of a scope, with their number of songs there */
+    public function termsOf(string $kind, Scope $scope): array
+    {
+        return $this->db->rows(
+            "SELECT t.id, t.kind, t.name, t.path, COUNT(*) AS songs FROM songs s
+             JOIN song_terms l ON l.song_id = s.id JOIN terms t ON t.id = l.term_id
+             WHERE t.kind = ? AND {$scope->condition} GROUP BY t.id ORDER BY t.sort",
+            [$kind, ...$scope->values]
+        );
+    }
+
+    /** @return array<string, int> songs of a scope by decade, the oldest first */
+    public function decadesOf(Scope $scope): array
+    {
+        $decades = [];
+        foreach ($this->songYears($scope) as $year => $songs) {
+            $decade = (string) LibraryBuilder::decade($year);
+            $decades[$decade] = ($decades[$decade] ?? 0) + $songs;
+        }
+        ksort($decades);
+        return $decades;
     }
 
     /** @return array<string, mixed> the term with that name, without a path when no song has it */
@@ -388,11 +437,12 @@ final class CatalogStore
     }
 
     /** @return list<array<string, mixed>> */
-    public function playlistSongs(int $playlist, int $limit, int $offset): array
+    public function playlistSongs(int $playlist, Order $order, int $limit, int $offset): array
     {
         return $this->db->rows(
-            self::SONG . ' JOIN playlist_items i ON i.song_id = s.id
-             WHERE i.playlist_id = ? AND s.path IS NOT NULL ORDER BY i.position LIMIT ? OFFSET ?',
+            str_replace('SELECT', 'SELECT ROW_NUMBER() OVER (ORDER BY i.position) AS position,', self::SONG) . ' JOIN playlist_items i ON i.song_id = s.id
+             WHERE i.playlist_id = ? AND s.path IS NOT NULL ORDER BY '
+            . $order->sql(self::SONG_ORDERS[$order->column]) . ' LIMIT ? OFFSET ?',
             [$playlist, $limit, $offset]
         );
     }

@@ -8,6 +8,7 @@ return [
     'sections' => function (): void {
         $decades = $this->catalog->decades();
         $sections = [
+            'combine' => ['combine/', '', $this->t('explore.combine_chip')],
             'dates' => ['date/', '', $this->facts(
                 $this->n('units.decade', count($decades)),
                 $this->n('units.year', count($this->catalog->years()))

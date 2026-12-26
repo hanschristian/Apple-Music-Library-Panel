@@ -14,7 +14,7 @@ use MusicLibrary\Analytics\Collector;
 use MusicLibrary\Analytics\Countries;
 use MusicLibrary\Config;
 use MusicLibrary\Storage\Db;
-use MusicLibrary\Storage\SearchStore;
+use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Storage\VisitStore;
 
@@ -40,7 +40,7 @@ $now = time();
 $library = new Db($config->get('storage', 'database'));
 $library->migrate("$root/sql/sqlite");
 $settings = (new SettingsStore($library))->all();
-$search = new SearchStore($library);
+$search = new SearchIndex($library);
 $db = new Db($file);
 $db->migrate("$root/sql/analytics");
 $visits = new VisitStore($db);

@@ -42,29 +42,33 @@ return $blocks + [
             return;
         } ?>
 <section class="card" aria-labelledby="all-h"><h2 id="all-h"><?= $this->t('headings.all_artists') ?></h2>
+<?php ob_start() ?>
 <div class="scroll"><table>
-<thead><tr><th scope="col"><?= $this->t('table.artist') ?></th><th scope="col"><?= $this->t('table.country') ?></th><th scope="col" class="n"><?= $this->t('table.albums') ?></th><th scope="col" class="n"><?= $this->t('table.songs') ?></th><th scope="col" class="n"><?= $this->t('table.plays') ?></th></tr></thead>
+<thead><tr><?php foreach (['artist' => '', 'country' => '', 'albums' => 'n', 'songs' => 'n', 'plays' => 'n'] as $name => $class): ?><?= $this->column($name, "table.$name", $page['sort'], $class) ?><?php endforeach ?></tr></thead>
 <tbody>
 <?php foreach ($page['artists'] as $artist): ?>
 <tr><td><?= $this->artist($artist) ?><td><?= $artist['path'] === null ? '' : $this->term($artist) ?><td class="n"><?= $artist['albums'] ?><td class="n"><?= $artist['songs'] ?><td class="n"><?= $artist['plays'] ? $this->number($artist['plays']) : '' ?>
 
 <?php endforeach ?>
 </tbody></table></div>
-<?= $this->partial('pager', ['pager' => $page['pager']]) ?>
+<?= $this->sortable($page, (string) ob_get_clean()) ?>
 </section>
 <?php },
 
     'gallery' => function (array $page): void { ?>
 <section class="card" aria-labelledby="all-h"><h2 id="all-h"><?= $this->t('headings.all_albums') ?></h2>
-<nav class="sort" aria-label="<?= $this->t('sort.label') ?>"><ul class="seg">
-<?php foreach ($page['orders'] as $path => $order): ?>
-<?php $name = $this->text->t("pages.album_orders.$order") ?>
-<li><?= $this->link($path, $name, $this->text->t('sort.title', ['order' => $name]), $order === $page['order'] ? ' aria-current="page"' : '') ?>
-
-<?php endforeach ?>
-</ul></nav>
-<?= $this->partial('gallery', ['albums' => $page['albums']]) ?>
-<?= $this->partial('pager', ['pager' => $page['pager']]) ?>
+<?php
+        $order = $page['sort']['order'];
+        $buttons = '';
+        foreach (array_keys($page['sort']['columns']) as $name) {
+            $state = $name === $order->column ? " aria-pressed=\"true\" data-order=\"{$order->direction()}\"" : '';
+            $buttons .= $this->sortButton($name, "sort.$name", $page['sort'], $state);
+        }
+        echo $this->sortable(
+            $page,
+            "<div class=\"seg sort\" role=\"group\" aria-label=\"{$this->t('sort.label')}\">$buttons</div>"
+            . $this->partial('gallery', ['albums' => $page['albums']])
+        ) ?>
 </section>
 <?php },
 

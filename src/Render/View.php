@@ -7,6 +7,7 @@ use MusicLibrary\I18n\Translator;
 use MusicLibrary\Panel\PageEditor;
 use MusicLibrary\Storage\CatalogStore;
 use MusicLibrary\Storage\InsightStore;
+use MusicLibrary\Storage\Order;
 use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\RelatedStore;
 use MusicLibrary\Storage\Scope;
@@ -410,8 +411,53 @@ final class View
     public function songList(array $page, array $options = [], string $title = 'headings.all_songs'): string
     {
         return "<section class=\"card\" aria-labelledby=\"songs-h\"><h2 id=\"songs-h\">{$this->t($title)}</h2>"
-            . $this->partial('table', ['songs' => $page['songs']] + $options)
-            . $this->partial('pager', ['pager' => $page['pager']]) . '</section>';
+            . $this->sortable($page, $this->partial(
+                'table',
+                ['songs' => $page['songs'], 'sort' => $page['sort'] ?? null] + $options
+            )) . '</section>';
+    }
+
+    /**
+     * A list that can be put in another order, with the links to its other pages. The columns are
+     * buttons of a form, and not links, so that the robots do not ask for every order of every list.
+     * site.js changes only this part of the page.
+     *
+     * @param array<string, mixed> $page with pager and sort
+     */
+    public function sortable(array $page, string $list): string
+    {
+        $fields = '';
+        foreach (isset($page['combination']) ? $page['combination']->chosen : [] as $kind => $item) {
+            $fields .= "<input type=\"hidden\" name=\"$kind\" value=\"" . self::e($item['slug']) . '">';
+        }
+        return "<form class=\"list\" id=\"list\" action=\"{$this->url($page['pager']['base'])}\">$fields$list"
+            . $this->partial('pager', ['pager' => $page['pager']]) . '</form>';
+    }
+
+    /**
+     * Heading of a column of a table, which sorts by it when the list can be sorted.
+     *
+     * @param array{columns: array<string, string>, order: ?Order}|null $sort
+     */
+    public function column(string $name, string $text, ?array $sort, string $class = ''): string
+    {
+        $class = $class === '' ? '' : " class=\"$class\"";
+        if (!isset($sort['columns'][$name])) {
+            return "<th scope=\"col\"$class>{$this->t($text)}</th>";
+        }
+        $state = $sort['order']?->column === $name
+            ? ' aria-sort="' . ($sort['order']->descending ? 'descending' : 'ascending') . '"' : '';
+        return "<th scope=\"col\"$class$state>{$this->sortButton($name, $text, $sort)}</th>";
+    }
+
+    /** @param array{columns: array<string, string>, order: ?Order} $sort */
+    public function sortButton(string $name, string $text, array $sort, string $attributes = ''): string
+    {
+        $next = $sort['order']?->pressed($name, $sort['columns']) ?? Order::by($name, $sort['columns']);
+        $title = $this->t('sort.title', [
+            'column' => $this->text->t($text), 'direction' => $this->text->t("sort.{$next->kind}_{$next->direction()}"),
+        ]);
+        return "<button name=\"sort\" value=\"$next\" title=\"$title\"$attributes>{$this->t($text)}</button>";
     }
 
     /** @param array<string, mixed> $block */

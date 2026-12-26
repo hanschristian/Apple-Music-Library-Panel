@@ -6,14 +6,11 @@ namespace MusicLibrary\Storage;
 use MusicLibrary\I18n\Names;
 use MusicLibrary\Sync\Text;
 
-/** Search by any part of the names, without case, accents or punctuation. */
+/** The suggestions of the search: any part of the names, without case, accents or punctuation. */
 final class SearchStore
 {
-    /** Kinds in the order of the results, with the number of them that the results page shows. */
-    public const KINDS = [
-        'song' => 200, 'album' => 48, 'artist' => 60, 'genre' => 60, 'grouping' => 60, 'language' => 30,
-        'country' => 60, 'playlist' => 60,
-    ];
+    /** Kinds in the order of the suggestions. */
+    private const KINDS = ['song', 'album', 'artist', 'genre', 'grouping', 'language', 'country', 'playlist'];
 
     private const MAX_WORDS = 8;
 
@@ -59,42 +56,41 @@ final class SearchStore
     }
 
     /**
-     * @param int|null $limit of each kind; by default, that of the results page
+     * @param int $limit of each kind
      * @return array<string, array{total: int, items: list<array<string, mixed>>}> the kinds with results
      */
-    public function find(string $text, CatalogStore $catalog, ?int $limit = null): array
+    public function find(string $text, CatalogStore $catalog, int $limit): array
     {
         $query = Text::words($text);
         if ($query === '') {
             return [];
         }
         $words = self::split($query);
-        $rows = $this->db->rows(
-            'SELECT text, kind, item_id, popularity FROM search WHERE ' . self::condition($words),
-            self::values($words)
-        );
+        $rows = $this->matches($query);
         $scores = [];
         foreach ($rows as $row) {
             $scores[$row['kind']][$row['item_id']] = self::score($row['text'], $query, $words, (int) $row['popularity']);
         }
         $found = [];
-        foreach (self::KINDS as $kind => $most) {
+        foreach (self::KINDS as $kind) {
             if (isset($scores[$kind])) {
                 arsort($scores[$kind]);
-                $ids = array_slice(array_keys($scores[$kind]), 0, $limit ?? $most);
+                $ids = array_slice(array_keys($scores[$kind]), 0, $limit);
                 $found[$kind] = ['total' => count($scores[$kind]), 'items' => $this->items($kind, $ids, $catalog)];
             }
         }
         return $found;
     }
 
-    /** How many results a search has. */
-    public function count(string $text): int
+    /**
+     * @param string $query written as Text::words() does
+     * @return list<array{text: string, kind: string, item_id: int, popularity: int}>
+     */
+    public function matches(string $query): array
     {
-        $query = Text::words($text);
         $words = self::split($query);
-        return $query === '' ? 0 : (int) $this->db->value(
-            'SELECT COUNT(*) FROM search WHERE ' . self::condition($words),
+        return $this->db->rows(
+            'SELECT text, kind, item_id, popularity FROM search WHERE ' . self::condition($words),
             self::values($words)
         );
     }
@@ -141,7 +137,7 @@ final class SearchStore
      * @param list<int> $ids
      * @return list<array<string, mixed>>
      */
-    private function items(string $kind, array $ids, CatalogStore $catalog): array
+    public function items(string $kind, array $ids, CatalogStore $catalog): array
     {
         $rows = match ($kind) {
             'song' => $catalog->songsById($ids),
@@ -153,8 +149,11 @@ final class SearchStore
                     'playlist' => 'SELECT a.id, a.name, a.path, a.kind, (
                              SELECT COUNT(*) FROM playlist_items i WHERE i.playlist_id = a.id) AS songs
                          FROM playlists a',
+                    'radio' => 'SELECT a.* FROM stations a',
+                    'year', 'decade' => 'SELECT a.item_id AS id, a.item_id AS date, a.popularity AS songs
+                         FROM (SELECT * FROM search_entries WHERE kind = \'' . $kind . '\') a',
                     default => 'SELECT a.id, a.kind, a.name, a.path, a.songs FROM terms a',
-                } . ' WHERE a.id IN (SELECT value FROM json_each(?))',
+                } . (in_array($kind, ['year', 'decade'], true) ? ' WHERE a.item_id' : ' WHERE a.id') . ' IN (SELECT value FROM json_each(?))',
                 [json_encode($ids)]
             ), null, 'id'),
         };

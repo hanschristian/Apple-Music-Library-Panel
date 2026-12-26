@@ -127,9 +127,19 @@ li,section{min-width:0}
 
 /* Segmented control (tabs, album orders) */
 .seg{display:inline-flex;max-width:100%;overflow-x:auto;gap:2px;padding:4px;margin:0;list-style:none;border-radius:var(--r-ctl);background:color-mix(in srgb,var(--inner) var(--seg-a),transparent);box-shadow:inset 0 2px 5px color-mix(in srgb,var(--shadow) 18%,transparent),inset 0 -1px 0 color-mix(in srgb,#fff 80%,transparent);font-size:.8125rem}
-.seg a,.seg label{display:block;padding:7px 15px;border-radius:var(--r-ctl);white-space:nowrap;color:var(--text2);cursor:pointer}
-.seg a[aria-current],.seg label.on{background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));color:#1d1b2e;font-weight:600;box-shadow:inset 0 1px 1px #fff,0 6px 14px -6px color-mix(in srgb,var(--shadow) 55%,transparent)}
+.seg a,.seg label,.seg.sort button{display:block;padding:7px 15px;border-radius:var(--r-ctl);white-space:nowrap;color:var(--text2);cursor:pointer}
+.seg a[aria-current],.seg label.on,.seg.sort button[aria-pressed=true]{background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));color:#1d1b2e;font-weight:600;box-shadow:inset 0 1px 1px #fff,0 6px 14px -6px color-mix(in srgb,var(--shadow) 55%,transparent)}
+.seg.wrap{flex-wrap:wrap;overflow:visible;border-radius:var(--r-inner)}
 .sort{margin:0 0 20px}
+.sort button,th button,.bars button{border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+th button{padding:4px 0;color:inherit}
+th button:hover,.bars button:hover{color:var(--link)}
+.bars button{padding:4px 0;color:inherit;text-align:left}
+/* Direction of the column that sorts */
+th[aria-sort] button{color:var(--fg)}
+th[aria-sort] button::after,.sort button[data-order]::after{content:"\2193" / "";margin-left:4px}
+th[aria-sort=ascending] button::after,.sort button[data-order=asc]::after{content:"\2191" / ""}
+[aria-busy=true]{opacity:.55;transition:opacity .15s .15s}
 
 /* Card headings */
 .sechead{display:flex;flex-wrap:wrap;gap:10px 12px;justify-content:space-between;align-items:center;margin-bottom:16px}
@@ -141,6 +151,13 @@ li,section{min-width:0}
 .pop{max-width:min(22rem,90vw);padding:16px 18px;border:0;border-radius:var(--r-inner);color:var(--fg);background:color-mix(in srgb,var(--glass) 94%,transparent);box-shadow:var(--hilite),var(--depth);font-size:.875rem;line-height:1.45}
 .pop p:last-child{margin:0}
 .head>.help,.card>.help{position:absolute;top:18px;right:18px}
+
+/* Combinations: one field for each kind */
+.combine{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;align-items:end;margin:18px 0}
+.combine label{display:grid;gap:6px;min-width:0;font-size:.8125rem;color:var(--text2)}
+.combine select{width:100%;height:var(--h-ctl);padding:0 16px;border:0;border-radius:var(--r-ctl);color:var(--fg);font:inherit;font-size:.9375rem;background:color-mix(in srgb,var(--inner) var(--search-a),transparent);box-shadow:inset 0 2px 6px color-mix(in srgb,var(--shadow) 16%,transparent),inset 0 -1px 0 color-mix(in srgb,#fff var(--hi-a),transparent)}
+.combine option{color:#1d1b2e;background:#fff}
+.head form:not(.search){margin-top:14px}
 
 /* Page headers (highlight card): kicker, title, line of facts, chips */
 .head{display:flex;gap:26px;align-items:center;border-radius:var(--r-hero)}
@@ -197,6 +214,8 @@ li,section{min-width:0}
 .main a.t{display:block;overflow:hidden;text-overflow:ellipsis}
 .main .t{font-weight:600}
 .main .s{font-size:.8125rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:block}
+.main .x{display:block;margin-top:2px;font-size:.8125rem;color:var(--text2)}
+mark{background:color-mix(in srgb,var(--accent2) 40%,transparent);color:inherit;border-radius:4px}
 .v{text-align:right;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .v.why{max-width:18rem;overflow:hidden;text-overflow:ellipsis}
 .tracks li{grid-template-columns:26px minmax(0,1fr) auto auto;padding:8px 14px 8px 8px}
@@ -339,7 +358,7 @@ th.n{text-align:right}
 
 /* Motion and touch */
 @media (prefers-reduced-motion:reduce){.eq i{animation:none}.eq i:nth-child(1){transform:scaleY(.5)}.eq i:nth-child(3){transform:scaleY(.7)}}
-@media (pointer:coarse){.pills a,.pager a,.seg a,.seg label,.seg button,.mainnav a,.menu summary{min-height:44px;display:inline-flex;align-items:center}}
+@media (pointer:coarse){th button,.bars button,.pills a,.pager a,.seg a,.seg label,.seg button,.mainnav a,.menu summary{min-height:44px;display:inline-flex;align-items:center}}
 
 /* Below 1120 px the header drops its box: logo and title, menu, search at full width (max 520 px) */
 @media (max-width:1120px){

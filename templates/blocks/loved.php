@@ -25,8 +25,9 @@ return [
     'songs' => function (array $page): void { ?>
 <section class="card" aria-labelledby="songs-h"><h2 id="songs-h"><?= $this->t('headings.songs') ?></h2>
 <?php if ($page['songs']): ?>
+<?php ob_start() ?>
 <div class="scroll"><table>
-<thead><tr><th scope="col"><?= $this->t('table.title') ?></th><th scope="col"><?= $this->t('table.artist') ?></th><th scope="col"><?= $this->t('table.album') ?></th><th scope="col"><?= $this->t('loved.source') ?></th></tr></thead>
+<thead><tr><?= $this->column('title', 'table.title', $page['sort']) ?><?= $this->column('artist', 'table.artist', $page['sort']) ?><?= $this->column('album', 'table.album', $page['sort']) ?><?= $this->column('source', 'loved.source', $page['sort']) ?></tr></thead>
 <tbody>
 <?php foreach ($page['songs'] as $row): ?>
 <?php $song = $row['song'] ?>
@@ -34,10 +35,10 @@ return [
 
 <?php endforeach ?>
 </tbody></table></div>
+<?= $this->sortable($page, (string) ob_get_clean()) ?>
 <?php else: ?>
 <p class="m"><?= $this->t('loved.empty') ?></p>
 <?php endif ?>
-<?= $this->partial('pager', ['pager' => $page['pager']]) ?>
 </section>
 <?php },
 ];

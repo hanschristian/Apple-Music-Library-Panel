@@ -20,6 +20,22 @@ The bots chosen in Analytics, in the control panel, do not get any page, only an
 
 A page has the same address in every language. An address that has existed always answers: with its page, with a redirect to the one that took its place, or with a page that says that it is no longer in the library.
 
+## Orders
+
+The name of a column of a table sorts it, and pressing it again turns the order around. The lists of albums have a button for each order instead. The address `?sort=<column>-asc` or `?sort=<column>-desc` answers the whole page, and the script puts only the list in its place, without changing the address of the page. `src/Storage/Order.php` has the columns of each list.
+
+These are buttons and not links, so that search engines do not go through every order of every list. The lists in another order are not kept in the cache, and their canonical address is the one of the usual order.
+
+## Combinations
+
+`combine/` joins a genre, a decade, a country and a language, or some of them, and shows their songs with their statistics: `combine/?genre=house&decade=1990s`. Each choice only offers what has songs with the others. `src/Storage/Combination.php` reads the address, and its method `scope()` gives the songs to any query of `CatalogStore` and `InsightStore`.
+
+Only `combine/` without anything chosen is in the sitemap. The combinations can be shared, but there are too many to index them or to keep them in the cache.
+
+## Search
+
+The suggestions and the results page are in [Search](search.md).
+
 ## Images
 
 The folder of the setting `storage.images` has the same tree as the addresses:

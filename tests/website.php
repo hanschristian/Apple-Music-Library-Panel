@@ -71,7 +71,7 @@ $reference = require "$root/languages/en.php";
 $sections = implode('|', array_unique(array_map(static fn (string $key): string => strtok($key, '.'), array_keys($reference))));
 $paths = array_column($library->rows("SELECT path FROM urls WHERE state <> 'moved'"), 'path');
 $paths = array_merge($paths, [
-    '', 'artists/', 'albums/', 'albums/name/z-a/', 'songs/', 'songs/page/2/', 'genres/', 'grouping/', 'language/',
+    '', 'artists/', 'albums/', 'combine/', 'songs/', 'songs/page/2/', 'genres/', 'grouping/', 'language/',
     'country/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/', 'recent/', 'radio/', 'playlist/',
     'credits/', 'search/',
 ]);
@@ -154,6 +154,7 @@ $redirects = [
     'albums/index.html' => '/music/albums/',
     'songs/page/1/' => '/music/songs/',
     'songs/page/99/' => '/music/songs/page/2/',
+    'albums/name/z-a/' => '/music/albums/?sort=name-desc',
 ];
 foreach ($redirects as $from => $to) {
     $response = visit($from);
@@ -166,7 +167,7 @@ $response = visit('album/the-forgotten-few/old-album/');
 same('archived page', [200, true], [$response->status, str_contains($response->body, 'content="noindex')]);
 same('other host', 'https://example.com/music/', visit('', [], ['host' => 'www.example.com'])->headers['Location']);
 same('image', 'image/jpeg', visit('album/the-lanterns/harbour-lights/cover.jpg')->headers['Content-Type']);
-same('sitemap', count(array_unique($paths)) - 3, substr_count(visit('sitemap.xml')->body, '<loc>'));
+same('sitemap', count(array_unique($paths)) - 2, substr_count(visit('sitemap.xml')->body, '<loc>'));
 
 // Search
 $found = static fn (string $q): array => array_map(

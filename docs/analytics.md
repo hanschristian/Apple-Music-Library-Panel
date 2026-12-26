@@ -36,13 +36,13 @@ Most visits to a website are of bots, and many say that they are Chrome or Firef
 
 | Figure | What it is |
 |---|---|
-| Page views | Pages opened by people. The panel, the API, the images and the redirects do not count |
+| Page views | Pages opened by people. The panel, the API, the images and the redirects do not count, and neither does putting a list in another order |
 | Visitors | Different visitors of each day, added up |
 | Sessions | Pages of one visitor with less than 30 minutes between them |
 | Not found | Requests for addresses that do not exist |
 | Bots | Requests of programs that say what they are, and pages opened by the ones that say that they are a browser |
 | Languages | The one in which each visitor sees the website. It is known from the address of `site.js`, which the browser asks for once a day. When it is not in the log, it counts as the default one |
-| Searches | The suggestions ask while the visitor types, so only the last search of each 15 seconds counts |
+| Searches | The suggestions ask while the visitor types, so only the last search of each 15 seconds counts. Another page of the same results is not another search |
 
 ## Where visits come from
 

@@ -7,6 +7,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+# The agent of the Mac
+
 #. Beats per minute
 msgid "abbr.BPM"
 msgstr "Pulsaciones por minuto"
@@ -387,6 +389,9 @@ msgstr "Favoritas"
 msgid "nav.library"
 msgstr "Biblioteca"
 
+msgid "nav.combine"
+msgstr "Cruces"
+
 #. Everything I have listened to, newest first
 msgid "nav_titles.recent"
 msgstr "Todo lo que he escuchado, de lo más reciente a lo más antiguo"
@@ -439,9 +444,8 @@ msgstr "Buscar en la biblioteca"
 msgid "nav_titles.radios"
 msgstr "Emisoras de radio por internet que escucho"
 
-#. Browse the library by date, language and country
 msgid "nav_titles.explore"
-msgstr "Explorar la biblioteca por fecha, idioma y país"
+msgstr "Explorar la biblioteca por fecha, idioma y país, o por todos a la vez"
 
 #. My listening: charts, statistics, loved songs and playlists
 msgid "nav_titles.personal"
@@ -458,6 +462,9 @@ msgstr "Listas de éxitos y favoritas de un vistazo"
 #. Songs and albums I love, from Apple Music and Last.fm
 msgid "nav_titles.loved"
 msgstr "Canciones y álbumes favoritos, de Apple Music y Last.fm"
+
+msgid "nav_titles.combine"
+msgstr "Cruzar género, década, país e idioma, con sus estadísticas"
 
 #. Genres
 msgid "index.genre"
@@ -683,9 +690,8 @@ msgstr "Borrar búsquedas recientes"
 msgid "search.clear_title"
 msgstr "Olvidar las búsquedas recientes guardadas en este navegador"
 
-#. Type the name of a song, album, artist, genre, grouping, language, country or playlist.
 msgid "search.hint"
-msgstr "Escribe el nombre de una canción, un álbum, un artista, un género, una agrupación, un idioma, un país o una lista."
+msgstr "Canciones, álbumes, artistas, géneros, países, años, letras, biografías, créditos: todo lo que hay en la web."
 
 #. Searches are never stored on the server.
 msgid "search.privacy"
@@ -726,6 +732,15 @@ msgstr "Países"
 #. Playlists
 msgid "search.kinds.playlist"
 msgstr "Listas"
+
+msgid "search.kinds.radio"
+msgstr "Emisoras de radio"
+
+msgid "search.kinds.year"
+msgstr "Años"
+
+msgid "search.kinds.decade"
+msgstr "Décadas"
 
 #. Now playing
 msgid "nowplaying.label"
@@ -1731,9 +1746,8 @@ msgstr "Las últimas canciones que marqué como favoritas en Apple Music o en La
 msgid "pages.artists_description"
 msgstr "Los {n} artistas de la biblioteca."
 
-#. All {n} albums in the library, {order}.
 msgid "pages.albums_description"
-msgstr "Los {n} álbumes de la biblioteca, {order}."
+msgstr "Los {n} álbumes de la biblioteca."
 
 #. All {n} songs in the library, A to Z.
 msgid "pages.songs_description"
@@ -1807,46 +1821,6 @@ msgstr "Lo que más escucho."
 msgid "pages.search_description"
 msgstr "Buscar en la biblioteca."
 
-#. recently added first
-msgid "pages.album_orders.added_newest"
-msgstr "añadidos recientemente primero"
-
-#. first added first
-msgid "pages.album_orders.added_oldest"
-msgstr "añadidos hace más tiempo primero"
-
-#. newest year first
-msgid "pages.album_orders.year_newest"
-msgstr "año más reciente primero"
-
-#. oldest year first
-msgid "pages.album_orders.year_oldest"
-msgstr "año más antiguo primero"
-
-#. name A to Z
-msgid "pages.album_orders.name_a_z"
-msgstr "nombre de la A a la Z"
-
-#. name Z to A
-msgid "pages.album_orders.name_z_a"
-msgstr "nombre de la Z a la A"
-
-#. artist A to Z
-msgid "pages.album_orders.artist_a_z"
-msgstr "artista de la A a la Z"
-
-#. artist Z to A
-msgid "pages.album_orders.artist_z_a"
-msgstr "artista de la Z a la A"
-
-#. most played first
-msgid "pages.album_orders.plays_most"
-msgstr "más escuchados primero"
-
-#. least played first
-msgid "pages.album_orders.plays_least"
-msgstr "menos escuchados primero"
-
 #. Statistics
 msgid "pages.stats.title"
 msgstr "Estadísticas"
@@ -1919,10 +1893,6 @@ msgstr "Historial de escucha: {plays}."
 msgid "pages.term_summary"
 msgstr "{songs} en {albums} de {artists}."
 
-#. {albums}, {order}
-msgid "pages.albums_summary"
-msgstr "{albums}, {order}"
-
 #. {songs} · {length}
 msgid "pages.songs_summary"
 msgstr "{songs} · {length}"
@@ -1955,13 +1925,50 @@ msgstr "Todas las secciones"
 msgid "sort.label"
 msgstr "Ordenar álbumes"
 
-#. Show the albums {order}
 msgid "sort.title"
-msgstr "Mostrar los álbumes {order}"
+msgstr "Ordenar por {column}: {direction}"
 
-#. Three ways into the library besides artists, albums and genres.
+msgid "sort.text_asc"
+msgstr "de la A a la Z"
+
+msgid "sort.text_desc"
+msgstr "de la Z a la A"
+
+msgid "sort.date_asc"
+msgstr "primero lo más antiguo"
+
+msgid "sort.date_desc"
+msgstr "primero lo más reciente"
+
+msgid "sort.number_asc"
+msgstr "de menor a mayor"
+
+msgid "sort.number_desc"
+msgstr "de mayor a menor"
+
+msgid "sort.place_asc"
+msgstr "orden de la lista"
+
+msgid "sort.place_desc"
+msgstr "orden inverso de la lista"
+
+msgid "sort.added"
+msgstr "Añadido"
+
+msgid "sort.year"
+msgstr "Año"
+
+msgid "sort.name"
+msgstr "Nombre"
+
+msgid "sort.artist"
+msgstr "Artista"
+
+msgid "sort.plays"
+msgstr "Reproducciones"
+
 msgid "explore.intro"
-msgstr "Tres maneras de recorrer la biblioteca además de artistas, álbumes y géneros."
+msgstr "Cuatro maneras de recorrer la biblioteca además de artistas, álbumes y géneros."
 
 #. Songs by decade and year of release.
 msgid "explore.dates"
@@ -1974,6 +1981,12 @@ msgstr "Canciones por el idioma en que se cantan."
 #. Artists, albums and songs by the artist’s country of origin.
 msgid "explore.countries"
 msgstr "Artistas, álbumes y canciones por el país de origen del artista."
+
+msgid "explore.combine"
+msgstr "Género, década, país e idioma a la vez, con sus estadísticas."
+
+msgid "explore.combine_chip"
+msgstr "4 filtros"
 
 #. Top artists
 msgid "personal.artists"
@@ -2139,9 +2152,41 @@ msgstr "No se encontró nada para «{q}»"
 msgid "search.results_for"
 msgstr "{results} para «{q}»"
 
-#. , showing {n}
-msgid "search.showing"
-msgstr ", se muestran {n}"
+msgid "search.decade"
+msgstr "años {n}"
+
+msgid "search.tip"
+msgstr "Las palabras entre comillas se buscan juntas: «así»."
+
+msgid "search.best"
+msgstr "Mejores resultados"
+
+msgid "search.filter"
+msgstr "Resultados por tipo"
+
+msgid "search.everything"
+msgstr "Todo"
+
+msgid "search.everything_title"
+msgstr "Todos los resultados, los mejores primero"
+
+msgid "search.only_title"
+msgstr "Solo los resultados de {kind}"
+
+msgid "search.more"
+msgstr "Ver los {n}"
+
+msgid "search.corrected"
+msgstr "No hay nada para «{q}». Estos son los resultados de «{other}»."
+
+msgid "search.partial"
+msgstr "Nada tiene todas las palabras. Estos resultados tienen algunas."
+
+msgid "search.combine"
+msgstr "Cruzar {names}"
+
+msgid "search.combine_title"
+msgstr "Ver las canciones que cumplen todo esto, con sus estadísticas"
 
 #. Search
 msgid "js.title"
@@ -2159,13 +2204,11 @@ msgstr "Canciones, álbumes, artistas, géneros, listas"
 msgid "js.results"
 msgstr "Resultados"
 
-#. Nothing found for “{q}”
 msgid "js.none"
-msgstr "No se encontró nada para «{q}»"
+msgstr "Ningún nombre contiene «{q}»"
 
-#. Try a song title, an album, an artist, a genre, a language, a country or a playlist.
 msgid "js.none_hint"
-msgstr "Prueba con el título de una canción, un álbum, un artista, un género, un idioma, un país o una lista."
+msgstr "Búscalo también en letras, biografías y el resto de la web."
 
 #. Recent searches · only on this device
 msgid "js.recent"
@@ -2187,9 +2230,8 @@ msgstr "Volver a buscar {q}"
 msgid "js.move"
 msgstr "moverse"
 
-#. open
 msgid "js.open"
-msgstr "abrir"
+msgstr "abrir lo marcado"
 
 #. or
 msgid "js.or"
@@ -2214,6 +2256,9 @@ msgstr "Las búsquedas nunca se guardan en el servidor."
 #. Search is not available right now.
 msgid "js.error"
 msgstr "La búsqueda no está disponible en este momento."
+
+msgid "js.enter"
+msgstr "ver todos los resultados"
 
 #. Language
 msgid "preferences.language"
@@ -3501,6 +3546,9 @@ msgstr "Más escuchadas"
 #. Personal
 msgid "panel.page_types.personal"
 msgstr "Personal"
+
+msgid "panel.page_types.combine"
+msgstr "Cruces"
 
 #. All groupings, languages or countries
 msgid "panel.page_types.terms"
@@ -4792,8 +4840,6 @@ msgid_plural "panel.codes_left"
 msgstr[0] "Queda {n} código de recuperación"
 msgstr[1] "Quedan {n} códigos de recuperación"
 
-# The agent of the Mac
-
 msgid "panel.nav_groups.mac"
 msgstr "Mac"
 
@@ -5323,6 +5369,54 @@ msgstr "Hay otra instalación en curso. Carga esta página de nuevo."
 msgid "install.problems.unexpected"
 msgstr "No se ha podido instalar la web, y no se ha guardado nada. El registro de errores del servidor dice por qué."
 
+msgid "combine.title"
+msgstr "Cruces"
+
+msgid "combine.description"
+msgstr "Canciones, álbumes y artistas que comparten género, década, país e idioma, con sus estadísticas."
+
+msgid "combine.intro"
+msgstr "Elige uno o varios, en cualquier orden. Los números dicen cuántas canciones hay con lo que ya está elegido."
+
+msgid "combine.any.genre"
+msgstr "Cualquier género"
+
+msgid "combine.any.decade"
+msgstr "Cualquier década"
+
+msgid "combine.any.country"
+msgstr "Cualquier país"
+
+msgid "combine.any.language"
+msgstr "Cualquier idioma"
+
+msgid "combine.button"
+msgstr "Mostrar"
+
+msgid "combine.button_title"
+msgstr "Mostrar las canciones que tienen todo lo elegido"
+
+msgid "combine.clear"
+msgstr "Empezar de nuevo"
+
+msgid "combine.clear_title"
+msgstr "Quitar todo lo elegido"
+
+msgid "combine.share"
+msgstr "{songs} de las canciones de la biblioteca y {plays} de las reproducciones"
+
+msgid "combine.none"
+msgstr "Ninguna canción tiene todo lo elegido. Prueba con uno menos."
+
+msgid "combine.add_title"
+msgstr "Añadir {name} al cruce"
+
+msgid "combine.from"
+msgstr "Cruzar con…"
+
+msgid "combine.from_title"
+msgstr "Cruzar {name} con un género, una década, un país o un idioma"
+
 #. Tools of the owner
 msgid "panel.edit.bar"
 msgstr "Herramientas del propietario"
@@ -5406,3 +5500,9 @@ msgstr "Estás escribiendo en {name}. Solo se muestra en los idiomas en los que 
 #. Also written in: {names}.
 msgid "panel.edit.text_others"
 msgstr "También escrito en: {names}."
+
+msgid "panel.blocks.breakdown"
+msgstr "Desglose"
+
+msgid "panel.blocks.plays_year"
+msgstr "Reproducciones por año"

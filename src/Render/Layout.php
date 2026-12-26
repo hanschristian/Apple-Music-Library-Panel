@@ -44,6 +44,10 @@ final class Layout
         'albums' => ['top_albums' => ['half', 10], 'last_albums' => ['half', 10]],
         'songs' => ['top_songs' => ['half', 10], 'last_songs' => ['half', 10]],
         'genres' => ['top_genres' => ['half', 10], 'last_genres' => ['half', 10]],
+        'combine' => [
+            'top_songs' => ['half', 10], 'top_albums' => ['half', 10], 'last_songs' => ['half', 10],
+            'last_albums' => ['half', 10], 'top_artists' => ['half', 10], 'plays_year' => ['half', 0],
+        ],
         'charts' => ['periods' => [self::FULL, 25], 'recent_played' => [self::FULL, 15]],
         'personal' => ['charts' => [self::FULL, 5], 'loved' => [self::FULL, 10]],
         'stats' => [
@@ -74,6 +78,9 @@ final class Layout
         'albums' => [[], ['header', 'top_albums', 'last_albums', 'gallery']],
         'songs' => [[], ['header', 'top_songs', 'last_songs', 'table']],
         'genres' => [[], ['header', 'top_genres', 'last_genres', 'list']],
+        'combine' => [[], [
+            'header', 'breakdown', 'top_artists', 'plays_year', 'top_albums', 'top_songs', 'songs',
+        ]],
         'charts' => [[], ['header', 'periods', 'recent_played']],
         'personal' => [[], ['header', 'charts', 'loved']],
         'terms' => [[], ['header', 'list']],
@@ -98,7 +105,10 @@ final class Layout
     ];
 
     /** Blocks that a page can have, although it does not have them by default. */
-    private const EXTRA = ['year' => ['top_albums', 'top_songs', 'last_albums', 'last_songs']];
+    private const EXTRA = [
+        'year' => ['top_albums', 'top_songs', 'last_albums', 'last_songs'],
+        'combine' => ['last_albums', 'last_songs'],
+    ];
 
     /** Blocks of the home page, about the whole library, that any other page can have. */
     public const GENERAL = [

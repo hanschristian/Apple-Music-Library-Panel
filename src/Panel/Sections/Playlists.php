@@ -9,6 +9,7 @@ use MusicLibrary\Panel\Outcome;
 use MusicLibrary\Panel\Section;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\PanelStore;
+use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Sync\Importer;
 use MusicLibrary\Sync\LibraryBuilder;
 use MusicLibrary\Sync\SmartPlaylist;
@@ -95,6 +96,7 @@ final class Playlists extends Section
             case 'description':
                 $text = $request->field('own_description', 2000);
                 $store->updatePlaylist($id, ['own_description' => $text === '' ? null : $text]);
+                (new SearchIndex($this->desk->db))->refresh('library');
                 return Outcome::done();
             case 'save':
                 return $isOwn ? $this->save($playlist, $request) : Outcome::error('form');

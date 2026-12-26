@@ -2,6 +2,19 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.12.0 · 26 Dec 2026
+
+### Added
+- `combine/`, in Explore: a genre, a decade, a country and a language at the same time, or some of them, with their figures, charts, albums and songs. The pages of genres, countries, languages and decades lead to it.
+- Order of the tables by any column, and the other way around, by pressing its name: songs, artists, loved songs and playlists. Only the table changes, not the whole page, and it works without JavaScript too.
+- Results page of the search, which opens with Enter. It looks into every public text: names, lyrics, biographies, notes, credits, labels, descriptions and texts of the owner. It corrects typing mistakes, finds phrases between quotation marks, shows where the words are, separates the results by kind and suggests combinations.
+- `docs/search.md`, with how to add more content to the search, and tests of the orders, the combinations and the search.
+
+### Changed
+- The orders of the albums are buttons with one word, such as "Added" or "Year", and pressing one again turns the order around. The old addresses, such as `albums/year/`, lead to the new ones.
+- Enter in the search window opens the results page. The arrows choose a suggestion.
+- The analytics do not count another order of a list as a page view, nor another page of the results as a search.
+
 ## 0.11.0 · 26 Dec 2026
 
 ### Added

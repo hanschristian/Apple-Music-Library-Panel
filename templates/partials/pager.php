@@ -2,12 +2,13 @@
 /**
  * Links to the other pages of a list.
  *
- * @var array{number: int, total: int, previous: ?string, next: ?string, base: string} $pager
+ * @var array{number: int, total: int, previous: ?string, next: ?string, base: string, query: string} $pager
+ *     The search has link too, a function that writes the address of each page.
  */
 if ($pager['total'] < 2) {
     return;
 }
-$path = static fn (int $n): string => $pager['base'] . ($n === 1 ? '' : "page/$n/");
+$path = $pager['link'] ?? static fn (int $n): string => $pager['base'] . ($n === 1 ? '' : "page/$n/") . $pager['query'];
 $near = array_filter(
     range(1, $pager['total']),
     static fn (int $n): bool => $n === 1 || $n === $pager['total'] || abs($n - $pager['number']) < 3

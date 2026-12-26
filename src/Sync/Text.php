@@ -23,6 +23,9 @@ final class Text
     /** Kana and kanji: kept as they are. */
     private const JAPANESE = '\x{3040}-\x{30FF}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{F900}-\x{FAFF}';
 
+    /** Scripts that do not separate the words: Japanese, Chinese and Thai. */
+    private const UNSPACED = self::JAPANESE . '\x{0E00}-\x{0E7F}\x{20000}-\x{2FA1F}';
+
     /** Texts whose key is remembered. The history has many more, and they do not fit in memory. */
     public const REMEMBERED = 20000;
 
@@ -48,13 +51,31 @@ final class Text
         if (isset(self::$words[$text])) {
             return self::$words[$text];
         }
-        $plain = self::normalise(strtr($text, self::LETTERS + ['ẞ' => 'ss']), Normalizer::FORM_KD);
-        $plain = mb_strtolower((string) preg_replace('/\p{Mn}+/u', '', $plain), 'UTF-8');
-        $plain = trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', $plain));
+        $plain = self::plain($text);
         if (count(self::$words) >= self::REMEMBERED) {
             self::$words = [];
         }
         return self::$words[$text] = $plain;
+    }
+
+    /** @return list<string> words of the search. Each character of the scripts without spaces is one. */
+    public static function tokens(string $text): array
+    {
+        $plain = (string) preg_replace('/[' . self::UNSPACED . ']/u', ' $0 ', self::plain($text));
+        return preg_split('/ +/', $plain, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    }
+
+    /** The parts of a text that can be words of the search. */
+    public static function wordPattern(): string
+    {
+        return '/[' . self::UNSPACED . ']\p{Mn}*|(?:(?![' . self::UNSPACED . '])[\p{L}\p{N}\p{Mn}])+/u';
+    }
+
+    private static function plain(string $text): string
+    {
+        $plain = self::normalise(strtr($text, self::LETTERS + ['ẞ' => 'ss']), Normalizer::FORM_KD);
+        $plain = mb_strtolower((string) preg_replace('/\p{Mn}+/u', '', $plain), 'UTF-8');
+        return trim((string) preg_replace('/[^\p{L}\p{N}]+/u', ' ', $plain));
     }
 
     public static function artistKey(?string $name): string

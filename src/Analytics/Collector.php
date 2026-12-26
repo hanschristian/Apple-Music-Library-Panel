@@ -138,10 +138,12 @@ final class Collector
             $isSearch = in_array($page, ['search/', 'search.php'], true);
             $isSuggestion = $isSearch && (($values['format'] ?? '') === 'json' || isset($values['state']));
             $words = mb_substr(trim(mb_scrub($values['q'] ?? '')), 0, 100);
-            if ($isSearch && $words !== '') {
+            // Another page or another kind of the same results is not another search.
+            if ($isSearch && $words !== '' && !isset($values['in']) && !isset($values['page'])) {
                 $searches[] = [$visitor, $time, $day, $words, $language, ($values['format'] ?? '') === 'json'];
             }
-            if ($isSuggestion || !($isSearch || $page === '' || preg_match('~(/|\.html)$~', $page))) {
+            // Another order of a list that is already on the screen is not another page.
+            if ($isSuggestion || isset($values['sort']) || !($isSearch || $page === '' || preg_match('~(/|\.html)$~', $page))) {
                 continue;
             }
             $before = $last[$visitor] ?? $this->visits->lastPage($visitor);

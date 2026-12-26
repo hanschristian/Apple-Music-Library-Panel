@@ -16,6 +16,15 @@ final class Scope
         return new self('s.path IS NOT NULL');
     }
 
+    /** Only the songs that are in all of them. */
+    public static function both(self ...$scopes): self
+    {
+        return new self(
+            implode(' AND ', array_map(static fn (self $s): string => $s->condition, $scopes)),
+            array_merge(...array_map(static fn (self $s): array => $s->values, $scopes))
+        );
+    }
+
     public static function term(int $id): self
     {
         return new self('s.path IS NOT NULL AND s.id IN (SELECT song_id FROM song_terms WHERE term_id = ?)', [$id]);

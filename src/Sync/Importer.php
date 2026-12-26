@@ -9,6 +9,7 @@ use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\HistoryStore;
 use MusicLibrary\Storage\LibraryStore;
+use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\SearchStore;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Storage\UrlStore;
@@ -147,6 +148,7 @@ final class Importer
             $this->history->match($matcher->find(...));
             $this->library->summarise();
             (new SearchStore($this->db))->fill();
+            (new SearchIndex($this->db))->fill();
         });
     }
 

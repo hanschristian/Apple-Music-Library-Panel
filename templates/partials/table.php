@@ -6,16 +6,18 @@
  * @var int|null $start number of the first song, when they are numbered
  * @var bool $artist
  * @var bool $year
+ * @var array<string, mixed>|null $sort order of the list, when it can be changed: see View::column()
  */
 $start ??= null;
 $artist ??= true;
 $year ??= true;
+$sort ??= null;
 ?>
 <div class="scroll"><table>
-<thead><tr><?php if ($start !== null): ?><th scope="col" class="n"><?= $this->t('table.number') ?></th><?php endif ?><th scope="col"><?= $this->t('table.title') ?></th><?php if ($artist): ?><th scope="col"><?= $this->t('table.artist') ?></th><?php endif ?><th scope="col"><?= $this->t('table.album') ?></th><?php if ($year): ?><th scope="col" class="n"><?= $this->t('table.year') ?></th><?php endif ?><th scope="col" class="n"><?= $this->t('table.time') ?></th><th scope="col" class="n"><?= $this->t('table.plays') ?></th></tr></thead>
+<thead><tr><?= $start === null ? '' : $this->column('position', 'table.number', $sort, 'n') ?><?= $this->column('title', 'table.title', $sort) ?><?= $artist ? $this->column('artist', 'table.artist', $sort) : '' ?><?= $this->column('album', 'table.album', $sort) ?><?= $year ? $this->column('year', 'table.year', $sort, 'n') : '' ?><?= $this->column('time', 'table.time', $sort, 'n') ?><?= $this->column('plays', 'table.plays', $sort, 'n') ?></tr></thead>
 <tbody>
 <?php foreach ($songs as $i => $song): ?>
-<tr><?= $start === null ? '' : '<td class="n">' . $start + $i ?><td><?= $this->song($song) ?><?= $artist ? '<td>' . $this->artist($song) : '' ?><td><?= $this->album($song) ?><?= $year ? '<td class="n">' . $this->year($song['year']) : '' ?><td class="n"><?= $this->text->length($song['length']) ?><td class="n"><?= $song['plays'] ? $this->number($song['plays']) : '' ?>
+<tr><?= $start === null ? '' : '<td class="n">' . ($song['position'] ?? $start + $i) ?><td><?= $this->song($song) ?><?= $artist ? '<td>' . $this->artist($song) : '' ?><td><?= $this->album($song) ?><?= $year ? '<td class="n">' . $this->year($song['year']) : '' ?><td class="n"><?= $this->text->length($song['length']) ?><td class="n"><?= $song['plays'] ? $this->number($song['plays']) : '' ?>
 
 <?php endforeach ?>
 </tbody></table></div>

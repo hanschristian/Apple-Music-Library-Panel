@@ -2,7 +2,8 @@
    texts in the language of the page.
    1. Suggestions of the search in a dialog (⌘K, Ctrl+K or /), and recent searches, only in this browser.
    2. Relative times, the song that plays now and one radio station at a time.
-   3. Help on hover, and menus that close with Escape or a click outside. */
+   3. Help on hover, and menus that close with Escape or a click outside.
+   4. Lists that change their order, and combinations, without loading the whole page. */
 (() => {
   'use strict';
   const BASE = document.currentScript.dataset.base;
@@ -55,8 +56,9 @@
     const dialog = element('dialog', { className: 'palette', ariaLabel: TEXTS.title }, form,
       element('div', { className: 'palette-body' }, list, extra), status,
       element('p', { className: 'palette-keys' },
+        element('span', {}, key('Enter'), ` ${TEXTS.enter}`),
         element('span', {}, key('↑'), ' ', key('↓'), ` ${TEXTS.move}`),
-        element('span', {}, key('Enter'), ` ${TEXTS.open}`),
+        element('span', {}, key('↑↓'), ' + ', key('Enter'), ` ${TEXTS.open}`),
         element('span', {}, key('⌘K'), ` ${TEXTS.or} `, key('/'), ` ${TEXTS.open_search}`),
         element('span', { textContent: TEXTS.privacy })));
     const attributes = { role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'palette-list' };
@@ -86,7 +88,8 @@
       options = all('[role=option]', list);
       input.setAttribute('aria-expanded', String(options.length > 0));
       status.textContent = summary;
-      select(options.length ? 0 : -1);
+      // Enter opens the page with all the results, unless the arrows have marked one.
+      select(-1);
     }
 
     function showRecent() {
@@ -118,11 +121,10 @@
       const more = [];
       if (!count) {
         more.push(element('div', { className: 'empty' }, element('p', {}, element('strong', { textContent: fill(TEXTS.none, q) })), element('p', { textContent: TEXTS.none_hint })));
-      } else if (data.more) {
-        const link = element('a', { className: 'allres', href: address(q), title: TEXTS.all_title, textContent: fill(TEXTS.all, q) });
-        link.addEventListener('click', () => remember(q));
-        more.push(link);
       }
+      const link = element('a', { className: 'allres', href: address(q), title: TEXTS.all_title, textContent: fill(TEXTS.all, q) });
+      link.addEventListener('click', () => remember(q));
+      more.push(link);
       show(groups, more, data.summary);
     }
 
@@ -165,7 +167,7 @@
       const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
       if (step && options.length) {
         event.preventDefault();
-        select((active + step + options.length) % options.length);
+        select(active < 0 ? (step > 0 ? 0 : options.length - 1) : (active + step + options.length) % options.length);
       } else if (event.key === 'Enter' && active >= 0) {
         event.preventDefault();
         go(options[active]);
@@ -271,8 +273,9 @@
   });
 
   /* ---- 3. Help and menus ---- */
-  if (matchMedia('(hover: hover)').matches) {
-    all('button[popovertarget]').forEach((button) => {
+  function helps(root) {
+    if (!matchMedia('(hover: hover)').matches) return;
+    all('button[popovertarget]', root).forEach((button) => {
       const help = document.getElementById(button.getAttribute('popovertarget'));
       if (!help.showPopover) return;
       let timer;
@@ -285,6 +288,8 @@
     });
   }
 
+  helps(document);
+
   const closeMenus = (except) => all('.mainnav details[open]').forEach((menu) => { menu.open = menu === except; });
   document.addEventListener('click', (event) => closeMenus(event.target.closest('.mainnav details')));
   document.addEventListener('keydown', (event) => {
@@ -292,4 +297,75 @@
     document.activeElement.closest('.mainnav details[open]')?.querySelector('summary').focus();
     closeMenus(null);
   });
+
+  /* ---- 4. Lists and combinations ---- */
+  let loading;
+
+  /* Changes the part of the page that the selector says for the one of another address. */
+  async function change(selector, address) {
+    loading?.abort();
+    loading = new AbortController();
+    document.querySelector(selector).setAttribute('aria-busy', 'true');
+    try {
+      const answer = await fetch(address, { signal: loading.signal });
+      if (!answer.ok) throw new Error(answer.status);
+      const page = new DOMParser().parseFromString(await answer.text(), 'text/html');
+      const part = document.adoptNode(page.querySelector(selector));
+      document.querySelector(selector).replaceWith(part);
+      helps(part);
+      times();
+      const path = playing;
+      playing = null;
+      markSong(path);
+      return { part, page, address: answer.url };
+    } catch (error) {
+      if (error.name !== 'AbortError') location.href = address;
+      return null;
+    }
+  }
+
+  const target = (form, button) => {
+    const address = new URL(form.action);
+    address.search = new URLSearchParams(new FormData(form, button));
+    return address;
+  };
+
+  async function combine(address, field, isNew = true) {
+    const result = await change('#main', address);
+    if (!result) return;
+    if (isNew) history.pushState({ combine: true }, '', result.address);
+    document.title = result.page.title;
+    document.querySelector('.prefs [name=page]').value = result.page.querySelector('.prefs [name=page]').value;
+    document.querySelector(`#combine [name=${field}]`)?.focus({ preventScroll: !isNew });
+  }
+
+  document.addEventListener('submit', async (event) => {
+    const { target: form, submitter } = event;
+    if (form.id === 'combine') {
+      event.preventDefault();
+      combine(target(form, submitter), submitter?.name === 'add' ? submitter.value.split(':')[0] : 'genre');
+    } else if (form.id === 'list' && submitter) {
+      event.preventDefault();
+      const place = all('[name=sort]', form).indexOf(submitter);
+      const result = await change('#list', target(form, submitter));
+      if (result) all('[name=sort]', result.part)[place]?.focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener('change', (event) => {
+    if (event.target.matches('#combine select')) combine(target(event.target.form), event.target.name);
+  });
+  document.addEventListener('click', async (event) => {
+    // The other pages of a list in an order that is not in the address. The rest have their own address.
+    const link = event.target.closest('#list .pager a[href*="?"]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const result = await change('#list', link.href);
+    if (!result) return;
+    result.part.scrollIntoView();
+    result.part.querySelector('.pager [aria-current]')?.focus({ preventScroll: true });
+  });
+  if (document.getElementById('combine')) {
+    history.replaceState({ combine: true }, '');
+    addEventListener('popstate', (event) => { if (event.state?.combine) combine(location.href, 'genre', false); });
+  }
 })();

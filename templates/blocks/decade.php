@@ -16,7 +16,9 @@ return $tops + [
     $this->n('units.song', $page['totals']['songs']),
     self::e($this->text->totalLength($page['totals']['length'])),
     $this->pageOf($page['pager'])
-) ?></p></div></section>
+) ?></p>
+<form action="<?= $this->url('combine/') ?>"><button class="btn small" name="decade" value="<?= $page['start'] - 1 ?>s" title="<?= $this->t('combine.from_title', ['name' => $page['name']]) ?>"><?= $this->t('combine.from') ?></button></form>
+</div></section>
 <?php },
 
     'years' => function (array $page): void { ?>
