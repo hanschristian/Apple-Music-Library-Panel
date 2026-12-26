@@ -4,7 +4,7 @@ return [
     'header' => function (array $page): void {
         $playlist = $page['playlist'];
         $kinds = ['smart' => 'kind.smart_playlist', 'web' => 'kind.web_playlist', 'manual' => 'kind.playlist'];
-        $cover = $this->images->cover($playlist['path']); ?>
+        $cover = $this->playlistImage($playlist); ?>
 <section class="card highlight head" aria-labelledby="playlist-h">
 <?php if ($cover !== null): ?>
 <div class="cvn show"><img class="cover small" src="<?= $this->url($cover) ?>" alt="<?= $this->t('alt.playlist', ['name' => $playlist['name']]) ?>" width="300" height="300"></div>

@@ -14,8 +14,7 @@ final class Names
     /** Name in one language of the interface, or the English one when it is not known. */
     public static function in(string $language, string $kind, string $name): string
     {
-        self::$codes[$kind] ??= require __DIR__ . "/$kind-codes.php";
-        $code = self::$codes[$kind][$name] ?? null;
+        $code = self::codes($kind)[$name] ?? null;
         if ($code === null || $language === 'en') {
             return $name;
         }
@@ -24,6 +23,12 @@ final class Names
             ? Locale::getDisplayRegion("und-$code", $locale)
             : Locale::getDisplayLanguage($code, $locale);
         return $local ? mb_strtoupper(mb_substr($local, 0, 1)) . mb_substr($local, 1) : $name;
+    }
+
+    /** @return array<string, string> codes by English name */
+    public static function codes(string $kind): array
+    {
+        return self::$codes[$kind] ??= require __DIR__ . "/$kind-codes.php";
     }
 
     /** @return list<string> the different names in all the languages of the interface */

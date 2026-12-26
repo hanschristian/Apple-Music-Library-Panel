@@ -7,7 +7,8 @@ final class Response
 {
     /**
      * @param array<string, string> $headers
-     * @param array<string, string> $cookies to keep for a year. An empty value deletes the cookie
+     * @param array<string, string|array{value: string, path: string, seconds: int}> $cookies a text is kept for a
+     *     year in the whole website. An empty value deletes the cookie
      * @param string|null $file sent instead of the body
      */
     public function __construct(
@@ -37,10 +38,11 @@ final class Response
         foreach ($this->headers + ['X-Content-Type-Options' => 'nosniff'] as $name => $value) {
             header("$name: $value");
         }
-        foreach ($this->cookies as $name => $value) {
-            setcookie($name, $value, [
-                'expires' => $value === '' ? 1 : time() + 31536000,
-                'path' => $cookiePath,
+        foreach ($this->cookies as $name => $cookie) {
+            $cookie = is_array($cookie) ? $cookie : ['value' => $cookie, 'path' => '', 'seconds' => 31536000];
+            setcookie($name, $cookie['value'], [
+                'expires' => $cookie['value'] === '' ? 1 : time() + $cookie['seconds'],
+                'path' => $cookiePath . $cookie['path'],
                 'secure' => ($_SERVER['HTTPS'] ?? 'off') !== 'off',
                 'httponly' => true,
                 'samesite' => 'Lax',

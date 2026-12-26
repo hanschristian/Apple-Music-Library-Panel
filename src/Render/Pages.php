@@ -300,7 +300,8 @@ final class Pages
         $name = $this->text->term($kind, $term['name']);
         $scope = Scope::term($term['id']);
         $albums = $this->catalog->albumsOf($scope);
-        return $this->songPages($path, $scope, 'title', $term['songs']) + [
+        $order = $kind === 'genre' ? $this->view->layout->option('genre', 'song_order', 'title') : 'title';
+        return $this->songPages($path, $scope, $order, $term['songs']) + [
             'type' => $kind, 'name' => $name, 'term' => $term, 'albums' => $albums,
             'artists' => $this->catalog->termArtists($term),
             'decades' => $this->mainDecades($scope),

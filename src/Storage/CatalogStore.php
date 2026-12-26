@@ -370,7 +370,7 @@ final class CatalogStore
     public function playlists(): array
     {
         return $this->db->rows(
-            "SELECT p.id, p.uid, p.parent_uid, p.kind, p.name, p.path, COUNT(i.position) AS items
+            "SELECT p.id, p.uid, p.parent_uid, p.kind, p.name, p.path, p.own_image, COUNT(i.position) AS items
              FROM playlists p LEFT JOIN playlist_items i ON i.playlist_id = p.id
              WHERE p.path IS NOT NULL GROUP BY p.id ORDER BY p.kind <> 'folder', p.sort"
         );
@@ -380,7 +380,7 @@ final class CatalogStore
     public function playlist(string $path): ?array
     {
         return $this->row(
-            'SELECT p.*, COUNT(s.id) AS songs, SUM(s.length) AS length
+            'SELECT p.*, COALESCE(p.own_description, p.description) AS description, COUNT(s.id) AS songs, SUM(s.length) AS length
              FROM playlists p LEFT JOIN playlist_items i ON i.playlist_id = p.id LEFT JOIN songs s ON s.id = i.song_id
              WHERE p.path = ? GROUP BY p.id',
             [$path]

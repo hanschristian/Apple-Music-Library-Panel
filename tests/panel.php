@@ -1,0 +1,338 @@
+<?php
+/** Tests of the control panel. run.php loads this file after website.php, whose database it uses. */
+declare(strict_types=1);
+
+use MusicLibrary\Config;
+use MusicLibrary\I18n\Languages;
+use MusicLibrary\Panel\Access;
+use MusicLibrary\Panel\HtmlCleaner;
+use MusicLibrary\Panel\Passkey;
+use MusicLibrary\Panel\Totp;
+use MusicLibrary\Render\App;
+use MusicLibrary\Render\Request;
+use MusicLibrary\Render\Response;
+use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\SettingsStore;
+use MusicLibrary\Sync\Importer;
+
+const PANEL_SECRET = 'a-secret-for-the-tests-of-the-panel';
+const PANEL_JSON = ['accept' => 'application/json'];
+
+/** Visits the panel, and keeps the cookie of the session as a browser does. */
+function panel(string $path = '', ?array $form = null, array $headers = [], array $cookies = [], array $files = []): Response
+{
+    global $app, $session;
+    [$path, $query] = explode('?', $path, 2) + ['', ''];
+    parse_str($query, $query);
+    $response = $app->handle(new Request(
+        "/music/admin/$path",
+        $query,
+        $form === null ? 'GET' : 'POST',
+        $form ?? [],
+        $cookies + ($session === '' ? [] : [Access::COOKIE => $session]),
+        $headers + ['host' => 'example.com', 'origin' => 'https://example.com'],
+        $files,
+        '192.0.2.1'
+    ));
+    $session = $response->cookies[Access::COOKIE]['value'] ?? $session;
+    return $response;
+}
+
+/** The token that the forms of a page have. */
+function token(): string
+{
+    preg_match('/name="token" value="(\w+)"/', panel()->body, $match);
+    return $match[1] ?? '';
+}
+
+/** Sends a form of a page of the panel, as panel.js does when one field changes. @return array<string, mixed> */
+function edit(string $path, array $form): array
+{
+    return json_decode(panel($path, $form + ['token' => token()], PANEL_JSON)->body, true) ?? [];
+}
+
+/** The answer of a passkey, signed with its key. */
+function sign(OpenSSLAsymmetricKey $key, string $type, string $challenge, int $counter, string $origin, int $flags = 5): array
+{
+    $client = json_encode(['type' => $type, 'challenge' => $challenge, 'origin' => $origin]);
+    $data = hash('sha256', 'example.com', true) . chr($flags) . pack('N', $counter);
+    openssl_sign($data . hash('sha256', $client, true), $signature, $key, OPENSSL_ALGO_SHA256);
+    return [
+        'id' => 'passkey-of-the-tests', 'challenge' => $challenge, 'client' => Passkey::encode($client),
+        'data' => Passkey::encode($data), 'signature' => Passkey::encode($signature),
+    ];
+}
+
+/** What the page gives to the browser to make or use a passkey. */
+function passkeyOptions(string $html): array
+{
+    preg_match('/data-options="([^"]*)"/', $html, $match);
+    return json_decode(html_entity_decode($match[1] ?? '{}'), true);
+}
+
+$session = '';
+
+// Without a secret, the panel is closed
+same('no secret', 503, panel()->status);
+putenv('MUSIC_SECURITY_SESSION_SECRET=' . PANEL_SECRET);
+putenv("MUSIC_STORAGE_ANALYTICS=$folder/analytics.db");
+$app = new App(new Config("$folder/project"));
+
+// First account
+$account = ['email' => 'owner@example.com', 'new' => 'a long password'];
+same('setup is shown', true, str_contains(panel()->body, 'name="key"'));
+same('no section before the account', 303, panel('site/')->status);
+same('setup needs the secret', 422, panel('', ['action' => 'setup', 'key' => 'x'] + $account)->status);
+same('setup needs a long password', 422, panel('', ['action' => 'setup', 'key' => PANEL_SECRET, 'new' => 'short'] + $account)->status);
+same('setup from another website', 403, panel('', ['action' => 'setup', 'key' => PANEL_SECRET] + $account, ['origin' => 'https://example.org'])->status);
+$response = panel('', ['action' => 'setup', 'key' => PANEL_SECRET] + $account);
+same('setup', [303, 'admin/'], [$response->status, $response->cookies[Access::COOKIE]['path']]);
+same('inside', true, str_contains(panel()->body, 'id="library-h"'));
+$first = $session;
+same('cookie and database are different', 0, $library->value('SELECT COUNT(*) FROM sessions WHERE id = ?', [$first]));
+
+// Entry
+$session = '';
+same('login is shown', true, str_contains(panel('site/')->body, 'name="password"'));
+same('wrong password', 422, panel('', ['action' => 'login', 'email' => 'owner@example.com', 'password' => 'x'])->status);
+same('unknown address', 422, panel('', ['action' => 'login', 'email' => 'x@example.com', 'password' => 'x'])->status);
+$enter = ['action' => 'login', 'email' => 'OWNER@example.com', 'password' => 'a long password'];
+$response = panel('', $enter + ['to' => 'site/']);
+same('entry goes to the page', '/music/admin/site/', $response->headers['Location']);
+$response = panel('', $enter + ['to' => '//example.org/']);
+same('a session is not a login form', 403, $response->status);
+
+// Forms need the token of the session, and only change what they have
+$settings = new SettingsStore($library);
+same('without token', 403, panel('site/', ['action' => 'settings', 's' => ['site.title' => 'x']])->status);
+same('one field', true, edit('site/', ['action' => 'settings', 's' => ['site.title' => 'My music']])['ok']);
+same('it is saved', 'My music', $settings->get('site.title'));
+same('it is on the website', true, str_contains(visit('')->body, 'My music'));
+same('empty title', 's[site.title]', edit('site/', ['action' => 'settings', 's' => ['site.title' => '']])['field']);
+same('unknown setting', false, edit('site/', ['action' => 'settings', 's' => ['library.updated_at' => '1']])['ok']);
+same('wrong time zone', false, edit('site/', ['action' => 'settings', 's' => ['site.timezone' => 'Mars']])['ok']);
+$form = ['action' => 'settings', 'token' => token(), 's' => ['site.tagline' => 'All of it', 'site.languages.detect' => '0']];
+same('without JavaScript', '/music/admin/site/', panel('site/', $form)->headers['Location']);
+same('several fields', ['All of it', false], [$settings->get('site.tagline'), $settings->get('site.languages.detect')]);
+same('the message is shown', true, str_contains(panel('site/')->body, $reference['panel.done.saved']));
+same('only once', false, str_contains(panel('site/')->body, '>' . $reference['panel.done.saved'] . '<'));
+edit('site/', ['action' => 'settings', 's' => ['site.languages.detect' => '1', 'site.footer' => '<p onclick="x()">Hi <script>x</script><b>there</b></p>']]);
+same('a default value is not kept', null, $settings->get('site.languages.detect'));
+same('clean texts', false, str_contains((string) $settings->get('site.footer'), 'x('));
+foreach (
+    [
+        '<a href="javascript:alert(1)">x</a>', '<img src=x onerror=alert(1)>', '<svg><script>alert(1)</script></svg>',
+        '<a href=" jav&#x09;ascript:alert(1)">x</a>', '<style>*{}</style>', '<p style="x:alert(1)">',
+    ] as $input
+) {
+    same("cleaner: $input", 0, preg_match('/alert|<img|<style|<svg/', str_replace('>alert(1)<', '><', HtmlCleaner::clean($input))));
+}
+
+// Every page in every language, with no text left out
+$wrong = [];
+$pages = ['', 'playlists/', 'playlists/?id=new', 'radios/', 'radios/?id=new', 'names/', 'names/?tab=credits',
+    'names/?tab=countries', 'discogs/', 'discogs/?list=none', 'discogs/?list=chosen', 'site/', 'home/', 'theme/', 'analytics/',
+    'account/', 'nothing/'];
+foreach (array_keys(MusicLibrary\Render\Layout::DEFAULTS) as $page) {
+    $pages[] = "pages/?page=$page";
+}
+foreach ($library->rows('SELECT uid FROM playlists') as $row) {
+    $pages[] = 'playlists/?id=' . rawurlencode($row['uid']);
+}
+foreach ($library->rows('SELECT uid FROM stations') as $row) {
+    $pages[] = 'radios/?id=' . rawurlencode($row['uid']);
+}
+foreach (array_keys($reference) as $key) {
+    if (preg_match('/^panel\.attention\.(\w+)$/', $key, $match) && !str_ends_with($key, '_help')) {
+        $pages[] = "?list=$match[1]";
+    }
+}
+foreach (array_keys(Languages::ALL) as $language) {
+    foreach ($pages as $page) {
+        $response = panel($page, cookies: ['lang' => $language]);
+        if ($response->status !== ($page === 'nothing/' ? 404 : 200) || !str_contains($response->body, "<html lang=\"$language\"")) {
+            $wrong[] = "$language $page: $response->status";
+        }
+        $text = preg_replace('/(href|src|value|name|data-options|for|id)="[^"]*"/', '', $response->body);
+        if (preg_match('/[>"\s](panel\.[a-z_.-]+)/', $text, $match) && !str_starts_with($match[1], 'panel.css')) {
+            $wrong[] = "$language $page: $match[1]";
+        }
+    }
+}
+same('pages of the panel', [], $wrong);
+
+// Texts that no page of the tests shows
+$needed = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$root/src/Panel")) as $file) {
+    if ($file->isFile()) {
+        $code = (string) file_get_contents((string) $file);
+        preg_match_all("/Outcome::(done|error)\(\s*'(\w+)'/", $code, $match, PREG_SET_ORDER);
+        foreach ($match as [, $kind, $key]) {
+            $needed[] = ($kind === 'done' ? 'done.' : 'errors.') . $key;
+        }
+        preg_match_all("/InvalidValue\('(\w+)'/", $code, $match);
+        foreach ($match[1] as $key) {
+            $needed[] = "errors.$key";
+        }
+    }
+}
+preg_match_all('/TEXTS\.(\w+)/', (string) file_get_contents("$root/public/assets/panel.js"), $match);
+foreach ($match[1] as $key) {
+    $needed[] = "js.$key";
+}
+same('texts of the panel', [], array_values(array_filter($needed, static fn (string $k): bool => !isset($reference["panel.$k"]))));
+
+// Blocks
+edit('home/', ['action' => 'blocks', 'on' => ['decades' => '0'], 'do' => 'save']);
+$home = array_column($settings->get('home_layout'), 'enabled', 'block');
+same('a block is hidden', [false, true], [$home['decades'], $home['top_songs']]);
+edit('home/', ['action' => 'blocks', 'do' => 'place:radios:right:0', 'limit' => ['radios' => '3']]);
+same('a block is placed', ['radios', 3], [$settings->get('home_layout')[0]['block'], $settings->get('home_layout')[0]['limit']]);
+same('wrong limit', 'limit[radios]', edit('home/', ['action' => 'blocks', 'limit' => ['radios' => '0']])['field']);
+edit('home/', ['action' => 'reset']);
+same('original blocks', null, $settings->get('home_layout'));
+edit('pages/?page=year', ['action' => 'blocks', 'do' => 'place:top_songs:left:0']);
+same('a block is added to a page', 'top_songs', $settings->get('layouts.year.left')[0]['block']);
+edit('pages/?page=year', ['action' => 'reset']);
+
+// Theme
+edit('theme/', ['action' => 'settings', 's' => ['theme.light.accent' => '#112233']]);
+same('colour', true, str_contains(visit('style.css')->body, '--accent:#112233'));
+same('wrong colour', false, edit('theme/', ['action' => 'settings', 's' => ['theme.light.accent' => 'red;}']])['ok']);
+edit('theme/', ['action' => 'reset']);
+same('original colours', null, $settings->get('theme.light.accent'));
+
+// Names, countries, stations and playlists are still there after an import
+$import = static fn (bool $replace = false): mixed => (new Importer($library))->import("$root/sample", ...($replace ? ['replace' => true] : []));
+$artist = $library->value("SELECT name FROM artists WHERE path LIKE 'artist/the-lanterns/'");
+$countryOf = static fn (): ?string => $library->value(
+    'SELECT t.name FROM artists a JOIN terms t ON t.id = a.country_id WHERE a.name = ?',
+    [$artist]
+);
+$before = $countryOf();
+same('unknown country', 'country', edit('names/?tab=countries', ['action' => 'country', 'artist' => $artist, 'country' => 'Atlantis'])['field']);
+same('country', true, edit('names/?tab=countries', ['action' => 'country', 'artist' => $artist, 'country' => 'Iceland'])['ok']);
+$import();
+same('country after an import', 'Iceland', $countryOf());
+edit('names/?tab=countries', ['action' => 'country-delete', 'artist' => $artist]);
+same('country of the import again', $before, $countryOf());
+edit('names/', ['action' => 'alias', 'kind' => 'artist', 'name' => 'Lanterns', 'variants' => "The Lanterns"]);
+$import();
+same('unified name', 1, $library->value("SELECT COUNT(*) FROM artists WHERE name = 'Lanterns'"));
+edit('names/', ['action' => 'alias-delete', 'kind' => 'artist', 'old' => 'Lanterns', 'name' => 'Lanterns', 'variants' => 'x']);
+same('original name', 1, $library->value("SELECT COUNT(*) FROM artists WHERE name = 'The Lanterns' AND path IS NOT NULL"));
+
+$station = $library->rows('SELECT * FROM stations ORDER BY position LIMIT 1')[0];
+$address = 'radios/?id=' . rawurlencode($station['uid']);
+edit($address, ['action' => 'save', 'city' => 'Reykjavik']);
+$import();
+same('station after an import', 'Reykjavik', $library->value('SELECT city FROM stations WHERE uid = ?', [$station['uid']]));
+same('wrong address', 'stream', edit($address, ['action' => 'save', 'stream' => 'file:///etc/passwd'])['field']);
+edit($address, ['action' => 'save', 'city' => '']);
+same('station of the import again', $station['city'], $library->value('SELECT city FROM stations WHERE uid = ?', [$station['uid']]));
+edit('radios/?id=new', ['action' => 'create', 'name' => 'Radio Nova', 'stream' => 'https://radio.example.com/nova']);
+$new = $library->rows("SELECT * FROM stations WHERE name = 'Radio Nova'")[0];
+$import();
+same('new station', 200, visit((string) $new['path'])->status);
+edit('radios/', ['action' => 'order', 'do' => "place:{$new['uid']}:0"]);
+same('order of the stations', $new['uid'], $library->value('SELECT uid FROM stations ORDER BY position LIMIT 1'));
+edit('radios/?id=' . rawurlencode($new['uid']), ['action' => 'delete']);
+same('station deleted', 0, $library->value("SELECT COUNT(*) FROM stations WHERE name = 'Radio Nova'"));
+
+$rules = ['year_from' => '1900', 'sort' => 'year'];
+same('playlist without rules', false, edit('playlists/?id=new', ['action' => 'create', 'name' => 'x', 'rules' => ['sort' => 'year']])['ok']);
+same('songs are counted', 200, panel('playlists/?id=new', ['action' => 'count', 'token' => token(), 'rules' => $rules])->status);
+edit('playlists/?id=new', ['action' => 'create', 'name' => 'Everything', 'rules' => $rules]);
+$import();
+$playlist = $library->rows("SELECT * FROM playlists WHERE uid = 'web:everything'")[0];
+same('playlist of rules', 200, visit((string) $playlist['path'])->status);
+edit('playlists/?id=web:everything', ['action' => 'save', 'rules' => ['limit' => '2']]);
+same('one rule', ['year_from' => 1900, 'sort' => 'year', 'limit' => 2], json_decode($library->value("SELECT rules FROM playlists WHERE uid = 'web:everything'"), true));
+edit('playlists/?id=web:everything', ['action' => 'delete']);
+same('playlist deleted', 'archived', $library->value('SELECT state FROM urls WHERE path = ?', [$playlist['path']]));
+
+// Images
+$picture = imagecreatetruecolor(700, 500);
+imagepng($picture, "$folder/picture.png");
+$file = ['name' => 'x.png', 'tmp_name' => "$folder/picture.png", 'error' => 0, 'size' => filesize("$folder/picture.png")];
+file_put_contents("$folder/no-picture.png", '<?php echo 1;');
+$bad = ['tmp_name' => "$folder/no-picture.png"] + $file;
+same('not an image', 422, panel('site/', ['action' => 'icon', 'token' => token()], files: ['icon' => $bad])->status);
+
+// Visits
+$visits = new Db("$folder/analytics.db");
+$visits->migrate("$root/sql/analytics");
+$visits->run("INSERT INTO dict (id, kind, value) VALUES (1, 1, '/music/'), (2, 2, 'mobile')");
+foreach (['today', 'yesterday', '-40 days'] as $i => $day) {
+    [$time, $day] = [strtotime("$day 12:00"), date('Ymd', strtotime("$day 12:00"))];
+    $visits->run('INSERT INTO pageview (ts, day, visitor, session, path, device) VALUES (?, ?, 1, ?, 1, 2)', [$time, $day, $i]);
+    $visits->run('INSERT INTO daily VALUES (?, 1, 1, 1, 0, 0)', [$day]);
+}
+foreach (['7d' => 2, '30d' => 2, '12m' => 3, 'all' => 3] as $period => $total) {
+    $body = panel("analytics/?period=$period")->body;
+    same("visits: $period", [true, true], [str_contains($body, '<figure class="chart">'), str_contains($body, "<strong>$total</strong>")]);
+}
+same('file of visits', 'text/csv; charset=utf-8', panel('analytics/?file=csv&period=30d')->headers['Content-Type']);
+
+// Passkeys
+$key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+$public = preg_replace('/-----[^-]+-----|\s/', '', openssl_pkey_get_details($key)['key']);
+$options = passkeyOptions(panel('account/')->body);
+$answer = ['algorithm' => '-7', 'key' => rtrim(strtr($public, '+/', '-_'), '=')];
+$add = static fn (array $a): bool => edit('account/', ['action' => 'passkey', 'name' => 'Mac', 'answer' => json_encode($a)])['ok'];
+same('passkey of another website', false, $add($answer + sign($key, 'webauthn.create', $options['challenge'], 0, 'https://example.org')));
+same('new passkey', true, $add($answer + sign($key, 'webauthn.create', $options['challenge'], 0, 'https://example.com')));
+same('a challenge is used once', false, $add(['id' => 'another-passkey-of-the-tests'] + $answer + sign($key, 'webauthn.create', $options['challenge'], 0, 'https://example.com')));
+$use = static function (array $answer): int {
+    global $session;
+    $session = '';
+    return panel('', ['action' => 'passkey', 'answer' => json_encode($answer)])->status;
+};
+$session = '';
+$challenge = passkeyOptions(panel()->body)['challenge'];
+same('passkey without fingerprint', 422, $use(sign($key, 'webauthn.get', $challenge, 1, 'https://example.com', 1)));
+$other = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+same('passkey with another key', 422, $use(sign($other, 'webauthn.get', $challenge, 1, 'https://example.com')));
+same('entry with a passkey', 303, $use(sign($key, 'webauthn.get', $challenge, 1, 'https://example.com')));
+$library->run('DELETE FROM attempts');
+
+// Second step
+$html = panel('account/')->body;
+preg_match('~<code class="secret">([A-Z2-7 ]+)</code>~', $html, $match);
+$secret = str_replace(' ', '', $match[1]);
+same('wrong code', 422, panel('account/', ['action' => 'code-on', 'code' => 'x', 'token' => token()])->status);
+$step = intdiv(time(), 30);
+$html = panel('account/', ['action' => 'code-on', 'code' => Totp::code($secret, $step - 1), 'token' => token()])->body;
+same('recovery codes', 8, preg_match_all('~<li><code>(\w{5}-\w{5})</code>~', $html, $codes));
+same('the secret is hidden in the database', false, str_contains(json_encode($library->rows('SELECT totp, recovery FROM users')), $secret));
+foreach (['app' => Totp::code($secret, $step), 'recovery' => $codes[1][0]] as $case => $code) {
+    $session = '';
+    panel('', $enter);
+    same("$case: the code is asked for", true, str_contains(panel('site/')->body, 'name="code"'));
+    same("$case: nothing without it", false, str_contains(panel('site/', ['action' => 'settings', 's' => ['site.title' => 'No']])->body, 'site.title'));
+    same("$case: right code", 303, panel('', ['action' => 'code', 'code' => $code])->status);
+    $session = '';
+    panel('', $enter);
+    same("$case: it works once", 422, panel('', ['action' => 'code', 'code' => $code])->status);
+}
+same('the title is the same', 'My music', $settings->get('site.title'));
+
+// Too many attempts
+$session = '';
+for ($i = 0; $i < 8; $i++) {
+    $response = panel('', ['password' => 'x'] + $enter);
+}
+same('blocked with the right password', 422, panel('', $enter)->status);
+$library->run('DELETE FROM attempts');
+
+// The package wins with --replace
+$import(true);
+same('replace', false, $settings->get('site.tagline') === 'All of it');
+same('the account is kept', 1, $library->value('SELECT COUNT(*) FROM users'));
+
+// Signing out
+$session = $first;
+panel('logout', ['token' => token()]);
+same('signed out', true, str_contains(panel()->body, 'name="password"'));
+$session = $first;
+same('the cookie is not valid any more', true, str_contains(panel()->body, 'name="password"'));

@@ -37,7 +37,8 @@ file_put_contents("$folder/images/album/the-lanterns/harbour-lights/cover.jpg", 
 $library = new Db("$folder/library.db");
 $library->migrate("$root/sql/sqlite");
 (new Importer($library))->import("$root/sample");
-$app = new App(new Config());
+// The config.ini of this computer is not read.
+$app = new App(new Config("$folder/project"));
 
 /** @param array<string, string> $headers */
 function visit(string $path, array $cookies = [], array $headers = [], array $query = [], array $form = []): Response
@@ -80,8 +81,11 @@ foreach (array_keys(Languages::ALL) as $language) {
 $used = [];
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$root/templates")) as $file) {
     if ($file->isFile()) {
-        preg_match_all('/(?:->|\$)[tn]\(\s*\'([a-z_.]+)\'/', (string) file_get_contents((string) $file), $match);
-        $used = array_merge($used, $match[1]);
+        preg_match_all('/(\$form)?(?:->|\$)[tn]\(\s*\'([a-z_.]+)\'/', (string) file_get_contents((string) $file), $match);
+        foreach ($match[2] as $i => $key) {
+            // The forms of the panel leave out "panel.".
+            $used[] = ($match[1][$i] === '' ? '' : 'panel.') . $key;
+        }
     }
 }
 same('texts of the templates', [], array_values(array_diff($used, array_keys($reference))));

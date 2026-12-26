@@ -2,20 +2,20 @@
 
 Fast, accessible website and control panel for a personal Apple Music library. PHP 8 + SQLite, works without JavaScript.
 
-**Status:** early development. Version 0.3.0 has the database, the import and the website. The control panel and the synchronisation with the Mac come next.
+**Status:** early development. Version 0.4.0 has the database, the import, the website and the control panel. The synchronisation with the Mac comes next.
 
 ## What it will do
 
 - Publish a personal library as a website: artists, albums, songs, genres, playlists, radio stations and listening history.
 - Update the website when the library changes in Music, through an agent on the Mac.
-- Offer a control panel at `/music/admin/` where each field is saved as it is edited.
+- Offer a [control panel](docs/panel.md) at `/music/admin/` where each field is saved as it is edited.
 - Offer the Mac agent as a download in the panel, with a page that explains how to use it and how it works.
 - Show the interface in English, Spanish, French, German, European Portuguese, Italian and Japanese.
 
 ## Requirements
 
 - A Mac with macOS and a library in the Music app. An Apple Music subscription is not needed for songs stored as files on the Mac.
-- Web hosting with PHP 8.1 or later, with the extensions `intl`, `mbstring` and `pdo_sqlite`, and SQLite 3.34 or later with FTS5.
+- Web hosting with PHP 8.1 or later, with the extensions `curl`, `gd`, `intl`, `mbstring`, `openssl` and `pdo_sqlite`, and SQLite 3.34 or later with FTS5.
 - Optional: a Last.fm account, to add its listening history from an export file.
 
 The minimum versions will be listed with the first version that can be installed.
@@ -36,11 +36,11 @@ The minimum versions will be listed with the first version that can be installed
 | `src/` | `Storage/`, `Render/`, `I18n/`, `Panel/`, `Analytics/` and `Sync/`. Only the storage layer knows the database engine |
 | `templates/` | Plain PHP templates |
 | `languages/` | Interface texts: one `.po` per language, and the `.php` that `tools/i18n.php` writes from it. `en.po` has all the texts |
-| `sql/sqlite/` | Database schema, applied in order |
+| `sql/` | Schema of the library, in `sqlite/`, and of the visits, in `analytics/`. Applied in order |
 | `agent/` | macOS agent and library importer, in Python |
 | `sample/` | Invented library, for development and tests |
 | `tests/` | Tests, which use only the invented library |
-| `tools/` | Command line tools: translations, accessibility check and database installation |
+| `tools/` | Command line tools: translations, database installation, import and reset of the account of the panel |
 | `docs/` | Documentation |
 
 ## Song IDs
@@ -57,7 +57,7 @@ Every push is scanned for passwords, keys, email addresses, <abbr title="Interne
 
 Changes are made and reviewed in a development environment on the Mac, with its own settings and database. They are published in production only once they are approved.
 
-To see the website with the invented library, copy `config.sample.ini` as `config.ini`, write the paths of `database`, `images` and `cache` in it, and run these commands. The website is then at `http://localhost:8000/music/`:
+To see the website with the invented library, copy `config.sample.ini` as `config.ini`, write the paths of `database`, `images` and `cache` and a `session_secret` in it, and run these commands. The website is then at `http://localhost:8000/music/`, and the panel at `http://localhost:8000/music/admin/`:
 
 ```
 php tools/db_import.php sample

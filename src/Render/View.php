@@ -39,7 +39,7 @@ final class View
     /** @param array<string, mixed> $values variables of the template */
     public function render(string $template, array $values = []): string
     {
-        extract($values);
+        extract($values, EXTR_SKIP);
         ob_start();
         try {
             require dirname(__DIR__, 2) . "/templates/$template.php";
@@ -298,6 +298,29 @@ final class View
         return $html === '' ? '' : '<dt title="' . $this->t("fields.$field.help") . '">'
             . $this->abbr($this->text->t("fields.$field.label")) . '</dt><dd'
             . ($class === '' ? '' : " class=\"$class\"") . ">$html</dd>";
+    }
+
+    /** @return array<int, string>|null addresses of the icon of the website by size, when it has its own */
+    public function icon(): ?array
+    {
+        $name = $this->settings['site.icon'] ?? null;
+        $files = [];
+        foreach ([32, 180, 512] as $size) {
+            $files[$size] = $this->images->own($name === null ? null : "icon-$name-$size.png");
+        }
+        return in_array(null, $files, true) ? null : $files;
+    }
+
+    /** @param array<string, mixed> $station */
+    public function stationLogo(array $station): ?string
+    {
+        return $this->images->own($station['own_image']) ?? $this->images->avatar($station['path'] ?? '');
+    }
+
+    /** @param array<string, mixed> $playlist */
+    public function playlistImage(array $playlist): ?string
+    {
+        return $this->images->own($playlist['own_image']) ?? $this->images->cover($playlist['path']);
     }
 
     /** Small cover of a list. */

@@ -4,7 +4,7 @@
 
 ## Settings
 
-`config.ini` has what depends on the server: addresses, paths and secrets. The rest is in the database, in the table `settings`, and the control panel will edit it.
+`config.ini` has what depends on the server: addresses, paths and secrets. The rest is in the database, in the table `settings`, and the [control panel](panel.md) edits it.
 
 - **Blocks of each page:** `home_layout`, and `layouts.<page>.left` and `layouts.<page>.right`. The names of the blocks are in `src/Render/Layout.php`.
 - **Colours and glass:** `theme.*`, with the names in `src/Render/Theme.php`.
@@ -24,10 +24,11 @@ The folder of the setting `storage.images` has the same tree as the addresses:
 | `playlist/<playlist>/cover.jpg` | Image of a playlist |
 | `artist/<artist>/photo-300.webp` and `photo-600.webp` | Photo of an artist |
 | `radio/<station>/avatar.jpg` | Logo of a radio station |
+| `own/` | Images uploaded in the control panel, which go before the others |
 
 ## Cache
 
-Pages are kept in `storage.cache`, except in development. `tools/db_import.php` deletes them. The song that plays now is added on each visit, from the file `nowplaying.json` in that same folder.
+Pages are kept in `storage.cache`, except in development. `tools/db_import.php` and every change in the control panel delete them. The song that plays now is added on each visit, from the file `nowplaying.json` in that same folder.
 
 ## Texts
 

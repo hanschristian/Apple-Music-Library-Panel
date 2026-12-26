@@ -2258,3 +2258,2677 @@ msgstr "Non disponibile al momento"
 #. The library cannot be shown at this moment. Try again in a few minutes.
 msgid "pages.error.text"
 msgstr "La libreria non può essere mostrata in questo momento. Riprova tra qualche minuto."
+
+#. Control panel
+msgid "panel.name"
+msgstr "Pannello di controllo"
+
+#. Sections of the panel
+msgid "panel.nav_label"
+msgstr "Sezioni del pannello"
+
+#. Library
+msgid "panel.nav_groups.library"
+msgstr "Libreria"
+
+#. Website
+msgid "panel.nav_groups.website"
+msgstr "Sito"
+
+#. Activity and access
+msgid "panel.nav_groups.activity"
+msgstr "Attività e accesso"
+
+#. Dashboard
+msgid "panel.nav.dashboard"
+msgstr "Riepilogo"
+
+#. Playlists
+msgid "panel.nav.playlists"
+msgstr "Playlist"
+
+#. Radios
+msgid "panel.nav.radios"
+msgstr "Radio"
+
+#. Names and countries
+msgid "panel.nav.names"
+msgstr "Nomi e paesi"
+
+#. Discogs
+msgid "panel.nav.discogs"
+msgstr "Discogs"
+
+#. Site settings
+msgid "panel.nav.site"
+msgstr "Impostazioni del sito"
+
+#. Home layout
+msgid "panel.nav.home"
+msgstr "Layout della home"
+
+#. Page layouts
+msgid "panel.nav.pages"
+msgstr "Layout delle pagine"
+
+#. Theme
+msgid "panel.nav.theme"
+msgstr "Tema"
+
+#. Analytics
+msgid "panel.nav.analytics"
+msgstr "Statistiche delle visite"
+
+#. Account
+msgid "panel.nav.account"
+msgstr "Account"
+
+#. Figures of the library and what needs attention
+msgid "panel.nav_titles.dashboard"
+msgstr "Numeri della libreria e cosa richiede attenzione"
+
+#. Playlists made of rules, images and descriptions
+msgid "panel.nav_titles.playlists"
+msgstr "Playlist con regole, immagini e descrizioni"
+
+#. Order, data and logo of the radio stations
+msgid "panel.nav_titles.radios"
+msgstr "Ordine, dati e logo delle stazioni"
+
+#. Spellings, joint credits and countries of the artists
+msgid "panel.nav_titles.names"
+msgstr "Grafie, crediti congiunti e paesi degli artisti"
+
+#. Review which Discogs record each album is
+msgid "panel.nav_titles.discogs"
+msgstr "Verificare a quale disco di Discogs corrisponde ogni album"
+
+#. Title, icon, languages and texts
+msgid "panel.nav_titles.site"
+msgstr "Titolo, icona, lingue e testi"
+
+#. Blocks of the home page
+msgid "panel.nav_titles.home"
+msgstr "Blocchi della home"
+
+#. Blocks and options of each kind of page
+msgid "panel.nav_titles.pages"
+msgstr "Blocchi e opzioni di ogni tipo di pagina"
+
+#. Colours, gradients, glass and lists
+msgid "panel.nav_titles.theme"
+msgstr "Colori, sfumature, vetro ed elenchi"
+
+#. Visits, searches and bots
+msgid "panel.nav_titles.analytics"
+msgstr "Visite, ricerche e bot"
+
+#. Email, password, passkeys and second step
+msgid "panel.nav_titles.account"
+msgstr "Email, password, passkey e secondo passaggio"
+
+#. View website
+msgid "panel.view_site"
+msgstr "Vedi il sito"
+
+#. Go to the website
+msgid "panel.view_site_title"
+msgstr "Vai al sito"
+
+#. Back to {name}
+msgid "panel.back_title"
+msgstr "Torna a {name}"
+
+#. Show the panel in {name}
+msgid "panel.language_title"
+msgstr "Mostra il pannello in {name}"
+
+#. Not found
+msgid "panel.missing"
+msgstr "Non trovato"
+
+#. There is nothing at this address of the panel.
+msgid "panel.missing_text"
+msgstr "Non c’è nulla a questo indirizzo del pannello."
+
+#. Load the page again
+msgid "panel.again"
+msgstr "Ricarica la pagina"
+
+#. Open the page again to repeat the change
+msgid "panel.again_title"
+msgstr "Riapri la pagina per ripetere la modifica"
+
+#. The panel is closed until config.ini has a secret of 32 characters or more. This one is new and nobody else has seen it: copy it to config.ini and load this page again.
+msgid "panel.no_secret"
+msgstr "Il pannello è chiuso finché config.ini non ha un segreto di almeno 32 caratteri. Questo è nuovo e nessun altro lo ha visto: copialo in config.ini e ricarica questa pagina."
+
+#. View page
+msgid "panel.view"
+msgstr "Vedi pagina"
+
+#. Go to the page on the website
+msgid "panel.view_page"
+msgstr "Vai alla pagina sul sito"
+
+#. See the whole list
+msgid "panel.see_list"
+msgstr "Vedi l’elenco completo"
+
+#. Fix
+msgid "panel.warning"
+msgstr "Da correggere"
+
+#. Nothing here.
+msgid "panel.nothing"
+msgstr "Non c’è nulla."
+
+#. {n}%
+msgid "panel.percent"
+msgstr "{n}%"
+
+#. {n} of {total}
+msgid "panel.part_of"
+msgstr "{n} di {total}"
+
+#. Library updated: {date}
+msgid "panel.updated"
+msgstr "Libreria aggiornata: {date}"
+
+#. The library has not been loaded yet.
+msgid "panel.never_updated"
+msgstr "La libreria non è ancora stata caricata."
+
+#. The panel only asks for the password. A passkey or a second step makes it safer.
+msgid "panel.safer"
+msgstr "Il pannello chiede solo la password. Una passkey o un secondo passaggio lo rendono più sicuro."
+
+#. Pages of the list
+msgid "panel.pages_label"
+msgstr "Pagine dell’elenco"
+
+#. Previous
+msgid "panel.previous"
+msgstr "Precedente"
+
+#. Go to the previous page
+msgid "panel.previous_title"
+msgstr "Vai alla pagina precedente"
+
+#. Next
+msgid "panel.next"
+msgstr "Successiva"
+
+#. Go to the next page
+msgid "panel.next_title"
+msgstr "Vai alla pagina successiva"
+
+#. Name
+msgid "panel.name_column"
+msgstr "Nome"
+
+#. Detail
+msgid "panel.detail_column"
+msgstr "Dettaglio"
+
+#. Kind
+msgid "panel.kind_column"
+msgstr "Tipo"
+
+#. Actions
+msgid "panel.actions_column"
+msgstr "Azioni"
+
+#. Image
+msgid "panel.image"
+msgstr "Immagine"
+
+#. Current image
+msgid "panel.current_image"
+msgstr "Immagine attuale"
+
+#. New image
+msgid "panel.image_file"
+msgstr "Nuova immagine"
+
+#. New icon
+msgid "panel.icon_file"
+msgstr "Nuova icona"
+
+#. Square, 512 pixels or more. PNG with a transparent background looks best.
+msgid "panel.icon_file_hint"
+msgstr "Quadrata, almeno 512 pixel. Un PNG con sfondo trasparente rende meglio."
+
+#. Edit {name}
+msgid "panel.edit_title"
+msgstr "Modifica {name}"
+
+#. From Music
+msgid "panel.from_music"
+msgstr "Da Musica"
+
+#. Added in the panel
+msgid "panel.from_panel"
+msgstr "Aggiunta nel pannello"
+
+#. Imported
+msgid "panel.imported"
+msgstr "Importato"
+
+#. Items
+msgid "panel.items"
+msgstr "Elementi"
+
+#. Items of {name}
+msgid "panel.items_of"
+msgstr "Elementi di {name}"
+
+#. Lists
+msgid "panel.lists_label"
+msgstr "Elenchi"
+
+#. Kinds of page
+msgid "panel.page_types_label"
+msgstr "Tipi di pagina"
+
+#. Layout of the pages: {name}
+msgid "panel.page_title"
+msgstr "Layout delle pagine: {name}"
+
+#. Blocks that are not on the page
+msgid "panel.available"
+msgstr "Blocchi che non sono nella pagina"
+
+#. Variables for these texts and for the title and tagline
+msgid "panel.variables"
+msgstr "Variabili per questi testi, il titolo e lo slogan"
+
+#. See what can be written between braces
+msgid "panel.variables_title"
+msgstr "Vedi cosa si può scrivere tra parentesi graffe"
+
+#. Title of the website
+msgid "panel.variable.site_title"
+msgstr "Titolo del sito"
+
+#. Tagline
+msgid "panel.variable.tagline"
+msgstr "Slogan"
+
+#. Date of the last update
+msgid "panel.variable.updated"
+msgstr "Data dell’ultimo aggiornamento"
+
+#. Current year
+msgid "panel.variable.year"
+msgstr "Anno corrente"
+
+#. Number of songs
+msgid "panel.variable.songs"
+msgstr "Numero di brani"
+
+#. Number of albums
+msgid "panel.variable.albums"
+msgstr "Numero di album"
+
+#. Number of artists
+msgid "panel.variable.artists"
+msgstr "Numero di artisti"
+
+#. Number of genres
+msgid "panel.variable.genres"
+msgstr "Numero di generi"
+
+#. Plays in the listening history
+msgid "panel.variable.scrobbles"
+msgstr "Riproduzioni nella cronologia"
+
+#. Texts in {name}
+msgid "panel.texts_in"
+msgstr "Testi in {name}"
+
+#. Colour
+msgid "panel.colour"
+msgstr "Colore"
+
+#. {name}, light theme
+msgid "panel.colour_light"
+msgstr "{name}, tema chiaro"
+
+#. {name}, dark theme
+msgid "panel.colour_dark"
+msgstr "{name}, tema scuro"
+
+#. Unknown
+msgid "panel.unknown"
+msgstr "Sconosciuto"
+
+#. Export CSV
+msgid "panel.csv"
+msgstr "Esporta CSV"
+
+#. Download the figures of this period
+msgid "panel.csv_title"
+msgstr "Scarica i numeri di questo periodo"
+
+#. Period
+msgid "panel.period"
+msgstr "Periodo"
+
+#. Show the visits: {name}
+msgid "panel.period_title"
+msgstr "Mostra le visite: {name}"
+
+#. Last 7 days
+msgid "panel.periods.7d"
+msgstr "Ultimi 7 giorni"
+
+#. Last 30 days
+msgid "panel.periods.30d"
+msgstr "Ultimi 30 giorni"
+
+#. Last 12 months
+msgid "panel.periods.12m"
+msgstr "Ultimi 12 mesi"
+
+#. All time
+msgid "panel.periods.all"
+msgstr "Sempre"
+
+#. Date
+msgid "panel.date"
+msgstr "Data"
+
+#. Numbers as a table
+msgid "panel.as_table"
+msgstr "Numeri in una tabella"
+
+#. Show the numbers of the chart as a table
+msgid "panel.as_table_title"
+msgstr "Mostra i numeri del grafico in una tabella"
+
+#. Page views, visitors and sessions over time. The numbers are in the table below.
+msgid "panel.chart_label"
+msgstr "Pagine viste, visitatori e sessioni nel tempo. I numeri sono nella tabella sotto."
+
+#. There are no visits yet.
+msgid "panel.no_visits"
+msgstr "Non ci sono ancora visite."
+
+#. Nothing in this period.
+msgid "panel.nothing_in_period"
+msgstr "Nulla in questo periodo."
+
+#. With visits until {date}.
+msgid "panel.visits_until"
+msgstr "Visite fino al {date}."
+
+#. Add country
+msgid "panel.add_country"
+msgstr "Aggiungi paese"
+
+#. Write the country of {name}
+msgid "panel.add_country_title"
+msgstr "Scrivi il paese di {name}"
+
+#. Songs
+msgid "panel.figures.songs"
+msgstr "Brani"
+
+#. Albums
+msgid "panel.figures.albums"
+msgstr "Album"
+
+#. Album artists
+msgid "panel.figures.album_artists"
+msgstr "Artisti dell’album"
+
+#. Countries
+msgid "panel.figures.countries"
+msgstr "Paesi"
+
+#. Playlists
+msgid "panel.figures.playlists"
+msgstr "Playlist"
+
+#. Pages
+msgid "panel.figures.pages"
+msgstr "Pagine"
+
+#. Songs without language
+msgid "panel.attention.songs_language"
+msgstr "Brani senza lingua"
+
+#. The language is a tag of the audio file.
+msgid "panel.attention.songs_language_help"
+msgstr "La lingua è un tag del file audio."
+
+#. Songs without genre
+msgid "panel.attention.songs_genre"
+msgstr "Brani senza genere"
+
+#. The genre is a tag of the audio file.
+msgid "panel.attention.songs_genre_help"
+msgstr "Il genere è un tag del file audio."
+
+#. Songs without year
+msgid "panel.attention.songs_year"
+msgstr "Brani senza anno"
+
+#. The year is a tag of the audio file.
+msgid "panel.attention.songs_year_help"
+msgstr "L’anno è un tag del file audio."
+
+#. Album artists without country
+msgid "panel.attention.artists_country"
+msgstr "Artisti dell’album senza paese"
+
+#. MusicBrainz does not have their country. It can be written by hand.
+msgid "panel.attention.artists_country_help"
+msgstr "MusicBrainz non ha il loro paese. Si può scrivere a mano."
+
+#. Artists with several spellings
+msgid "panel.attention.artist_spellings"
+msgstr "Artisti con più grafie"
+
+#. The website shows them as one artist. The tags of the files have different spellings.
+msgid "panel.attention.artist_spellings_help"
+msgstr "Il sito li mostra come un solo artista. I tag dei file hanno grafie diverse."
+
+#. Albums with several spellings
+msgid "panel.attention.album_spellings"
+msgstr "Album con più grafie"
+
+#. The website shows them as one album. The tags of the files have different spellings.
+msgid "panel.attention.album_spellings_help"
+msgstr "Il sito li mostra come un solo album. I tag dei file hanno grafie diverse."
+
+#. Stations without a secure stream
+msgid "panel.attention.streams_http"
+msgstr "Stazioni senza flusso sicuro"
+
+#. A browser cannot play them inside the page: they are shown as a link.
+msgid "panel.attention.streams_http_help"
+msgstr "Il browser non può riprodurle nella pagina: appaiono come link."
+
+#. Songs of the history that are not in the library
+msgid "panel.attention.plays_unmatched"
+msgstr "Brani della cronologia che non sono nella libreria"
+
+#. With the times that each one was played. A different spelling can also be the reason.
+msgid "panel.attention.plays_unmatched_help"
+msgstr "Con il numero di ascolti di ciascuno. Il motivo può essere anche una grafia diversa."
+
+#. Albums without cover
+msgid "panel.attention.albums_cover"
+msgstr "Album senza copertina"
+
+#. The cover is inside the audio files.
+msgid "panel.attention.albums_cover_help"
+msgstr "La copertina è dentro i file audio."
+
+#. Album artists without photo
+msgid "panel.attention.artists_photo"
+msgstr "Artisti dell’album senza foto"
+
+#. Their page shows the cover of the latest album.
+msgid "panel.attention.artists_photo_help"
+msgstr "La loro pagina mostra la copertina dell’ultimo album."
+
+#. History matched to songs
+msgid "panel.coverage.plays"
+msgstr "Cronologia associata ai brani"
+
+#. Album artists with photo
+msgid "panel.coverage.photos"
+msgstr "Artisti dell’album con foto"
+
+#. Albums matched with Discogs
+msgid "panel.coverage.discogs"
+msgstr "Album associati a Discogs"
+
+#. Computer
+msgid "panel.devices.desktop"
+msgstr "Computer"
+
+#. Phone
+msgid "panel.devices.mobile"
+msgstr "Telefono"
+
+#. Tablet
+msgid "panel.devices.tablet"
+msgstr "Tablet"
+
+#. Page views
+msgid "panel.visits.pageviews"
+msgstr "Pagine viste"
+
+#. Pages opened by people
+msgid "panel.visits.pageviews_help"
+msgstr "Pagine aperte da persone"
+
+#. Visitors
+msgid "panel.visits.visitors"
+msgstr "Visitatori"
+
+#. Anonymous visitors of each day, added up
+msgid "panel.visits.visitors_help"
+msgstr "Visitatori anonimi di ogni giorno, sommati"
+
+#. Sessions
+msgid "panel.visits.sessions"
+msgstr "Sessioni"
+
+#. Pages of one visitor with less than 30 minutes between them
+msgid "panel.visits.sessions_help"
+msgstr "Pagine di un visitatore a meno di 30 minuti l’una dall’altra"
+
+#. Not found
+msgid "panel.visits.notfound"
+msgstr "Non trovate"
+
+#. Requests for addresses that do not exist
+msgid "panel.visits.notfound_help"
+msgstr "Richieste di indirizzi che non esistono"
+
+#. Bots
+msgid "panel.visits.bots"
+msgstr "Bot"
+
+#. Requests of crawlers and other programs, counted apart
+msgid "panel.visits.bots_help"
+msgstr "Richieste di crawler e altri programmi, contate a parte"
+
+#. Pages per session
+msgid "panel.visits.per_session"
+msgstr "Pagine per sessione"
+
+#. Page views divided by sessions
+msgid "panel.visits.per_session_help"
+msgstr "Pagine viste diviso sessioni"
+
+#. Most viewed pages
+msgid "panel.visit_lists.pages"
+msgstr "Pagine più viste"
+
+#. Entry pages
+msgid "panel.visit_lists.entry"
+msgstr "Pagine di ingresso"
+
+#. Exit pages
+msgid "panel.visit_lists.exit"
+msgstr "Pagine di uscita"
+
+#. Where they come from
+msgid "panel.visit_lists.referrers"
+msgstr "Da dove arrivano"
+
+#. Countries
+msgid "panel.visit_lists.countries"
+msgstr "Paesi"
+
+#. Language chosen on the website
+msgid "panel.visit_lists.languages"
+msgstr "Lingua scelta sul sito"
+
+#. Devices
+msgid "panel.visit_lists.devices"
+msgstr "Dispositivi"
+
+#. Browsers
+msgid "panel.visit_lists.browsers"
+msgstr "Browser"
+
+#. Operating systems
+msgid "panel.visit_lists.systems"
+msgstr "Sistemi operativi"
+
+#. Searches
+msgid "panel.visit_lists.searches"
+msgstr "Ricerche"
+
+#. Searches without results
+msgid "panel.visit_lists.searches_empty"
+msgstr "Ricerche senza risultati"
+
+#. Pages not found
+msgid "panel.visit_lists.notfound"
+msgstr "Pagine non trovate"
+
+#. Bots
+msgid "panel.visit_lists.bots"
+msgstr "Bot"
+
+#. Library
+msgid "panel.cards.library.title"
+msgstr "Libreria"
+
+#. Songs, albums and the rest that the website has now, after the last update.
+msgid "panel.cards.library.help"
+msgstr "Brani, album e tutto ciò che il sito contiene dopo l’ultimo aggiornamento."
+
+#. Needs attention
+msgid "panel.cards.attention.title"
+msgstr "Richiede attenzione"
+
+#. Worked out from the library as it is now. When something is put right, it leaves the list.
+msgid "panel.cards.attention.help"
+msgstr "Calcolato sulla libreria così com’è ora. Ciò che viene corretto esce dall’elenco."
+
+#. Data found
+msgid "panel.cards.coverage.title"
+msgstr "Dati trovati"
+
+#. How much of the library has the data that comes from outside the files.
+msgid "panel.cards.coverage.help"
+msgstr "Quanta parte della libreria ha i dati che non vengono dai file."
+
+#. Identity
+msgid "panel.cards.identity.title"
+msgstr "Identità"
+
+#. Name of the website, the line under it and the time zone of every date.
+msgid "panel.cards.identity.help"
+msgstr "Nome del sito, la riga sotto e il fuso orario di tutte le date."
+
+#. Logo and icon
+msgid "panel.cards.icon.title"
+msgstr "Logo e icona"
+
+#. It is shown beside the title, in the tab of the browser and on the home screen of a phone. Without it, the website uses its own.
+msgid "panel.cards.icon.help"
+msgstr "Appare accanto al titolo, nella scheda del browser e nella schermata Home del telefono. Senza, il sito usa la propria."
+
+#. Languages
+msgid "panel.cards.languages.title"
+msgstr "Lingue"
+
+#. Languages that a visitor can choose in the footer. The default one is always available.
+msgid "panel.cards.languages.help"
+msgstr "Lingue che il visitatore può scegliere nel piè di pagina. Quella predefinita è sempre disponibile."
+
+#. Texts
+msgid "panel.cards.content.title"
+msgstr "Testi"
+
+#. They can have bold, italics, links and lists. They are shown in every language, unless there is a translation below.
+msgid "panel.cards.content.help"
+msgstr "Possono avere grassetto, corsivo, link ed elenchi. Appaiono in tutte le lingue, salvo che sotto ci sia una traduzione."
+
+#. Translations
+msgid "panel.cards.translations.title"
+msgstr "Traduzioni"
+
+#. Your own texts in each language. An empty field shows the text from above.
+msgid "panel.cards.translations.help"
+msgstr "I tuoi testi in ogni lingua. Un campo vuoto mostra il testo sopra."
+
+#. Blocks of the home page
+msgid "panel.cards.home.title"
+msgstr "Blocchi della home"
+
+#. Drag them, or use the arrows. Blocks of half or a third of the width that go together share a row.
+msgid "panel.cards.home.help"
+msgstr "Trascinali o usa le frecce. I blocchi consecutivi a metà o a un terzo di larghezza condividono la riga."
+
+#. Blocks
+msgid "panel.cards.pages.title"
+msgstr "Blocchi"
+
+#. Drag them from one column to the other, or use the buttons. With an empty left column, the page has only one.
+msgid "panel.cards.pages.help"
+msgstr "Trascinali da una colonna all’altra o usa i pulsanti. Con la colonna sinistra vuota, la pagina ne ha una sola."
+
+#. Options of these pages
+msgid "panel.cards.options.title"
+msgstr "Opzioni di queste pagine"
+
+#. Order of the lists of these pages, and what they show.
+msgid "panel.cards.options.help"
+msgstr "Ordine degli elenchi di queste pagine e cosa mostrano."
+
+#. Related songs
+msgid "panel.cards.weights.title"
+msgstr "Brani correlati"
+
+#. How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20.
+msgid "panel.cards.weights.help"
+msgstr "Quanto conta ogni cosa in comune nella scelta dei brani correlati. Da 0, che la ignora, a 20."
+
+#. Now playing, on the whole website
+msgid "panel.cards.playing.title"
+msgstr "In riproduzione, in tutto il sito"
+
+#. What plays in Music on the Mac and, when nothing plays, the last song for a while.
+msgid "panel.cards.playing.help"
+msgstr "Ciò che suona in Musica sul Mac e, quando non suona nulla, l’ultimo brano per un po’."
+
+#. Colours
+msgid "panel.cards.colours.title"
+msgstr "Colori"
+
+#. Colours of the website and of this panel. Keep enough contrast between the texts and the glass.
+msgid "panel.cards.colours.help"
+msgstr "Colori del sito e di questo pannello. Mantieni abbastanza contrasto tra testi e vetro."
+
+#. Gradients and lights, light theme
+msgid "panel.cards.gradients_light.title"
+msgstr "Sfumature e luci, tema chiaro"
+
+#. Background of the page, spots of light over it and the highlighted card of each page.
+msgid "panel.cards.gradients_light.help"
+msgstr "Sfondo della pagina, macchie di luce e scheda in evidenza di ogni pagina."
+
+#. Gradients and lights, dark theme
+msgid "panel.cards.gradients_dark.title"
+msgstr "Sfumature e luci, tema scuro"
+
+#. Background of the page, spots of light over it and the highlighted card of each page.
+msgid "panel.cards.gradients_dark.help"
+msgstr "Sfondo della pagina, macchie di luce e scheda in evidenza di ogni pagina."
+
+#. Glass and sizes
+msgid "panel.cards.glass.title"
+msgstr "Vetro e dimensioni"
+
+#. How the cards look, and the size of the text and of the page.
+msgid "panel.cards.glass.help"
+msgstr "Aspetto delle schede, dimensione del testo e della pagina."
+
+#. Lists
+msgid "panel.cards.display.title"
+msgstr "Elenchi"
+
+#. How many items the long lists have on each page, and what a visitor sees first.
+msgid "panel.cards.display.help"
+msgstr "Quanti elementi hanno gli elenchi lunghi per pagina e cosa vede prima il visitatore."
+
+#. Original theme
+msgid "panel.cards.reset.title"
+msgstr "Tema originale"
+
+#. Colours, gradients, lights, glass and sizes go back to their original values. The lists stay as they are.
+msgid "panel.cards.reset.help"
+msgstr "Colori, sfumature, luci, vetro e dimensioni tornano ai valori originali. Gli elenchi restano come sono."
+
+#. Playlists
+msgid "panel.cards.playlists.title"
+msgstr "Playlist"
+
+#. The playlists of Music can have an image and a description here. The web ones are made of rules and are only on the website.
+msgid "panel.cards.playlists.help"
+msgstr "Le playlist di Musica possono avere qui un’immagine e una descrizione. Quelle web sono fatte di regole e sono solo sul sito."
+
+#. Playlist of rules
+msgid "panel.cards.rules.title"
+msgstr "Playlist con regole"
+
+#. It has the songs that meet every rule that is filled in, and it changes with the library.
+msgid "panel.cards.rules.help"
+msgstr "Contiene i brani che rispettano tutte le regole compilate e cambia con la libreria."
+
+#. Description
+msgid "panel.cards.description.title"
+msgstr "Descrizione"
+
+#. Text under the name of the playlist. When it is empty, the one of Music is shown.
+msgid "panel.cards.description.help"
+msgstr "Testo sotto il nome della playlist. Se è vuoto, appare quello di Musica."
+
+#. Image
+msgid "panel.cards.playlist_image.title"
+msgstr "Immagine"
+
+#. Music does not share the images of its playlists. Without one here, a mosaic of covers is shown when there is one.
+msgid "panel.cards.playlist_image.help"
+msgstr "Musica non condivide le immagini delle sue playlist. Senza una qui, appare un mosaico di copertine se esiste."
+
+#. Delete the playlist
+msgid "panel.cards.delete_playlist.title"
+msgstr "Elimina la playlist"
+
+#. Its address stays with a page that says that it is no longer in the library.
+msgid "panel.cards.delete_playlist.help"
+msgstr "Il suo indirizzo resta con una pagina che dice che non è più nella libreria."
+
+#. Radio stations
+msgid "panel.cards.radios.title"
+msgstr "Stazioni radio"
+
+#. Drag them, or use the arrows: this is their order on the website. A hidden station has no page.
+msgid "panel.cards.radios.help"
+msgstr "Trascinale o usa le frecce: è il loro ordine sul sito. Una stazione nascosta non ha pagina."
+
+#. Station
+msgid "panel.cards.station.title"
+msgstr "Stazione"
+
+#. What is written here goes before what Music says. An empty field shows the value of Music again.
+msgid "panel.cards.station.help"
+msgstr "Ciò che scrivi qui prevale su Musica. Un campo vuoto mostra di nuovo il valore di Musica."
+
+#. Logo
+msgid "panel.cards.logo.title"
+msgstr "Logo"
+
+#. A square image looks best. It is resized to 300 pixels.
+msgid "panel.cards.logo.help"
+msgstr "Un’immagine quadrata rende meglio. Viene ridotta a 300 pixel."
+
+#. Delete the station
+msgid "panel.cards.delete_station.title"
+msgstr "Elimina la stazione"
+
+#. Only the ones added in the panel can be deleted. The ones of Music can be hidden.
+msgid "panel.cards.delete_station.help"
+msgstr "Si possono eliminare solo quelle aggiunte nel pannello. Quelle di Musica si possono nascondere."
+
+#. Unified names
+msgid "panel.cards.aliases.title"
+msgstr "Nomi unificati"
+
+#. Different spellings of the same name become one on the website. The files do not change.
+msgid "panel.cards.aliases.help"
+msgstr "Le diverse grafie dello stesso nome diventano una sola sul sito. I file non cambiano."
+
+#. Unify a name
+msgid "panel.cards.new_alias.title"
+msgstr "Unifica un nome"
+
+#. The name that is shown, and the spellings that are replaced by it.
+msgid "panel.cards.new_alias.help"
+msgstr "Il nome mostrato e le grafie che sostituisce."
+
+#. Joint credits
+msgid "panel.cards.credits.title"
+msgstr "Crediti congiunti"
+
+#. A credit such as “A & B” links to each one of its artists, and its songs are on the pages of all of them.
+msgid "panel.cards.credits.help"
+msgstr "Un credito come «A & B» rimanda a ciascun artista e i suoi brani sono nelle pagine di tutti."
+
+#. Add a joint credit
+msgid "panel.cards.new_credit.title"
+msgstr "Aggiungi un credito congiunto"
+
+#. The name as it is in the songs, and its artists.
+msgid "panel.cards.new_credit.help"
+msgstr "Il nome così com’è nei brani e i suoi artisti."
+
+#. Countries of the artists
+msgid "panel.cards.countries.title"
+msgstr "Paesi degli artisti"
+
+#. A country written here goes before the one of MusicBrainz. Its name is in English, and the website translates it.
+msgid "panel.cards.countries.help"
+msgstr "Un paese scritto qui prevale su quello di MusicBrainz. Il nome è in inglese e il sito lo traduce."
+
+#. Albums
+msgid "panel.cards.discogs.title"
+msgstr "Album"
+
+#. Discogs gives the original year, the genres and the styles of an album. When there are several candidates, the choice is yours, and no import changes it.
+msgid "panel.cards.discogs.help"
+msgstr "Discogs fornisce l’anno originale, i generi e gli stili di un album. Se ci sono più candidati, scegli tu e nessuna importazione lo cambia."
+
+#. Visits
+msgid "panel.cards.visits.title"
+msgstr "Visite"
+
+#. From the log of the server, without cookies. A visitor is an anonymous code that changes every day.
+msgid "panel.cards.visits.help"
+msgstr "Dal registro del server, senza cookie. Un visitatore è un codice anonimo che cambia ogni giorno."
+
+#. Settings
+msgid "panel.cards.visit_settings.title"
+msgstr "Impostazioni"
+
+#. Older visits are deleted.
+msgid "panel.cards.visit_settings.help"
+msgstr "Le visite più vecchie vengono eliminate."
+
+#. Passkeys
+msgid "panel.cards.passkeys.title"
+msgstr "Passkey"
+
+#. Enter with the fingerprint, the face or the code of the device, without password or second step. A passkey only works at the address where it was made.
+msgid "panel.cards.passkeys.help"
+msgstr "Entra con l’impronta, il volto o il codice del dispositivo, senza password né secondo passaggio. Una passkey funziona solo all’indirizzo dove è stata creata."
+
+#. Second step
+msgid "panel.cards.second.title"
+msgstr "Secondo passaggio"
+
+#. After the password, the panel asks for a code of an app such as Passwords or Google Authenticator.
+msgid "panel.cards.second.help"
+msgstr "Dopo la password, il pannello chiede un codice di un’app come Password o Google Authenticator."
+
+#. Password
+msgid "panel.cards.password.title"
+msgstr "Password"
+
+#. When it changes, every other browser has to enter again.
+msgid "panel.cards.password.help"
+msgstr "Quando cambia, gli altri browser devono accedere di nuovo."
+
+#. Email
+msgid "panel.cards.email.title"
+msgstr "Email"
+
+#. It is only the name to enter with. No message is sent to it.
+msgid "panel.cards.email.help"
+msgstr "È solo il nome per accedere. Non viene inviato alcun messaggio."
+
+#. Open sessions
+msgid "panel.cards.sessions.title"
+msgstr "Sessioni aperte"
+
+#. Browsers that can use the panel now. A session ends after 30 days without use.
+msgid "panel.cards.sessions.help"
+msgstr "Browser che possono usare il pannello ora. Una sessione termina dopo 30 giorni senza uso."
+
+#. Save
+msgid "panel.buttons.save"
+msgstr "Salva"
+
+#. Save the changes
+msgid "panel.buttons.save_title"
+msgstr "Salva le modifiche"
+
+#. Create account
+msgid "panel.buttons.create_account"
+msgstr "Crea account"
+
+#. Create the only account of the panel and enter
+msgid "panel.buttons.create_account_title"
+msgstr "Crea l’unico account del pannello ed entra"
+
+#. Sign in
+msgid "panel.buttons.enter"
+msgstr "Accedi"
+
+#. Enter the panel
+msgid "panel.buttons.enter_title"
+msgstr "Entra nel pannello"
+
+#. Use a passkey
+msgid "panel.buttons.passkey_enter"
+msgstr "Usa una passkey"
+
+#. Enter with the fingerprint, the face or the code of this device
+msgid "panel.buttons.passkey_enter_title"
+msgstr "Entra con l’impronta, il volto o il codice di questo dispositivo"
+
+#. Start again
+msgid "panel.buttons.other_account"
+msgstr "Ricomincia"
+
+#. Go back to the email and the password
+msgid "panel.buttons.other_account_title"
+msgstr "Torna a email e password"
+
+#. Sign out
+msgid "panel.buttons.leave"
+msgstr "Esci"
+
+#. Close this session of the panel
+msgid "panel.buttons.leave_title"
+msgstr "Chiudi questa sessione del pannello"
+
+#. Remove
+msgid "panel.buttons.remove"
+msgstr "Rimuovi"
+
+#. Remove it
+msgid "panel.buttons.remove_title"
+msgstr "Rimuovilo"
+
+#. Upload
+msgid "panel.buttons.upload"
+msgstr "Carica"
+
+#. Upload the chosen file
+msgid "panel.buttons.upload_title"
+msgstr "Carica il file scelto"
+
+#. Back to original
+msgid "panel.buttons.reset"
+msgstr "Ripristina l’originale"
+
+#. Put the original values back
+msgid "panel.buttons.reset_title"
+msgstr "Rimetti i valori originali"
+
+#. Create
+msgid "panel.buttons.create"
+msgstr "Crea"
+
+#. Create it with this data
+msgid "panel.buttons.create_title"
+msgstr "Crea con questi dati"
+
+#. Count songs
+msgid "panel.buttons.count"
+msgstr "Conta i brani"
+
+#. See how many songs meet the rules, without creating anything
+msgid "panel.buttons.count_title"
+msgstr "Vedi quanti brani rispettano le regole, senza creare nulla"
+
+#. Delete
+msgid "panel.buttons.delete"
+msgstr "Elimina"
+
+#. Delete it for good
+msgid "panel.buttons.delete_title"
+msgstr "Elimina definitivamente"
+
+#. Test stream
+msgid "panel.buttons.test"
+msgstr "Prova il flusso"
+
+#. Check that the address answers with audio
+msgid "panel.buttons.test_title"
+msgstr "Controlla che l’indirizzo risponda con audio"
+
+#. Add
+msgid "panel.buttons.add"
+msgstr "Aggiungi"
+
+#. Add it to the list
+msgid "panel.buttons.add_title"
+msgstr "Aggiungi all’elenco"
+
+#. Delete
+msgid "panel.buttons.delete_name"
+msgstr "Elimina"
+
+#. Delete it and use what the files and the import say
+msgid "panel.buttons.delete_name_title"
+msgstr "Elimina e usa ciò che dicono i file e l’importazione"
+
+#. Choose
+msgid "panel.buttons.choose"
+msgstr "Scegli"
+
+#. Use this Discogs record for the album
+msgid "panel.buttons.choose_title"
+msgstr "Usa questo disco di Discogs per l’album"
+
+#. None of them
+msgid "panel.buttons.no_match"
+msgstr "Nessuno"
+
+#. None of the candidates is this album
+msgid "panel.buttons.no_match_title"
+msgstr "Nessuno dei candidati è questo album"
+
+#. Undo
+msgid "panel.buttons.undo"
+msgstr "Annulla"
+
+#. Forget the choice: the album goes back to its list
+msgid "panel.buttons.undo_title"
+msgstr "Dimentica la scelta: l’album torna nel suo elenco"
+
+#. Change
+msgid "panel.buttons.change"
+msgstr "Cambia"
+
+#. Save the new value
+msgid "panel.buttons.change_title"
+msgstr "Salva il nuovo valore"
+
+#. Turn off
+msgid "panel.buttons.code_off"
+msgstr "Disattiva"
+
+#. Stop asking for a code after the password
+msgid "panel.buttons.code_off_title"
+msgstr "Non chiedere più un codice dopo la password"
+
+#. Turn on
+msgid "panel.buttons.code_on"
+msgstr "Attiva"
+
+#. Check the code and ask for one from now on
+msgid "panel.buttons.code_on_title"
+msgstr "Controlla il codice e chiedine uno d’ora in poi"
+
+#. Close the others
+msgid "panel.buttons.close_sessions"
+msgstr "Chiudi le altre"
+
+#. Close every session except this one
+msgid "panel.buttons.close_sessions_title"
+msgstr "Chiudi tutte le sessioni tranne questa"
+
+#. Add a passkey
+msgid "panel.buttons.passkey_add"
+msgstr "Aggiungi una passkey"
+
+#. Create a passkey in this device or password manager
+msgid "panel.buttons.passkey_add_title"
+msgstr "Crea una passkey in questo dispositivo o gestore di password"
+
+#. Move up: {name}
+msgid "panel.block_buttons.up"
+msgstr "Sposta su: {name}"
+
+#. Move down: {name}
+msgid "panel.block_buttons.down"
+msgstr "Sposta giù: {name}"
+
+#. Move to the other column: {name}
+msgid "panel.block_buttons.cross"
+msgstr "Sposta nell’altra colonna: {name}"
+
+#. Remove from the page: {name}
+msgid "panel.block_buttons.remove"
+msgstr "Rimuovi dalla pagina: {name}"
+
+#. Add to the left column: {name}
+msgid "panel.block_buttons.add_left"
+msgstr "Aggiungi alla colonna sinistra: {name}"
+
+#. Add to the main column: {name}
+msgid "panel.block_buttons.add_right"
+msgstr "Aggiungi alla colonna principale: {name}"
+
+#. Left column
+msgid "panel.columns.left"
+msgstr "Colonna sinistra"
+
+#. Narrow, for images and data. It can be empty.
+msgid "panel.columns.left_hint"
+msgstr "Stretta, per immagini e dati. Può essere vuota."
+
+#. Main column
+msgid "panel.columns.right"
+msgstr "Colonna principale"
+
+#. Wide, for the title, the texts and the lists.
+msgid "panel.columns.right_hint"
+msgstr "Larga, per titolo, testi ed elenchi."
+
+#. Add to left
+msgid "panel.columns.add_left"
+msgstr "A sinistra"
+
+#. Add to main
+msgid "panel.columns.add_right"
+msgstr "Alla principale"
+
+#. Home
+msgid "panel.page_types.home"
+msgstr "Home"
+
+#. Album
+msgid "panel.page_types.album"
+msgstr "Album"
+
+#. Artist
+msgid "panel.page_types.artist"
+msgstr "Artista"
+
+#. Song
+msgid "panel.page_types.song"
+msgstr "Brano"
+
+#. Genre and grouping
+msgid "panel.page_types.genre"
+msgstr "Genere e raggruppamento"
+
+#. Language
+msgid "panel.page_types.language"
+msgstr "Lingua"
+
+#. Country
+msgid "panel.page_types.country"
+msgstr "Paese"
+
+#. Decade
+msgid "panel.page_types.decade"
+msgstr "Decennio"
+
+#. Year
+msgid "panel.page_types.year"
+msgstr "Anno"
+
+#. Playlist
+msgid "panel.page_types.playlist"
+msgstr "Playlist"
+
+#. All artists
+msgid "panel.page_types.artists"
+msgstr "Tutti gli artisti"
+
+#. All albums
+msgid "panel.page_types.albums"
+msgstr "Tutti gli album"
+
+#. All songs
+msgid "panel.page_types.songs"
+msgstr "Tutti i brani"
+
+#. All genres
+msgid "panel.page_types.genres"
+msgstr "Tutti i generi"
+
+#. Charts
+msgid "panel.page_types.charts"
+msgstr "Classifiche"
+
+#. Personal
+msgid "panel.page_types.personal"
+msgstr "Personale"
+
+#. Header
+msgid "panel.blocks.header"
+msgstr "Intestazione"
+
+#. Title of the page and its main figures
+msgid "panel.blocks.header_about"
+msgstr "Titolo della pagina e i suoi numeri principali"
+
+#. Now playing
+msgid "panel.blocks.nowplaying"
+msgstr "In riproduzione"
+
+#. The song that plays on the Mac
+msgid "panel.blocks.nowplaying_about"
+msgstr "Il brano che suona sul Mac"
+
+#. Recently added
+msgid "panel.blocks.recent_added"
+msgstr "Aggiunti di recente"
+
+#. Covers of the newest albums
+msgid "panel.blocks.recent_added_about"
+msgstr "Copertine degli album più nuovi"
+
+#. Top songs
+msgid "panel.blocks.top_songs"
+msgstr "Brani più ascoltati"
+
+#. The songs with the most plays
+msgid "panel.blocks.top_songs_about"
+msgstr "I brani con più riproduzioni"
+
+#. Recently played
+msgid "panel.blocks.recent_played"
+msgstr "Ascoltati di recente"
+
+#. The last songs of the listening history
+msgid "panel.blocks.recent_played_about"
+msgstr "Gli ultimi brani della cronologia"
+
+#. Top albums
+msgid "panel.blocks.top_albums"
+msgstr "Album più ascoltati"
+
+#. The albums with the most plays
+msgid "panel.blocks.top_albums_about"
+msgstr "Gli album con più riproduzioni"
+
+#. Top artists
+msgid "panel.blocks.top_artists"
+msgstr "Artisti più ascoltati"
+
+#. The artists with the most plays
+msgid "panel.blocks.top_artists_about"
+msgstr "Gli artisti con più riproduzioni"
+
+#. Top genres
+msgid "panel.blocks.top_genres"
+msgstr "Generi più ascoltati"
+
+#. The genres with the most plays
+msgid "panel.blocks.top_genres_about"
+msgstr "I generi con più riproduzioni"
+
+#. This year
+msgid "panel.blocks.listening_year"
+msgstr "Quest’anno"
+
+#. Plays of the year, with its top song and artist
+msgid "panel.blocks.listening_year_about"
+msgstr "Ascolti dell’anno, con brano e artista più ascoltati"
+
+#. On this day
+msgid "panel.blocks.on_this_day"
+msgstr "In questo giorno"
+
+#. Played on this date in other years
+msgid "panel.blocks.on_this_day_about"
+msgstr "Ascoltati in questa data negli altri anni"
+
+#. Rediscover
+msgid "panel.blocks.rediscover"
+msgstr "Da riscoprire"
+
+#. Albums that have not been played for a long time
+msgid "panel.blocks.rediscover_about"
+msgstr "Album che non si ascoltano da tempo"
+
+#. Decades
+msgid "panel.blocks.decades"
+msgstr "Decenni"
+
+#. Songs of each decade
+msgid "panel.blocks.decades_about"
+msgstr "Brani di ogni decennio"
+
+#. Radios
+msgid "panel.blocks.radios"
+msgstr "Radio"
+
+#. Radio stations
+msgid "panel.blocks.radios_about"
+msgstr "Stazioni radio"
+
+#. Loved songs
+msgid "panel.blocks.loved_recent"
+msgstr "Brani preferiti"
+
+#. The newest songs marked as favourite
+msgid "panel.blocks.loved_recent_about"
+msgstr "I brani più nuovi segnati come preferiti"
+
+#. Top countries
+msgid "panel.blocks.top_countries"
+msgstr "Paesi più ascoltati"
+
+#. Countries of the artists with the most plays
+msgid "panel.blocks.top_countries_about"
+msgstr "Paesi degli artisti con più riproduzioni"
+
+#. Album of the day
+msgid "panel.blocks.random_album"
+msgstr "Album del giorno"
+
+#. One album of the library, chosen at random
+msgid "panel.blocks.random_album_about"
+msgstr "Un album della libreria scelto a caso"
+
+#. Cover
+msgid "panel.blocks.cover"
+msgstr "Copertina"
+
+#. Large cover of the album
+msgid "panel.blocks.cover_about"
+msgstr "Copertina grande dell’album"
+
+#. Listen
+msgid "panel.blocks.listen"
+msgstr "Ascolta"
+
+#. Links to the listening services
+msgid "panel.blocks.listen_about"
+msgstr "Link ai servizi di ascolto"
+
+#. Release
+msgid "panel.blocks.release"
+msgstr "Pubblicazione"
+
+#. Year, genres, format and other data of the album
+msgid "panel.blocks.release_about"
+msgstr "Anno, generi, formato e altri dati dell’album"
+
+#. Credits
+msgid "panel.blocks.credits"
+msgstr "Crediti"
+
+#. People who made the album
+msgid "panel.blocks.credits_about"
+msgstr "Persone che hanno realizzato l’album"
+
+#. Track list
+msgid "panel.blocks.tracklist"
+msgstr "Elenco dei brani"
+
+#. Songs of the album, by disc
+msgid "panel.blocks.tracklist_about"
+msgstr "Brani dell’album, per disco"
+
+#. Notes
+msgid "panel.blocks.notes"
+msgstr "Note"
+
+#. Text about the album, when there is one
+msgid "panel.blocks.notes_about"
+msgstr "Testo sull’album, se c’è"
+
+#. More by the artist
+msgid "panel.blocks.more_by"
+msgstr "Altro dell’artista"
+
+#. Other albums of the same artist
+msgid "panel.blocks.more_by_about"
+msgstr "Altri album dello stesso artista"
+
+#. Photo
+msgid "panel.blocks.photo"
+msgstr "Foto"
+
+#. Photo of the artist, or the cover of the latest album
+msgid "panel.blocks.photo_about"
+msgstr "Foto dell’artista o copertina dell’ultimo album"
+
+#. About
+msgid "panel.blocks.about"
+msgstr "Informazioni"
+
+#. Country, genres, years and other data of the artist
+msgid "panel.blocks.about_about"
+msgstr "Paese, generi, anni e altri dati dell’artista"
+
+#. Last songs played
+msgid "panel.blocks.last_songs"
+msgstr "Ultimi brani ascoltati"
+
+#. Songs by the date of their last play
+msgid "panel.blocks.last_songs_about"
+msgstr "Brani per data dell’ultimo ascolto"
+
+#. Last albums played
+msgid "panel.blocks.last_albums"
+msgstr "Ultimi album ascoltati"
+
+#. Albums by the date of their last play
+msgid "panel.blocks.last_albums_about"
+msgstr "Album per data dell’ultimo ascolto"
+
+#. Last artists played
+msgid "panel.blocks.last_artists"
+msgstr "Ultimi artisti ascoltati"
+
+#. Artists by the date of their last play
+msgid "panel.blocks.last_artists_about"
+msgstr "Artisti per data dell’ultimo ascolto"
+
+#. Last genres played
+msgid "panel.blocks.last_genres"
+msgstr "Ultimi generi ascoltati"
+
+#. Genres by the date of their last play
+msgid "panel.blocks.last_genres_about"
+msgstr "Generi per data dell’ultimo ascolto"
+
+#. Albums
+msgid "panel.blocks.albums"
+msgstr "Album"
+
+#. Albums of the page
+msgid "panel.blocks.albums_about"
+msgstr "Album della pagina"
+
+#. Appears on
+msgid "panel.blocks.appears_on"
+msgstr "Appare in"
+
+#. Albums of others with songs of the artist
+msgid "panel.blocks.appears_on_about"
+msgstr "Album di altri con brani dell’artista"
+
+#. Songs
+msgid "panel.blocks.songs"
+msgstr "Brani"
+
+#. All the songs of the page
+msgid "panel.blocks.songs_about"
+msgstr "Tutti i brani della pagina"
+
+#. Artists
+msgid "panel.blocks.artists"
+msgstr "Artisti"
+
+#. Artists from the country
+msgid "panel.blocks.artists_about"
+msgstr "Artisti del paese"
+
+#. Details
+msgid "panel.blocks.details"
+msgstr "Dettagli"
+
+#. Album, year, genres, plays and other data of the song
+msgid "panel.blocks.details_about"
+msgstr "Album, anno, generi, ascolti e altri dati del brano"
+
+#. Lyrics
+msgid "panel.blocks.lyrics"
+msgstr "Testo"
+
+#. Lyrics of the song, when the file has them
+msgid "panel.blocks.lyrics_about"
+msgstr "Testo del brano, se il file lo contiene"
+
+#. Related songs
+msgid "panel.blocks.related"
+msgstr "Brani correlati"
+
+#. Songs with the most in common, by the weights below
+msgid "panel.blocks.related_about"
+msgstr "Brani con più cose in comune, secondo i pesi sotto"
+
+#. Other versions
+msgid "panel.blocks.versions"
+msgstr "Altre versioni"
+
+#. Songs with the same title
+msgid "panel.blocks.versions_about"
+msgstr "Brani con lo stesso titolo"
+
+#. Years
+msgid "panel.blocks.years"
+msgstr "Anni"
+
+#. Links to the years of the decade
+msgid "panel.blocks.years_about"
+msgstr "Link agli anni del decennio"
+
+#. Table
+msgid "panel.blocks.table"
+msgstr "Tabella"
+
+#. The whole list, in pages
+msgid "panel.blocks.table_about"
+msgstr "L’elenco completo, a pagine"
+
+#. Gallery
+msgid "panel.blocks.gallery"
+msgstr "Galleria"
+
+#. Covers of all the albums, in pages
+msgid "panel.blocks.gallery_about"
+msgstr "Copertine di tutti gli album, a pagine"
+
+#. List
+msgid "panel.blocks.list"
+msgstr "Elenco"
+
+#. All the genres and groupings
+msgid "panel.blocks.list_about"
+msgstr "Tutti i generi e raggruppamenti"
+
+#. Charts by period
+msgid "panel.blocks.periods"
+msgstr "Classifiche per periodo"
+
+#. Most played of the week, the month, the year and all time
+msgid "panel.blocks.periods_about"
+msgstr "I più ascoltati della settimana, del mese, dell’anno e di sempre"
+
+#. Charts
+msgid "panel.blocks.charts"
+msgstr "Classifiche"
+
+#. The most played artists, albums and songs
+msgid "panel.blocks.charts_about"
+msgstr "Artisti, album e brani più ascoltati"
+
+#. Loved songs
+msgid "panel.blocks.loved"
+msgstr "Brani preferiti"
+
+#. Songs marked as favourite in Music
+msgid "panel.blocks.loved_about"
+msgstr "Brani segnati come preferiti in Musica"
+
+#. Main text
+msgid "panel.colours.fg"
+msgstr "Testo principale"
+
+#. Secondary text
+msgid "panel.colours.muted"
+msgstr "Testo secondario"
+
+#. Long texts
+msgid "panel.colours.text2"
+msgstr "Testi lunghi"
+
+#. Links
+msgid "panel.colours.link"
+msgstr "Link"
+
+#. Accent
+msgid "panel.colours.accent"
+msgstr "Accento"
+
+#. Accent, middle of the gradient
+msgid "panel.colours.accent-mid"
+msgstr "Accento, metà della sfumatura"
+
+#. Accent, end of the gradient
+msgid "panel.colours.accent2"
+msgstr "Accento, fine della sfumatura"
+
+#. Text over a soft accent
+msgid "panel.colours.accent-ink"
+msgstr "Testo su accento tenue"
+
+#. Main button
+msgid "panel.colours.button"
+msgstr "Pulsante principale"
+
+#. Main button, middle of the gradient
+msgid "panel.colours.button-mid"
+msgstr "Pulsante principale, metà della sfumatura"
+
+#. Main button, end of the gradient
+msgid "panel.colours.button2"
+msgstr "Pulsante principale, fine della sfumatura"
+
+#. Second accent
+msgid "panel.colours.teal"
+msgstr "Secondo accento"
+
+#. Second accent, middle of the gradient
+msgid "panel.colours.teal-mid"
+msgstr "Secondo accento, metà della sfumatura"
+
+#. Second accent, end of the gradient
+msgid "panel.colours.teal2"
+msgstr "Secondo accento, fine della sfumatura"
+
+#. Text over the second accent
+msgid "panel.colours.teal-ink"
+msgstr "Testo sul secondo accento"
+
+#. Glass of the cards
+msgid "panel.colours.glass"
+msgstr "Vetro delle schede"
+
+#. Boxes inside the cards
+msgid "panel.colours.inner"
+msgstr "Riquadri nelle schede"
+
+#. Shadows
+msgid "panel.colours.shadow"
+msgstr "Ombre"
+
+#. Favourites and errors
+msgid "panel.colours.love"
+msgstr "Preferiti ed errori"
+
+#. Background of the page
+msgid "panel.gradient.background"
+msgstr "Sfondo della pagina"
+
+#. Highlighted card
+msgid "panel.gradient.highlight"
+msgstr "Scheda in evidenza"
+
+#. Angle
+msgid "panel.gradient.angle"
+msgstr "Angolo"
+
+#. In degrees: 90 goes from left to right, 180 from top to bottom.
+msgid "panel.gradient.angle_hint"
+msgstr "In gradi: 90 va da sinistra a destra, 180 dall’alto in basso."
+
+#. Position (%)
+msgid "panel.gradient.at"
+msgstr "Posizione (%)"
+
+#. Opacity (%)
+msgid "panel.gradient.opacity"
+msgstr "Opacità (%)"
+
+#. Spots of light
+msgid "panel.gradient.spots"
+msgstr "Macchie di luce"
+
+#. From the left (%)
+msgid "panel.gradient.x"
+msgstr "Da sinistra (%)"
+
+#. From the top (%)
+msgid "panel.gradient.y"
+msgstr "Dall’alto (%)"
+
+#. Size (px)
+msgid "panel.gradient.size"
+msgstr "Dimensione (px)"
+
+#. Fill in the empty row to add one. Empty the position, or the size of a light, to remove it.
+msgid "panel.gradient.empty"
+msgstr "Compila la riga vuota per aggiungere. Svuota la posizione, o la dimensione di una luce, per rimuovere."
+
+#. Title
+msgid "panel.settings.site.title"
+msgstr "Titolo"
+
+#. Tagline
+msgid "panel.settings.site.tagline"
+msgstr "Slogan"
+
+#. Under the title of the home page.
+msgid "panel.settings.site.tagline_hint"
+msgstr "Sotto il titolo della home."
+
+#. Time zone
+msgid "panel.settings.site.timezone"
+msgstr "Fuso orario"
+
+#. Such as Europe/Madrid.
+msgid "panel.settings.site.timezone_hint"
+msgstr "Per esempio Europe/Madrid."
+
+#. Last.fm user
+msgid "panel.settings.site.lastfm_user"
+msgstr "Utente Last.fm"
+
+#. Links the listening history to the profile. Optional.
+msgid "panel.settings.site.lastfm_user_hint"
+msgstr "Collega la cronologia al profilo. Facoltativo."
+
+#. Available languages
+msgid "panel.settings.site.languages.enabled"
+msgstr "Lingue disponibili"
+
+#. Default language
+msgid "panel.settings.site.languages.default"
+msgstr "Lingua predefinita"
+
+#. Use the language of the browser
+msgid "panel.settings.site.languages.detect"
+msgstr "Usa la lingua del browser"
+
+#. On the first visit, before the visitor chooses one.
+msgid "panel.settings.site.languages.detect_hint"
+msgstr "Alla prima visita, prima che il visitatore ne scelga una."
+
+#. Text of the home page
+msgid "panel.settings.site.home_text"
+msgstr "Testo della home"
+
+#. At the top of the home page. Without it, a sentence with the figures of the library is shown.
+msgid "panel.settings.site.home_text_hint"
+msgstr "In cima alla home. Senza, appare una frase con i numeri della libreria."
+
+#. Introduction of the Personal page
+msgid "panel.settings.site.personal_intro"
+msgstr "Introduzione della pagina Personale"
+
+#. Text of the footer
+msgid "panel.settings.site.footer"
+msgstr "Testo del piè di pagina"
+
+#. Pages that show it
+msgid "panel.settings.nowplaying.pages"
+msgstr "Pagine che lo mostrano"
+
+#. Place on the home page
+msgid "panel.settings.nowplaying.home_position"
+msgstr "Posizione nella home"
+
+#. Place on the other pages
+msgid "panel.settings.nowplaying.position"
+msgstr "Posizione nelle altre pagine"
+
+#. When nothing plays
+msgid "panel.settings.nowplaying.idle_minutes"
+msgstr "Quando non suona nulla"
+
+#. Order of the albums
+msgid "panel.settings.layouts.artist.album_order"
+msgstr "Ordine degli album"
+
+#. Order of the songs
+msgid "panel.settings.layouts.artist.song_order"
+msgstr "Ordine dei brani"
+
+#. Order of the songs
+msgid "panel.settings.layouts.genre.song_order"
+msgstr "Ordine dei brani"
+
+#. Show the plays of each song
+msgid "panel.settings.layouts.album.show_plays"
+msgstr "Mostra gli ascolti di ogni brano"
+
+#. Same genre or grouping
+msgid "panel.settings.related.weights.terms"
+msgstr "Stesso genere o raggruppamento"
+
+#. For each one, and more for the rare ones.
+msgid "panel.settings.related.weights.terms_hint"
+msgstr "Per ciascuno, e di più per quelli rari."
+
+#. Same artist
+msgid "panel.settings.related.weights.artist"
+msgstr "Stesso artista"
+
+#. Same album artist
+msgid "panel.settings.related.weights.album_artist"
+msgstr "Stesso artista dell’album"
+
+#. Same decade
+msgid "panel.settings.related.weights.decade"
+msgstr "Stesso decennio"
+
+#. Next or previous decade
+msgid "panel.settings.related.weights.decade_near"
+msgstr "Decennio vicino"
+
+#. Same language
+msgid "panel.settings.related.weights.language"
+msgstr "Stessa lingua"
+
+#. Played together
+msgid "panel.settings.related.weights.colisten"
+msgstr "Ascoltati insieme"
+
+#. Close to each other in the listening history.
+msgid "panel.settings.related.weights.colisten_hint"
+msgstr "Vicini nella cronologia di ascolto."
+
+#. Theme of the first visit
+msgid "panel.settings.display.default_theme"
+msgstr "Tema della prima visita"
+
+#. Longest title in lists
+msgid "panel.settings.display.truncate"
+msgstr "Titolo più lungo negli elenchi"
+
+#. In letters. 0 never shortens them.
+msgid "panel.settings.display.truncate_hint"
+msgstr "In lettere. 0 non li accorcia mai."
+
+#. Rows of the tables
+msgid "panel.settings.paging.table_rows"
+msgstr "Righe delle tabelle"
+
+#. Covers of the galleries
+msgid "panel.settings.paging.gallery_items"
+msgstr "Copertine delle gallerie"
+
+#. Genres in Statistics
+msgid "panel.settings.stats.genres"
+msgstr "Generi in Statistiche"
+
+#. Months in Statistics
+msgid "panel.settings.stats.months"
+msgstr "Mesi in Statistiche"
+
+#. Blur of the glass (px)
+msgid "panel.settings.theme.glass.blur"
+msgstr "Sfocatura del vetro (px)"
+
+#. Saturation behind the glass (%)
+msgid "panel.settings.theme.glass.saturate"
+msgstr "Saturazione dietro il vetro (%)"
+
+#. Opacity of the glass, light theme (%)
+msgid "panel.settings.theme.glass.opacity"
+msgstr "Opacità del vetro, tema chiaro (%)"
+
+#. Opacity of the glass, dark theme (%)
+msgid "panel.settings.theme.glass.opacity_dark"
+msgstr "Opacità del vetro, tema scuro (%)"
+
+#. Corners of the cards (px)
+msgid "panel.settings.theme.radius"
+msgstr "Angoli delle schede (px)"
+
+#. Size of the text
+msgid "panel.settings.theme.font_size"
+msgstr "Dimensione del testo"
+
+#. A number with its unit, such as 16px or 1rem.
+msgid "panel.settings.theme.font_size_hint"
+msgstr "Un numero con la sua unità, come 16px o 1rem."
+
+#. Width of the page
+msgid "panel.settings.theme.measure"
+msgstr "Larghezza della pagina"
+
+#. A number with its unit, such as 74rem or 1200px.
+msgid "panel.settings.theme.measure_hint"
+msgstr "Un numero con la sua unità, come 74rem o 1200px."
+
+#. Keep the visits for
+msgid "panel.settings.analytics.retention_months"
+msgstr "Conserva le visite per"
+
+#. 6 months
+msgid "panel.options.settings.analytics.retention_months.6"
+msgstr "6 mesi"
+
+#. 1 year
+msgid "panel.options.settings.analytics.retention_months.12"
+msgstr "1 anno"
+
+#. 2 years
+msgid "panel.options.settings.analytics.retention_months.24"
+msgstr "2 anni"
+
+#. After the header
+msgid "panel.options.settings.nowplaying.home_position.after_header"
+msgstr "Dopo l’intestazione"
+
+#. At the top
+msgid "panel.options.settings.nowplaying.home_position.top"
+msgstr "In cima"
+
+#. At the bottom
+msgid "panel.options.settings.nowplaying.home_position.bottom"
+msgstr "In fondo"
+
+#. Left column, at the top
+msgid "panel.options.settings.nowplaying.position.left_top"
+msgstr "Colonna sinistra, in alto"
+
+#. Main column, at the top
+msgid "panel.options.settings.nowplaying.position.right_top"
+msgstr "Colonna principale, in alto"
+
+#. Left column, at the bottom
+msgid "panel.options.settings.nowplaying.position.left_bottom"
+msgstr "Colonna sinistra, in basso"
+
+#. Last song for 30 minutes
+msgid "panel.options.settings.nowplaying.idle_minutes.30"
+msgstr "Ultimo brano per 30 minuti"
+
+#. Last song for 2 hours
+msgid "panel.options.settings.nowplaying.idle_minutes.120"
+msgstr "Ultimo brano per 2 ore"
+
+#. Last song, always
+msgid "panel.options.settings.nowplaying.idle_minutes.0"
+msgstr "Ultimo brano, sempre"
+
+#. Oldest first
+msgid "panel.options.settings.layouts.artist.album_order.year_asc"
+msgstr "Prima i più vecchi"
+
+#. Newest first
+msgid "panel.options.settings.layouts.artist.album_order.year_desc"
+msgstr "Prima i più recenti"
+
+#. Most played first
+msgid "panel.options.settings.layouts.artist.album_order.plays"
+msgstr "Prima i più ascoltati"
+
+#. By title
+msgid "panel.options.settings.layouts.artist.song_order.title"
+msgstr "Per titolo"
+
+#. Most played first
+msgid "panel.options.settings.layouts.artist.song_order.plays"
+msgstr "Prima i più ascoltati"
+
+#. By title
+msgid "panel.options.settings.layouts.genre.song_order.title"
+msgstr "Per titolo"
+
+#. Most played first
+msgid "panel.options.settings.layouts.genre.song_order.plays"
+msgstr "Prima i più ascoltati"
+
+#. By year
+msgid "panel.options.settings.layouts.genre.song_order.year"
+msgstr "Per anno"
+
+#. The one of the system
+msgid "panel.options.settings.display.default_theme.system"
+msgstr "Quello del sistema"
+
+#. Light
+msgid "panel.options.settings.display.default_theme.light"
+msgstr "Chiaro"
+
+#. Dark
+msgid "panel.options.settings.display.default_theme.dark"
+msgstr "Scuro"
+
+#. New playlist
+msgid "panel.playlist.new"
+msgstr "Nuova playlist"
+
+#. Create a playlist made of rules
+msgid "panel.playlist.new_title"
+msgstr "Crea una playlist con regole"
+
+#. Name
+msgid "panel.playlist.name"
+msgstr "Nome"
+
+#. Folder
+msgid "panel.playlist.folder"
+msgstr "Cartella"
+
+#. No folder
+msgid "panel.playlist.no_folder"
+msgstr "Nessuna cartella"
+
+#. Description
+msgid "panel.playlist.description"
+msgstr "Descrizione"
+
+#. Description
+msgid "panel.playlist.own_description"
+msgstr "Descrizione"
+
+#. Genres
+msgid "panel.playlist.genre"
+msgstr "Generi"
+
+#. Several with the Command or Control key.
+msgid "panel.playlist.genre_hint"
+msgstr "Più di uno con il tasto Comando o Controllo."
+
+#. Groupings
+msgid "panel.playlist.grouping"
+msgstr "Raggruppamenti"
+
+#. Languages
+msgid "panel.playlist.language"
+msgstr "Lingue"
+
+#. Genres and groupings
+msgid "panel.playlist.match"
+msgstr "Generi e raggruppamenti"
+
+#. Any of the chosen ones
+msgid "panel.playlist.any"
+msgstr "Uno qualsiasi di quelli scelti"
+
+#. All of the chosen ones
+msgid "panel.playlist.all"
+msgstr "Tutti quelli scelti"
+
+#. From the year
+msgid "panel.playlist.year_from"
+msgstr "Dall’anno"
+
+#. To the year
+msgid "panel.playlist.year_to"
+msgstr "All’anno"
+
+#. Decade
+msgid "panel.playlist.decade"
+msgstr "Decennio"
+
+#. Any
+msgid "panel.playlist.any_decade"
+msgstr "Qualsiasi"
+
+#. Plays, at least
+msgid "panel.playlist.min_plays"
+msgstr "Ascolti, almeno"
+
+#. Added after
+msgid "panel.playlist.added_after"
+msgstr "Aggiunti dopo il"
+
+#. Order
+msgid "panel.playlist.sort"
+msgstr "Ordine"
+
+#. Songs, at most
+msgid "panel.playlist.limit"
+msgstr "Brani, al massimo"
+
+#. Only favourites
+msgid "panel.playlist.loved"
+msgstr "Solo preferiti"
+
+#. From last to first
+msgid "panel.playlist.reverse"
+msgstr "Dall’ultimo al primo"
+
+#. Now: {songs}, {albums}
+msgid "panel.playlist.found"
+msgstr "Ora: {songs}, {albums}"
+
+#. Title
+msgid "panel.sorts.title"
+msgstr "Titolo"
+
+#. Artist
+msgid "panel.sorts.artist"
+msgstr "Artista"
+
+#. Year
+msgid "panel.sorts.year"
+msgstr "Anno"
+
+#. Plays
+msgid "panel.sorts.plays"
+msgstr "Ascolti"
+
+#. Date added
+msgid "panel.sorts.added"
+msgstr "Data di aggiunta"
+
+#. New station
+msgid "panel.radio.new"
+msgstr "Nuova stazione"
+
+#. Add a radio station to the website
+msgid "panel.radio.new_title"
+msgstr "Aggiungi una stazione al sito"
+
+#. Name
+msgid "panel.radio.name"
+msgstr "Nome"
+
+#. Address of the stream
+msgid "panel.radio.stream"
+msgstr "Indirizzo del flusso"
+
+#. With https, it plays on the page. The address of a .pls or .m3u list is also valid.
+msgid "panel.radio.stream_hint"
+msgstr "Con https si ascolta nella pagina. Va bene anche l’indirizzo di una lista .pls o .m3u."
+
+#. Website
+msgid "panel.radio.website"
+msgstr "Sito web"
+
+#. Genre
+msgid "panel.radio.genre"
+msgstr "Genere"
+
+#. City
+msgid "panel.radio.city"
+msgstr "Città"
+
+#. Country
+msgid "panel.radio.country"
+msgstr "Paese"
+
+#. Its name in English.
+msgid "panel.radio.country_hint"
+msgstr "Il nome in inglese."
+
+#. Language
+msgid "panel.radio.language"
+msgstr "Lingua"
+
+#. Its name in English.
+msgid "panel.radio.language_hint"
+msgstr "Il nome in inglese."
+
+#. Description
+msgid "panel.radio.description"
+msgstr "Descrizione"
+
+#. Shown on the website
+msgid "panel.radio.shown"
+msgstr "Visibile sul sito"
+
+#. Not secure: only a link
+msgid "panel.radio.http"
+msgstr "Non sicuro: solo link"
+
+#. Unified names
+msgid "panel.names.aliases"
+msgstr "Nomi unificati"
+
+#. Spellings that become one name
+msgid "panel.names.aliases_title"
+msgstr "Grafie che diventano un solo nome"
+
+#. Joint credits
+msgid "panel.names.credits"
+msgstr "Crediti congiunti"
+
+#. Credits with several artists
+msgid "panel.names.credits_title"
+msgstr "Crediti con più artisti"
+
+#. Countries
+msgid "panel.names.countries"
+msgstr "Paesi"
+
+#. Countries written by hand
+msgid "panel.names.countries_title"
+msgstr "Paesi scritti a mano"
+
+#. Kind
+msgid "panel.names.kind"
+msgstr "Tipo"
+
+#. Name that is shown
+msgid "panel.names.name"
+msgstr "Nome mostrato"
+
+#. Other spellings
+msgid "panel.names.variants"
+msgstr "Altre grafie"
+
+#. One on each line.
+msgid "panel.names.variants_hint"
+msgstr "Una per riga."
+
+#. Joint credit
+msgid "panel.names.credit"
+msgstr "Credito congiunto"
+
+#. Artists
+msgid "panel.names.members"
+msgstr "Artisti"
+
+#. One on each line.
+msgid "panel.names.members_hint"
+msgstr "Uno per riga."
+
+#. Artist
+msgid "panel.names.artist"
+msgstr "Artista"
+
+#. Country
+msgid "panel.names.country"
+msgstr "Paese"
+
+#. Its name in English, such as Spain.
+msgid "panel.names.country_hint"
+msgstr "Il nome in inglese, come Spain."
+
+#. To review
+msgid "panel.discogs.review"
+msgstr "Da verificare"
+
+#. Albums with several candidates
+msgid "panel.discogs.review_title"
+msgstr "Album con più candidati"
+
+#. Not found
+msgid "panel.discogs.none"
+msgstr "Non trovati"
+
+#. Albums without candidates
+msgid "panel.discogs.none_title"
+msgstr "Album senza candidati"
+
+#. Chosen by you
+msgid "panel.discogs.chosen"
+msgstr "Scelti da te"
+
+#. Albums that were decided in the panel
+msgid "panel.discogs.chosen_title"
+msgstr "Album decisi nel pannello"
+
+#. Address or number on Discogs
+msgid "panel.discogs.address"
+msgstr "Indirizzo o numero su Discogs"
+
+#. Only when it is not one of the candidates.
+msgid "panel.discogs.address_hint"
+msgstr "Solo se non è uno dei candidati."
+
+#. Open it on Discogs
+msgid "panel.discogs.open"
+msgstr "Apri su Discogs"
+
+#. Not on Discogs
+msgid "panel.discogs.no_match"
+msgstr "Non è su Discogs"
+
+#. Email
+msgid "panel.account.email"
+msgstr "Email"
+
+#. Password
+msgid "panel.account.password"
+msgstr "Password"
+
+#. Current password
+msgid "panel.account.current"
+msgstr "Password attuale"
+
+#. New password
+msgid "panel.account.new_password"
+msgstr "Nuova password"
+
+#. 10 characters or more.
+msgid "panel.account.new_password_hint"
+msgstr "Almeno 10 caratteri."
+
+#. Code of the app
+msgid "panel.account.code"
+msgstr "Codice dell’app"
+
+#. Passkey
+msgid "panel.account.passkey"
+msgstr "Passkey"
+
+#. Name
+msgid "panel.account.passkey_name"
+msgstr "Nome"
+
+#. To recognise it later, such as MacBook.
+msgid "panel.account.passkey_name_hint"
+msgstr "Per riconoscerla dopo, come MacBook."
+
+#. Passkeys need JavaScript: browsers have no other way to create them.
+msgid "panel.account.passkey_script"
+msgstr "Le passkey richiedono JavaScript: i browser non hanno altro modo per crearle."
+
+#. Added on {date}
+msgid "panel.account.added"
+msgstr "Aggiunta il {date}"
+
+#. last used on {date}
+msgid "panel.account.used"
+msgstr "usata l’ultima volta il {date}"
+
+#. The panel asks for a code after the password.
+msgid "panel.account.code_is_on"
+msgstr "Il pannello chiede un codice dopo la password."
+
+#. Turn on the second step
+msgid "panel.account.code_start"
+msgstr "Attiva il secondo passaggio"
+
+#. Show the code to add the panel to the app
+msgid "panel.account.code_start_title"
+msgstr "Mostra il codice per aggiungere il pannello all’app"
+
+#. Scan this image with the app, or write the key below it. Then write the code that the app shows.
+msgid "panel.account.scan"
+msgstr "Scansiona questa immagine con l’app o scrivi la chiave sotto. Poi scrivi il codice mostrato dall’app."
+
+#. Open in the app of this device
+msgid "panel.account.open_app"
+msgstr "Apri nell’app di questo dispositivo"
+
+#. Add the panel to the app of codes of this device
+msgid "panel.account.open_app_title"
+msgstr "Aggiungi il pannello all’app dei codici di questo dispositivo"
+
+#. This one
+msgid "panel.account.this_one"
+msgstr "Questa"
+
+#. Recovery codes
+msgid "panel.account.recovery"
+msgstr "Codici di recupero"
+
+#. Keep them in a safe place: each one works once instead of the code of the app. They are not shown again.
+msgid "panel.account.recovery_text"
+msgstr "Conservali in un luogo sicuro: ciascuno vale una volta al posto del codice dell’app. Non verranno più mostrati."
+
+#. Create the account of the panel
+msgid "panel.setup.title"
+msgstr "Crea l’account del pannello"
+
+#. The panel has one account. Choose the email and the password to enter with.
+msgid "panel.setup.intro"
+msgstr "Il pannello ha un solo account. Scegli l’email e la password per accedere."
+
+#. Secret of config.ini
+msgid "panel.setup.key"
+msgstr "Segreto di config.ini"
+
+#. The value of session_secret. It proves that this website is yours.
+msgid "panel.setup.key_hint"
+msgstr "Il valore di session_secret. Dimostra che questo sito è tuo."
+
+#. Sign in to the panel
+msgid "panel.login.title"
+msgstr "Accedi al pannello"
+
+#. Second step
+msgid "panel.code.title"
+msgstr "Secondo passaggio"
+
+#. Code
+msgid "panel.code.field"
+msgstr "Codice"
+
+#. The one that the app shows now, or a recovery code.
+msgid "panel.code.field_hint"
+msgstr "Quello che l’app mostra ora, o un codice di recupero."
+
+#. Saved
+msgid "panel.done.saved"
+msgstr "Salvato"
+
+#. Removed
+msgid "panel.done.removed"
+msgstr "Rimosso"
+
+#. Created: {name}
+msgid "panel.done.created"
+msgstr "Creato: {name}"
+
+#. Deleted: {name}
+msgid "panel.done.deleted"
+msgstr "Eliminato: {name}"
+
+#. Counted. Nothing has been saved.
+msgid "panel.done.counted"
+msgstr "Contato. Non è stato salvato nulla."
+
+#. Chosen for {name}
+msgid "panel.done.matched"
+msgstr "Scelto per {name}"
+
+#. Not on Discogs: {name}
+msgid "panel.done.no_match"
+msgstr "Non è su Discogs: {name}"
+
+#. Undone: {name}
+msgid "panel.done.undone"
+msgstr "Annullato: {name}"
+
+#. The original values are back
+msgid "panel.done.reset"
+msgstr "Ripristinati i valori originali"
+
+#. The stream answers with audio
+msgid "panel.done.stream_ok"
+msgstr "Il flusso risponde con audio"
+
+#. Password changed. The other sessions are closed.
+msgid "panel.done.password"
+msgstr "Password cambiata. Le altre sessioni sono chiuse."
+
+#. Passkey added
+msgid "panel.done.passkey"
+msgstr "Passkey aggiunta"
+
+#. Second step turned on
+msgid "panel.done.code_on"
+msgstr "Secondo passaggio attivato"
+
+#. Second step turned off
+msgid "panel.done.code_off"
+msgstr "Secondo passaggio disattivato"
+
+#. The other sessions are closed
+msgid "panel.done.sessions"
+msgstr "Le altre sessioni sono chiuse"
+
+#. It could not be done
+msgid "panel.errors.title"
+msgstr "Non è stato possibile"
+
+#. The form is not valid. Load the page again.
+msgid "panel.errors.form"
+msgstr "Il modulo non è valido. Ricarica la pagina."
+
+#. The page was open for too long. Load it again and repeat the change.
+msgid "panel.errors.expired"
+msgstr "La pagina è rimasta aperta troppo a lungo. Ricaricala e ripeti la modifica."
+
+#. The file is too large for the server.
+msgid "panel.errors.too_big"
+msgstr "Il file è troppo grande per il server."
+
+#. Too many attempts. Wait 15 minutes.
+msgid "panel.errors.blocked"
+msgstr "Troppi tentativi. Attendi 15 minuti."
+
+#. The email or the password is not correct.
+msgid "panel.errors.login"
+msgstr "L’email o la password non sono corretti."
+
+#. The code is not correct, or it has expired.
+msgid "panel.errors.code"
+msgstr "Il codice non è corretto o è scaduto."
+
+#. The passkey was not accepted.
+msgid "panel.errors.passkey"
+msgstr "La passkey non è stata accettata."
+
+#. It is not the session_secret of config.ini.
+msgid "panel.errors.setup_key"
+msgstr "Non è il session_secret di config.ini."
+
+#. The password is not correct.
+msgid "panel.errors.password"
+msgstr "La password non è corretta."
+
+#. The password needs {n} characters or more.
+msgid "panel.errors.password_short"
+msgstr "La password deve avere almeno {n} caratteri."
+
+#. The password can have {n} characters at most.
+msgid "panel.errors.password_long"
+msgstr "La password può avere al massimo {n} caratteri."
+
+#. It is not a valid email address.
+msgid "panel.errors.email"
+msgstr "Non è un indirizzo email valido."
+
+#. It is not a valid address. It starts with http:// or https://.
+msgid "panel.errors.address"
+msgstr "Non è un indirizzo valido. Inizia con http:// o https://."
+
+#. No album artist has this name.
+msgid "panel.errors.artist"
+msgstr "Nessun artista dell’album ha questo nome."
+
+#. It is not the English name of a country.
+msgid "panel.errors.country"
+msgstr "Non è il nome inglese di un paese."
+
+#. It is not the address of a master or a release of Discogs.
+msgid "panel.errors.discogs_address"
+msgstr "Non è l’indirizzo di un master o di un’edizione di Discogs."
+
+#. Choose a candidate or write an address.
+msgid "panel.errors.discogs_choose"
+msgstr "Scegli un candidato o scrivi un indirizzo."
+
+#. The image could not be read, or it is too large. JPEG, PNG and WebP are valid.
+msgid "panel.errors.image"
+msgstr "L’immagine non è leggibile o è troppo grande. Vanno bene JPEG, PNG e WebP."
+
+#. Fill in one rule at least.
+msgid "panel.errors.no_rule"
+msgstr "Compila almeno una regola."
+
+#. It cannot be empty.
+msgid "panel.errors.required"
+msgstr "Non può essere vuoto."
+
+#. Choose one at least.
+msgid "panel.errors.choose_one"
+msgstr "Scegline almeno uno."
+
+#. It is not one of the options.
+msgid "panel.errors.choice"
+msgstr "Non è una delle opzioni."
+
+#. It is not a time zone of the list.
+msgid "panel.errors.zone"
+msgstr "Non è un fuso orario dell’elenco."
+
+#. It is not a size with its unit, such as 16px.
+msgid "panel.errors.length"
+msgstr "Non è una dimensione con la sua unità, come 16px."
+
+#. It is not a colour such as #5b4ee8.
+msgid "panel.errors.colour"
+msgstr "Non è un colore come #5b4ee8."
+
+#. It has to be a number from {min} to {max}.
+msgid "panel.errors.number"
+msgstr "Deve essere un numero da {min} a {max}."
+
+#. It needs from {min} to {max} colours with their position.
+msgid "panel.errors.stops"
+msgstr "Servono da {min} a {max} colori con la loro posizione."
+
+#. It is not a valid date.
+msgid "panel.errors.date"
+msgstr "Non è una data valida."
+
+#. The stream does not answer.
+msgid "panel.errors.stream_down"
+msgstr "Il flusso non risponde."
+
+#. The stream answers with the error {code}.
+msgid "panel.errors.stream_status"
+msgstr "Il flusso risponde con l’errore {code}."
+
+#. The address answers, but not with audio: {type}
+msgid "panel.errors.stream_type"
+msgstr "L’indirizzo risponde, ma non con audio: {type}"
+
+#. Saving…
+msgid "panel.js.saving"
+msgstr "Salvataggio…"
+
+#. It could not be saved. Check the connection and try again.
+msgid "panel.js.error"
+msgstr "Salvataggio non riuscito. Controlla la connessione e riprova."
+
+#. This device already has a passkey for the panel.
+msgid "panel.js.known"
+msgstr "Questo dispositivo ha già una passkey per il pannello."
+
+#. Format of the text
+msgid "panel.js.tools"
+msgstr "Formato del testo"
+
+#. Bold
+msgid "panel.js.bold"
+msgstr "Grassetto"
+
+#. Italics
+msgid "panel.js.italic"
+msgstr "Corsivo"
+
+#. List
+msgid "panel.js.list"
+msgstr "Elenco"
+
+#. Numbered list
+msgid "panel.js.numbers"
+msgstr "Elenco numerato"
+
+#. Add a link to the selected text
+msgid "panel.js.link"
+msgstr "Aggiungi un link al testo selezionato"
+
+#. Remove the link
+msgid "panel.js.unlink"
+msgstr "Rimuovi il link"
+
+#. Address of the link
+msgid "panel.js.address"
+msgstr "Indirizzo del link"
+
+#. {n} albums to review
+msgid "panel.to_review"
+msgid_plural "panel.to_review"
+msgstr[0] "{n} album da verificare"
+msgstr[1] "{n} album da verificare"
+
+#. {n} albums matched automatically
+msgid "panel.matched_alone"
+msgid_plural "panel.matched_alone"
+msgstr[0] "{n} album associato automaticamente"
+msgstr[1] "{n} album associati automaticamente"
+
+#. {n} recovery codes left
+msgid "panel.codes_left"
+msgid_plural "panel.codes_left"
+msgstr[0] "Resta {n} codice di recupero"
+msgstr[1] "Restano {n} codici di recupero"

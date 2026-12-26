@@ -2,6 +2,23 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.4.0 · 26 Dec 2026
+
+### Added
+- Control panel at `admin/`, in seven languages: dashboard, playlists, radio stations, names and countries, Discogs, site settings, layout of every page, theme, analytics and account. Described in `docs/panel.md`.
+- Each field is saved when it changes, and blocks and stations are ordered by dragging them. Without JavaScript there are Save buttons and arrows.
+- Entry with email and password, passkeys, and an optional second step with recovery codes. Failed attempts are limited.
+- Lists of what needs attention: songs, artists and albums with data missing, names with several spellings, and plays that are not in the library.
+- Editor for the texts of the website, which keeps only safe HTML, with a translation for each language.
+- Order of the songs on the pages of genres, and tops on the pages of years.
+- `tools/panel_reset.php`, to delete the account when nobody can enter.
+- `discogs-masters` in the import format, and tests of the panel.
+
+### Changed
+- An import keeps what was changed in the panel. `tools/db_import.php --replace` makes the package go before it.
+- The PHP extensions `curl`, `gd` and `openssl` are needed.
+- The database is updated by itself on the first visit to the panel.
+
 ## 0.3.0 · 26 Dec 2026
 
 ### Added

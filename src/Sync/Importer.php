@@ -17,6 +17,15 @@ use MusicLibrary\Storage\UrlStore;
  */
 final class Importer
 {
+    /** Settings that say that a list is written in the panel now, and imports leave it alone. */
+    public const OWN_ALIASES = 'names.own_aliases';
+    public const OWN_CREDITS = 'names.own_credits';
+
+    /** Setting with the order of the stations of the panel, and settings with the IDs of what it deleted. */
+    public const STATION_ORDER = 'radios.order';
+    public const DELETED_STATIONS = 'radios.deleted';
+    public const DELETED_PLAYLISTS = 'playlists.deleted';
+
     private readonly LibraryStore $library;
     private readonly HistoryStore $history;
     private readonly UrlStore $urls;
@@ -30,14 +39,20 @@ final class Importer
         $this->settings = new SettingsStore($db);
     }
 
-    /** @return array<string, int> totals of the library */
-    public function import(string $folder): array
+    /**
+     * @param bool $replace whether the changes of the panel are lost
+     * @return array<string, int> totals of the library
+     */
+    public function import(string $folder, bool $replace = false): array
     {
         if (!is_dir($folder)) {
             throw new InvalidArgumentException("Folder not found: $folder");
         }
         $package = new Package($folder);
-        $this->db->transaction(function () use ($package): void {
+        $this->db->transaction(function () use ($package, $replace): void {
+            if ($replace) {
+                $this->library->forgetEdits();
+            }
             foreach ($package->records('settings') as $record) {
                 $this->settings->set($record['name'], $record['value']);
             }
@@ -111,7 +126,7 @@ final class Importer
 
     private function aliases(Package $package): void
     {
-        if (!$package->has('aliases')) {
+        if (!$package->has('aliases') || $this->settings->get(self::OWN_ALIASES)) {
             return;
         }
         $aliases = [];
@@ -180,7 +195,7 @@ final class Importer
             }
             $this->library->saveArtist($row + self::json($record, ['discogs', 'photo']));
         }
-        if ($package->has('credits')) {
+        if ($package->has('credits') && !$this->settings->get(self::OWN_CREDITS)) {
             $credits = [];
             foreach ($package->records('credits') as $record) {
                 foreach ([$record['name'], ...$record['members']] as $name) {
@@ -206,12 +221,20 @@ final class Importer
             $key = Text::albumKey($names->name('artist', $record['artist']), $title);
             $row = ['key' => $key, 'title' => $title, 'sort' => Text::sortKey($title)];
             if (array_key_exists('discogs_status', $record)) {
-                $row['discogs_status'] = $record['discogs_status'];
+                $row['found_status'] = $record['discogs_status'];
             }
-            $this->library->saveAlbum($row + self::json($record, ['discogs']));
+            $found = self::json($record, ['discogs']);
+            $this->library->saveAlbum($row + ($found ? ['found' => $found['discogs']] : []));
             foreach ($record['links'] ?? [] as $service => $link) {
                 $this->library->saveAlbumLink($key, $service, self::link($link));
             }
+        }
+        $this->library->applyDiscogs();
+        foreach ($package->records('discogs-masters') as $record) {
+            $this->library->saveDiscogsMaster([
+                'id' => $record['id'], 'title' => $record['title'], 'artist' => $record['artist'],
+                'year' => $record['year'] ?? null,
+            ] + self::json($record + ['genres' => [], 'styles' => []], ['genres', 'styles']));
         }
         foreach ($package->records('song-links') as $record) {
             $this->library->saveSongLink($record['song'], $record['service'], self::link($record));
@@ -225,14 +248,18 @@ final class Importer
         }
         $fields = ['name', 'stream', 'website', 'genre', 'city', 'country', 'language', 'description', 'image'];
         $stations = [];
+        $deleted = $this->settings->get(self::DELETED_STATIONS, []);
         foreach ($package->records('stations') as $record) {
+            if (in_array($record['id'], $deleted, true)) {
+                continue;
+            }
             $station = ['uid' => $record['id'], 'enabled' => (int) ($record['enabled'] ?? true)];
             foreach ($fields as $field) {
                 $station[$field] = $record[$field] ?? null;
             }
             $stations[] = $station;
         }
-        $this->library->replaceStations($stations);
+        $this->library->replaceStations($stations, $this->settings->get(self::STATION_ORDER, []));
     }
 
     private function playlists(Package $package): void
@@ -241,7 +268,11 @@ final class Importer
             return;
         }
         $playlists = $items = [];
+        $deleted = $this->settings->get(self::DELETED_PLAYLISTS, []);
         foreach ($package->records('playlists') as $record) {
+            if (in_array($record['id'], $deleted, true)) {
+                continue;
+            }
             $playlists[] = [
                 'uid' => $record['id'],
                 'parent_uid' => $record['parent'] ?? null,

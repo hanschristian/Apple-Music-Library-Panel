@@ -1,6 +1,6 @@
 <?php
 $station = $page['station'];
-$avatar = $this->images->avatar($station['path']);
+$avatar = $this->stationLogo($station);
 $terms = $this->stationGenres($station);
 foreach (['language', 'country'] as $kind) {
     if ($station[$kind]) {

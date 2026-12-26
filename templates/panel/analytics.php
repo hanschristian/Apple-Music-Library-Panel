@@ -1,0 +1,71 @@
+<?php
+/**
+ * @var string $period
+ * @var array<string, int>|null $totals null when there is no database of visits
+ * @var array<string, array<string, int>> $series by day or month
+ * @var bool $byMonth
+ * @var array<string, array{rows: list<array{name: string, total: int}>, total: int}> $lists
+ * @var int|null $lastDay
+ */
+use MusicLibrary\Analytics\Reports;
+use MusicLibrary\I18n\Languages;
+
+$label = function (string $name) use ($byMonth): string {
+    return $byMonth ? $this->text->month($name) : $this->text->date((int) strtotime("$name 12:00"));
+};
+$text = function (string $list, string $name) use ($form): string {
+    $plain = match (true) {
+        $list === 'countries' => $name === '' ? $this->text->t('panel.unknown')
+            : (Locale::getDisplayRegion("und-$name", $this->text->locale) ?: $name),
+        $list === 'languages' => Languages::ALL[$name] ?? $name,
+        $list === 'devices' && $this->text->has("panel.devices.$name") => $this->text->t("panel.devices.$name"),
+        default => $name,
+    };
+    return in_array($list, ['pages', 'entry', 'exit'], true) && str_starts_with($name, '/')
+        ? '<a href="' . self::e($name) . '" title="' . $form->t('view_page') . '">' . self::e(rawurldecode($name)) . '</a>'
+        : self::e($plain);
+};
+?>
+<nav class="seg wrap" aria-label="<?= $form->t('period') ?>">
+<?php foreach (array_keys(Reports::PERIODS) as $name): ?>
+<a href="<?= $this->url("admin/analytics/?period=$name") ?>" title="<?= $form->t('period_title', ['name' => $this->text->t("panel.periods.$name")]) ?>"<?= $name === $period ? ' aria-current="page"' : '' ?>><?= $form->t("periods.$name") ?></a>
+<?php endforeach ?>
+</nav>
+<section class="card" aria-labelledby="visits-h"><?= $form->head('visits', $totals === null ? '' : '<a class="pill" href="' . $this->url("admin/analytics/?period=$period&file=csv") . '" title="' . $form->t('csv_title') . '" download>' . $this->abbr($this->text->t('panel.csv')) . '</a>') ?>
+<?php if ($totals === null || $lastDay === null): ?>
+<p><?= $form->t('no_visits') ?></p>
+<?php else: ?>
+<ul class="tiles">
+<?php foreach ($totals as $name => $total): ?>
+<li class="inner"><span title="<?= $form->t("visits.{$name}_help") ?>"><?= $form->t("visits.$name") ?></span> <strong><?= $this->number($total) ?></strong></li>
+<?php endforeach ?>
+<li class="inner"><span title="<?= $form->t('visits.per_session_help') ?>"><?= $form->t('visits.per_session') ?></span> <strong><?= self::e($this->text->number($totals['sessions'] ? $totals['pageviews'] / $totals['sessions'] : 0, 1)) ?></strong></li>
+</ul>
+<?php if (count($series) > 1): ?>
+<?= $this->render('panel/chart', ['series' => $series, 'label' => $label]) ?>
+<?php endif ?>
+<details><summary title="<?= $form->t('as_table_title') ?>"><?= $form->t('as_table') ?></summary>
+<div class="scroll"><table><thead><tr><th scope="col"><?= $form->t('date') ?></th><?php foreach (['pageviews', 'visitors', 'sessions'] as $name): ?><th scope="col" class="n"><?= $form->t("visits.$name") ?></th><?php endforeach ?></tr></thead><tbody>
+<?php foreach (array_reverse($series) as $name => $values): ?>
+<tr><th scope="row"><?= self::e($label($name)) ?></th><?php foreach ($values as $value): ?><td class="n"><?= $this->number($value) ?></td><?php endforeach ?></tr>
+<?php endforeach ?>
+</tbody></table></div></details>
+<p class="hint"><?= $form->t('visits_until', ['date' => $this->text->date((int) strtotime("$lastDay 12:00"))]) ?></p>
+<?php endif ?>
+</section>
+<?php if ($lists): ?>
+<div class="lists">
+<?php foreach ($lists as $list => $top): ?>
+<section class="card" aria-labelledby="list-<?= $list ?>"><h2 id="list-<?= $list ?>"><?= $form->t("visit_lists.$list") ?></h2>
+<?php if ($top['rows']): ?>
+<?= $this->partial('bars', ['rows' => array_map(static fn (array $row): array => [$text($list, (string) $row['name']), (int) $row['total']], $top['rows']), 'kind' => 'number']) ?>
+<?php else: ?>
+<p class="hint"><?= $form->t('nothing_in_period') ?></p>
+<?php endif ?>
+</section>
+<?php endforeach ?>
+</div>
+<?php endif ?>
+<section class="card" aria-labelledby="visit_settings-h"><?= $form->head('visit_settings') ?>
+<?= $form->open('settings', 'data-autosave', 'fields') ?><?= $form->setting('analytics.retention_months') ?><?= $form->save() ?>
+</section>

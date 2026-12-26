@@ -179,6 +179,7 @@ foreach (['no artist' => [['id' => 'x', 'title' => 'x']], 'no songs' => []] as $
 }
 
 require __DIR__ . '/website.php';
+require __DIR__ . '/panel.php';
 
 printf("%d checks, %d failed\n", $checks, $failures);
 exit($failures ? 1 : 0);

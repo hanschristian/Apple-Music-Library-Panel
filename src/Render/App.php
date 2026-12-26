@@ -8,6 +8,12 @@ use DateTimeZone;
 use MusicLibrary\Config;
 use MusicLibrary\I18n\Languages;
 use MusicLibrary\I18n\Translator;
+use MusicLibrary\Panel\Access;
+use MusicLibrary\Panel\Desk;
+use MusicLibrary\Panel\Panel;
+use MusicLibrary\Panel\Passkey;
+use MusicLibrary\Panel\Picture;
+use MusicLibrary\Storage\AccountStore;
 use MusicLibrary\Storage\CatalogStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\InsightStore;
@@ -25,7 +31,7 @@ use MusicLibrary\Storage\UrlStore;
  */
 final class App
 {
-    public const VERSION = '0.3.0';
+    public const VERSION = '0.4.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -89,6 +95,9 @@ final class App
         if ($path === 'preferences') {
             return $this->savePreferences($request);
         }
+        if ($path === 'admin' || str_starts_with($path, 'admin/')) {
+            return $this->panel($request, substr($path, strlen('admin/')));
+        }
         if (!in_array($request->method, ['GET', 'HEAD'], true)) {
             return new Response('', 405, ['Allow' => 'GET, HEAD']);
         }
@@ -96,9 +105,7 @@ final class App
         if ($image !== null) {
             return $this->file($request, $image['file'], $image['type'], 'public, max-age=2592000');
         }
-        $this->db ??= new Db($this->config->get('storage', 'database'));
-        $this->settings = (new SettingsStore($this->db))->all();
-        date_default_timezone_set($this->settings['site.timezone'] ?? 'UTC');
+        $this->open();
         return match ($path) {
             'favicon.svg' => $this->file($request, $this->asset($path), 'image/svg+xml', 'public, max-age=2592000'),
             'style.css' => $this->text($request, $this->stylesheet(), 'text/css'),
@@ -121,6 +128,59 @@ final class App
         return new Response((string) ob_get_clean(), 503, [
             'Content-Type' => 'text/html; charset=utf-8', 'Retry-After' => '600', 'Cache-Control' => 'no-store',
         ]);
+    }
+
+    private function open(): void
+    {
+        $this->db ??= new Db($this->config->get('storage', 'database'));
+        $this->settings = (new SettingsStore($this->db))->all();
+        date_default_timezone_set($this->settings['site.timezone'] ?? 'UTC');
+    }
+
+    /** @param string $path after admin/ */
+    private function panel(Request $request, string $path): Response
+    {
+        if ($request->path === "{$this->base}admin" || ($path !== '' && !preg_match('~(/|\.\w+|^logout)$~', $path))) {
+            return Response::redirect("$request->path/");
+        }
+        $this->open();
+        // The tables of the panel are made on its first visit after an update.
+        $this->db->migrate(dirname(__DIR__, 2) . '/sql/sqlite');
+        $language = $this->language($request);
+        $script = $this->script($language, 'panel.js', 'panel.js.');
+        $stylesheet = $this->stylesheet() . file_get_contents($this->asset('panel.css'));
+        if ($path === 'panel.css') {
+            return $this->text($request, $stylesheet, 'text/css');
+        }
+        if ($path === 'panel.js') {
+            return $this->text($request, $this->script($request->text('lang'), 'panel.js', 'panel.js.'), 'text/javascript');
+        }
+        $view = $this->view($language);
+        $secret = $this->config->get('security', 'session_secret');
+        if (strlen($secret) < 32) {
+            return new Response($view->render('panel/no-secret', ['theme' => $this->theme($request)]), 503, [
+                'Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-store',
+            ]);
+        }
+        $address = parse_url($this->config->get('site', 'base_url'));
+        $origin = "{$address['scheme']}://{$address['host']}" . (isset($address['port']) ? ":{$address['port']}" : '');
+        $now = time();
+        $desk = new Desk(
+            $this->db,
+            $view,
+            new PageCache($this->config->get('storage', 'cache')),
+            new Picture($this->config->get('storage', 'images')),
+            new Access(new AccountStore($this->db), $secret, new Passkey($origin), $request, $now),
+            $this->config->get('storage', 'analytics'),
+            $now
+        );
+        return (new Panel($desk, [
+            'base' => $this->base, 'origin' => $origin, 'secret' => $secret, 'devel' => $this->devel,
+            'theme' => $this->theme($request),
+            'languages' => array_intersect_key(Languages::ALL, array_flip($this->languages())),
+            'stylesheet' => 'admin/panel.css?' . self::version($stylesheet),
+            'script' => "admin/panel.js?lang=$language&" . self::version($script),
+        ]))->handle($request, $path);
     }
 
     // Pages
@@ -258,7 +318,6 @@ final class App
         $page['canonical'] = $page['index'] || isset($page['canonical'])
             ? $this->address($page['canonical'] ?? $page['path'])
             : null;
-        $version = fn (string $content): string => 'v=' . substr(sha1($content), 0, 10);
         return ltrim($view->render('layout', [
             'page' => $page,
             'content' => $view->render("pages/{$page['template']}", ['page' => $page]),
@@ -266,8 +325,8 @@ final class App
                 'menu' => self::MENU,
                 'theme' => $theme,
                 'languages' => array_intersect_key(Languages::ALL, array_flip($this->languages())),
-                'stylesheet' => "{$this->base}style.css?" . $version($this->stylesheet()),
-                'script' => "{$this->base}site.js?lang=$language&" . $version($this->script($language)),
+                'stylesheet' => "{$this->base}style.css?" . self::version($this->stylesheet()),
+                'script' => "{$this->base}site.js?lang=$language&" . self::version($this->script($language)),
             ],
         ]));
     }
@@ -347,12 +406,18 @@ final class App
     }
 
     /** The script with its texts in one language. */
-    private function script(string $language): string
+    private function script(string $language, string $file = 'site.js', string $texts = 'js.'): string
     {
         $language = in_array($language, $this->languages(), true) ? $language : $this->languages()[0];
-        $texts = (new Translator($language))->section('js.');
+        $texts = (new Translator($language))->section($texts);
         return 'const TEXTS=' . json_encode($texts, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . ";\n"
-            . file_get_contents($this->asset('site.js'));
+            . file_get_contents($this->asset($file));
+    }
+
+    /** Part of the address of a file that changes with it. */
+    private static function version(string $content): string
+    {
+        return 'v=' . substr(sha1($content), 0, 10);
     }
 
     private function asset(string $name): string

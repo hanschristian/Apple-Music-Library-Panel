@@ -8,6 +8,8 @@ php tools/db_import.php --database=/path/to/library.db /path/to/package
 
 The import happens in one transaction: if a record is wrong, nothing changes. Loading the same package again changes nothing either.
 
+What was changed in the [control panel](panel.md) goes before the package. With `--replace`, the package goes before it.
+
 Dates are Unix seconds, <abbr title="Coordinated Universal Time">UTC</abbr>. A field without a value is left out. Fields in **bold** are required.
 
 ## Files that replace what was there
@@ -31,6 +33,7 @@ Tags go as they are in the file. Aliases, languages, artists, albums and address
 | `settings` | **`name`**, **`value`** |
 | `artists` | **`name`**, `country`, `country_source` (`manual`, `musicbrainz`), `musicbrainz_id`, `discogs`, `photo` |
 | `albums` | **`artist`**, **`title`**, `discogs_status`, `discogs`, `links` (by service: `url`, `score`, `checked_at`) |
+| `discogs-masters` | **`id`**, **`title`**, **`artist`**, `year`, `genres`, `styles`: records that are candidates of an album, to show them in the panel |
 | `song-links` | **`song`**, **`service`**, `url`, `score`, `checked_at` |
 | `plays` | **`at`**, **`artist`**, **`title`**, **`source`** (`lastfm`, `music`), `album`, `song` |
 | `loved` | **`artist`**, **`title`**, `at`: songs loved in Last.fm |

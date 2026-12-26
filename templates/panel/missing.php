@@ -1,0 +1,1 @@
+<div class="card"><p><?= $form->t('missing_text') ?></p><p><a class="btn" href="<?= $this->url('admin/') ?>" title="<?= $form->t('nav_titles.dashboard') ?>"><?= $form->t('nav.dashboard') ?></a></p></div>

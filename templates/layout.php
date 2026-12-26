@@ -7,6 +7,7 @@
  * @var array<string, mixed> $site menu, theme, languages, stylesheet, script and icon
  */
 $title = $this->custom('title');
+$icon = $this->icon();
 $search = '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"'
     . ' stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>';
 $here = static fn (string $path, bool $exact = false): string => $page['path'] === $path
@@ -39,13 +40,19 @@ $item = fn (string $name, string $path, string $attributes): string => $this->li
 <?php endif ?>
 <?php endforeach ?>
 <link rel="stylesheet" href="<?= self::e($site['stylesheet']) ?>">
+<?php if ($icon): ?>
+<link rel="icon" href="<?= $this->url($icon['32']) ?>" type="image/png" sizes="32x32">
+<link rel="icon" href="<?= $this->url($icon['512']) ?>" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="<?= $this->url($icon['180']) ?>">
+<?php else: ?>
 <link rel="icon" href="<?= $this->url('favicon.svg') ?>" type="image/svg+xml">
+<?php endif ?>
 </head>
 <body>
 <a class="skip" href="#main" title="<?= $this->t('titles.skip') ?>"><?= $this->t('skip') ?></a>
 <header class="top">
 <div class="masthead">
-<a class="brand" href="<?= $this->url() ?>" title="<?= $this->t('titles.home') ?>"><span class="logo" aria-hidden="true"></span><span><?= self::e($title) ?></span></a>
+<a class="brand" href="<?= $this->url() ?>" title="<?= $this->t('titles.home') ?>"><?php if ($icon): ?><img class="logo own" src="<?= $this->url($icon['180']) ?>" alt="" width="34" height="34"><?php else: ?><span class="logo" aria-hidden="true"></span><?php endif ?><span><?= self::e($title) ?></span></a>
 <a class="btn primary icon search-link" href="<?= $this->url('search/') ?>" title="<?= $this->t('nav_titles.search') ?>"><?= $search ?><span class="vh"><?= $this->t('search.title') ?></span></a>
 </div>
 <nav class="mainnav" aria-label="<?= $this->t('nav_label') ?>"><ul>

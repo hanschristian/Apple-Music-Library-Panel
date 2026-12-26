@@ -11,6 +11,8 @@ final class Request
      * @param array<string, mixed> $form
      * @param array<string, mixed> $cookies
      * @param array<string, string> $headers names in lower case
+     * @param array<string, array<string, mixed>> $files uploaded, as in $_FILES
+     * @param string $address of the visitor
      */
     public function __construct(
         public readonly string $path,
@@ -19,6 +21,8 @@ final class Request
         public readonly array $form = [],
         public readonly array $cookies = [],
         public readonly array $headers = [],
+        public readonly array $files = [],
+        public readonly string $address = '',
     ) {
     }
 
@@ -37,14 +41,26 @@ final class Request
             $_SERVER['REQUEST_METHOD'] ?? 'GET',
             $_POST,
             $_COOKIE,
-            $headers
+            $headers,
+            $_FILES,
+            $_SERVER['REMOTE_ADDR'] ?? ''
         );
     }
 
     /** Text of a parameter, without control characters. Empty when there is none. */
     public function text(string $name, int $most = 100): string
     {
-        $value = $this->query[$name] ?? '';
+        return self::clean($this->query[$name] ?? '', $most);
+    }
+
+    /** The same, for a field of a form. */
+    public function field(string $name, int $most = 500): string
+    {
+        return self::clean($this->form[$name] ?? '', $most);
+    }
+
+    private static function clean(mixed $value, int $most): string
+    {
         $value = is_string($value) ? (string) preg_replace('/[\x00-\x1F\x7F]/u', '', $value) : '';
         return trim(mb_substr($value, 0, $most));
     }

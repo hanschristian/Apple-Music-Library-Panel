@@ -1,0 +1,81 @@
+<?php
+declare(strict_types=1);
+
+namespace MusicLibrary\Panel;
+
+/** Leaves in a text only the elements of the editor. Everything else becomes plain text or is dropped. */
+final class HtmlCleaner
+{
+    private const NAMES = ['b' => 'strong', 'i' => 'em', 'div' => 'p'];
+
+    private const BLOCKS = ['p', 'ul', 'ol'];
+
+    private const ELEMENTS = ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li'];
+
+    public static function clean(string $html): string
+    {
+        $html = (string) preg_replace('~<(script|style|template|svg|math)\b.*?(</\1\s*>|$)|<!--.*?(-->|$)~is', '', $html);
+        $open = [];
+        $clean = '';
+        $close = static function (string $name) use (&$open, &$clean): void {
+            while (in_array($name, $open, true)) {
+                $last = array_pop($open);
+                $clean .= "</$last>";
+                if ($last === $name) {
+                    break;
+                }
+            }
+        };
+        $parts = preg_split('~(</?[a-z][^<>]*>)~i', $html, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+        foreach ($parts as $i => $part) {
+            if ($i % 2 === 0) {
+                $text = html_entity_decode($part, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $clean .= htmlspecialchars(str_replace("\u{A0}", ' ', $text), ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                continue;
+            }
+            preg_match('~^<(/?)([a-z][a-z0-9]*)~i', $part, $match);
+            $name = self::NAMES[strtolower($match[2])] ?? strtolower($match[2]);
+            if (!in_array($name, self::ELEMENTS, true)) {
+                continue;
+            }
+            if ($match[1] === '/') {
+                $close($name);
+            } elseif ($name === 'br') {
+                $clean .= '<br>';
+            } elseif ($name !== 'li' || array_intersect($open, ['ul', 'ol'])) {
+                // A paragraph cannot have blocks inside, a link has no links and an item ends where the next one starts.
+                foreach (in_array($name, self::BLOCKS, true) ? ['p'] : array_intersect(['a', 'li'], [$name]) as $before) {
+                    $close($before);
+                }
+                $element = $name === 'a' ? self::link($part) : "<$name>";
+                if ($element !== '') {
+                    $clean .= $element;
+                    $open[] = $name;
+                }
+            }
+        }
+        foreach (array_reverse($open) as $name) {
+            $clean .= "</$name>";
+        }
+        $clean = (string) preg_replace('~<(p|strong|em|li|a)\b[^>]*>(\s|<br>)*</\1>~', '', $clean);
+        return trim($clean);
+    }
+
+    private static function link(string $tag): string
+    {
+        $value = static fn (string $name): string => preg_match(
+            '~\s' . $name . '\s*=\s*("([^"]*)"|\'([^\']*)\'|([^\s"\'>]+))~i',
+            $tag,
+            $match
+        ) ? trim(html_entity_decode(end($match), ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '';
+        $address = (string) preg_replace('/[\x00-\x20]+/', '', $value('href'));
+        // A relative address, or one of these kinds.
+        if ($address === '' || (preg_match('~^[^/?#]*:~', $address) && !preg_match('~^(https?|mailto):~i', $address))) {
+            return '';
+        }
+        $quote = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $title = $value('title');
+        return '<a href="' . $quote($address) . '"' . ($title === '' ? '' : ' title="' . $quote($title) . '"')
+            . (preg_match('~^(https?:)?//~i', $address) ? ' rel="noopener"' : '') . '>';
+    }
+}

@@ -9,7 +9,7 @@ namespace MusicLibrary\Render;
  */
 final class Theme
 {
-    private const DEFAULTS = [
+    public const DEFAULTS = [
         'light' => [
             'fg' => '#1d1b2e', 'muted' => '#454259', 'text2' => '#3e3b55', 'link' => '#5b4ee8',
             'accent' => '#6c57ee', 'accent-mid' => '#8e7bfb', 'accent2' => '#bcaeff', 'accent-ink' => '#3023a3',
@@ -65,7 +65,7 @@ final class Theme
      */
     public static function css(array $settings): string
     {
-        $theme = self::merge(self::DEFAULTS, $settings);
+        $theme = self::values($settings);
         $common = sprintf(
             '--blur:%spx;--saturate:%s%%;--r-panel:%spx;--font-size:%s;--measure:%s;',
             $theme['glass']['blur'],
@@ -79,6 +79,15 @@ final class Theme
         return ":root{{$common}{$light}}"
             . "@media (prefers-color-scheme:dark){:root:not([data-theme=light]){{$dark}}}"
             . ":root[data-theme=dark]{{$dark}}\n";
+    }
+
+    /**
+     * @param array<string, mixed> $settings
+     * @return array<string, mixed> values in use, with the structure of DEFAULTS
+     */
+    public static function values(array $settings): array
+    {
+        return self::merge(self::DEFAULTS, $settings);
     }
 
     /**
@@ -106,25 +115,30 @@ final class Theme
             $css .= "--$name:$colour;";
         }
         $gradients = $theme['gradients'][$mode];
-        $spots = array_map(static fn (array $s): string => sprintf(
-            'radial-gradient(circle %spx at %s%% %s%%,%s,transparent 70%%)',
-            $s['size'],
-            $s['x'],
-            $s['y'],
-            self::colour($s['color'], $s['opacity'])
-        ), $gradients['spots']);
         return $css . sprintf(
             '--glass-a:%s%%;--bg-gradient:%s;--spots:%s;--hl-gradient:%s;color-scheme:%s',
             $theme['glass'][$mode === 'light' ? 'opacity' : 'opacity_dark'],
             self::gradient($gradients['background']),
-            implode(',', $spots) ?: 'none',
+            self::spots($gradients['spots']),
             self::gradient($gradients['highlight']),
             $mode
         );
     }
 
+    /** @param list<array{color: string, x: int, y: int, size: int, opacity: int}> $spots */
+    public static function spots(array $spots): string
+    {
+        return implode(',', array_map(static fn (array $s): string => sprintf(
+            'radial-gradient(circle %spx at %s%% %s%%,%s,transparent 70%%)',
+            $s['size'],
+            $s['x'],
+            $s['y'],
+            self::colour($s['color'], $s['opacity'])
+        ), $spots)) ?: 'none';
+    }
+
     /** @param array{angle: int, stops: list<array{0: string, 1: int, 2?: int}>} $gradient */
-    private static function gradient(array $gradient): string
+    public static function gradient(array $gradient): string
     {
         $stops = array_map(
             static fn (array $s): string => self::colour($s[0], $s[2] ?? 100) . " $s[1]%",

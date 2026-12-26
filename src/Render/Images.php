@@ -6,10 +6,14 @@ namespace MusicLibrary\Render;
 /**
  * Images of the library, in the folder of the setting storage.images. Its tree is that of the
  * addresses: album/<artist>/<album>/cover.jpg is served at /music/album/<artist>/<album>/cover.jpg.
+ * The images uploaded in the panel are in own/, with a name that changes with their content.
  */
 final class Images
 {
-    private const TYPES = ['jpg' => 'image/jpeg', 'webp' => 'image/webp'];
+    private const TYPES = ['jpg' => 'image/jpeg', 'webp' => 'image/webp', 'png' => 'image/png'];
+
+    /** Folder of the images uploaded in the panel. */
+    public const OWN = 'own/';
 
     public function __construct(private readonly string $folder)
     {
@@ -40,6 +44,12 @@ final class Images
     public function avatar(string $path): ?string
     {
         return $this->first([$path . 'avatar.jpg']);
+    }
+
+    /** Address of an image uploaded in the panel. */
+    public function own(?string $name): ?string
+    {
+        return $name === null ? null : $this->first([self::OWN . $name]);
     }
 
     /** @return array{file: string, type: string}|null the file of an address, when it is an image */

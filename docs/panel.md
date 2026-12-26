@@ -1,0 +1,48 @@
+# The control panel
+
+It is at `admin/`, inside the address of the website: `http://localhost:8000/music/admin/` in development. It has the language and the theme that the visitor chooses in the footer.
+
+## The first visit
+
+1. In `config.ini`, write a random value of 32 characters or more in `session_secret`. Until then the panel is closed, and it shows a new value that can be copied.
+2. Open the panel and choose the email and the password. There is only one account. On a server, the panel also asks for `session_secret`, so that nobody else can create it first.
+
+The email is only the name to enter with: no message is sent to it.
+
+## Entry
+
+- **Passkeys:** they enter with the fingerprint, the face or the code of the device. A passkey only works at the address where it was made, so the development environment and the server need one each.
+- **Second step:** a code of an authenticator app after the password. When it is turned on, the panel shows eight recovery codes, only once.
+- **Too many attempts:** after 8 failed ones in 15 minutes, the visitor has to wait.
+- **Forgotten password:** `php tools/panel_reset.php` deletes the account and nothing else. The next visit creates a new one.
+
+If `session_secret` changes, every session ends and the second step has to be reset with the same command.
+
+## Sections
+
+| Section | What it is for |
+|---|---|
+| Dashboard | Figures of the library and lists of what needs attention |
+| Playlists | Playlists made of rules, and the image and description of the ones of Music |
+| Radios | Order, data and logo of the radio stations, and new ones |
+| Names and countries | Spellings that become one name, joint credits and countries of the artists |
+| Discogs | Which Discogs record each album is, when there are several candidates or none |
+| Site settings | Title, tagline, time zone, icon, languages and texts, with their translations |
+| Home layout, Page layouts | Blocks of each page, their order and how many items they show |
+| Theme | Colours, gradients, lights, glass, sizes and lists |
+| Analytics | Visits, from the database of the setting `storage.analytics` |
+| Account | Email, password, passkeys, second step and open sessions |
+
+Each field is saved when it is changed, and blocks and stations can be dragged. Without JavaScript there is a Save button in each form, and arrows to move things. The only exception are the passkeys, which browsers only offer to JavaScript.
+
+A change is seen on the website at once: saving clears the page cache.
+
+## The panel and the import
+
+What is changed in the panel goes before what the import brings, and stays after each import. An emptied field, or the button "Back to original", gives the value of the import or the default one again. `php tools/db_import.php --replace` forgets what was changed in the panel and takes everything from the package.
+
+## Code
+
+`src/Panel/Panel.php` answers every request. Each section is a class of `src/Panel/Sections/` with a template in `templates/panel/`. `Fields.php` has every setting with its type and limits, and `Form.php` writes the fields. `Access.php` decides who enters.
+
+Every form has the token of its session, and the browser has to say that it comes from the same website. Passwords are kept as a hash, sessions and recovery codes as a keyed hash, and the key of the second step encrypted.

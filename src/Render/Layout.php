@@ -46,7 +46,7 @@ final class Layout
     ];
 
     /** Left and right column of each page. */
-    private const DEFAULTS = [
+    public const DEFAULTS = [
         'album' => [['cover', 'listen', 'release', 'credits'], ['header', 'tracklist', 'notes', 'more_by']],
         'artist' => [
             ['photo', 'listen', 'about'],
@@ -71,10 +71,19 @@ final class Layout
         'personal' => [[], ['header', 'charts', 'loved']],
     ];
 
-    private const HOME = [
+    public const HOME = [
         'header', 'nowplaying', 'recent_added', 'top_songs', 'recent_played', 'top_albums', 'top_artists', 'top_genres',
         'listening_year', 'on_this_day', 'rediscover', 'decades', 'radios', 'loved_recent', 'top_countries',
         'random_album',
+    ];
+
+    /** Blocks that a page can have, although it does not have them by default. */
+    private const EXTRA = ['year' => ['top_albums', 'top_songs', 'last_albums', 'last_songs']];
+
+    /** Pages that can show the song that plays. */
+    public const PLAYING = [
+        'home', 'album', 'song', 'artist', 'genre', 'decade', 'year', 'language', 'country', 'playlist', 'charts',
+        'personal',
     ];
 
     /** Pages that share the blocks of another one. */
@@ -117,7 +126,53 @@ final class Layout
         return in_array($block, array_column($blocks, 'block'), true);
     }
 
-    /** Songs of an artist and albums of an artist can have another order. */
+    /** @return list<string> every block that a page can have */
+    public static function catalogue(string $page): array
+    {
+        return $page === 'home'
+            ? self::HOME
+            : array_values(array_unique([...array_merge(...self::DEFAULTS[$page]), ...self::EXTRA[$page] ?? []]));
+    }
+
+    /** Items that a block shows when the settings do not say it. 0: it is not a list. */
+    public static function limit(string $page, string $block): int
+    {
+        return (self::SIZES[$page][$block] ?? self::SIZES[self::blocks($page)][$block] ?? [self::FULL, 0])[1];
+    }
+
+    /**
+     * The blocks that are on a page, to change them in the panel. The home page only has the right
+     * column, with the blocks that are switched off too.
+     *
+     * @return array{left: list<array<string, mixed>>, right: list<array<string, mixed>>}
+     */
+    public function editable(string $page): array
+    {
+        $known = self::catalogue($page);
+        $columns = [];
+        foreach (['left' => 0, 'right' => 1] as $column => $i) {
+            $items = $page === 'home'
+                ? ($i ? $this->settings['home_layout'] ?? self::HOME : [])
+                : $this->settings["layouts.$page.$column"] ?? self::DEFAULTS[$page][$i];
+            $columns[$column] = [];
+            foreach ($items as $item) {
+                $item = (is_string($item) ? ['block' => $item] : $item) + ['enabled' => true];
+                if (in_array($item['block'], $known, true) && ($page === 'home' || $item['enabled'])) {
+                    $limit = self::limit($page, $item['block']);
+                    $columns[$column][] = $item + ($limit ? ['limit' => $limit] : []);
+                }
+            }
+        }
+        if ($page === 'home') {
+            foreach (array_diff($known, array_column($columns['right'], 'block')) as $block) {
+                $limit = self::limit($page, $block);
+                $columns['right'][] = ['block' => $block, 'enabled' => false] + ($limit ? ['limit' => $limit] : []);
+            }
+        }
+        return $columns;
+    }
+
+    /** Order of the lists of a page, and what they show. */
     public function option(string $page, string $name, string $default): string
     {
         return (string) ($this->settings["layouts.$page.$name"] ?? $default);

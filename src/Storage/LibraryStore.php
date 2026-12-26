@@ -16,6 +16,11 @@ final class LibraryStore
         'skip_count', 'last_played_at', 'added_at', 'rating', 'loved', 'album_loved',
     ];
 
+    /** Columns of stations that can be written in the panel, besides enabled. */
+    public const STATION_FIELDS = [
+        'name', 'stream', 'website', 'genre', 'city', 'country', 'language', 'description',
+    ];
+
     public function __construct(private readonly Db $db)
     {
     }
@@ -116,7 +121,21 @@ final class LibraryStore
     /** @return array<string, string> country by artist key */
     public function countries(): array
     {
-        return $this->db->pairs('SELECT key, country FROM artists WHERE country IS NOT NULL');
+        return $this->db->pairs(
+            'SELECT key, COALESCE(own_country, country) FROM artists WHERE COALESCE(own_country, country) IS NOT NULL'
+        );
+    }
+
+    /** Shows what the import found, except on the albums with a choice of the panel. */
+    public function applyDiscogs(): void
+    {
+        $this->db->run('UPDATE albums SET discogs_status = found_status, discogs = found WHERE chosen = 0');
+    }
+
+    /** @param array<string, scalar|null> $master */
+    public function saveDiscogsMaster(array $master): void
+    {
+        $this->db->upsert('discogs_masters', $master, ['id']);
     }
 
     /** @return array<string, int> original year by album key */
@@ -148,13 +167,51 @@ final class LibraryStore
         }
     }
 
-    /** @param list<array<string, scalar|null>> $stations in order */
-    public function replaceStations(array $stations): void
+    /**
+     * Saves the stations of an import. The values and the order of the panel stay, and so do its own stations.
+     *
+     * @param list<array<string, scalar|null>> $stations in order, with uid
+     * @param list<string> $order IDs in the order of the panel. The others go after them
+     */
+    public function replaceStations(array $stations, array $order = []): void
     {
-        $this->deleteMissing('stations', array_column($stations, 'uid'));
+        $added = array_column($this->db->rows('SELECT uid FROM stations WHERE imported IS NULL'), 'uid');
+        $this->deleteMissing('stations', [...array_column($stations, 'uid'), ...$added]);
         foreach ($stations as $position => $station) {
-            $this->db->upsert('stations', $station + ['position' => $position], ['uid']);
+            $uid = $station['uid'];
+            unset($station['uid']);
+            $own = $this->db->value('SELECT own FROM stations WHERE uid = ?', [$uid]);
+            $this->saveStation($uid, $station, $own ? json_decode($own, true, 8, JSON_THROW_ON_ERROR) : [], $position);
         }
+        $this->orderStations($order);
+    }
+
+    /**
+     * @param array<string, scalar|null>|null $imported null when it was added in the panel
+     * @param array<string, scalar|null> $own values that go before the imported ones
+     */
+    public function saveStation(string $uid, ?array $imported, array $own, int $position): void
+    {
+        $json = static fn (array $values): string => json_encode($values, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $filled = array_filter($own, static fn (mixed $value): bool => $value !== null && $value !== '');
+        $this->db->upsert('stations', [
+            'uid' => $uid, 'imported' => $imported === null ? null : $json($imported),
+            'own' => $own ? $json($own) : null, 'position' => $position,
+        ] + $filled + ($imported ?? []) + array_fill_keys(self::STATION_FIELDS, null), ['uid']);
+    }
+
+    /** @param list<string> $order IDs. The stations that are not in it go last */
+    public function orderStations(array $order): void
+    {
+        $uids = array_column($this->stations(), 'uid');
+        foreach ([...array_intersect($order, $uids), ...array_diff($uids, $order)] as $position => $uid) {
+            $this->db->run('UPDATE stations SET position = ? WHERE uid = ?', [$position, $uid]);
+        }
+    }
+
+    public function deleteStation(string $uid): void
+    {
+        $this->db->run('DELETE FROM stations WHERE uid = ?', [$uid]);
     }
 
     /** @return list<array<string, mixed>> */
@@ -169,9 +226,13 @@ final class LibraryStore
      */
     public function replacePlaylists(array $playlists, array $items): void
     {
-        $this->deleteMissing('playlists', array_column($playlists, 'uid'));
+        // The ones written in the panel stay as they are.
+        $edited = array_column($this->db->rows('SELECT uid FROM playlists WHERE edited = 1'), 'uid');
+        $this->deleteMissing('playlists', [...array_column($playlists, 'uid'), ...$edited]);
         foreach ($playlists as $playlist) {
-            $this->db->upsert('playlists', $playlist, ['uid']);
+            if (!in_array($playlist['uid'], $edited, true)) {
+                $this->db->upsert('playlists', $playlist, ['uid']);
+            }
         }
         $songs = $this->db->pairs('SELECT uid, id FROM songs WHERE removed_at IS NULL');
         $stations = $this->db->pairs('SELECT uid, id FROM stations');
@@ -183,6 +244,50 @@ final class LibraryStore
                     $this->addPlaylistItem($ids[$uid], $position, $songs[$item] ?? null, $stations[$item] ?? null);
                 }
             }
+        }
+    }
+
+    /** @param array<string, scalar|null> $values of a playlist of rules */
+    public function savePlaylist(string $uid, array $values): void
+    {
+        $this->db->upsert('playlists', ['uid' => $uid, 'kind' => 'web', 'edited' => 1] + $values, ['uid']);
+    }
+
+    public function deletePlaylist(string $uid): void
+    {
+        $this->db->run('DELETE FROM playlists WHERE uid = ?', [$uid]);
+    }
+
+    /** @return iterable<array<string, mixed>> songs with what SmartPlaylist needs */
+    public function songsForRules(): iterable
+    {
+        $terms = [];
+        $sql = 'SELECT s.song_id, t.kind, t.name FROM song_terms s JOIN terms t ON t.id = s.term_id';
+        foreach ($this->db->each($sql) as $row) {
+            $terms[$row['song_id']][$row['kind']][] = $row['name'];
+        }
+        $sql = 'SELECT s.id, s.album_id, a.name AS artist, s.sort, s.year, s.play_count, s.added_at, s.loved
+             FROM songs s JOIN artists a ON a.id = s.artist_id WHERE s.path IS NOT NULL ORDER BY s.id';
+        foreach ($this->db->each($sql) as $row) {
+            yield $row + ['terms' => ($terms[$row['id']] ?? []) + ['genre' => [], 'grouping' => [], 'language' => []]];
+        }
+    }
+
+    /** Forgets the changes of the panel, so that the next import brings everything back. The access stays. */
+    public function forgetEdits(): void
+    {
+        foreach (
+            [
+                "DELETE FROM settings WHERE name LIKE 'names.own_%' OR name LIKE 'radios.%' OR name LIKE 'playlists.%'",
+                'UPDATE settings SET edited = 0',
+                'UPDATE artists SET own_country = NULL WHERE own_country IS NOT NULL',
+                'UPDATE albums SET chosen = 0 WHERE chosen = 1',
+                'DELETE FROM stations WHERE imported IS NULL',
+                'UPDATE stations SET own = NULL, own_image = NULL',
+                'UPDATE playlists SET own_description = NULL, own_image = NULL, edited = 0',
+            ] as $sql
+        ) {
+            $this->db->run($sql);
         }
     }
 

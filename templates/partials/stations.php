@@ -3,7 +3,7 @@
 ?>
 <ul class="stations">
 <?php foreach ($stations as $station): ?>
-<li class="inner" data-station><?= $this->thumbnail($this->images->avatar($station['path'])) ?><span class="main"><a class="t" href="<?= $this->url($station['path']) ?>" title="<?= self::e($station['name']) ?>"><?= self::e($station['name']) ?></a><span class="s"><?= $this->facts(
+<li class="inner" data-station><?= $this->thumbnail($this->stationLogo($station)) ?><span class="main"><a class="t" href="<?= $this->url($station['path']) ?>" title="<?= self::e($station['name']) ?>"><?= self::e($station['name']) ?></a><span class="s"><?= $this->facts(
     $this->terms($this->stationGenres($station), ' · '),
     implode(', ', array_filter([
         self::e($station['city']),
