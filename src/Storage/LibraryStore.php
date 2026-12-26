@@ -1,0 +1,320 @@
+<?php
+declare(strict_types=1);
+
+namespace MusicLibrary\Storage;
+
+/** Songs, artists, albums, terms, stations and playlists. */
+final class LibraryStore
+{
+    /** Columns of songs that come from the Mac. */
+    public const SONG_FIELDS = [
+        'uid', 'persistent_id', 'title', 'artist_tag', 'album_artist_tag', 'album_tag', 'genre_tag',
+        'grouping_tag', 'language_tag', 'year', 'original_year', 'track', 'track_total', 'disc', 'disc_total',
+        'composer', 'lyricist', 'conductor', 'remixer', 'work', 'label', 'catalog_number', 'release_country',
+        'copyright', 'isrc', 'bpm', 'musical_key', 'media', 'comments', 'lyrics', 'discogs_master',
+        'discogs_release', 'length', 'bitrate', 'sample_rate', 'codec', 'size', 'has_cover', 'play_count',
+        'skip_count', 'last_played_at', 'added_at', 'rating', 'loved', 'album_loved',
+    ];
+
+    public function __construct(private readonly Db $db)
+    {
+    }
+
+    /** @param list<array{kind: string, key: string, variant: string, canonical: string}> $aliases */
+    public function replaceAliases(array $aliases): void
+    {
+        $this->db->run('DELETE FROM aliases');
+        foreach ($aliases as $alias) {
+            $this->db->upsert('aliases', [
+                'kind' => $alias['kind'],
+                'variant_key' => $alias['key'],
+                'variant' => $alias['variant'],
+                'canonical' => $alias['canonical'],
+            ], ['kind', 'variant_key']);
+        }
+    }
+
+    /** @return array<string, array<string, string>> canonical name by kind and comparison key */
+    public function aliases(): array
+    {
+        $aliases = [];
+        foreach ($this->db->rows('SELECT * FROM aliases') as $row) {
+            $aliases[$row['kind']][$row['variant_key']] = $row['canonical'];
+        }
+        return $aliases;
+    }
+
+    /**
+     * Saves every song of the library. The ones that are not in the list leave the library.
+     *
+     * @param iterable<array<string, scalar|null>> $songs
+     */
+    public function replaceSongs(iterable $songs, int $now): int
+    {
+        $this->db->run('UPDATE songs SET persistent_id = NULL, removed_at = COALESCE(removed_at, ?)', [$now]);
+        $count = 0;
+        foreach ($songs as $song) {
+            $this->db->upsert('songs', $song + ['removed_at' => null], ['uid']);
+            $count++;
+        }
+        return $count;
+    }
+
+    /** @return iterable<array<string, mixed>> songs in the library now, with what LibraryBuilder needs */
+    public function songs(): iterable
+    {
+        return $this->db->each(
+            'SELECT id, uid, persistent_id, title, artist_tag, album_artist_tag, album_tag, genre_tag, grouping_tag,
+                 language_tag, year, original_year, track, disc, label, catalog_number, release_country, copyright,
+                 has_cover, play_count, added_at, loved, album_loved
+             FROM songs WHERE removed_at IS NULL ORDER BY id'
+        );
+    }
+
+    /** @param array<string, scalar|null> $artist key, name, sort and any secondary data */
+    public function saveArtist(array $artist): void
+    {
+        $this->db->upsert('artists', $artist, ['key']);
+    }
+
+    /** @param array<string, scalar|null> $album key, title, sort and any secondary data */
+    public function saveAlbum(array $album): void
+    {
+        $this->db->upsert('albums', $album, ['key']);
+    }
+
+    /** @param array<string, list<string>> $credits artist keys by key of the joint credit */
+    public function replaceCredits(array $credits): void
+    {
+        $this->db->run('DELETE FROM artist_members');
+        foreach ($credits as $joint => $members) {
+            foreach ($members as $position => $member) {
+                $this->db->run(
+                    'INSERT OR IGNORE INTO artist_members (joint_id, member_id, position)
+                     SELECT j.id, m.id, ? FROM artists j, artists m WHERE j.key = ? AND m.key = ?',
+                    [$position, (string) $joint, $member]
+                );
+            }
+        }
+    }
+
+    /** @return array<string, array<string, string>> artist names by key, by key of the joint credit */
+    public function credits(): array
+    {
+        $credits = [];
+        $rows = $this->db->rows(
+            'SELECT j.key AS joint, m.key, m.name FROM artist_members c
+             JOIN artists j ON j.id = c.joint_id JOIN artists m ON m.id = c.member_id
+             ORDER BY c.joint_id, c.position'
+        );
+        foreach ($rows as $row) {
+            $credits[$row['joint']][$row['key']] = $row['name'];
+        }
+        return $credits;
+    }
+
+    /** @return array<string, string> country by artist key */
+    public function countries(): array
+    {
+        return $this->db->pairs('SELECT key, country FROM artists WHERE country IS NOT NULL');
+    }
+
+    /** @return array<string, int> original year by album key */
+    public function discogsYears(): array
+    {
+        $years = [];
+        foreach ($this->db->pairs('SELECT key, discogs FROM albums WHERE discogs IS NOT NULL') as $key => $json) {
+            $years[$key] = json_decode($json, true, 64, JSON_THROW_ON_ERROR)['original_year'] ?? null;
+        }
+        return array_filter($years);
+    }
+
+    /** @param array{url: ?string, score: ?float, checked_at: ?int} $link */
+    public function saveSongLink(string $uid, string $service, array $link): void
+    {
+        $id = $this->db->value('SELECT id FROM songs WHERE uid = ?', [$uid]);
+        if ($id !== false) {
+            $this->db->upsert('song_links', ['song_id' => $id, 'service' => $service] + $link, ['song_id', 'service']);
+        }
+    }
+
+    /** @param array{url: ?string, score: ?float, checked_at: ?int} $link */
+    public function saveAlbumLink(string $key, string $service, array $link): void
+    {
+        $id = $this->db->value('SELECT id FROM albums WHERE key = ?', [$key]);
+        if ($id !== false) {
+            $row = ['album_id' => $id, 'service' => $service] + $link;
+            $this->db->upsert('album_links', $row, ['album_id', 'service']);
+        }
+    }
+
+    /** @param list<array<string, scalar|null>> $stations in order */
+    public function replaceStations(array $stations): void
+    {
+        $this->deleteMissing('stations', array_column($stations, 'uid'));
+        foreach ($stations as $position => $station) {
+            $this->db->upsert('stations', $station + ['position' => $position], ['uid']);
+        }
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function stations(): array
+    {
+        return $this->db->rows('SELECT * FROM stations ORDER BY position');
+    }
+
+    /**
+     * @param list<array<string, scalar|null>> $playlists
+     * @param array<string, list<string>> $items IDs of songs and stations by playlist ID
+     */
+    public function replacePlaylists(array $playlists, array $items): void
+    {
+        $this->deleteMissing('playlists', array_column($playlists, 'uid'));
+        foreach ($playlists as $playlist) {
+            $this->db->upsert('playlists', $playlist, ['uid']);
+        }
+        $songs = $this->db->pairs('SELECT uid, id FROM songs WHERE removed_at IS NULL');
+        $stations = $this->db->pairs('SELECT uid, id FROM stations');
+        $ids = $this->db->pairs('SELECT uid, id FROM playlists');
+        $this->db->run('DELETE FROM playlist_items');
+        foreach ($items as $uid => $list) {
+            foreach ($list as $position => $item) {
+                if (isset($songs[$item]) || isset($stations[$item])) {
+                    $this->addPlaylistItem($ids[$uid], $position, $songs[$item] ?? null, $stations[$item] ?? null);
+                }
+            }
+        }
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function playlists(): array
+    {
+        return $this->db->rows('SELECT * FROM playlists ORDER BY id');
+    }
+
+    /**
+     * Saves what LibraryBuilder worked out. Artists and albums that left the library keep their
+     * secondary data, without an address.
+     *
+     * @param array<string, array<string, array<string, mixed>>> $terms by kind and key
+     * @param array<string, array<string, mixed>> $artists by key
+     * @param array<string, array<string, mixed>> $albums by key
+     * @param array<int, array<string, mixed>> $songs by ID
+     * @param array<int, string> $stations path by ID
+     * @param array<int, array<string, mixed>> $playlists path and own songs by ID
+     */
+    public function saveBuild(
+        array $terms,
+        array $artists,
+        array $albums,
+        array $songs,
+        array $stations,
+        array $playlists
+    ): void {
+        foreach (['artists', 'albums', 'songs', 'stations', 'playlists'] as $table) {
+            $this->db->run("UPDATE $table SET path = NULL WHERE path IS NOT NULL");
+        }
+        $termIds = $this->saveTerms($terms);
+        foreach ($artists as $artist) {
+            $country = $artist['country'];
+            $row = array_intersect_key($artist, array_flip(['key', 'name', 'sort', 'is_various', 'path']));
+            $this->saveArtist($row + ['country_id' => $termIds['country'][$country ?? ''] ?? null]);
+        }
+        $artistIds = $this->db->pairs('SELECT key, id FROM artists');
+        foreach ($albums as $album) {
+            $album['artist_id'] = $artistIds[$album['artist_key']];
+            unset($album['artist_key']);
+            $this->saveAlbum($album);
+        }
+        $albumIds = $this->db->pairs('SELECT key, id FROM albums');
+        $this->db->run('DELETE FROM song_terms');
+        foreach ($songs as $id => $song) {
+            $this->db->run(
+                'UPDATE songs SET artist_id = ?, album_id = ?, title_key = ?, sort = ?, path = ? WHERE id = ?',
+                [
+                    $artistIds[$song['artist_key']], $albumIds[$song['album_key']],
+                    $song['title_key'], $song['sort'], $song['path'], $id,
+                ]
+            );
+            foreach ($song['terms'] as $kind => $names) {
+                foreach ($names as $position => $name) {
+                    $this->db->run(
+                        'INSERT OR IGNORE INTO song_terms (song_id, term_id, position) VALUES (?, ?, ?)',
+                        [$id, $termIds[$kind][$name], $position]
+                    );
+                }
+            }
+        }
+        foreach ($stations as $id => $path) {
+            $this->db->run('UPDATE stations SET path = ? WHERE id = ?', [$path, $id]);
+        }
+        foreach ($playlists as $id => $playlist) {
+            $this->db->run('UPDATE playlists SET path = ? WHERE id = ?', [$playlist['path'], $id]);
+            if (isset($playlist['songs'])) {
+                $this->db->run('DELETE FROM playlist_items WHERE playlist_id = ?', [$id]);
+                foreach ($playlist['songs'] as $position => $song) {
+                    $this->addPlaylistItem($id, $position, $song, null);
+                }
+            }
+        }
+    }
+
+    /** @return array<string, int> totals of the library, for reports and tests */
+    public function totals(): array
+    {
+        $totals = [];
+        foreach (['songs', 'albums', 'artists', 'playlists', 'stations'] as $table) {
+            $totals[$table] = (int) $this->db->value("SELECT COUNT(*) FROM $table WHERE path IS NOT NULL");
+        }
+        foreach ($this->db->pairs('SELECT kind, COUNT(*) FROM terms GROUP BY kind') as $kind => $count) {
+            $totals[$kind] = $count;
+        }
+        $totals['plays'] = (int) $this->db->value('SELECT COUNT(*) FROM plays WHERE duplicate = 0');
+        $totals['plays_matched'] = (int) $this->db->value(
+            'SELECT COUNT(*) FROM plays p JOIN heard h ON h.id = p.heard_id
+             WHERE p.duplicate = 0 AND h.song_id IS NOT NULL'
+        );
+        return $totals;
+    }
+
+    /**
+     * @param array<string, array<string, array<string, mixed>>> $terms
+     * @return array<string, array<string, int>> term ID by kind and any of its spellings
+     */
+    private function saveTerms(array $terms): array
+    {
+        $ids = [];
+        $known = $this->db->pairs("SELECT kind || ':' || key, id FROM terms");
+        foreach ($terms as $kind => $list) {
+            foreach ($list as $key => $term) {
+                $spellings = $term['spellings'];
+                unset($term['spellings'], $known["$kind:$key"]);
+                $this->db->upsert('terms', $term, ['kind', 'key']);
+                $id = (int) $this->db->value('SELECT id FROM terms WHERE kind = ? AND key = ?', [$kind, (string) $key]);
+                foreach ($spellings as $name) {
+                    $ids[$kind][$name] = $id;
+                }
+            }
+        }
+        foreach ($known as $id) {
+            $this->db->run('DELETE FROM terms WHERE id = ?', [$id]);
+        }
+        return $ids;
+    }
+
+    private function addPlaylistItem(int $playlist, int $position, ?int $song, ?int $station): void
+    {
+        $this->db->run(
+            'INSERT INTO playlist_items (playlist_id, position, song_id, station_id) VALUES (?, ?, ?, ?)',
+            [$playlist, $position, $song, $station]
+        );
+    }
+
+    /** @param list<string> $uids */
+    private function deleteMissing(string $table, array $uids): void
+    {
+        foreach (array_diff(array_column($this->db->rows("SELECT uid FROM $table"), 'uid'), $uids) as $uid) {
+            $this->db->run("DELETE FROM $table WHERE uid = ?", [$uid]);
+        }
+    }
+}

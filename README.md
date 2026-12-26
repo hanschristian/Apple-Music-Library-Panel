@@ -2,7 +2,7 @@
 
 Fast, accessible website and control panel for a personal Apple Music library. PHP 8 + SQLite, works without JavaScript.
 
-**Status:** early development. Version 0.1.0 is the repository structure only: there is nothing to install yet.
+**Status:** early development. Version 0.2.0 has the database and the import. There is no website to install yet.
 
 ## What it will do
 
@@ -15,7 +15,7 @@ Fast, accessible website and control panel for a personal Apple Music library. P
 ## Requirements
 
 - A Mac with macOS and a library in the Music app. An Apple Music subscription is not needed for songs stored as files on the Mac.
-- Web hosting with PHP 8 and SQLite.
+- Web hosting with PHP 8.1 or later, with the extensions `intl`, `mbstring` and `pdo_sqlite`, and SQLite 3.26 or later.
 - Optional: a Last.fm account, to add its listening history from an export file.
 
 The minimum versions will be listed with the first version that can be installed.
@@ -37,8 +37,14 @@ The minimum versions will be listed with the first version that can be installed
 | `languages/` | Interface texts: one `.pot`, and one `.po` and `.mo` per language |
 | `sql/sqlite/` | Database schema, applied in order |
 | `agent/` | macOS agent and library importer, in Python |
+| `sample/` | Invented library, for development and tests |
+| `tests/` | Tests, which use only the invented library |
 | `tools/` | Command line tools: translations, accessibility check and database installation |
 | `docs/` | Documentation |
+
+## Song IDs
+
+Each song is known by an ID of its own, written in the tags of its audio file. [How it works and how to add it to a whole library](docs/song-ids.md).
 
 ## Settings and private data
 
@@ -49,6 +55,16 @@ Every push is scanned for passwords, keys, email addresses, <abbr title="Interne
 ## Development
 
 Changes are made and reviewed in a development environment on the Mac, with its own settings and database. They are published in production only once they are approved.
+
+To load the invented library into a new database, and to run the tests:
+
+```
+php tools/db_import.php --database=/path/to/sample.db sample
+php tests/run.php
+python3 -m unittest discover tests
+```
+
+The tests of the agent need `agent/requirements.txt`. Real libraries are loaded in the same way, from a package in the [import format](docs/import-format.md).
 
 Every change starts as an issue and follows the [Definition of Done](docs/definition-of-done.md). Versions are listed in the [changelog](CHANGELOG.md).
 

@@ -1,0 +1,4 @@
+{"id":"C000000000000001","kind":"folder","name":"Moods"}
+{"id":"C000000000000002","kind":"manual","name":"Moods","description":"It has the same name as the folder.","items":["a0000000-0000-4000-8000-000000000001","a0000000-0000-4000-8000-000000000006","a0000000-0000-4000-8000-000000000001"]}
+{"id":"C000000000000003","parent":"C000000000000001","kind":"smart","name":"Late Night","items":["a0000000-0000-4000-8000-000000000006","a0000000-0000-4000-8000-000000000009","a0000000-0000-4000-8000-00000000000e","B000000000000001"]}
+{"id":"web:bossa-nova-1960s","parent":"C000000000000001","kind":"web","name":"Bossa Nova 1960s","description":"From 1961 to 1970.","rules":{"genre":"Bossa Nova","language":"Portuguese","year_from":1961,"year_to":1970,"sort":"plays","limit":2}}

@@ -1,0 +1,4 @@
+{"name":"site.title","value":"Sample Library"}
+{"name":"site.tagline","value":"An invented library for development."}
+{"name":"paging.table_rows","value":10}
+{"name":"home_layout","value":[{"block":"recent_added","enabled":true,"limit":6},{"block":"top_songs","enabled":true,"limit":5}]}
