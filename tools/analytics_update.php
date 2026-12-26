@@ -56,7 +56,11 @@ if ($isOld && (int) $visits->get('countries_at') < $now - 86400) {
 try {
     $added = (new Collector(
         $visits,
-        new AccessLog($log, $config->get('storage', 'access_log_archive')),
+        new AccessLog(
+            $log,
+            $config->get('storage', 'access_log_archive'),
+            $config->get('storage', 'access_log_rotated')
+        ),
         is_file($places) ? new Countries($places) : null,
         $config->get('site', 'base_path', '/music/'),
         (string) parse_url($config->get('site', 'base_url'), PHP_URL_HOST),

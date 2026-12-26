@@ -5,11 +5,12 @@ The section **Analytics** of the [control panel](panel.md) shows the visits. The
 ## Setting up
 
 1. In `config.ini`, write the path of the database in `analytics`, and the path of the log in `access_log`. It has to be in the format called "combined", which is the usual one in Apache and nginx.
-2. If the server moves the log to a file for each month, write it in `access_log_archive`, with `{month}` in the place of the month. In cPanel, for example:
+2. If the server moves the log to a file for each month, write it in `access_log_archive`, with `{month}` in the place of the month. If it leaves the lines in another file until then, write it in `access_log_rotated`: without it, visits are lost each time that the log is emptied. cPanel does both:
 
    ```
    access_log = "<home folder>/access-logs/example.com-ssl_log"
    access_log_archive = "<home folder>/logs/example.com-ssl_log-{month}.gz"
+   access_log_rotated = "<home folder>/logs/example.com-ssl_log.bkup"
    ```
 
 3. Add a cron job that runs every hour:

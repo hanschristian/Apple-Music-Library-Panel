@@ -98,7 +98,7 @@ $store = new VisitStore($visits);
 $search = new SearchStore($library);
 $collector = new Collector(
     $store,
-    new AccessLog($log, "$folder/access-{month}.gz"),
+    new AccessLog($log, "$folder/access-{month}.gz", "$log.bkup"),
     new Countries("$folder/countries.mmdb"),
     '/music/',
     'www.example.com',
@@ -174,6 +174,33 @@ same('last reading', $noon + 86400, $reports->lastReading());
 $collector->run((new DateTimeImmutable('2026-09-10 12:00', $zone))->getTimestamp(), 6);
 same('old visits', [20260310], array_column($visits->rows('SELECT day FROM daily'), 'day'));
 same('old texts', [], $visits->rows("SELECT 1 FROM dict WHERE value IN ('example.org', '/music/albums/')"));
+
+// The server moves the lines: to the file that waits, and from there to the one of the month
+$times = static fn (): array => array_column(iterator_to_array(
+    (new AccessLog($log, "$folder/access-{month}.gz", "$log.bkup"))->read('/music/', $noon - 1, $noon + 100),
+    false
+), 'time');
+[$one, $two, $three] = array_map(static fn (int $i): string => logLine($noon + $i, "/music/$i/"), [1, 2, 3]);
+$moves = [
+    'moved' => ['', $one . $two, $three], 'copied, not emptied yet' => ['', $one . $two, $one . $two . $three],
+    'archived' => [$one . $two, '', $three], 'archived, not deleted yet' => [$one . $two, $one . $two, $three],
+    'nothing new' => [$one . $two, $three, ''],
+];
+foreach ($moves as $case => [$month, $waiting, $current]) {
+    file_put_contents("$folder/access-Mar-2026.gz", gzencode($month));
+    file_put_contents("$log.bkup", $waiting);
+    file_put_contents($log, $current);
+    same("log: $case", [$noon + 1, $noon + 2, $noon + 3], $times());
+}
+$error = null;
+try {
+    foreach ((new AccessLog($log, '', "$log.bkup"))->read('/music/', $noon - 1, $noon + 100) as $request) {
+        file_put_contents("$log.bkup", '');
+    }
+} catch (RuntimeException $exception) {
+    $error = $exception::class;
+}
+same('log moved while it is read', RuntimeException::class, $error);
 
 // A log that cannot be read changes nothing
 $before = $store->get('read_until');

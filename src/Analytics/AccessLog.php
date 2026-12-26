@@ -8,7 +8,8 @@ use RuntimeException;
 
 /**
  * Lines of the access log of the web server, in the "combined" format of Apache and nginx: from the
- * files of the past months, when the server keeps them, and then from the one that is being written.
+ * files of the past months, when the server keeps them, then from the one that is waiting to go to
+ * them, and then from the one that is being written.
  */
 final class AccessLog
 {
@@ -17,9 +18,13 @@ final class AccessLog
     /**
      * @param string $current file that is being written
      * @param string $archive file of each month, compressed or not. {month} is its name, such as Dec-2026
+     * @param string $rotated file where the server leaves the lines between one and the other
      */
-    public function __construct(private readonly string $current, private readonly string $archive = '')
-    {
+    public function __construct(
+        private readonly string $current,
+        private readonly string $archive = '',
+        private readonly string $rotated = '',
+    ) {
     }
 
     /**
@@ -29,29 +34,62 @@ final class AccessLog
      */
     public function read(string $folder, int $after, int $until): iterable
     {
-        $archives = $this->archives($after, $until);
         if (!is_readable($this->current)) {
             throw new RuntimeException('The access log cannot be read. Check access_log in config.ini.');
         }
-        $before = self::sizes([...$archives, $this->current]);
-        foreach ([...$archives, $this->current] as $file) {
-            $lines = gzopen($file, 'r');
-            if ($lines === false) {
-                throw new RuntimeException('A file of the access log cannot be opened.');
-            }
-            while (($line = gzgets($lines)) !== false) {
-                if (str_contains($line, " $folder") && $request = self::request($line, $after, $until)) {
+        $files = $this->archives($after, $until);
+        if ($this->rotated !== '' && is_readable($this->rotated)) {
+            $files[] = $this->rotated;
+        }
+        $files[] = $this->current;
+        $before = self::sizes($files);
+        // The server copies the lines to the next file before it deletes them, so for a while they can
+        // be in both. When the first line of a file is also in one before it, they are the same from there
+        // to the end of that one, and are skipped the second time.
+        $first = array_map(self::firstLine(...), $files);
+        $skip = [];
+        foreach ($files as $i => $file) {
+            $next = array_diff_key(array_filter(array_slice($first, $i + 1, preserve_keys: true)), $skip);
+            $copies = [];
+            foreach (self::lines($file) as $number => $line) {
+                foreach (array_keys($next, $line, true) as $copy) {
+                    $copies[$copy] ??= $number;
+                }
+                if ($number >= ($skip[$i] ?? 0) && str_contains($line, " $folder") && $request = self::request($line, $after, $until)) {
                     yield $request;
                 }
             }
-            gzclose($lines);
+            foreach ($copies as $copy => $start) {
+                $skip[$copy] = $number + 1 - $start;
+            }
         }
         // The server can move lines from one file to another in the meantime, and some would be lost.
-        $now = self::sizes([...$archives, $this->current]);
-        $last = array_key_last($now);
-        if (array_diff_key($now, [$last => 0]) !== array_diff_key($before, [$last => 0]) || $now[$last] < $before[$last]) {
+        $now = self::sizes($files);
+        $current = array_pop($now);
+        if ($current < array_pop($before) || $now !== $before) {
             throw new RuntimeException('The server was moving the access log. Nothing was read; the next time it will be.');
         }
+    }
+
+    /** @return iterable<string> */
+    private static function lines(string $file): iterable
+    {
+        $lines = @gzopen($file, 'r');
+        if ($lines === false) {
+            throw new RuntimeException('A file of the access log cannot be opened.');
+        }
+        while (($line = gzgets($lines)) !== false) {
+            yield $line;
+        }
+        gzclose($lines);
+    }
+
+    private static function firstLine(string $file): ?string
+    {
+        foreach (self::lines($file) as $line) {
+            return $line;
+        }
+        return null;
     }
 
     /** @return array<string, mixed>|null */

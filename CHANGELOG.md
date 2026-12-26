@@ -2,6 +2,14 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.6.1 · 26 Dec 2026
+
+### Added
+- Setting `access_log_rotated`, for servers that leave the lines of the access log in another file before they add them to the one of the month, as cPanel does.
+
+### Fixed
+- Visits between the last reading and the moment when the server empties the log were lost. Lines that are in two files at the same time count once.
+
 ## 0.6.0 · 26 Dec 2026
 
 ### Added
