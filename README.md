@@ -1,16 +1,27 @@
 # Apple Music Library Panel
 
-Fast, accessible website and control panel for a personal Apple Music library. PHP 8 + SQLite, works without JavaScript.
+**Turn your Apple Music library and your Last.fm history into your own website.** Self-hosted, fast and accessible: artists, albums, songs, genres, playlists, charts and listening statistics, with a control panel, and an agent on the Mac that keeps everything up to date.
 
-**Status:** version 0.10.2 has the website, the control panel, the Mac agent, the analytics and an installer. **[Install it on your web hosting](docs/install.md)**, without a terminal.
+PHP 8 and one SQLite file. No framework, no database server, no cookies to track anyone, and every page works without JavaScript.
+
+**[See it live](https://hanschristian.net/music/)**, with a library of 8,700 songs and 219,000 plays · **[Install it](docs/install.md)** without a terminal · **[Latest version](https://github.com/hanschristian/Apple-Music-Library-Panel/releases/latest)** · **[Questions](docs/faq.md)**
+
+[![Home page of the website, with the figures of the library, the song that is playing and the plays of each month](docs/images/home.jpg)](https://hanschristian.net/music/)
+
+| An album | Statistics |
+|---|---|
+| ![Page of an album, with its cover, its songs with their plays, links to listening services and other albums of the artist](docs/images/album.jpg) | ![Statistics page, with bars for the songs of each genre and each decade](docs/images/statistics.jpg) |
 
 ## What it does
 
-- Publish a personal library as a website: artists, albums, songs, genres, playlists, radio stations and listening history.
-- Update the website when the library changes in Music, through an agent on the Mac.
-- Offer a [control panel](docs/panel.md) at `/music/admin/` where each field is saved as it is edited.
-- Offer the [Mac agent](docs/agent.md) as a download in the panel, with a page that explains how to use it and how it works.
-- Show the interface in English, Spanish, French, German, European Portuguese, Italian and Japanese.
+- **Your library as a website:** artists, albums, songs, genres, languages, countries, decades, playlists and radio stations, each one with its own page.
+- **Your listening history, in your hands:** charts, statistics, what is playing now and what you played on this day in other years. It keeps recording what you play in Music, and the history of Last.fm can be added from an export.
+- **Always up to date:** the [Mac agent](docs/agent.md) reads Music and sends only what changes. It is downloaded from the panel, which also explains how to use it.
+- **A [control panel](docs/panel.md)** where each field is saved as it is edited: playlists made of rules, radio stations, blocks of each page, colours, languages and texts. It has passkeys and a second step to enter.
+- **Seven languages:** English, Spanish, French, German, European Portuguese, Italian and Japanese.
+- **[Analytics](docs/analytics.md) without tracking:** they are read from the access log of the server.
+
+![Control panel, where the blocks of the page of an album are put in order, in two columns](docs/images/panel.jpg)
 
 ## Requirements
 
@@ -42,7 +53,7 @@ The [installation guide](docs/install.md) has the details and what it has been t
 | `sample/` | Invented library, for development and tests |
 | `tests/` | Tests, which use only the invented library |
 | `tools/` | Command line tools: translations, database installation, import, reading of the access log, backups, publication, download of each version and reset of the account of the panel |
-| `docs/` | Documentation |
+| `docs/` | Documentation, which is also the [website of the project](https://hanschristian.github.io/Apple-Music-Library-Panel/) |
 
 ## Song IDs
 
@@ -81,6 +92,12 @@ The tests of the agent need `agent/requirements.txt`. Real libraries are loaded 
 
 Every change starts as an issue and follows the [Definition of Done](docs/definition-of-done.md). Versions are listed in the [changelog](CHANGELOG.md).
 
+## Author
+
+Designed and developed by [Hans Christian](https://hanschristian.net/). The reasons behind the main technical choices are in [Design decisions](docs/design.md).
+
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The covers in the screenshots belong to their owners and are not part of the licence.
+
+This project is independent. It is not affiliated with Apple, Last.fm or Discogs. Apple Music and macOS are trademarks of Apple Inc.

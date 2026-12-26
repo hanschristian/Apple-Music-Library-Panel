@@ -2,6 +2,13 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.10.3 · 26 Dec 2026
+
+### Added
+- Website of the project on GitHub Pages, made from `docs/`, without JavaScript.
+- Pages with frequent questions and with the reasons of the main technical choices.
+- Screenshots in the README, which says first what the project does and links to a real website.
+
 ## 0.10.2 · 26 Dec 2026
 
 ### Changed

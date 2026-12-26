@@ -1,0 +1,6 @@
+# Only for GitHub: neither the download nor the source archives need them.
+/docs/images export-ignore
+/docs/_config.yml export-ignore
+/docs/_layouts export-ignore
+/docs/index.md export-ignore
+/docs/site.css export-ignore
