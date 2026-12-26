@@ -61,7 +61,7 @@ final class Installer
     public function handle(Request $request): Response
     {
         if ($request->path === "{$this->base}install/style.css") {
-            $style = Theme::css([]) . file_get_contents("$this->root/public/assets/style.css")
+            $style = Theme::css([], $this->base) . file_get_contents("$this->root/public/assets/style.css")
                 . file_get_contents("$this->root/public/assets/forms.css")
                 . file_get_contents("$this->root/public/assets/panel.css");
             return new Response($style, 200, ['Content-Type' => 'text/css; charset=utf-8', 'Cache-Control' => 'no-cache']);

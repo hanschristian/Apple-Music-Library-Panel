@@ -25,8 +25,7 @@ final class Fields
     ];
 
     public const DISPLAY = [
-        'display.default_theme', 'paging.table_rows', 'paging.gallery_items', 'display.truncate', 'stats.genres',
-        'stats.months',
+        'display.default_theme', 'paging.table_rows', 'paging.gallery_items', 'display.truncate',
     ];
 
     public const SIZES = [
@@ -62,6 +61,7 @@ final class Fields
             'site.languages.enabled' => new Field('choices', $languages, options: $languages, isRequired: true),
             'site.languages.default' => new Field('choice', null, options: $languages),
             'site.languages.detect' => new Field('switch', true),
+            'site.languages.links' => new Field('switch', true),
             'site.footer_languages' => new Field('switch', true),
             'site.footer_themes' => new Field('switch', true),
             'site.blocked_bots' => new Field('bots', []),
@@ -81,8 +81,6 @@ final class Fields
             'display.truncate' => new Field('whole', 60, 0, 300),
             'paging.table_rows' => new Field('whole', 250, 50, 1000),
             'paging.gallery_items' => new Field('whole', 24, 6, 200),
-            'stats.genres' => new Field('whole', 20, 5, 100),
-            'stats.months' => new Field('whole', 24, 6, 120),
             'theme.glass.blur' => new Field('whole', $theme['glass']['blur'], 0, 60),
             'theme.glass.saturate' => new Field('whole', $theme['glass']['saturate'], 100, 300),
             'theme.glass.opacity' => new Field('whole', $theme['glass']['opacity'], 5, 100),

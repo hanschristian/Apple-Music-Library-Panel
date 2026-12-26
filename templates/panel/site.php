@@ -21,7 +21,7 @@ $variables = ['site_title', 'tagline', 'updated', 'year', 'songs', 'albums', 'ar
 </section>
 <section class="card" aria-labelledby="languages-h"><?= $form->head('languages') ?>
 <?= $form->open('settings', 'data-autosave', 'fields') ?>
-<?= $form->setting('site.languages.enabled') ?><div><?= $form->setting('site.languages.default') ?><?= $form->setting('site.languages.detect') ?></div>
+<?= $form->setting('site.languages.enabled') ?><div><?= $form->setting('site.languages.default') ?><?= $form->setting('site.languages.detect') ?><?= $form->setting('site.languages.links') ?></div>
 <?= $form->save() ?>
 </section>
 <section class="card" aria-labelledby="content-h"><?= $form->head('content') ?>

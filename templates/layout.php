@@ -32,6 +32,9 @@ $item = fn (string $name, string $path, string $attributes): string => $this->li
 <?php if ($page['canonical'] !== null): ?>
 <link rel="canonical" href="<?= self::e($page['canonical']) ?>">
 <?php endif ?>
+<?php foreach ($page['languages'] as $code => $address): ?>
+<link rel="alternate" hreflang="<?= $code ?>" href="<?= self::e($address) ?>">
+<?php endforeach ?>
 <?php if (!$page['index']): ?>
 <meta name="robots" content="noindex, follow">
 <?php endif ?>

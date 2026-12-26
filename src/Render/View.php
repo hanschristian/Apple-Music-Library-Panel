@@ -145,6 +145,7 @@ final class View
             $path === '' => $this->custom('title'),
             $entry !== false => $this->text->t("nav.$entry"),
             $path === 'credits/' => $this->text->t('credits.title'),
+            Statistics::find($path) !== null => $this->text->t('modules.stats.charts.' . Statistics::find($path) . '.title'),
             default => rtrim($path, '/'),
         };
     }
@@ -262,6 +263,12 @@ final class View
             ? self::e($text)
             : "<a href=\"{$this->url($path)}\" title=\"" . self::e($title ?? $text) . "\"$attributes>" . self::e($text)
                 . '</a>';
+    }
+
+    /** Address of a page in one language. The other addresses of a page have the language of the visitor. */
+    public static function inLanguage(string $path, string $language): string
+    {
+        return "$path?hl=$language";
     }
 
     public function external(string $url, string $text, string $title): string

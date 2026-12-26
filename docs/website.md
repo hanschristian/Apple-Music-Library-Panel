@@ -9,8 +9,9 @@ While there is no `config.ini`, `src/Install/Installer.php` answers instead, and
 `config.ini` has what depends on the server: addresses, paths and secrets. The rest is in the database, in the table `settings`, and the [control panel](panel.md) edits it.
 
 - **Blocks of each page:** `blocks.<page>`, with a `left` and a `right` column. The owner changes them [on the page itself](editing.md). The names of the blocks are in `src/Render/Layout.php`.
-- **Colours and glass:** `theme.*`, with the names in `src/Render/Theme.php`.
+- **Colours, glass and fonts:** `theme.*`, with the names in `src/Render/Theme.php`. The fonts of Google Fonts are installed in the [control panel](panel.md#fonts), and their files are in `fonts.installed`.
 - **Languages:** `site.languages.enabled`, `site.languages.default` and `site.languages.detect`. When the last one is `false`, a visitor without a cookie sees the default language instead of that of the browser.
+- **Link of each language:** `site.languages.links`. See [Addresses](#addresses).
 
 ## Bots
 
@@ -18,13 +19,21 @@ The bots chosen in Analytics, in the control panel, do not get any page, only an
 
 ## Addresses
 
-A page has the same address in every language. An address that has existed always answers: with its page, with a redirect to the one that took its place, or with a page that says that it is no longer in the library.
+A page has the same address in every language. With `?hl=es` after it, it opens in Spanish. The language is, in this order, that of the address, that of the cookie, that of the browser and the default one. The country of the visitor does not count.
+
+The language of the address is kept in the cookie, so the next pages have it too. The choice of the footer is a link to it, and `hreflang` tells the search engines the address of each language. The setting `site.languages.links` turns all this off: then the choice only changes the cookie, and search engines find the default language. The searches and the combinations never have these links, because a robot would ask for each one in every language.
+
+An address that has existed always answers: with its page, with a redirect to the one that took its place, or with a page that says that it is no longer in the library.
 
 ## Orders
 
 The name of a column of a table sorts it, and pressing it again turns the order around. The lists of albums have a button for each order instead. The address `?sort=<column>-asc` or `?sort=<column>-desc` answers the whole page, and the script puts only the list in its place, without changing the address of the page. `src/Storage/Order.php` has the columns of each list.
 
 These are buttons and not links, so that search engines do not go through every order of every list. The lists in another order are not kept in the cache, and their canonical address is the one of the usual order.
+
+## Statistics
+
+`stats/` has a block for each chart, with its first values: the largest ones or, in the charts of dates, the most recent ones. How many are shown is changed [on the page itself](editing.md#blocks). Each chart has a page with all of them, such as `stats/genres/`. `src/Render/Statistics.php` has the charts.
 
 ## Combinations
 
@@ -48,7 +57,7 @@ The agent sends covers and photos, and the server makes the images of the playli
 | `playlist/<playlist>/cover.jpg` | Image of a playlist |
 | `artist/<artist>/photo-300.webp` and `photo-600.webp` | Photo of an artist |
 | `radio/<station>/avatar.jpg` | Logo of a radio station |
-| `own/` | Images uploaded in the control panel, which go before the others |
+| `own/` | Images uploaded in the control panel, which go before the others, and the installed fonts |
 
 ## Cache
 

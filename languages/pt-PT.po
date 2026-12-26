@@ -606,6 +606,10 @@ msgstr "Tudo →"
 msgid "more.all_n"
 msgstr "Todas as {n} →"
 
+#. All {n} →
+msgid "more.see_all_n"
+msgstr "Ver tudo ({n}) →"
+
 #. Charts →
 msgid "more.charts_short"
 msgstr "Tops →"
@@ -1542,13 +1546,17 @@ msgstr "Estatísticas"
 msgid "modules.stats.help"
 msgstr "A biblioteca em números: músicas por género, década, língua e país, músicas adicionadas por ano e por mês, e scrobbles por ano."
 
+#. There is no data yet.
+msgid "modules.stats.empty"
+msgstr "Ainda não há dados."
+
 #. Songs by genre
 msgid "modules.stats.charts.genres.title"
 msgstr "Músicas por género"
 
-#. Number of songs tagged with each genre (top 20)
+#. Number of songs tagged with each genre
 msgid "modules.stats.charts.genres.help"
-msgstr "Número de músicas com cada género (os 20 primeiros)"
+msgstr "Número de músicas com cada género"
 
 #. Songs by decade
 msgid "modules.stats.charts.decades.title"
@@ -1586,9 +1594,9 @@ msgstr "Quando as músicas foram adicionadas à biblioteca"
 msgid "modules.stats.charts.added_month.title"
 msgstr "Músicas adicionadas por mês"
 
-#. Songs added in each of the last 24 months
+#. Songs added in each month
 msgid "modules.stats.charts.added_month.help"
-msgstr "Músicas adicionadas em cada um dos últimos 24 meses"
+msgstr "Músicas adicionadas em cada mês"
 
 #. Scrobbles per year
 msgid "modules.stats.charts.listen_year.title"
@@ -3063,6 +3071,22 @@ msgstr "Vidro e tamanhos"
 msgid "panel.cards.glass.help"
 msgstr "Aspeto dos cartões e tamanho do texto e da página."
 
+#. Fonts
+msgid "panel.cards.fonts.title"
+msgstr "Tipos de letra"
+
+#. Font of the text, the titles and the menus. Those of the device are seen by the visitors who have them, and the others see a similar one.
+msgid "panel.cards.fonts.help"
+msgstr "Tipo de letra do texto, dos títulos e dos menus. Os do dispositivo são vistos por quem os tem, e os restantes visitantes veem um semelhante."
+
+#. Google Fonts
+msgid "panel.cards.google_fonts.title"
+msgstr "Google Fonts"
+
+#. The font is copied to this website and served from here. The browsers of the visitors ask Google for nothing.
+msgid "panel.cards.google_fonts.help"
+msgstr "O tipo de letra é copiado para este site e servido a partir daqui. Os navegadores dos visitantes não pedem nada à Google."
+
 #. Lists
 msgid "panel.cards.display.title"
 msgstr "Listas"
@@ -3347,6 +3371,14 @@ msgstr "Carregar"
 msgid "panel.buttons.upload_title"
 msgstr "Carregar o ficheiro escolhido"
 
+#. Install
+msgid "panel.buttons.install"
+msgstr "Instalar"
+
+#. Copy the font to this website
+msgid "panel.buttons.install_title"
+msgstr "Copiar o tipo de letra para este site"
+
 #. Back to original
 msgid "panel.buttons.reset"
 msgstr "Voltar ao original"
@@ -3586,6 +3618,10 @@ msgstr "Explorar"
 msgid "panel.page_types.stats"
 msgstr "Estatísticas"
 
+#. Chart of the statistics
+msgid "panel.page_types.statistic"
+msgstr "Gráfico das estatísticas"
+
 #. Loved songs
 msgid "panel.page_types.loved"
 msgstr "Músicas favoritas"
@@ -3765,6 +3801,10 @@ msgstr "Músicas relacionadas"
 #. Other versions
 msgid "panel.blocks.versions"
 msgstr "Outras versões"
+
+#. All the values
+msgid "panel.blocks.values"
+msgstr "Todos os valores"
 
 #. Years
 msgid "panel.blocks.years"
@@ -3986,6 +4026,14 @@ msgstr "Usar o idioma do navegador"
 msgid "panel.settings.site.languages.detect_hint"
 msgstr "Na primeira visita, antes de o visitante escolher um."
 
+#. A link for each language
+msgid "panel.settings.site.languages.links"
+msgstr "Uma ligação para cada idioma"
+
+#. An address that ends in ?hl=es opens in Spanish, and the rest of the visit too. Search engines find each language.
+msgid "panel.settings.site.languages.links_hint"
+msgstr "Um endereço que termina em ?hl=es abre em espanhol, e o resto da visita também. Os motores de busca encontram cada idioma."
+
 #. Text of the home page
 msgid "panel.settings.site.home_text"
 msgstr "Texto da página inicial"
@@ -4085,14 +4133,6 @@ msgstr "Linhas das tabelas"
 #. Covers of the galleries
 msgid "panel.settings.paging.gallery_items"
 msgstr "Capas das galerias"
-
-#. Genres in Statistics
-msgid "panel.settings.stats.genres"
-msgstr "Géneros em Estatísticas"
-
-#. Months in Statistics
-msgid "panel.settings.stats.months"
-msgstr "Meses em Estatísticas"
 
 #. Blur of the glass (px)
 msgid "panel.settings.theme.glass.blur"
@@ -4610,6 +4650,10 @@ msgstr "Guardado"
 msgid "panel.done.removed"
 msgstr "Removido"
 
+#. Installed: {name}
+msgid "panel.done.font_installed"
+msgstr "Instalado: {name}"
+
 #. Created: {name}
 msgid "panel.done.created"
 msgstr "Criado: {name}"
@@ -4789,6 +4833,22 @@ msgstr "A emissão responde com o erro {code}."
 #. The address answers, but not with audio: {type}
 msgid "panel.errors.stream_type"
 msgstr "O endereço responde, mas não com áudio: {type}"
+
+#. A name only has letters, numbers and spaces.
+msgid "panel.errors.font_name"
+msgstr "Um nome só tem letras, números e espaços."
+
+#. Google Fonts has no font named “{name}”.
+msgid "panel.errors.font_unknown"
+msgstr "O Google Fonts não tem nenhum tipo de letra chamado «{name}»."
+
+#. Google Fonts does not answer. Try again later.
+msgid "panel.errors.font_down"
+msgstr "O Google Fonts não responde. Tente mais tarde."
+
+#. config.ini has no folder of images, where the fonts are kept.
+msgid "panel.errors.font_folder"
+msgstr "O config.ini não tem a pasta de imagens, onde ficam os tipos de letra."
 
 #. Saving…
 msgid "panel.js.saving"
@@ -5955,3 +6015,43 @@ msgstr "Anulado. Se o Mac já o tinha escrito, repõe os valores antigos."
 
 msgid "panel.errors.songs_changed"
 msgstr "Estas músicas mudaram desde que a página foi aberta. Carregue-a de novo e repita a alteração."
+
+#. Text
+msgid "panel.fonts.body"
+msgstr "Texto"
+
+#. Titles
+msgid "panel.fonts.title"
+msgstr "Títulos"
+
+#. Menus
+msgid "panel.fonts.menu"
+msgstr "Menus"
+
+#. Original: Helvetica Neue
+msgid "panel.fonts.default"
+msgstr "Original: Helvetica Neue"
+
+#. Same as the text
+msgid "panel.fonts.same"
+msgstr "O mesmo do texto"
+
+#. Of the device
+msgid "panel.fonts.local"
+msgstr "Do dispositivo"
+
+#. Name of the font
+msgid "panel.fonts.name"
+msgstr "Nome do tipo de letra"
+
+#. As it is written in Google Fonts, such as Playfair Display.
+msgid "panel.fonts.name_hint"
+msgstr "Como está escrito no Google Fonts, por exemplo Playfair Display."
+
+#. Use it in
+msgid "panel.fonts.use"
+msgstr "Usar em"
+
+#. {n} KB in all. A visitor only downloads the letters of each page.
+msgid "panel.fonts.size"
+msgstr "{n} KB no total. Cada visitante só descarrega os alfabetos da página."

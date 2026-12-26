@@ -32,7 +32,7 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Names and countries | Spellings that become one name, joint credits and countries of the artists |
 | Discogs | Which Discogs record each album is, when there are several candidates or none |
 | Site settings | Title, tagline, time zone, icon, languages and texts, with their translations |
-| Theme | Colours, gradients, lights, glass, sizes and lists |
+| Theme | Colours, gradients, lights, glass, [fonts](#fonts), sizes and lists |
 | Mac agent | State of the [agent](agent.md), its download, its token and its jobs |
 | Agent guide | How to install, use and remove the agent, and what it sends |
 | Analytics | Visits, [read from the access log](analytics.md) of the server, and the bots that are blocked |
@@ -43,6 +43,15 @@ Each field is saved when it is changed, and stations can be dragged. Without Jav
 A change is seen on the website at once: saving clears the page cache.
 
 The blocks, the texts and the images of each page, and the footer, are changed [on the page itself](editing.md).
+
+## Fonts
+
+In **Theme**, the text, the titles and the menus can each have a font:
+
+- **Of the device:** nothing is downloaded. A visitor who does not have it sees a similar one.
+- **Of Google Fonts:** its name is written once and the server copies its files to `own/`, in the folder of images. The website serves them, so the browsers of the visitors never ask Google for anything. The [backups](publishing.md) have them.
+
+Only the fonts in use are in the styles, and a browser only downloads the scripts that a page has. Japanese, Chinese and Korean letters always have the font of the device, because those fonts have more than a hundred files.
 
 ## The panel and the import
 

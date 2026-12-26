@@ -17,6 +17,10 @@
     const main = page.getElementById('main');
     if (!main || page.body.className !== document.body.className) return location.reload();
     if (answer.redirected && answer.url !== location.href) history.pushState({}, '', answer.url);
+    // Another font or another colour is seen at once.
+    const styles = document.querySelector('link[rel=stylesheet]');
+    const others = page.querySelector('link[rel=stylesheet]');
+    if (styles.getAttribute('href') !== others.getAttribute('href')) styles.href = others.getAttribute('href');
     const active = document.activeElement;
     const focus = active?.name ? [active.name, active.type === 'submit' || active.type === 'radio' ? active.value : null] : null;
     const next = page.getElementById('message');

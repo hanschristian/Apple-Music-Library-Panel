@@ -586,6 +586,10 @@ msgstr "すべて →"
 msgid "more.all_n"
 msgstr "全{n}件 →"
 
+#. All {n} →
+msgid "more.see_all_n"
+msgstr "すべて表示（{n}件）→"
+
 #. Charts →
 msgid "more.charts_short"
 msgstr "チャート →"
@@ -1522,13 +1526,17 @@ msgstr "統計"
 msgid "modules.stats.help"
 msgstr "数字で見るライブラリ：ジャンル別、年代別、言語別、国別の曲数、年別と月別の追加曲数、年別のスクロブル数。"
 
+#. There is no data yet.
+msgid "modules.stats.empty"
+msgstr "まだデータがありません。"
+
 #. Songs by genre
 msgid "modules.stats.charts.genres.title"
 msgstr "ジャンル別の曲数"
 
-#. Number of songs tagged with each genre (top 20)
+#. Number of songs tagged with each genre
 msgid "modules.stats.charts.genres.help"
-msgstr "各ジャンルのタグが付いた曲の数（上位20）"
+msgstr "各ジャンルのタグが付いた曲の数"
 
 #. Songs by decade
 msgid "modules.stats.charts.decades.title"
@@ -1566,9 +1574,9 @@ msgstr "曲をライブラリに追加した時期"
 msgid "modules.stats.charts.added_month.title"
 msgstr "月別の追加曲数"
 
-#. Songs added in each of the last 24 months
+#. Songs added in each month
 msgid "modules.stats.charts.added_month.help"
-msgstr "直近24か月の各月に追加した曲"
+msgstr "各月に追加した曲"
 
 #. Scrobbles per year
 msgid "modules.stats.charts.listen_year.title"
@@ -3043,6 +3051,22 @@ msgstr "ガラスとサイズ"
 msgid "panel.cards.glass.help"
 msgstr "カードの見た目、文字とページの大きさ。"
 
+#. Fonts
+msgid "panel.cards.fonts.title"
+msgstr "フォント"
+
+#. Font of the text, the titles and the menus. Those of the device are seen by the visitors who have them, and the others see a similar one.
+msgid "panel.cards.fonts.help"
+msgstr "本文、見出し、メニューのフォント。デバイスのフォントは、それを持つ訪問者に表示され、ほかの人には似たものが表示されます。"
+
+#. Google Fonts
+msgid "panel.cards.google_fonts.title"
+msgstr "Google Fonts"
+
+#. The font is copied to this website and served from here. The browsers of the visitors ask Google for nothing.
+msgid "panel.cards.google_fonts.help"
+msgstr "フォントはこのサイトにコピーされ、ここから配信されます。訪問者のブラウザがGoogleに接続することはありません。"
+
 #. Lists
 msgid "panel.cards.display.title"
 msgstr "リスト"
@@ -3327,6 +3351,14 @@ msgstr "アップロード"
 msgid "panel.buttons.upload_title"
 msgstr "選んだファイルをアップロード"
 
+#. Install
+msgid "panel.buttons.install"
+msgstr "インストール"
+
+#. Copy the font to this website
+msgid "panel.buttons.install_title"
+msgstr "フォントをこのサイトにコピーする"
+
 #. Back to original
 msgid "panel.buttons.reset"
 msgstr "元に戻す"
@@ -3566,6 +3598,10 @@ msgstr "見つける"
 msgid "panel.page_types.stats"
 msgstr "統計"
 
+#. Chart of the statistics
+msgid "panel.page_types.statistic"
+msgstr "統計のグラフ"
+
 #. Loved songs
 msgid "panel.page_types.loved"
 msgstr "お気に入りの曲"
@@ -3745,6 +3781,10 @@ msgstr "関連する曲"
 #. Other versions
 msgid "panel.blocks.versions"
 msgstr "他のバージョン"
+
+#. All the values
+msgid "panel.blocks.values"
+msgstr "すべての値"
 
 #. Years
 msgid "panel.blocks.years"
@@ -3966,6 +4006,14 @@ msgstr "ブラウザの言語を使う"
 msgid "panel.settings.site.languages.detect_hint"
 msgstr "訪問者が選ぶ前の初回訪問時。"
 
+#. A link for each language
+msgid "panel.settings.site.languages.links"
+msgstr "言語ごとのリンク"
+
+#. An address that ends in ?hl=es opens in Spanish, and the rest of the visit too. Search engines find each language.
+msgid "panel.settings.site.languages.links_hint"
+msgstr "末尾が?hl=esのアドレスはスペイン語で開き、その後のページも同じ言語になります。検索エンジンは各言語を見つけられます。"
+
 #. Text of the home page
 msgid "panel.settings.site.home_text"
 msgstr "ホームの文章"
@@ -4065,14 +4113,6 @@ msgstr "表の行数"
 #. Covers of the galleries
 msgid "panel.settings.paging.gallery_items"
 msgstr "ギャラリーのジャケット数"
-
-#. Genres in Statistics
-msgid "panel.settings.stats.genres"
-msgstr "統計のジャンル数"
-
-#. Months in Statistics
-msgid "panel.settings.stats.months"
-msgstr "統計の月数"
 
 #. Blur of the glass (px)
 msgid "panel.settings.theme.glass.blur"
@@ -4590,6 +4630,10 @@ msgstr "保存しました"
 msgid "panel.done.removed"
 msgstr "取り除きました"
 
+#. Installed: {name}
+msgid "panel.done.font_installed"
+msgstr "インストールしました：{name}"
+
 #. Created: {name}
 msgid "panel.done.created"
 msgstr "作成しました：{name}"
@@ -4769,6 +4813,22 @@ msgstr "配信がエラー{code}を返しました。"
 #. The address answers, but not with audio: {type}
 msgid "panel.errors.stream_type"
 msgstr "応答はありますが音声ではありません：{type}"
+
+#. A name only has letters, numbers and spaces.
+msgid "panel.errors.font_name"
+msgstr "名前に使えるのは英字、数字、スペースだけです。"
+
+#. Google Fonts has no font named “{name}”.
+msgid "panel.errors.font_unknown"
+msgstr "Google Fontsに「{name}」というフォントはありません。"
+
+#. Google Fonts does not answer. Try again later.
+msgid "panel.errors.font_down"
+msgstr "Google Fontsが応答しません。後でもう一度お試しください。"
+
+#. config.ini has no folder of images, where the fonts are kept.
+msgid "panel.errors.font_folder"
+msgstr "config.iniに、フォントを保存する画像フォルダの設定がありません。"
 
 #. Saving…
 msgid "panel.js.saving"
@@ -5932,3 +5992,43 @@ msgstr "元に戻しました。Macがすでに書き込んでいた場合は、
 
 msgid "panel.errors.songs_changed"
 msgstr "ページを開いた後に、これらの曲が変わりました。ページを読み込み直して、もう一度変更してください。"
+
+#. Text
+msgid "panel.fonts.body"
+msgstr "本文"
+
+#. Titles
+msgid "panel.fonts.title"
+msgstr "見出し"
+
+#. Menus
+msgid "panel.fonts.menu"
+msgstr "メニュー"
+
+#. Original: Helvetica Neue
+msgid "panel.fonts.default"
+msgstr "元のフォント：Helvetica Neue"
+
+#. Same as the text
+msgid "panel.fonts.same"
+msgstr "本文と同じ"
+
+#. Of the device
+msgid "panel.fonts.local"
+msgstr "デバイスのフォント"
+
+#. Name of the font
+msgid "panel.fonts.name"
+msgstr "フォント名"
+
+#. As it is written in Google Fonts, such as Playfair Display.
+msgid "panel.fonts.name_hint"
+msgstr "Google Fontsでの表記どおり。例：Playfair Display"
+
+#. Use it in
+msgid "panel.fonts.use"
+msgstr "使う場所"
+
+#. {n} KB in all. A visitor only downloads the letters of each page.
+msgid "panel.fonts.size"
+msgstr "合計{n} KB。訪問者はページに必要な文字だけをダウンロードします。"

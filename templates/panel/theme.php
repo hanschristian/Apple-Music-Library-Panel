@@ -1,8 +1,15 @@
 <?php
-/** @var array<string, mixed> $theme values in use */
+/**
+ * @var array<string, mixed> $theme values in use
+ * @var array<string, int> $fonts installed ones, with their size in KB
+ * @var string $asked name of the font that could not be installed
+ */
 use MusicLibrary\Panel\Fields;
+use MusicLibrary\Panel\Form;
+use MusicLibrary\Panel\GoogleFonts;
 use MusicLibrary\Render\Theme;
 
+$local = array_keys(Theme::LOCAL);
 $number = fn (string $name, string $label, int|string $value, int $least, int $most): string => '<input type="number"'
     . " name=\"$name\" value=\"$value\" min=\"$least\" max=\"$most\" aria-label=\"{$form->t($label)}\" title=\"{$form->t($label)}\">";
 $colour = fn (string $name, string $value): string => "<input type=\"color\" name=\"$name\" value=\"$value\""
@@ -56,6 +63,33 @@ $colour = fn (string $name, string $value): string => "<input type=\"color\" nam
 <?= $form->save() ?>
 </section>
 <?php endforeach ?>
+<section class="card" aria-labelledby="fonts-h"><?= $form->head('fonts') ?>
+<?= $form->open('fonts', 'data-autosave data-refresh', 'fields') ?>
+<?php foreach (Theme::FONTS as $element): ?>
+<?php $chosen = $this->settings["theme.fonts.$element"] ?? '' ?>
+<?= $form->select($element, "fonts.$element", array_filter([
+    '' => $form->text($element === 'body' ? 'fonts.default' : 'fonts.same'),
+    'Google Fonts' => array_combine(array_keys($fonts), array_keys($fonts)),
+    $form->text('fonts.local') => array_combine($local, $local),
+]), $chosen) ?>
+<?php endforeach ?>
+<?= $form->save() ?>
+</section>
+<section class="card" aria-labelledby="google_fonts-h"><?= $form->head('google_fonts') ?>
+<?php if ($fonts): ?>
+<ul class="lines">
+<?php foreach ($fonts as $name => $size): ?>
+<li><span style="font-family:'<?= $name ?>'"><strong><?= $name ?></strong> AaBbCc 0123 áéîõüñç</span> <small><?= $form->t('fonts.size', ['n' => $this->text->number($size)]) ?></small>
+<?= $form->open('font-remove', 'data-live') ?><?= $form->hidden('name', $name) ?><?= $form->button('remove', 'small') ?></form></li>
+<?php endforeach ?>
+</ul>
+<?php endif ?>
+<?= $form->open('font-install', 'data-live', 'fields') ?>
+<?= $form->input('name', 'fonts.name', $asked, ['maxlength' => 60, 'required' => true, 'list' => 'google-fonts']) ?>
+<?= Form::suggestions('google-fonts', array_diff(GoogleFonts::SUGGESTIONS, array_keys($fonts))) ?>
+<?= $form->checks('use', 'fonts.use', array_combine(Theme::FONTS, array_map(static fn (string $e): string => $form->text("fonts.$e"), Theme::FONTS)), []) ?>
+<p><?= $form->button('install') ?></p></form>
+</section>
 <section class="card" aria-labelledby="glass-h"><?= $form->head('glass') ?>
 <?= $form->open('settings', 'data-autosave data-refresh', 'fields') ?>
 <?php foreach (Fields::SIZES as $setting): ?>

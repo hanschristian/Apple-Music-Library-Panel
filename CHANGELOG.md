@@ -2,6 +2,25 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.15.0 · 27 Dec 2026
+
+### Added
+- Fonts in **Theme** for the text, the titles and the menus: of the device, or of Google Fonts. The latter are copied to the website, which serves them, so no visitor asks Google for anything.
+- A page for each chart of the statistics, with all its values.
+- `?hl=` after any address opens it in that language, and the next pages too. The choice of language in the footer is a link to it, and search engines find each language. **A link for each language**, in Site settings, turns it off.
+- A soft light on the panels under the pointer.
+
+### Changed
+- The charts of the statistics show 10 values, with the most recent dates first. How many is changed on the page itself.
+- The pill of the languages, of the orders of the albums and of the other choices slides to the option under the pointer.
+- The choice of light, dark or system theme is three small icons, at the right of the footer.
+
+### Removed
+- **Genres in Statistics** and **Months in Statistics**, in the control panel.
+
+### Fixed
+- The names of the section menu on phones were one over another.
+
 ## 0.14.0 · 26 Dec 2026
 
 ### Added

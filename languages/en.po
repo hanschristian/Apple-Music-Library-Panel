@@ -469,6 +469,9 @@ msgstr "All →"
 msgid "more.all_n"
 msgstr "All {n} →"
 
+msgid "more.see_all_n"
+msgstr "All {n} →"
+
 msgid "more.charts_short"
 msgstr "Charts →"
 
@@ -1174,11 +1177,14 @@ msgstr "Statistics"
 msgid "modules.stats.help"
 msgstr "The library in numbers: songs by genre, decade, language and country, songs added per year and month, and scrobbles per year."
 
+msgid "modules.stats.empty"
+msgstr "There is no data yet."
+
 msgid "modules.stats.charts.genres.title"
 msgstr "Songs by genre"
 
 msgid "modules.stats.charts.genres.help"
-msgstr "Number of songs tagged with each genre (top 20)"
+msgstr "Number of songs tagged with each genre"
 
 msgid "modules.stats.charts.decades.title"
 msgstr "Songs by decade"
@@ -1208,7 +1214,7 @@ msgid "modules.stats.charts.added_month.title"
 msgstr "Songs added per month"
 
 msgid "modules.stats.charts.added_month.help"
-msgstr "Songs added in each of the last 24 months"
+msgstr "Songs added in each month"
 
 msgid "modules.stats.charts.listen_year.title"
 msgstr "Scrobbles per year"
@@ -2344,6 +2350,18 @@ msgstr "Glass and sizes"
 msgid "panel.cards.glass.help"
 msgstr "How the cards look, and the size of the text and of the page."
 
+msgid "panel.cards.fonts.title"
+msgstr "Fonts"
+
+msgid "panel.cards.fonts.help"
+msgstr "Font of the text, the titles and the menus. Those of the device are seen by the visitors who have them, and the others see a similar one."
+
+msgid "panel.cards.google_fonts.title"
+msgstr "Google Fonts"
+
+msgid "panel.cards.google_fonts.help"
+msgstr "The font is copied to this website and served from here. The browsers of the visitors ask Google for nothing."
+
 msgid "panel.cards.display.title"
 msgstr "Lists"
 
@@ -2557,6 +2575,12 @@ msgstr "Upload"
 msgid "panel.buttons.upload_title"
 msgstr "Upload the chosen file"
 
+msgid "panel.buttons.install"
+msgstr "Install"
+
+msgid "panel.buttons.install_title"
+msgstr "Copy the font to this website"
+
 msgid "panel.buttons.reset"
 msgstr "Back to original"
 
@@ -2737,6 +2761,9 @@ msgstr "Explore"
 msgid "panel.page_types.stats"
 msgstr "Statistics"
 
+msgid "panel.page_types.statistic"
+msgstr "Chart of the statistics"
+
 msgid "panel.page_types.loved"
 msgstr "Loved songs"
 
@@ -2871,6 +2898,9 @@ msgstr "Related songs"
 
 msgid "panel.blocks.versions"
 msgstr "Other versions"
+
+msgid "panel.blocks.values"
+msgstr "All the values"
 
 msgid "panel.blocks.years"
 msgstr "Years"
@@ -3037,6 +3067,12 @@ msgstr "Use the language of the browser"
 msgid "panel.settings.site.languages.detect_hint"
 msgstr "On the first visit, before the visitor chooses one."
 
+msgid "panel.settings.site.languages.links"
+msgstr "A link for each language"
+
+msgid "panel.settings.site.languages.links_hint"
+msgstr "An address that ends in ?hl=es opens in Spanish, and the rest of the visit too. Search engines find each language."
+
 msgid "panel.settings.site.home_text"
 msgstr "Text of the home page"
 
@@ -3111,12 +3147,6 @@ msgstr "Rows of the tables"
 
 msgid "panel.settings.paging.gallery_items"
 msgstr "Covers of the galleries"
-
-msgid "panel.settings.stats.genres"
-msgstr "Genres in Statistics"
-
-msgid "panel.settings.stats.months"
-msgstr "Months in Statistics"
 
 msgid "panel.settings.theme.glass.blur"
 msgstr "Blur of the glass (px)"
@@ -3505,6 +3535,9 @@ msgstr "Saved"
 msgid "panel.done.removed"
 msgstr "Removed"
 
+msgid "panel.done.font_installed"
+msgstr "Installed: {name}"
+
 msgid "panel.done.created"
 msgstr "Created: {name}"
 
@@ -3639,6 +3672,18 @@ msgstr "The stream answers with the error {code}."
 
 msgid "panel.errors.stream_type"
 msgstr "The address answers, but not with audio: {type}"
+
+msgid "panel.errors.font_name"
+msgstr "A name only has letters, numbers and spaces."
+
+msgid "panel.errors.font_unknown"
+msgstr "Google Fonts has no font named “{name}”."
+
+msgid "panel.errors.font_down"
+msgstr "Google Fonts does not answer. Try again later."
+
+msgid "panel.errors.font_folder"
+msgstr "config.ini has no folder of images, where the fonts are kept."
 
 msgid "panel.js.saving"
 msgstr "Saving…"
@@ -4723,3 +4768,33 @@ msgstr "Undone. If the Mac had already written it, it puts the old values back."
 
 msgid "panel.errors.songs_changed"
 msgstr "These songs have changed since the page was opened. Load it again and repeat the change."
+
+msgid "panel.fonts.body"
+msgstr "Text"
+
+msgid "panel.fonts.title"
+msgstr "Titles"
+
+msgid "panel.fonts.menu"
+msgstr "Menus"
+
+msgid "panel.fonts.default"
+msgstr "Original: Helvetica Neue"
+
+msgid "panel.fonts.same"
+msgstr "Same as the text"
+
+msgid "panel.fonts.local"
+msgstr "Of the device"
+
+msgid "panel.fonts.name"
+msgstr "Name of the font"
+
+msgid "panel.fonts.name_hint"
+msgstr "As it is written in Google Fonts, such as Playfair Display."
+
+msgid "panel.fonts.use"
+msgstr "Use it in"
+
+msgid "panel.fonts.size"
+msgstr "{n} KB in all. A visitor only downloads the letters of each page."

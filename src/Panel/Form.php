@@ -83,7 +83,7 @@ final class Form
     }
 
     /**
-     * @param array<string|int, string> $options texts by value
+     * @param array<string|int, string|array<string, string>> $options texts by value, or by the name of their group
      * @param string|int|list<string>|null $value a list when several can be chosen
      * @param array<string, string|int|float|bool> $attributes
      */
@@ -95,11 +95,17 @@ final class Form
         array $attributes = []
     ): string {
         $chosen = array_map(strval(...), (array) $value);
-        $html = '';
-        foreach ($options as $option => $text) {
-            $html .= '<option value="' . View::e($option) . '"'
-                . (in_array((string) $option, $chosen, true) ? ' selected' : '') . '>' . View::e($text) . '</option>';
-        }
+        $write = static function (array $options) use (&$write, $chosen): string {
+            $html = '';
+            foreach ($options as $option => $text) {
+                $html .= is_array($text)
+                    ? '<optgroup label="' . View::e($option) . "\">{$write($text)}</optgroup>"
+                    : '<option value="' . View::e($option) . '"'
+                        . (in_array((string) $option, $chosen, true) ? ' selected' : '') . '>' . View::e($text) . '</option>';
+            }
+            return $html;
+        };
+        $html = $write($options);
         return $this->field($name, $label, static fn (string $common): string => "<select$common"
             . self::attributes($attributes) . ">$html</select>");
     }

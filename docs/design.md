@@ -16,7 +16,7 @@ The website is <abbr title="HyperText Markup Language">HTML</abbr> with forms an
 
 ## One address in every language
 
-The language is a choice of the visitor and not part of the address, so a link works for everyone. A cookie remembers it. Search engines see the default language.
+The path of a page is the same in every language, so a link works for everyone, and a cookie remembers the choice of the visitor. `?hl=` after the address asks for one language, for the links that need it and for the search engines.
 
 ## The Mac sends, the server never asks
 

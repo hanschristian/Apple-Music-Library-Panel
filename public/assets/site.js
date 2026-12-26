@@ -335,7 +335,9 @@
     if (!result) return;
     if (isNew) history.pushState({ combine: true }, '', result.address);
     document.title = result.page.title;
-    document.querySelector('.prefs [name=page]').value = result.page.querySelector('.prefs [name=page]').value;
+    // The choice of language goes back to this combination.
+    const choices = result.page.querySelector('.prefs');
+    if (choices) document.querySelector('.prefs')?.replaceWith(document.adoptNode(choices));
     document.querySelector(`#combine [name=${field}]`)?.focus({ preventScroll: !isNew });
   }
 

@@ -71,11 +71,7 @@ $item = function (string $name, string $address) use ($path, $review, $form): st
 <button name="lang" value="<?= $code ?>" lang="<?= $code ?>" title="<?= $form->t('language_title', ['name' => $name]) ?>"<?= $code === $this->text->language ? ' aria-pressed="true"' : '' ?>><?= $name ?></button>
 <?php endforeach ?>
 </div>
-<div class="seg" role="group" aria-label="<?= $this->t('preferences.theme') ?>">
-<?php foreach (['system', 'light', 'dark'] as $theme): ?>
-<button name="theme" value="<?= $theme ?>" title="<?= $this->t("preferences.{$theme}_title") ?>"<?= $theme === $frame['theme'] ? ' aria-pressed="true"' : '' ?>><?= $this->t("preferences.$theme") ?></button>
-<?php endforeach ?>
-</div>
+<?= $this->partial('themes', ['chosen' => $frame['theme']]) ?>
 </form>
 </footer>
 </body>

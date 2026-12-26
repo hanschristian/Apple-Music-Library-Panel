@@ -5,6 +5,7 @@ declare(strict_types=1);
 use MusicLibrary\Config;
 use MusicLibrary\I18n\Languages;
 use MusicLibrary\Panel\Access;
+use MusicLibrary\Panel\GoogleFonts;
 use MusicLibrary\Panel\HtmlCleaner;
 use MusicLibrary\Panel\Passkey;
 use MusicLibrary\Panel\Totp;
@@ -250,7 +251,48 @@ require __DIR__ . '/editing.php';
 edit('theme/', ['action' => 'settings', 's' => ['theme.light.accent' => '#112233']]);
 same('colour', true, str_contains(visit('style.css')->body, '--accent:#112233'));
 same('wrong colour', false, edit('theme/', ['action' => 'settings', 's' => ['theme.light.accent' => 'red;}']])['ok']);
+// Fonts
+$styles = <<<'CSS'
+/* devanagari */
+@font-face { font-family: 'X'; font-weight: 400; src: url(https://fonts.gstatic.com/s/x/a.woff2) format('woff2'); unicode-range: U+0900-097F; }
+/* latin */
+@font-face {
+  font-family: 'X';
+  font-weight: 400 700;
+  src: url(https://fonts.gstatic.com/s/x/v1/b-1_2.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131;
+}
+/* latin-ext */
+@font-face { font-family: 'X'; font-weight: 400; src: url(https://example.org/c.woff2) format('woff2'); unicode-range: U+0100-02BA; }
+@font-face { font-family: 'X'; font-weight: 400; src: url(https://fonts.gstatic.com/s/x/d.woff2) format('woff2'); unicode-range: U+4E00; }
+CSS;
+same('files of a font', [
+    ['address' => 'https://fonts.gstatic.com/s/x/v1/b-1_2.woff2', 'weight' => '400 700', 'range' => 'U+0000-00FF,U+0131'],
+], GoogleFonts::faces($styles));
+same('nothing from an error', [], GoogleFonts::faces('<!DOCTYPE html>'));
+$own = getenv('MUSIC_STORAGE_IMAGES') . '/own';
+is_dir($own) || mkdir($own, 0700, true);
+file_put_contents("$own/font-x-abc.woff2", 'wOF2');
+$settings->edit('fonts.installed', ['X' => [['file' => 'font-x-abc.woff2', 'weight' => '400 700', 'range' => 'U+0000-00FF']]]);
+same('font of the device', true, edit('theme/', ['action' => 'fonts', 'title' => 'Georgia'])['ok']);
+same('unknown font', false, edit('theme/', ['action' => 'fonts', 'body' => 'x;}'])['ok']);
+same('a font with another name', false, edit('theme/', ['action' => 'font-install', 'name' => "a'}"])['ok']);
+$css = visit('style.css')->body;
+same('styles with fonts', [true, false, true], [
+    str_contains($css, '--font-title:Georgia,'), str_contains($css, '@font-face'), str_contains(panel('panel.css')->body, '@font-face'),
+]);
+edit('theme/', ['action' => 'fonts', 'body' => 'X']);
+$css = visit('style.css')->body;
+same('installed font', [true, true], [
+    str_contains($css, 'src:url(/music/own/font-x-abc.woff2)'), str_contains($css, '--font-body:"X",'),
+]);
+same('its file', ['font/woff2', 200], [visit('own/font-x-abc.woff2')->headers['Content-Type'], visit('own/font-x-abc.woff2')->status]);
+edit('theme/', ['action' => 'font-remove', 'name' => 'X']);
+same('removed font', [null, null, false], [
+    $settings->get('fonts.installed'), $settings->get('theme.fonts.body'), is_file("$own/font-x-abc.woff2"),
+]);
 edit('theme/', ['action' => 'reset']);
+same('original fonts', null, $settings->get('theme.fonts.title'));
 same('original colours', null, $settings->get('theme.light.accent'));
 
 // Names, countries, stations and playlists are still there after an import

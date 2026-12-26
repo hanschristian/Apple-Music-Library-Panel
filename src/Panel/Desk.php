@@ -62,6 +62,12 @@ final class Desk
         return new ImageFiles($this->images, $this->agent, $this->own);
     }
 
+    /** Fonts installed for the website. */
+    public function fonts(): GoogleFonts
+    {
+        return new GoogleFonts($this->images);
+    }
+
     /** Works out the library again after a change of names, countries, stations or playlists. */
     public function rebuild(): void
     {

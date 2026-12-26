@@ -6,11 +6,11 @@ namespace MusicLibrary\Render;
 /**
  * Images of the library, in the folder of the setting storage.images. Its tree is that of the
  * addresses: album/<artist>/<album>/cover.jpg is served at /music/album/<artist>/<album>/cover.jpg.
- * The images uploaded in the panel are in own/, with a name that changes with their content.
+ * The images uploaded in the panel, and the fonts, are in own/, with a name that changes with their content.
  */
 final class Images
 {
-    private const TYPES = ['jpg' => 'image/jpeg', 'webp' => 'image/webp', 'png' => 'image/png'];
+    private const TYPES = ['jpg' => 'image/jpeg', 'webp' => 'image/webp', 'png' => 'image/png', 'woff2' => 'font/woff2'];
 
     /** Folder of the images uploaded in the panel. */
     public const OWN = 'own/';
@@ -69,7 +69,7 @@ final class Images
         return $name === null ? null : $this->first([self::OWN . $name]);
     }
 
-    /** @return array{file: string, type: string}|null the file of an address, when it is an image */
+    /** @return array{file: string, type: string}|null the file of an address, when it is an image or a font */
     public function find(string $path): ?array
     {
         $type = self::TYPES[pathinfo($path, PATHINFO_EXTENSION)] ?? null;

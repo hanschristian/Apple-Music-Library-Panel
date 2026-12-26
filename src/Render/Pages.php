@@ -80,7 +80,7 @@ final class Pages
             '', 'artists/', 'albums/', 'songs/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/',
             'recent/', 'radio/', 'playlist/', 'credits/', 'search/', 'combine/',
         ];
-        yield from array_merge($sections, array_values(self::TERMS));
+        yield from array_merge($sections, array_values(self::TERMS), array_map(Statistics::path(...), Statistics::CHARTS));
         yield from array_column($this->view->ownPages(), 'path');
         yield from $this->catalog->paths();
     }
@@ -97,6 +97,13 @@ final class Pages
                 'name' => $t("index.$kind"), 'kind' => $kind, 'terms' => $terms, 'summary' => $total,
                 'description' => $t('pages.terms_description', ['count' => $total]),
             ] + ['type' => $kind === 'genre' ? 'genres' : 'terms'];
+        }
+        if ($chart = Statistics::find($path)) {
+            return [
+                'type' => 'statistic', 'name' => $t("modules.stats.charts.$chart.title"), 'chart' => $chart,
+                'crumbs' => [$this->view->section('stats', 'stats/')],
+                'description' => $t("modules.stats.charts.$chart.help"),
+            ];
         }
         return match ($path) {
             '' => ['type' => 'home', 'name' => '', 'description' => strip_tags($this->view->custom('home_text'))],

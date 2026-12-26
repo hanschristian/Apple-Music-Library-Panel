@@ -33,13 +33,13 @@ use MusicLibrary\Sync\Token;
 /**
  * The website: an answer for each request.
  *
- * Every page has one address in all the languages. The language and the theme are in cookies, which
- * the buttons of the footer set. Without a cookie, the language is that of the browser, or the
- * default one, which is what search engines see.
+ * Every page has one address in all the languages, and ?hl=<language> after it asks for one of them. The
+ * language and the theme are in cookies, which the footer sets. Without them, the language is that of the
+ * browser, or the default one, which is what search engines see.
  */
 final class App
 {
-    public const VERSION = '0.14.0';
+    public const VERSION = '0.15.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -134,6 +134,12 @@ final class App
             return $this->api($request, substr($path, strlen('api/')));
         }
         $this->open();
+        return $this->rememberLanguage($request, $this->website($request, $path));
+    }
+
+    /** @param string $path of a page or a file of the website, without the base */
+    private function website(Request $request, string $path): Response
+    {
         if ($this->isBlocked($request->header('user-agent'))) {
             return new Response('', 403);
         }
@@ -142,7 +148,7 @@ final class App
         }
         $image = $this->images()->find($path);
         if ($image !== null) {
-            return $this->file($request, $image['file'], $image['type'], 'public, max-age=2592000');
+            return $this->file($request, $image['file'], $image['type'], str_starts_with($path, Images::OWN) ? self::FOREVER : 'public, max-age=2592000');
         }
         return match ($path) {
             'favicon.svg' => $this->file($request, $this->asset($path), 'image/svg+xml', 'public, max-age=2592000'),
@@ -221,7 +227,7 @@ final class App
         $this->open();
         $language = $this->language($request);
         $script = $this->script($language, ['forms.js', 'panel.js'], 'panel.js.');
-        $stylesheet = $this->stylesheet() . $this->files('forms.css', 'panel.css');
+        $stylesheet = $this->stylesheet(true) . $this->files('forms.css', 'panel.css');
         if ($path === 'edit.css') {
             return $this->text($request, $this->files('forms.css', 'edit.css'), 'text/css');
         }
@@ -368,8 +374,9 @@ final class App
         if ($page === null) {
             return $this->answer($request, $html, status: 404);
         }
-        // A page that is completed on every visit is not worth compressing.
-        if ($isKept) {
+        // A page that is completed on every visit is not worth compressing. Those of the links of the languages are
+        // not kept: the search engines ask for all of them.
+        if ($isKept && !isset($request->query['hl'])) {
             $this->cache->put($key, str_contains($html, NowPlaying::MARK) ? $html : (string) gzencode($html, 9));
         }
         return $this->answer($request, $html, static fn (): View => $view);
@@ -489,9 +496,17 @@ final class App
     private function render(View $view, array $page, string $theme, ?PageEditor $editor = null): string
     {
         $language = $view->text->language;
-        $page['canonical'] = $page['index'] || isset($page['canonical'])
-            ? $this->address($page['canonical'] ?? $page['path'])
-            : null;
+        $isIndexed = $page['index'];
+        $address = $isIndexed || isset($page['canonical']) ? $this->address($page['canonical'] ?? $page['path']) : null;
+        $languages = $this->languages();
+        $page['canonical'] = $address;
+        $page['languages'] = [];
+        if ($address !== null && $this->hasLanguageLinks()) {
+            $page['canonical'] = $language === $languages[0] ? $address : View::inLanguage($address, $language);
+            foreach ($isIndexed ? $languages : [] as $other) {
+                $page['languages'][$other] = $other === $languages[0] ? $address : View::inLanguage($address, $other);
+            }
+        }
         return ltrim($view->render('layout', [
             'page' => $page,
             'content' => $view->render("pages/{$page['template']}", ['page' => $page]),
@@ -500,7 +515,8 @@ final class App
                 'menu' => self::MENU,
                 'footer' => new Footer($view, self::MENU),
                 'theme' => $theme,
-                'languages' => array_intersect_key(Languages::ALL, array_flip($this->languages())),
+                'languages' => array_intersect_key(Languages::ALL, array_flip($languages)),
+                'has_language_links' => $this->hasLanguageLinks(),
                 'stylesheet' => "{$this->base}style.css?" . self::version($this->stylesheet()),
                 'script' => "{$this->base}site.js?lang=$language&" . self::version($this->script($language)),
             ] + ($editor === null ? [] : [
@@ -555,12 +571,39 @@ final class App
     private function language(Request $request): string
     {
         $enabled = $this->languages();
+        $asked = $this->askedLanguage($request);
+        if ($asked !== null) {
+            return $asked;
+        }
         $chosen = $request->cookies['lang'] ?? null;
         if (in_array($chosen, $enabled, true)) {
             return $chosen;
         }
         $detect = $this->settings['site.languages.detect'] ?? true;
         return ($detect ? Languages::preferred($request->header('accept-language'), $enabled) : null) ?? $enabled[0];
+    }
+
+    /** Whether each language has its own address. */
+    private function hasLanguageLinks(): bool
+    {
+        return count($this->languages()) > 1 && ($this->settings['site.languages.links'] ?? true);
+    }
+
+    /** The language of ?hl= in the address, if the website has it. */
+    private function askedLanguage(Request $request): ?string
+    {
+        return isset($request->query['hl']) && $this->hasLanguageLinks()
+            ? Languages::preferred($request->text('hl', 20), $this->languages())
+            : null;
+    }
+
+    /** The language of the address is also that of the pages that the visitor opens next. */
+    private function rememberLanguage(Request $request, Response $response): Response
+    {
+        $asked = $this->askedLanguage($request);
+        return $asked === null || $asked === ($request->cookies['lang'] ?? null)
+            ? $response
+            : new Response($response->body, $response->status, $response->headers, $response->cookies + ['lang' => $asked], $response->file);
     }
 
     /** @return non-empty-list<string> languages of the interface that are switched on, the default one first */
@@ -580,9 +623,10 @@ final class App
 
     // Files
 
-    private function stylesheet(): string
+    /** @param bool $withAllFonts also the ones that no element has, to show them in the panel */
+    private function stylesheet(bool $withAllFonts = false): string
     {
-        return Theme::css($this->settings) . file_get_contents($this->asset('style.css'));
+        return Theme::css($this->settings, $this->base, $withAllFonts) . file_get_contents($this->asset('style.css'));
     }
 
     /** The script with its texts in one language. @param list<string> $files */

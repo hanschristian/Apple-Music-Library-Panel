@@ -51,8 +51,8 @@ final class Layout
         'charts' => ['periods' => [self::FULL, 25], 'recent_played' => [self::FULL, 15]],
         'personal' => ['charts' => [self::FULL, 5], 'loved' => [self::FULL, 10]],
         'stats' => [
-            'genres' => ['half', 0], 'decades' => ['half', 0], 'languages' => ['half', 0], 'countries' => ['half', 0],
-            'added_year' => ['half', 0], 'added_month' => ['half', 0], 'listen_year' => ['half', 0],
+            'genres' => ['half', 10], 'decades' => ['half', 10], 'languages' => ['half', 10], 'countries' => ['half', 10],
+            'added_year' => ['half', 10], 'added_month' => ['half', 10], 'listen_year' => ['half', 10],
         ],
     ];
 
@@ -92,6 +92,7 @@ final class Layout
         'loved' => [[], ['header', 'albums', 'songs']],
         'recent' => [[], ['header', 'plays']],
         'radios' => [[], ['header', 'stations']],
+        'statistic' => [[], ['header', 'values']],
         'radio' => [[], ['header', 'details']],
         'playlists' => [[], ['header', 'tree']],
         'folder' => [[], ['header', 'playlists']],

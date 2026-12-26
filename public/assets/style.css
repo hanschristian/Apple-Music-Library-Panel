@@ -5,7 +5,7 @@
 :root{
 --inner-a:55%;--row-a:32%;--rim-a:98%;--hi-a:95%;
 /* White glass of the controls: pills, buttons (with their gloss, edge and inner glow), small fields, search, segmented track */
---pill-a:78%;--pill-b:38%;--btn-a:82%;--btn-b:42%;--gloss-a:75%;--btn-hi:100%;--btn-glow:55%;--field-a:55%;--search-a:50%;--seg-a:28%;
+--pill-a:78%;--pill-b:38%;--btn-a:82%;--btn-b:42%;--gloss-a:75%;--btn-hi:100%;--btn-glow:55%;--field-a:55%;--search-a:50%;--seg-a:28%;--glow-a:34%;
 --r-ctl:999px;--r-inner:22px;--r-row:18px;--r-cov:12px;--r-hero:calc(var(--r-panel) + 2px);
 --h-ctl:46px;--h-dense:38px;--gap:26px;--pad:30px;
 --panel:linear-gradient(160deg,color-mix(in srgb,var(--glass) var(--glass-a),transparent),color-mix(in srgb,var(--glass) calc(var(--glass-a) * .35),transparent));
@@ -21,19 +21,19 @@
 --meter:linear-gradient(90deg,var(--teal-mid),var(--accent-mid));
 --glass-filter:blur(var(--blur)) saturate(var(--saturate))
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--inner-a:10%;--row-a:7%;--rim-a:35%;--hi-a:30%;--pill-a:14%;--pill-b:6%;--btn-a:14%;--btn-b:6%;--gloss-a:10%;--btn-hi:30%;--btn-glow:8%;--field-a:8%;--search-a:8%;--seg-a:8%}}
-:root[data-theme=dark]{--inner-a:10%;--row-a:7%;--rim-a:35%;--hi-a:30%;--pill-a:14%;--pill-b:6%;--btn-a:14%;--btn-b:6%;--gloss-a:10%;--btn-hi:30%;--btn-glow:8%;--field-a:8%;--search-a:8%;--seg-a:8%}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--inner-a:10%;--row-a:7%;--rim-a:35%;--hi-a:30%;--pill-a:14%;--pill-b:6%;--btn-a:14%;--btn-b:6%;--gloss-a:10%;--btn-hi:30%;--btn-glow:8%;--field-a:8%;--search-a:8%;--seg-a:8%;--glow-a:7%}}
+:root[data-theme=dark]{--inner-a:10%;--row-a:7%;--rim-a:35%;--hi-a:30%;--pill-a:14%;--pill-b:6%;--btn-a:14%;--btn-b:6%;--gloss-a:10%;--btn-hi:30%;--btn-glow:8%;--field-a:8%;--search-a:8%;--seg-a:8%;--glow-a:7%}
 
 /* Base */
 *,*::before,*::after{box-sizing:border-box}
 html{font-size:var(--font-size);-webkit-text-size-adjust:100%;min-height:100%;background:var(--bg-gradient) fixed;background-color:var(--glass)}
 html::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--spots);pointer-events:none}
-body{margin:0;padding:26px 26px 40px;color:var(--fg);font:1rem/1.45 "Helvetica Neue",Helvetica,"Hiragino Sans","Hiragino Kaku Gothic ProN",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body{margin:0;padding:26px 26px 40px;color:var(--fg);font:1rem/1.45 var(--font-body);overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 a:hover{color:var(--link)}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:3px}
 img{max-width:100%;height:auto;display:block}
-h1,h2,h3{line-height:1.15}
+h1,h2,h3{font-family:var(--font-title);line-height:1.15}
 h1{font-size:3rem;line-height:1.02;letter-spacing:-.03em;font-weight:700;margin:0 0 10px}
 h2{font-size:1.375rem;font-weight:600;letter-spacing:-.01em;margin:0 0 16px}
 h3,.label{font-size:.75rem;font-weight:600;margin:0 0 12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
@@ -56,6 +56,12 @@ li,section{min-width:0}
 .card{border-radius:var(--r-panel);padding:var(--pad);min-width:0}
 .highlight{background:var(--hl-gradient)}
 .inner{position:relative;background:var(--inner-bg);box-shadow:inset 0 1px 1px color-mix(in srgb,#fff var(--hi-a),transparent),0 10px 20px -16px color-mix(in srgb,var(--shadow) 45%,transparent);border-radius:var(--r-inner)}
+/* A soft light on the panel under the pointer. It is under the content, so the texts keep their contrast. */
+@media (hover:hover){
+.card,.np,.hub a{isolation:isolate}
+.card::after,.np::after,.hub a::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,#fff var(--glow-a),transparent),color-mix(in srgb,#fff calc(var(--glow-a) * .3),transparent));opacity:0;transition:opacity .35s ease;pointer-events:none}
+.card:hover::after,.np:hover::after,.hub a:hover::after{opacity:1}
+}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.top,.np,.hub a{background:color-mix(in srgb,var(--glass) 92%,transparent)}}
 
 /* Layout */
@@ -73,6 +79,7 @@ li,section{min-width:0}
 
 /* Header: glass pill on wide screens */
 .top{max-width:var(--measure);margin:0 auto var(--gap);border-radius:var(--r-ctl);padding:8px 8px 8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 26px;z-index:10}
+.top,.subnav,.footnav,.side{font-family:var(--font-menu)}
 .masthead{display:contents}
 .brand{display:inline-flex;gap:10px;align-items:center;font-weight:700;font-size:1.125rem;letter-spacing:-.01em;min-width:0}
 .logo{width:34px;height:34px;border-radius:11px;flex:none;background:linear-gradient(135deg,var(--accent2),var(--teal-mid));box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 6px 12px -6px color-mix(in srgb,var(--accent) 60%,transparent)}
@@ -127,11 +134,25 @@ li,section{min-width:0}
 
 /* Segmented control (tabs, album orders) */
 .seg{display:inline-flex;max-width:100%;overflow-x:auto;gap:2px;padding:4px;margin:0;list-style:none;border-radius:var(--r-ctl);background:color-mix(in srgb,var(--inner) var(--seg-a),transparent);box-shadow:inset 0 2px 5px color-mix(in srgb,var(--shadow) 18%,transparent),inset 0 -1px 0 color-mix(in srgb,#fff 80%,transparent);font-size:.8125rem}
-.seg a,.seg label,.seg.sort button{display:block;padding:7px 15px;border-radius:var(--r-ctl);white-space:nowrap;color:var(--text2);cursor:pointer}
-.seg a[aria-current],.seg label.on,.seg.sort button[aria-pressed=true]{background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));color:#1d1b2e;font-weight:600;box-shadow:inset 0 1px 1px #fff,0 6px 14px -6px color-mix(in srgb,var(--shadow) 55%,transparent)}
+.seg :is(a,label,button){display:block;border:0;background:none;font:inherit;padding:7px 15px;border-radius:var(--r-ctl);white-space:nowrap;color:var(--text2);cursor:pointer}
+.seg :is([aria-current],[aria-pressed=true]){background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));color:#1d1b2e;font-weight:600;box-shadow:inset 0 1px 1px #fff,0 6px 14px -6px color-mix(in srgb,var(--shadow) 55%,transparent)}
+/* The pill goes to the option under the pointer and comes back. A browser without anchors keeps it on the chosen one. */
+@supports (left:anchor(--pill left)){
+.seg:not(.tablist){position:relative;isolation:isolate}
+.seg:not(.tablist)::before{content:"";position:absolute;z-index:-1;position-anchor:--pill;inset:anchor(top) anchor(right) anchor(bottom) anchor(left);border-radius:var(--r-ctl);background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));box-shadow:inset 0 1px 1px #fff,0 6px 14px -6px color-mix(in srgb,var(--shadow) 55%,transparent)}
+.seg:not(.tablist) :is([aria-current],[aria-pressed=true]){anchor-name:--pill;background:none;box-shadow:none}
+@media (hover:hover){
+.seg:not(.tablist) :is(a,button):hover{anchor-name:--pill;color:#1d1b2e}
+.seg:not(.tablist):has(:is(a,button):hover) :is([aria-current],[aria-pressed=true]):not(:hover){anchor-name:none;color:var(--text2)}
+}
+@media (prefers-reduced-motion:no-preference){
+.seg:not(.tablist)::before{transition:inset .28s cubic-bezier(.3,.9,.35,1)}
+.seg:not(.tablist) :is(a,button){transition:color .2s}
+}
+}
 .seg.wrap{flex-wrap:wrap;overflow:visible;border-radius:var(--r-inner)}
 .sort{margin:0 0 20px}
-.sort button,th button,.bars button{border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+th button,.bars button{border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 th button{padding:4px 0;color:inherit}
 th button:hover,.bars button:hover{color:var(--link)}
 .bars button{padding:4px 0;color:inherit;text-align:left}
@@ -346,11 +367,14 @@ th.n{text-align:right}
 /* Footer: no box, aligned with the content */
 .foot{max-width:var(--measure);margin:40px auto 0;padding:0 4px;font-size:.875rem;color:var(--text2);display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 .footnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px}
-.footnav h2{margin:0 0 10px;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.footnav h2{font-family:inherit;margin:0 0 10px;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .footnav ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .prefs{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
-.prefs .seg button{border:0;background:none;font:inherit;color:var(--text2);padding:7px 15px;border-radius:var(--r-ctl);cursor:pointer}
-.prefs .seg button[aria-pressed=true]{background:linear-gradient(180deg,#fff,rgba(255,255,255,.88));color:#1d1b2e;font-weight:600;box-shadow:inset 0 1px 1px #fff,0 6px 14px -6px color-mix(in srgb,var(--shadow) 55%,transparent)}
+.foot .seg a{text-decoration:none}
+.themes{display:flex;gap:2px;margin-left:auto}
+.themes button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+.themes button:hover{color:var(--fg)}
+.themes [aria-pressed=true]{color:var(--accent-ink);background:color-mix(in srgb,var(--inner) var(--field-a),transparent);box-shadow:inset 0 1px 1px color-mix(in srgb,#fff var(--hi-a),transparent)}
 .foot-line{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
 .foot-line p,.foot-text p{margin:0}
 .foot a{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}
@@ -358,7 +382,7 @@ th.n{text-align:right}
 
 /* Motion and touch */
 @media (prefers-reduced-motion:reduce){.eq i{animation:none}.eq i:nth-child(1){transform:scaleY(.5)}.eq i:nth-child(3){transform:scaleY(.7)}}
-@media (pointer:coarse){th button,.bars button,.pills a,.pager a,.seg a,.seg label,.seg button,.mainnav a,.menu summary{min-height:44px;display:inline-flex;align-items:center}}
+@media (pointer:coarse){.themes button{width:44px;height:44px}th button,.bars button,.pills a,.pager a,.seg a,.seg label,.seg button,.mainnav a,.menu summary{min-height:44px;display:inline-flex;align-items:center}}
 
 /* Below 1120 px the header drops its box: logo and title, menu, search at full width (max 520 px) */
 @media (max-width:1120px){
@@ -403,6 +427,7 @@ h1{font-size:2.25rem}
 .mainnav .menu{display:none}
 .subnav{display:block;max-width:var(--measure);margin:-6px auto 16px;padding:0 6px}
 .subnav ul{display:flex;gap:14px;overflow-x:auto;list-style:none;margin:0;padding:0;font-size:.875rem;white-space:nowrap}
+.subnav li{flex:none}
 .subnav a[aria-current]{color:var(--accent-ink);font-weight:600}
 h1{font-size:1.875rem}
 .head{flex-direction:column;align-items:flex-start;gap:16px}

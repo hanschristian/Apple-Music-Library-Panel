@@ -73,7 +73,8 @@ $paths = array_column($library->rows("SELECT path FROM urls WHERE state <> 'move
 $paths = array_merge($paths, [
     '', 'artists/', 'albums/', 'combine/', 'songs/', 'songs/page/2/', 'genres/', 'grouping/', 'language/',
     'country/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/', 'recent/', 'radio/', 'playlist/',
-    'credits/', 'search/',
+    'credits/', 'search/', 'stats/genres/', 'stats/decades/', 'stats/languages/', 'stats/countries/', 'stats/added-year/',
+    'stats/added-month/', 'stats/listen-year/',
 ]);
 foreach (array_keys(Languages::ALL) as $language) {
     $wrong = $untranslated = [];
@@ -111,10 +112,47 @@ same('no cookie and no header: the default language', 'en', $lang(visit('albums/
 same('language of the browser', 'pt-PT', $lang(visit('albums/', [], ['accept-language' => 'nl,pt-BR;q=0.8,en;q=0.5'])));
 same('the cookie goes first', 'ja', $lang(visit('albums/', ['lang' => 'ja'], ['accept-language' => 'es'])));
 same('unknown cookie', 'en', $lang(visit('albums/', ['lang' => 'xx', 'theme' => 'xx'])));
-same('one address for all the languages', true, str_contains(
-    visit('albums/', ['lang' => 'es'])->body,
-    '<link rel="canonical" href="https://example.com/music/albums/">'
+// The link of each language
+$canonical = static fn (Response $r): string => preg_match('/<link rel="canonical" href="([^"]+)"/', $r->body, $m) ? $m[1] : '';
+$response = visit('albums/', ['lang' => 'ja'], ['accept-language' => 'fr'], ['hl' => 'es']);
+same('the address goes before the cookie and the browser, and is remembered', ['es', ['lang' => 'es']], [
+    $lang($response), $response->cookies,
+]);
+same('nothing new to remember', [], visit('albums/', ['lang' => 'es'], query: ['hl' => 'es'])->cookies);
+same('a language of another country', 'pt-PT', $lang(visit('albums/', query: ['hl' => 'pt-BR'])));
+same('unknown language in the address', ['ja', []], [
+    $lang(visit('albums/', ['lang' => 'ja'], query: ['hl' => 'xx'])), visit('albums/', query: ['hl' => 'xx'])->cookies,
+]);
+same('not a text', 'en', $lang(visit('albums/', query: ['hl' => ['es']])));
+$response = visit('albums', query: ['hl' => 'es']);
+same('a redirect keeps the language', [301, ['lang' => 'es']], [$response->status, $response->cookies]);
+same('canonical address', ['https://example.com/music/albums/', 'https://example.com/music/albums/?hl=es'], [
+    $canonical(visit('albums/', query: ['hl' => 'en'])), $canonical(visit('albums/', ['lang' => 'es'])),
+]);
+$body = visit('albums/')->body;
+same('languages for the search engines', count(Languages::ALL), substr_count($body, '<link rel="alternate" hreflang='));
+same('choice of language with links', true, str_contains($body, 'href="/music/albums/?hl=es"'));
+$body = visit('search/', query: ['q' => 'tide'])->body;
+same('a search has buttons', [false, true], [str_contains($body, 'hl='), str_contains($body, '<button name="lang"')]);
+(new SettingsStore($library))->set('site.languages.links', false);
+(new PageCache("$folder/cache"))->clear();
+$response = visit('albums/', ['lang' => 'es'], query: ['hl' => 'fr']);
+same('without a link for each language', ['es', [], 'https://example.com/music/albums/', false], [
+    $lang($response), $response->cookies, $canonical($response), str_contains($response->body, 'hl='),
+]);
+(new SettingsStore($library))->set('site.languages.links', null);
+(new PageCache("$folder/cache"))->clear();
+
+// Statistics
+$library->run("INSERT INTO settings (name, value) VALUES ('blocks.stats', '{\"left\":[],\"right\":[{\"block\":\"genres\",\"limit\":3}]}')");
+$body = visit('stats/')->body;
+same('first values of a chart', [3, true], [substr_count($body, 'class="bl"'), str_contains($body, 'href="/music/stats/genres/"')]);
+same('all of them on its page', (int) $library->value("SELECT COUNT(*) FROM terms WHERE kind = 'genre'"), substr_count(
+    visit('stats/genres/')->body,
+    'class="bl"'
 ));
+$library->run("DELETE FROM settings WHERE name = 'blocks.stats'");
+(new PageCache("$folder/cache"))->clear();
 same('theme', true, str_contains(visit('albums/', ['theme' => 'dark'])->body, 'data-theme="dark"'));
 same('the cache keeps the themes apart', false, str_contains(visit('albums/')->body, 'data-theme'));
 $response = visit('preferences', form: ['lang' => 'fr', 'page' => '/music/search/?q=a%20%26b']);
@@ -128,8 +166,9 @@ foreach (['//example.org/', 'https://example.org/', '/music//example.org', "/mus
 
 // Cache
 same('a page is compressed', 'gzip', visit('songs/', [], ['accept-encoding' => 'gzip'])->headers['Content-Encoding']);
-$library->run("UPDATE songs SET title = 'Changed' WHERE path = 'song/the-lanterns/paper-boats/'");
 $path = 'song/the-lanterns/paper-boats/';
+visit($path);
+$library->run("UPDATE songs SET title = 'Changed' WHERE path = 'song/the-lanterns/paper-boats/'");
 same('a page is kept', false, str_contains(visit($path)->body, 'Changed'));
 (new PageCache("$folder/cache"))->clear();
 same('until the data changes', true, str_contains(visit($path)->body, 'Changed'));
