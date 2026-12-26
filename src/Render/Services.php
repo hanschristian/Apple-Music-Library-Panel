@@ -20,6 +20,19 @@ final class Services
     }
 
     /**
+     * The embedded player of a song, or null when its own address on YouTube Music is not known.
+     *
+     * @param array<string, mixed> $song
+     */
+    public static function player(array $song): ?string
+    {
+        $known = '~^https://(?:music|www)\.youtube\.com/watch\?v=([\w-]{11})(?:&|$)~D';
+        return preg_match($known, $song['links']['youtube'] ?? '', $match)
+            ? "https://www.youtube-nocookie.com/embed/$match[1]?autoplay=1"
+            : null;
+    }
+
+    /**
      * @param array<string, mixed> $album
      * @return array<string, string>
      */

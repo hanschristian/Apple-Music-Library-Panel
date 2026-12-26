@@ -4,6 +4,7 @@
     agent.py sync                   one synchronisation now
     agent.py job KIND               countries, photos, links, discogs or discogs-full
     agent.py orders                 what the panel asks to change in Music
+    agent.py listen                 only sends the songs that someone listens to, for development
     agent.py tags copy              a copy of the tags of every song, without pictures
     agent.py tags restore FILE      puts back the tags of a copy
     agent.py ids check|write|remove own IDs in the tags of every song of Music
@@ -17,6 +18,7 @@ import subprocess
 import sys
 import time
 
+import listen
 import music
 import settings
 from settings import Problem, log
@@ -182,9 +184,11 @@ class Agent:
         self.has_orders = False
         self.orders_after = 0                    # not before, when the last time failed
         self.order_failures = 0
+        self.listening = listen.Listening()
 
     def run(self):
         log("Started, version %s, for %s" % (settings.VERSION, self.website.address))
+        self.listening.start()
         while True:
             for step in (self.collect, self.ask, self.watch, self.start, self.play):
                 self.try_to(step, time.time())
@@ -212,6 +216,7 @@ class Agent:
             self.is_paused = state["paused"]
             settings.save("paused", self.is_paused)
             log("Paused" if self.is_paused else "Going on")
+        self.listening.is_on = bool(state.get("listen")) and not self.is_paused
         if self.is_paused:
             self.stop()
             return
@@ -335,6 +340,7 @@ def main(argv=None):
     commands.add_parser("sync").add_argument("--now", action="store_true", help="also when it could wait")
     commands.add_parser("job").add_argument("kind", choices=(*LOOKUPS, "discogs", "discogs-full"))
     commands.add_parser("orders")
+    commands.add_parser("listen")
     copies = commands.add_parser("tags")
     copies.add_argument("action", choices=("copy", "restore"))
     copies.add_argument("file", nargs="?")
@@ -357,6 +363,8 @@ def main(argv=None):
             return 0 if synchronise(Website(settings.config()), args.now) else POSTPONED
         elif args.command == "job":
             job(Website(settings.config()), args.kind)
+        elif args.command == "listen":
+            listen.Listening(is_on=True).run()
         elif args.command == "orders":
             orders(Website(settings.config()))
         elif args.command == "tags":

@@ -32,6 +32,12 @@ final class View
     /** Whether the pages that are not published yet are shown. */
     public bool $isOwner = false;
 
+    /** How the songs of the Mac are, as in Listening::state(). Null for who cannot listen to them. */
+    public ?string $listening = null;
+
+    /** Place of the song of a list that was asked for. */
+    public ?int $play = null;
+
     /** @var array<int, array<string, mixed>>|null */
     private ?array $ownPages = null;
 

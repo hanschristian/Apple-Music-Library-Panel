@@ -63,7 +63,7 @@ final class Layout
             ['photo', 'listen', 'about'],
             ['header', 'top_songs', 'last_songs', 'albums', 'appears_on', 'songs'],
         ],
-        'song' => [['cover', 'listen', 'details'], ['header', 'lyrics', 'related', 'versions']],
+        'song' => [['cover', 'details'], ['header', 'listen', 'lyrics', 'related', 'versions']],
         'genre' => [[], [
             'header', 'radios', 'top_albums', 'top_songs', 'last_albums', 'last_songs', 'albums', 'songs',
         ]],
@@ -73,7 +73,7 @@ final class Layout
         ]],
         'decade' => [[], ['header', 'years', 'top_albums', 'top_songs', 'last_albums', 'last_songs', 'songs']],
         'year' => [[], ['header', 'albums', 'songs']],
-        'playlist' => [[], ['header', 'songs']],
+        'playlist' => [[], ['header', 'listen', 'songs']],
         'artists' => [[], ['header', 'top_artists', 'last_artists', 'table']],
         'albums' => [[], ['header', 'top_albums', 'last_albums', 'gallery']],
         'songs' => [[], ['header', 'top_songs', 'last_songs', 'table']],

@@ -16,10 +16,6 @@ return [
 <section class="card art cvc" aria-label="<?= $this->t('alt.cover', ['title' => $page['song']['album']]) ?>"><?= $this->replaceable($cover($page['song']), $this->images->isChosen($page['song']['album_path'])) ?></section>
 <?php },
 
-    'listen' => function (array $page): void {
-        echo $this->partial('listen', ['links' => MusicLibrary\Render\Services::song($page['song'])]);
-    },
-
     'details' => function (array $page): void {
         $song = $page['song'];
         $number = fn (?int $n, ?int $total, string $key): string => !$n ? '' : ($total
@@ -74,6 +70,23 @@ return [
 <p class="chips"><?= $this->year($song['year']) ?> <?= $this->terms([...$terms['genre'], ...$terms['language'], ...$terms['country']]) ?></p>
 <p class="m"><?= $this->facts($this->text->length($song['length']), $song['plays'] ? $this->n('units.play', $song['plays']) : '') ?></p></div></section>
 <?php },
+
+    // Who can listen to the songs of the Mac has that player, or YouTube's while the Mac is off.
+    // Nothing is asked of YouTube until the player is opened. Its frame then needs the address of the website, which the pages do not give.
+    'listen' => function (array $page): void {
+        $song = $page['song'];
+        $youtube = MusicLibrary\Render\Services::player($song);
+        ob_start();
+        if ($this->listening !== null && ($this->listening === 'on' || $youtube === null)) {
+            echo $this->partial('queue', ['songs' => [$song], 'path' => $song['path']]);
+        } elseif ($youtube !== null) { ?>
+<details class="video"><summary class="btn primary" title="<?= $this->t('titles.play_song', ['title' => $song['title'], 'service' => $this->text->t('listen_services.youtube')]) ?>"><span aria-hidden="true">▶︎</span><?= $this->t('player.play') ?></summary>
+<template><iframe src="<?= self::e($youtube) ?>" title="<?= $this->t('player.title', ['title' => $song['title']]) ?>" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></template></details>
+<?php }
+        echo $this->partial('listen', [
+            'player' => (string) ob_get_clean(), 'links' => MusicLibrary\Render\Services::song($song), 'isWide' => true,
+        ]);
+    },
 
     'lyrics' => function (array $page): void {
         $lyrics = trim($page['song']['lyrics'] ?? '');

@@ -4798,3 +4798,129 @@ msgstr "Use it in"
 
 msgid "panel.fonts.size"
 msgstr "{n} KB in all. A visitor only downloads the letters of each page."
+
+msgid "titles.play_song"
+msgstr "Play {title} on this page, with the player of {service}"
+
+msgid "player.play"
+msgstr "Play here"
+
+msgid "player.title"
+msgstr "Player of {title}"
+
+msgid "titles.play"
+msgstr "Play {title}, by {artist}"
+
+msgid "listen.title"
+msgstr "Listen to this library"
+
+msgid "listen.away"
+msgstr "The Mac with the songs is off right now. They can be played again when it is on."
+
+msgid "listen.full"
+msgstr "As many people as possible are listening right now. Try again in a few minutes."
+
+msgid "js.away"
+msgstr "The Mac with the songs is off right now. They can be played again when it is on."
+
+msgid "js.full"
+msgstr "As many people as possible are listening right now. Try again in a few minutes."
+
+msgid "listen.place"
+msgstr "{n} of {total}"
+
+msgid "listen.previous"
+msgstr "Previous"
+
+msgid "listen.next"
+msgstr "Next"
+
+msgid "listen.inside"
+msgstr "You are in as {name}. While the Mac with the songs is on, each song, album and playlist has a player."
+
+msgid "listen.invited"
+msgstr "You are invited to listen to the songs of this library. The link is personal: please do not share it."
+
+msgid "listen.wrong"
+msgstr "This link does not work any more. Ask for another one."
+
+msgid "listen.needs_link"
+msgstr "The songs of this library are only for people with a personal link."
+
+msgid "listen.enter"
+msgstr "Enter"
+
+msgid "listen.enter_title"
+msgstr "Listen to the songs in this browser"
+
+msgid "listen.leave"
+msgstr "Leave"
+
+msgid "listen.leave_title"
+msgstr "Remove the access from this browser"
+
+msgid "js.asking"
+msgstr "Asking the Mac for the song…"
+
+msgid "js.late"
+msgstr "The Mac did not answer in time. Try again."
+
+msgid "js.no_file"
+msgstr "The Mac cannot send this song."
+
+msgid "js.no_access"
+msgstr "Your access has ended. Ask for another link."
+
+msgid "panel.nav.listeners"
+msgstr "Listeners"
+
+msgid "panel.nav_titles.listeners"
+msgstr "Who can listen to the songs of your Mac"
+
+msgid "panel.cards.listen.title"
+msgstr "Songs of the Mac"
+
+msgid "panel.cards.listen.help"
+msgstr "You and the people you choose can play the songs on the website while the Mac is on. The Mac sends each one when it is asked for, and accepts no connections. The website deletes it after 6 hours without use."
+
+msgid "panel.cards.listeners.title"
+msgstr "People with access"
+
+msgid "panel.cards.listeners.help"
+msgstr "Each person enters with their own link, and has one place among those who listen at the same time. A new link, or deleting the person, ends the old one at once."
+
+msgid "panel.settings.listen.on"
+msgstr "Play the songs of the Mac on the website"
+
+msgid "panel.settings.listen.on_hint"
+msgstr "Only for you and the people below. The other visitors see no change."
+
+msgid "panel.settings.listen.limit"
+msgstr "People at the same time"
+
+msgid "panel.settings.listen.limit_hint"
+msgstr "You can always listen, even when all the places are taken."
+
+msgid "panel.listeners.link"
+msgstr "Personal link"
+
+msgid "panel.listeners.link_of"
+msgstr "Personal link of {name}"
+
+msgid "panel.listeners.seen"
+msgstr "Last visit: {date}"
+
+msgid "panel.listeners.never"
+msgstr "Has not entered yet"
+
+msgid "panel.listeners.new"
+msgstr "Name of the person"
+
+msgid "panel.buttons.renew"
+msgstr "New link"
+
+msgid "panel.buttons.renew_title"
+msgstr "Make another link and end the old one"
+
+msgid "panel.done.new_link"
+msgstr "New link for {name}"

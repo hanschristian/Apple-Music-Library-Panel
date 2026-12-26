@@ -222,3 +222,40 @@ same('nothing found', [], $found('zzzz'));
 same('signs are not wildcards', [], $found('%_%'));
 $body = visit('search/', [], [], ['q' => '<script>alert(1)</script>'])->body;
 same('the search is escaped', false, str_contains($body, '<script>alert'));
+
+// The player of a song needs its own address on YouTube Music
+$paper = $library->rows("SELECT id, path FROM songs WHERE path = 'song/the-lanterns/paper-boats/'")[0];
+same('no player without an address', false, str_contains(visit($paper['path'])->body, '<iframe'));
+$address = static function (string $url) use ($library, $paper): string {
+    $library->upsert('song_links', ['song_id' => $paper['id'], 'service' => 'youtube', 'url' => $url], ['song_id', 'service']);
+    (new PageCache(getenv('MUSIC_STORAGE_CACHE')))->clear();
+    return visit($paper['path'])->body;
+};
+$body = $address('https://music.youtube.com/watch?v=abcDEF_-123');
+same('player of a song', 1, preg_match('~<iframe src="https://www\.youtube-nocookie\.com/embed/abcDEF_-123\?autoplay=1"~', $body));
+same('it goes before the lyrics', ['listen-h', 'lyrics-h'], preg_match_all('~<h2 id="((?:listen|lyrics)-h)"~', $body, $m) ? $m[1] : []);
+same('an address of another website has no player', false, str_contains($address('https://example.com/watch?v=abcDEF_-123'), '<iframe'));
+same('nor one with something else', false, str_contains($address('https://music.youtube.com/watch?v=abcDEF_-123"x'), '<iframe'));
+$library->run("DELETE FROM song_links WHERE service = 'youtube'");
+
+// The new block goes to the arrangements that the owner had already changed
+$arrange = static function (string $name, mixed $value) use ($library, $root): mixed {
+    $settings = new SettingsStore($library);
+    $settings->set($name, $value);
+    foreach (explode(";\n", (string) file_get_contents("$root/sql/sqlite/010_song_player.sql")) as $sql) {
+        trim($sql) === '' || $library->run($sql);
+    }
+    $changed = (new SettingsStore($library))->get($name);
+    $settings->set($name, null);
+    return $changed;
+};
+$block = static fn (string $name): array => ['block' => $name];
+same('player in changed blocks', [
+    'left' => [$block('cover')], 'right' => [$block('header'), $block('listen'), $block('lyrics'), $block('related') + ['limit' => 4]],
+], $arrange('blocks.song', [
+    'left' => [$block('cover'), $block('listen')], 'right' => [$block('header'), $block('lyrics'), $block('related') + ['limit' => 4]],
+]));
+$without = ['left' => [$block('cover')], 'right' => [$block('header'), $block('lyrics')]];
+same('a removed block does not come back', $without, $arrange('blocks.song', $without));
+same('player in earlier blocks', ['header', 'listen', 'lyrics'], $arrange('layouts.song.right', ['header', 'lyrics']));
+same('and not in their other column', ['cover', 'details'], $arrange('layouts.song.left', ['cover', 'listen', 'details']));

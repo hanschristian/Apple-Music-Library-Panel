@@ -345,6 +345,7 @@ edit('playlists/?id=web:everything', ['action' => 'delete']);
 same('playlist deleted', 'archived', $library->value('SELECT state FROM urls WHERE path = ?', [$playlist['path']]));
 
 require __DIR__ . '/songs.php';
+require __DIR__ . '/listening.php';
 
 // Images
 $picture = imagecreatetruecolor(700, 500);

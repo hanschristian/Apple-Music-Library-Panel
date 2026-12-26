@@ -2,6 +2,15 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.16.0 · 27 Dec 2026
+
+### Added
+- Player of YouTube Music on the page of a song, when its own address there is known. It asks YouTube for nothing until it is opened, and without JavaScript there is only the link. It is in the block **Listen**, which goes above the lyrics now.
+- The songs of the Mac are played on the website, in the player of each song, album and playlist, only for the owner and the people that the owner chooses. It is off until it is turned on in the panel.
+- Section **Listeners** of the panel: a personal link for each person, which can be replaced or deleted, and how many people can listen at the same time.
+- Agent 0.7.0 sends a song when it is asked for. The Mac accepts no connections from outside. The formats that browsers do not play are converted to AAC in the copy that is sent.
+- `docs/listening.md`, with how it works and its limits.
+
 ## 0.15.0 · 27 Dec 2026
 
 ### Added

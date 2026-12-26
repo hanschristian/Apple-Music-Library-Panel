@@ -2,6 +2,7 @@
 /** Tests of the API of the agent. run.php loads this file, which uses its functions. */
 declare(strict_types=1);
 
+use MusicLibrary\Render\Listening;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\OwnStore;
@@ -24,7 +25,7 @@ function agent(string $address, array|string|null $body = null, ?string $token =
     global $agentDb, $agentStore, $agentToken, $agentImages, $agentTime, $folder;
     [$path, $query] = explode('?', $address, 2) + ['', ''];
     parse_str($query, $query);
-    $api = new Api($agentDb, $agentToken, new ImageFiles($agentImages, $agentStore, new OwnStore($agentDb)), "$folder/agent-cache", $agentTime);
+    $api = new Api($agentDb, $agentToken, new ImageFiles($agentImages, $agentStore, new OwnStore($agentDb)), "$folder/agent-cache", new Listening($agentDb, [], "", "", $agentTime), $agentTime);
     // The errors that are expected are not written.
     $log = ini_set('error_log', '/dev/null');
     $response = $api->handle(new Request(

@@ -15,7 +15,7 @@ final class OwnPages extends Section
 {
     /** First parts of the addresses that the website uses, or can use, for itself. */
     private const RESERVED = [
-        'admin', 'album', 'api', 'artist', 'assets', 'combine', 'comments', 'health', 'install', 'nowplaying', 'own', 'page',
+        'admin', 'album', 'api', 'artist', 'assets', 'audio', 'combine', 'comments', 'health', 'install', 'listen', 'nowplaying', 'own', 'page',
         'preferences', 'search', 'song',
     ];
 

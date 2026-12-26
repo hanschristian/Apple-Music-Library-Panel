@@ -34,6 +34,7 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Site settings | Title, tagline, time zone, icon, languages and texts, with their translations |
 | Theme | Colours, gradients, lights, glass, [fonts](#fonts), sizes and lists |
 | Mac agent | State of the [agent](agent.md), its download, its token and its jobs |
+| Listeners | Who can [listen to the songs of the Mac](listening.md), and how many at the same time |
 | Agent guide | How to install, use and remove the agent, and what it sends |
 | Analytics | Visits, [read from the access log](analytics.md) of the server, and the bots that are blocked |
 | Account | Email, password, passkeys, second step and open sessions |

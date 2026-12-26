@@ -272,6 +272,63 @@
     ['pause', 'ended', 'error'].forEach((event) => player.addEventListener(event, () => unmark(station)));
   });
 
+  // The frame of YouTube is only there while its player is open, so it does not go on playing when it is closed.
+  all('.video').forEach((video) => video.addEventListener('toggle', () => {
+    if (video.open) video.append(video.querySelector('template').content.cloneNode(true));
+    else video.querySelector('iframe')?.remove();
+  }));
+
+  // Songs of the Mac. The first one can take some seconds, because the Mac has to send it.
+  const reasons = { away: TEXTS.away, full: TEXTS.full, late: TEXTS.late, file: TEXTS.no_file, access: TEXTS.no_access };
+  const inQueue = (target) => (target.nodeName === 'AUDIO' ? target.closest('#queue') : null);
+  const tell = (queue, text) => { queue.querySelector('[role=status]').textContent = text; };
+  // With one byte asked for, the song gets ready on the server.
+  const prepare = (address) => fetch(address, { headers: { Range: 'bytes=0-0' } });
+
+  async function playNext(address) {
+    try {
+      const page = new DOMParser().parseFromString(await (await fetch(address)).text(), 'text/html');
+      const part = document.adoptNode(page.querySelector('#queue'));
+      const queue = document.getElementById('queue');
+      const [old, next] = [queue.querySelector('audio'), part.querySelector('audio')];
+      // The same element goes on: browsers let it play without being pressed again.
+      ['src', 'aria-label', 'data-next'].forEach((name) => {
+        if (next.hasAttribute(name)) old.setAttribute(name, next.getAttribute(name));
+        else old.removeAttribute(name);
+      });
+      next.replaceWith(old);
+      queue.replaceWith(part);
+      await old.play();
+    } catch (error) {
+      if (!['AbortError', 'NotAllowedError', 'NotSupportedError'].includes(error.name)) location.href = address;
+    }
+  }
+  const listen = (event, act) => document.addEventListener(event, ({ target }) => {
+    const queue = inQueue(target);
+    if (queue) act(queue, target);
+  }, true);
+  listen('play', (queue, player) => { if (player.readyState < 2) tell(queue, TEXTS.asking); });
+  listen('playing', (queue) => tell(queue, ''));
+  listen('ended', (queue) => { const next = queue.querySelector('[rel=next]'); if (next) playNext(next.href); });
+  listen('timeupdate', (queue, player) => {
+    if (player.dataset.next && player.duration - player.currentTime < 40) {
+      prepare(player.dataset.next).catch(() => {});
+      delete player.dataset.next;
+    }
+  });
+  listen('error', async (queue, player) => {
+    try {
+      const answer = await prepare(player.src);
+      tell(queue, answer.ok ? TEXTS.no_file : reasons[(await answer.json()).error] ?? TEXTS.no_file);
+    } catch { tell(queue, TEXTS.late); }
+  });
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('#queue .pills a');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    playNext(link.href);
+  });
+
   /* ---- 3. Help and menus ---- */
   function helps(root) {
     if (!matchMedia('(hover: hover)').matches) return;

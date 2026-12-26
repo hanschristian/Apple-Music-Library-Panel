@@ -16,6 +16,7 @@ import sys
 import tempfile
 import time
 import unittest
+from concurrent import futures
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,11 +27,13 @@ import agent  # noqa: E402
 import discogs  # noqa: E402
 import lastfm  # noqa: E402
 import library  # noqa: E402
+import listen  # noqa: E402
 import lookups  # noqa: E402
 import music  # noqa: E402
 import pictures  # noqa: E402
 import plays  # noqa: E402
 import settings  # noqa: E402
+import requests  # noqa: E402
 import tags  # noqa: E402
 from mutagen.id3 import APIC, ID3, TALB, TIT2, TPE1, TXXX  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -247,10 +250,11 @@ class WithTheWebsite(Case):
         address = "http://localhost:%d" % port
         self.images = os.path.join(self.folder, "images")
         environment = dict(
-            os.environ, MUSIC_SITE_ENVIRONMENT="production", MUSIC_SITE_BASE_URL=address, MUSIC_SITE_BASE_PATH="/music/",
+            os.environ, PHP_CLI_SERVER_WORKERS="4", MUSIC_SITE_ENVIRONMENT="production", MUSIC_SITE_BASE_URL=address, MUSIC_SITE_BASE_PATH="/music/",
             MUSIC_STORAGE_DATABASE=os.path.join(self.folder, "library.db"), MUSIC_STORAGE_IMAGES=self.images,
             MUSIC_STORAGE_CACHE=os.path.join(self.folder, "cache"), MUSIC_SECURITY_SESSION_SECRET="s" * 32)
         token = subprocess.run(["php", "-r", TOKEN], env=environment, capture_output=True, text=True, check=True).stdout
+        self.environment = environment
         server = subprocess.Popen(["php", "-S", "localhost:%d" % port, os.path.join(ROOT, "public/index.php")],
                                   env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.addCleanup(server.wait)
@@ -365,6 +369,70 @@ class Synchronisation(WithTheWebsite):
         for task in ("countries", "photos", "links", "album-links"):
             self.assertEqual([], self.website.work(task), task)
 
+
+GUEST = """require '%s/src/autoload.php';
+$db = new MusicLibrary\\Storage\\Db(getenv('MUSIC_STORAGE_DATABASE'));
+$db->run("INSERT INTO settings (name, value) VALUES ('listen.on', 'true')");
+$store = new MusicLibrary\\Storage\\ListenStore($db);
+$store->add('Ada', time());
+$ada = $store->listeners()[0];
+echo MusicLibrary\\Render\\Listening::code($ada['id'], $ada['key'], getenv('MUSIC_SECURITY_SESSION_SECRET'));
+""" % ROOT
+
+
+class Listening(WithTheWebsite):
+    def setUp(self):
+        super().setUp()
+        agent.synchronise(self.website, force=True)
+        code = subprocess.run(["php", "-r", GUEST], env=self.environment, capture_output=True, text=True, check=True).stdout
+        self.cookies = {"listener": code}
+        self.song_id = next(iter(settings.load("ids")))
+        self.file = settings.load("ids")[self.song_id]["path"]
+        self.assertEqual(listen.IDLE, listen.attend(self.website))
+
+    def get(self, uid=None, **headers):
+        return requests.get(self.website.address + "audio/" + (uid or self.song_id), cookies=self.cookies, headers=headers, timeout=60)
+
+    def ask(self, uid=None):
+        """Asks for a song while the agent looks for what to send."""
+        with futures.ThreadPoolExecutor() as pool:
+            answer = pool.submit(self.get, uid)
+            time.sleep(0.5)     # a process of PHP's own server can accept two requests at once, and the first would hold the second
+            for _ in range(100):
+                pause = listen.attend(self.website)
+                if answer.done():
+                    break
+                time.sleep(0.1)
+            return answer.result(), pause
+
+    def test_song(self):
+        with open(self.file, "ab") as fh:
+            fh.write(os.urandom(listen.PART * 2 + 5))           # more than one part
+        with open(self.file, "rb") as fh:
+            sound = fh.read()
+        answer, pause = self.ask()
+        self.assertEqual((200, "audio/mpeg", listen.AWAKE), (answer.status_code, answer.headers["Content-Type"], pause))
+        self.assertEqual(sound, answer.content)
+        part = self.get(Range="bytes=100-199")
+        self.assertEqual((206, sound[100:200]), (part.status_code, part.content))
+        self.assertEqual([], self.website.call("listen")["songs"])
+        self.assertEqual(403, requests.get(self.website.address + "audio/" + self.song_id, timeout=10).status_code)
+
+    def test_songs_that_cannot_be_sent(self):
+        os.remove(self.file)
+        answer, _ = self.ask()
+        self.assertEqual((404, {"error": "file"}), (answer.status_code, answer.json()))
+        self.assertEqual(404, self.get("nothing").status_code)
+
+    def test_conversion(self):
+        def convert(_path, folder):
+            copy = os.path.join(folder, "song.m4a")
+            with open(copy, "wb") as fh:
+                fh.write(b"converted")
+            return copy
+        with mock.patch.object(tags, "read", lambda path: {"codec": "ALAC"}), mock.patch.object(listen, "convert", convert):
+            answer, _ = self.ask()
+        self.assertEqual((b"converted", "audio/mp4"), (answer.content, answer.headers["Content-Type"]))
 
 if __name__ == "__main__":
     unittest.main()

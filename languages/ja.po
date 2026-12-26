@@ -6032,3 +6032,171 @@ msgstr "使う場所"
 #. {n} KB in all. A visitor only downloads the letters of each page.
 msgid "panel.fonts.size"
 msgstr "合計{n} KB。訪問者はページに必要な文字だけをダウンロードします。"
+
+#. Play {title} on this page, with the player of {service}
+msgid "titles.play_song"
+msgstr "{service}のプレーヤーで{title}をこのページで再生"
+
+#. Play here
+msgid "player.play"
+msgstr "ここで再生"
+
+#. Player of {title}
+msgid "player.title"
+msgstr "{title}のプレーヤー"
+
+#. Play {title}, by {artist}
+msgid "titles.play"
+msgstr "{artist}の{title}を再生"
+
+#. Listen to this library
+msgid "listen.title"
+msgstr "このライブラリを聴く"
+
+#. The Mac with the songs is off right now. They can be played again when it is on.
+msgid "listen.away"
+msgstr "曲が入っているMacは現在オフです。オンになると再生できます。"
+
+#. As many people as possible are listening right now. Try again in a few minutes.
+msgid "listen.full"
+msgstr "現在、同時に聴ける人数の上限に達しています。数分後にもう一度お試しください。"
+
+#. The Mac with the songs is off right now. They can be played again when it is on.
+msgid "js.away"
+msgstr "曲が入っているMacは現在オフです。オンになると再生できます。"
+
+#. As many people as possible are listening right now. Try again in a few minutes.
+msgid "js.full"
+msgstr "現在、同時に聴ける人数の上限に達しています。数分後にもう一度お試しください。"
+
+#. {n} of {total}
+msgid "listen.place"
+msgstr "{total}曲中{n}曲目"
+
+#. Previous
+msgid "listen.previous"
+msgstr "前へ"
+
+#. Next
+msgid "listen.next"
+msgstr "次へ"
+
+#. You are in as {name}. While the Mac with the songs is on, each song, album and playlist has a player.
+msgid "listen.inside"
+msgstr "{name}として入室中です。曲が入っているMacがオンの間は、各曲、アルバム、プレイリストにプレーヤーが表示されます。"
+
+#. You are invited to listen to the songs of this library. The link is personal: please do not share it.
+msgid "listen.invited"
+msgstr "このライブラリの曲を聴くための招待です。リンクは個人用ですので、共有しないでください。"
+
+#. This link does not work any more. Ask for another one.
+msgid "listen.wrong"
+msgstr "このリンクはもう使えません。新しいリンクを依頼してください。"
+
+#. The songs of this library are only for people with a personal link.
+msgid "listen.needs_link"
+msgstr "このライブラリの曲は、個人用リンクを持つ人だけが聴けます。"
+
+#. Enter
+msgid "listen.enter"
+msgstr "入る"
+
+#. Listen to the songs in this browser
+msgid "listen.enter_title"
+msgstr "このブラウザで曲を聴く"
+
+#. Leave
+msgid "listen.leave"
+msgstr "退出"
+
+#. Remove the access from this browser
+msgid "listen.leave_title"
+msgstr "このブラウザからアクセスを削除"
+
+#. Asking the Mac for the song…
+msgid "js.asking"
+msgstr "Macに曲をリクエストしています…"
+
+#. The Mac did not answer in time. Try again.
+msgid "js.late"
+msgstr "Macから時間内に応答がありませんでした。もう一度お試しください。"
+
+#. The Mac cannot send this song.
+msgid "js.no_file"
+msgstr "Macからこの曲を送信できません。"
+
+#. Your access has ended. Ask for another link.
+msgid "js.no_access"
+msgstr "アクセスが終了しました。新しいリンクを依頼してください。"
+
+#. Listeners
+msgid "panel.nav.listeners"
+msgstr "リスナー"
+
+#. Who can listen to the songs of your Mac
+msgid "panel.nav_titles.listeners"
+msgstr "Macの曲を聴ける人"
+
+#. Songs of the Mac
+msgid "panel.cards.listen.title"
+msgstr "Macの曲"
+
+#. You and the people you choose can play the songs on the website while the Mac is on. The Mac sends each one when it is asked for, and accepts no connections. The website deletes it after 6 hours without use.
+msgid "panel.cards.listen.help"
+msgstr "Macがオンの間、あなたと選んだ人がウェブサイトで曲を再生できます。Macはリクエストされた曲だけを送信し、外部からの接続は受け付けません。6時間使われない曲はサイトから削除されます。"
+
+#. People with access
+msgid "panel.cards.listeners.title"
+msgstr "アクセスできる人"
+
+#. Each person enters with their own link, and has one place among those who listen at the same time. A new link, or deleting the person, ends the old one at once.
+msgid "panel.cards.listeners.help"
+msgstr "各自が個人用リンクで入室し、同時に聴ける人数の1人分を使います。リンクを新しくするか人を削除すると、古いリンクはすぐに無効になります。"
+
+#. Play the songs of the Mac on the website
+msgid "panel.settings.listen.on"
+msgstr "ウェブサイトでMacの曲を再生する"
+
+#. Only for you and the people below. The other visitors see no change.
+msgid "panel.settings.listen.on_hint"
+msgstr "あなたと下の人だけが対象です。ほかの訪問者の表示は変わりません。"
+
+#. People at the same time
+msgid "panel.settings.listen.limit"
+msgstr "同時に聴ける人数"
+
+#. You can always listen, even when all the places are taken.
+msgid "panel.settings.listen.limit_hint"
+msgstr "満員のときでも、あなたはいつでも聴けます。"
+
+#. Personal link
+msgid "panel.listeners.link"
+msgstr "個人用リンク"
+
+#. Personal link of {name}
+msgid "panel.listeners.link_of"
+msgstr "{name}の個人用リンク"
+
+#. Last visit: {date}
+msgid "panel.listeners.seen"
+msgstr "最終アクセス：{date}"
+
+#. Has not entered yet
+msgid "panel.listeners.never"
+msgstr "まだ入室していません"
+
+#. Name of the person
+msgid "panel.listeners.new"
+msgstr "名前"
+
+#. New link
+msgid "panel.buttons.renew"
+msgstr "新しいリンク"
+
+#. Make another link and end the old one
+msgid "panel.buttons.renew_title"
+msgstr "別のリンクを作成し、古いリンクを無効にする"
+
+#. New link for {name}
+msgid "panel.done.new_link"
+msgstr "{name}の新しいリンク"

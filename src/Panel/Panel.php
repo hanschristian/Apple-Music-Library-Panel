@@ -10,6 +10,7 @@ use MusicLibrary\Panel\Sections\Dashboard;
 use MusicLibrary\Panel\Sections\Discogs;
 use MusicLibrary\Panel\Sections\Editing;
 use MusicLibrary\Panel\Sections\Help;
+use MusicLibrary\Panel\Sections\Listeners;
 use MusicLibrary\Panel\Sections\Names;
 use MusicLibrary\Panel\Sections\OwnPages;
 use MusicLibrary\Panel\Sections\Playlists;
@@ -34,7 +35,7 @@ final class Panel
         'library' => ['dashboard' => '', 'songs' => 'songs/', 'playlists' => 'playlists/', 'radios' => 'radios/', 'names' => 'names/',
             'discogs' => 'discogs/'],
         'website' => ['own_pages' => 'pages/', 'site' => 'site/', 'theme' => 'theme/'],
-        'mac' => ['agent' => 'agent/', 'help' => 'help/'],
+        'mac' => ['agent' => 'agent/', 'listeners' => 'listeners/', 'help' => 'help/'],
         'activity' => ['analytics' => 'analytics/', 'account' => 'account/'],
     ];
 
@@ -206,6 +207,7 @@ final class Panel
             'pages/' => new OwnPages($this->desk),
             'theme/' => new Theme($this->desk),
             'agent/' => new Agent($this->desk, $this->frame['origin'] . $this->frame['base'], $this->frame['secret']),
+            'listeners/' => new Listeners($this->desk, $this->frame['origin'] . $this->frame['base'], $this->frame['secret']),
             'help/' => new Help($this->desk),
             'analytics/' => new Analytics($this->desk),
             'account/' => new Account($this->desk),

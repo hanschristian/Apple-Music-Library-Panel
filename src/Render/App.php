@@ -39,7 +39,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.15.0';
+    public const VERSION = '0.16.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -143,6 +143,13 @@ final class App
         if ($this->isBlocked($request->header('user-agent'))) {
             return new Response('', 403);
         }
+        if ($path === 'listen/') {
+            return $this->listen($request);
+        }
+        if (str_starts_with($path, 'audio/')) {
+            $who = $this->who($request);
+            return $who === null ? Listening::problem('access', 403) : $this->listening()->song($request, $who, substr($path, 6));
+        }
         if (!in_array($request->method, ['GET', 'HEAD'], true)) {
             return new Response('', 405, ['Allow' => 'GET, HEAD']);
         }
@@ -208,12 +215,14 @@ final class App
     {
         $db = $this->db = new Db($this->config->get('storage', 'database'));
         $db->migrate(dirname(__DIR__, 2) . '/sql/sqlite');
+        $this->settings = (new SettingsStore($db))->all();
         $store = new AgentStore($db);
         return (new Api(
             $db,
             new Token($store, $this->config->get('security', 'session_secret')),
             new ImageFiles($this->config->get('storage', 'images'), $store, new OwnStore($this->db)),
             rtrim($this->config->get('storage', 'cache'), '/'),
+            $this->listening(),
             time()
         ))->handle($request, $path);
     }
@@ -290,6 +299,62 @@ final class App
         return $access->isInside() ? $access : null;
     }
 
+    // The songs of the Mac
+
+    private function listening(): Listening
+    {
+        return new Listening(
+            $this->db,
+            $this->settings,
+            $this->config->get('security', 'session_secret'),
+            rtrim($this->config->get('storage', 'cache'), '/'),
+            time()
+        );
+    }
+
+    /** Who can listen to the songs of the Mac: the owner, the ID of a listener, or null for any other visitor. */
+    private function who(Request $request): ?string
+    {
+        if (!$this->listening()->isOn()) {
+            return null;
+        }
+        if ($this->owner($request)) {
+            return Listening::OWNER;
+        }
+        $listener = $this->listening()->listener($request->cookies[Listening::COOKIE] ?? null);
+        return $listener === null ? null : (string) $listener['id'];
+    }
+
+    /** Puts the player of the Mac in the pages of someone who can listen. */
+    private function allowListening(View $view, Request $request, string $who): void
+    {
+        $view->listening = $this->listening()->state($who);
+        $view->play = isset($request->query['play']) ? max(1, (int) $request->text('play')) : null;
+    }
+
+    /** Where a listener enters with their link, and leaves. */
+    private function listen(Request $request): Response
+    {
+        $listening = $this->listening();
+        if ($request->method === 'POST') {
+            $code = $request->field('code');
+            $isLeaving = $code === '';
+            $answer = Response::redirect($this->base . ($isLeaving || $listening->listener($code) ? '' : 'listen/?wrong'), 303);
+            $cookies = $isLeaving || $listening->listener($code) ? [Listening::COOKIE => $code] : [];
+            return new Response('', 303, $answer->headers + ['Cache-Control' => 'no-store'], $cookies);
+        }
+        $view = $this->view($this->language($request));
+        $title = $view->text->t('listen.title');
+        $page = [
+            'template' => 'listen', 'path' => 'listen/', 'name' => $title, 'title' => $title, 'description' => '', 'index' => false,
+            'pager' => null, 'code' => $request->text('code'), 'isWrong' => isset($request->query['wrong']),
+            'listener' => $listening->listener($request->cookies[Listening::COOKIE] ?? null),
+        ];
+        return new Response($this->render($view, $page, $this->theme($request)), 200, [
+            'Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-store', 'Referrer-Policy' => 'same-origin',
+        ]);
+    }
+
     // Pages
 
     /**
@@ -312,6 +377,9 @@ final class App
     {
         $view = $this->view($this->language($request));
         $view->isOwner = true;
+        if ($this->listening()->isOn()) {
+            $this->allowListening($view, $request, Listening::OWNER);
+        }
         $page = (new Pages($view, $request->query))->find($path);
         if ($better = $this->cleanCombination($request, $page)) {
             return $better;
@@ -351,8 +419,12 @@ final class App
         $language = $this->language($request);
         $theme = $this->theme($request);
         // A list in another order and a combination have too many addresses to keep them.
-        $isKept = !array_intersect_key($request->query, array_flip(['sort', 'add', ...Combination::KINDS]));
+        $listener = isset($request->cookies[Listening::COOKIE]) ? $this->who($request) : null;
+        $isKept = $listener === null && !array_intersect_key($request->query, array_flip(['sort', 'add', ...Combination::KINDS]));
         $view = $this->view($language);
+        if ($listener !== null) {
+            $this->allowListening($view, $request, $listener);
+        }
         // The home page has blocks that change every day, and the others can have them too.
         $day = $path === '' || $view->layout->changesDaily() ? date('Y-m-d') : '';
         $key = implode('|', [self::VERSION, $language, $theme, $path, $day]);
@@ -373,6 +445,9 @@ final class App
         $html = $this->render($view, $page ?? $this->notFound($view, $path), $theme);
         if ($page === null) {
             return $this->answer($request, $html, status: 404);
+        }
+        if ($listener !== null) {
+            return $this->answer($request, $html, static fn (): View => $view, cache: 'private, no-store');
         }
         // A page that is completed on every visit is not worth compressing. Those of the links of the languages are
         // not kept: the search engines ask for all of them.

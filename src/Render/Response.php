@@ -10,6 +10,7 @@ final class Response
      * @param array<string, string|array{value: string, path: string, seconds: int}> $cookies a text is kept for a
      *     year in the whole website. An empty value deletes the cookie
      * @param string|null $file sent instead of the body
+     * @param array{0: int, 1: int}|null $range first and last byte of the file, when only a part is sent
      */
     public function __construct(
         public readonly string $body,
@@ -17,6 +18,7 @@ final class Response
         public readonly array $headers = ['Content-Type' => 'text/html; charset=utf-8'],
         public readonly array $cookies = [],
         public readonly ?string $file = null,
+        public readonly ?array $range = null,
     ) {
     }
 
@@ -49,15 +51,36 @@ final class Response
             ]);
         }
         if ($this->file !== null) {
-            header('Content-Length: ' . filesize($this->file));
+            header('Content-Length: ' . ($this->range ? $this->range[1] - $this->range[0] + 1 : filesize($this->file)));
         }
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'HEAD') {
             return;
         }
         if ($this->file !== null) {
-            readfile($this->file);
+            // A buffer would keep a whole song in memory.
+            while (ob_get_level() > 0 && ob_end_clean()) {
+                continue;
+            }
+            $this->range === null ? readfile($this->file) : $this->sendRange();
         } else {
             echo $this->body;
         }
+    }
+
+    private function sendRange(): void
+    {
+        [$next, $last] = $this->range;
+        $file = fopen($this->file, 'rb');
+        fseek($file, $next);
+        while ($next <= $last && !connection_aborted()) {
+            $piece = (string) fread($file, min(65536, $last - $next + 1));
+            if ($piece === '') {
+                break;
+            }
+            echo $piece;
+            flush();
+            $next += strlen($piece);
+        }
+        fclose($file);
     }
 }

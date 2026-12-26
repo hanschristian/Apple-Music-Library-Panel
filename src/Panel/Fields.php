@@ -88,6 +88,8 @@ final class Fields
             'theme.radius' => new Field('whole', $theme['radius'], 0, 60),
             'theme.font_size' => new Field('length', $theme['font_size']),
             'theme.measure' => new Field('length', $theme['measure']),
+            'listen.on' => new Field('switch', false),
+            'listen.limit' => new Field('whole', 3, 1, 10),
             'analytics.retention_months' => new Field('choice', 12, options: ['6', '12', '24']),
         ];
         foreach ($texts as $name => $field) {

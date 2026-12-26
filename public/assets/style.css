@@ -342,6 +342,19 @@ th.n{text-align:right}
 @keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 .np-on>td:first-child,.np-on .main .t{color:var(--accent-ink)}
 
+/* Player of the songs of the Mac */
+#queue audio{display:block;width:100%}
+#queue p{margin:12px 0 0}
+#queue p:first-child{margin:0 0 12px}
+#queue+.pills,.video+.pills{margin-top:18px}
+#queue [role=status]:empty{display:none}
+
+/* Player of a song. YouTube plays nothing without JavaScript, so then only the link to it is left. */
+.video summary{list-style:none;width:max-content;max-width:100%}
+.video summary::-webkit-details-marker{display:none}
+.video iframe{display:block;width:100%;min-height:200px;aspect-ratio:16/9;margin-top:16px;border:0;border-radius:var(--r-inner)}
+@media (scripting:none){.video{display:none}}
+
 /* Lyrics */
 .lyrics{padding:18px 20px;max-height:32rem;overflow:auto}
 

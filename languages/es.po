@@ -6055,3 +6055,171 @@ msgstr "Usarla en"
 #. {n} KB in all. A visitor only downloads the letters of each page.
 msgid "panel.fonts.size"
 msgstr "{n} KB en total. Cada visitante solo descarga los alfabetos de la página."
+
+#. Play {title} on this page, with the player of {service}
+msgid "titles.play_song"
+msgstr "Reproducir {title} en esta página, con el reproductor de {service}"
+
+#. Play here
+msgid "player.play"
+msgstr "Reproducir aquí"
+
+#. Player of {title}
+msgid "player.title"
+msgstr "Reproductor de {title}"
+
+#. Play {title}, by {artist}
+msgid "titles.play"
+msgstr "Reproducir {title}, de {artist}"
+
+#. Listen to this library
+msgid "listen.title"
+msgstr "Escuchar esta biblioteca"
+
+#. The Mac with the songs is off right now. They can be played again when it is on.
+msgid "listen.away"
+msgstr "El Mac con las canciones está apagado ahora. Se podrán reproducir cuando esté encendido."
+
+#. As many people as possible are listening right now. Try again in a few minutes.
+msgid "listen.full"
+msgstr "Ahora mismo está escuchando el máximo de personas. Prueba de nuevo en unos minutos."
+
+#. The Mac with the songs is off right now. They can be played again when it is on.
+msgid "js.away"
+msgstr "El Mac con las canciones está apagado ahora. Se podrán reproducir cuando esté encendido."
+
+#. As many people as possible are listening right now. Try again in a few minutes.
+msgid "js.full"
+msgstr "Ahora mismo está escuchando el máximo de personas. Prueba de nuevo en unos minutos."
+
+#. {n} of {total}
+msgid "listen.place"
+msgstr "{n} de {total}"
+
+#. Previous
+msgid "listen.previous"
+msgstr "Anterior"
+
+#. Next
+msgid "listen.next"
+msgstr "Siguiente"
+
+#. You are in as {name}. While the Mac with the songs is on, each song, album and playlist has a player.
+msgid "listen.inside"
+msgstr "Has entrado como {name}. Mientras el Mac con las canciones esté encendido, cada canción, álbum y lista tiene un reproductor."
+
+#. You are invited to listen to the songs of this library. The link is personal: please do not share it.
+msgid "listen.invited"
+msgstr "Tienes una invitación para escuchar las canciones de esta biblioteca. El enlace es personal: no lo compartas."
+
+#. This link does not work any more. Ask for another one.
+msgid "listen.wrong"
+msgstr "Este enlace ya no funciona. Pide otro."
+
+#. The songs of this library are only for people with a personal link.
+msgid "listen.needs_link"
+msgstr "Las canciones de esta biblioteca son solo para quien tiene un enlace personal."
+
+#. Enter
+msgid "listen.enter"
+msgstr "Entrar"
+
+#. Listen to the songs in this browser
+msgid "listen.enter_title"
+msgstr "Escuchar las canciones en este navegador"
+
+#. Leave
+msgid "listen.leave"
+msgstr "Salir"
+
+#. Remove the access from this browser
+msgid "listen.leave_title"
+msgstr "Quitar el acceso de este navegador"
+
+#. Asking the Mac for the song…
+msgid "js.asking"
+msgstr "Pidiendo la canción al Mac…"
+
+#. The Mac did not answer in time. Try again.
+msgid "js.late"
+msgstr "El Mac no ha respondido a tiempo. Prueba de nuevo."
+
+#. The Mac cannot send this song.
+msgid "js.no_file"
+msgstr "El Mac no puede enviar esta canción."
+
+#. Your access has ended. Ask for another link.
+msgid "js.no_access"
+msgstr "Tu acceso ha terminado. Pide otro enlace."
+
+#. Listeners
+msgid "panel.nav.listeners"
+msgstr "Oyentes"
+
+#. Who can listen to the songs of your Mac
+msgid "panel.nav_titles.listeners"
+msgstr "Quién puede escuchar las canciones de tu Mac"
+
+#. Songs of the Mac
+msgid "panel.cards.listen.title"
+msgstr "Canciones del Mac"
+
+#. You and the people you choose can play the songs on the website while the Mac is on. The Mac sends each one when it is asked for, and accepts no connections. The website deletes it after 6 hours without use.
+msgid "panel.cards.listen.help"
+msgstr "Tú y las personas que elijas podéis reproducir las canciones en la web mientras el Mac está encendido. El Mac envía cada una cuando se pide, y no acepta conexiones. La web la borra tras 6 horas sin uso."
+
+#. People with access
+msgid "panel.cards.listeners.title"
+msgstr "Personas con acceso"
+
+#. Each person enters with their own link, and has one place among those who listen at the same time. A new link, or deleting the person, ends the old one at once.
+msgid "panel.cards.listeners.help"
+msgstr "Cada persona entra con su propio enlace y ocupa una plaza entre quienes escuchan a la vez. Un enlace nuevo, o borrar a la persona, anula el anterior al momento."
+
+#. Play the songs of the Mac on the website
+msgid "panel.settings.listen.on"
+msgstr "Reproducir en la web las canciones del Mac"
+
+#. Only for you and the people below. The other visitors see no change.
+msgid "panel.settings.listen.on_hint"
+msgstr "Solo para ti y las personas de abajo. Los demás visitantes no ven ningún cambio."
+
+#. People at the same time
+msgid "panel.settings.listen.limit"
+msgstr "Personas a la vez"
+
+#. You can always listen, even when all the places are taken.
+msgid "panel.settings.listen.limit_hint"
+msgstr "Tú siempre puedes escuchar, aunque todas las plazas estén ocupadas."
+
+#. Personal link
+msgid "panel.listeners.link"
+msgstr "Enlace personal"
+
+#. Personal link of {name}
+msgid "panel.listeners.link_of"
+msgstr "Enlace personal de {name}"
+
+#. Last visit: {date}
+msgid "panel.listeners.seen"
+msgstr "Última visita: {date}"
+
+#. Has not entered yet
+msgid "panel.listeners.never"
+msgstr "Aún no ha entrado"
+
+#. Name of the person
+msgid "panel.listeners.new"
+msgstr "Nombre de la persona"
+
+#. New link
+msgid "panel.buttons.renew"
+msgstr "Enlace nuevo"
+
+#. Make another link and end the old one
+msgid "panel.buttons.renew_title"
+msgstr "Crear otro enlace y anular el anterior"
+
+#. New link for {name}
+msgid "panel.done.new_link"
+msgstr "Enlace nuevo para {name}"

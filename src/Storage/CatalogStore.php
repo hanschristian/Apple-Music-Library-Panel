@@ -14,7 +14,7 @@ use MusicLibrary\Sync\Text;
  */
 final class CatalogStore
 {
-    public const SONG = 'SELECT s.id, s.title, s.path, s.loved, s.year, s.length, s.plays, s.heard_at,
+    public const SONG = 'SELECT s.id, s.uid, s.title, s.path, s.loved, s.year, s.length, s.plays, s.heard_at,
              a.name AS artist, a.path AS artist_path, a.is_various,
              b.id AS album_id, b.title AS album, b.path AS album_path
          FROM songs s JOIN artists a ON a.id = s.artist_id JOIN albums b ON b.id = s.album_id';

@@ -22,6 +22,14 @@ return [
 ) ?></p></div></section>
 <?php },
 
+    'listen' => function (array $page): void {
+        if ($this->listening !== null && $page['songs']) {
+            echo $this->partial('listen', ['isWide' => true, 'player' => $this->partial('queue', [
+                'songs' => $page['songs'], 'path' => $page['path'], 'query' => $page['pager']['query'],
+            ])]);
+        }
+    },
+
     'songs' => function (array $page): void {
         if ($page['songs']) {
             echo $this->songList($page, ['start' => $page['pager']['start'] + 1], 'headings.songs');

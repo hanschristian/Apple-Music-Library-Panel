@@ -14,7 +14,10 @@ return [
 <?php },
 
     'listen' => function (array $page): void {
-        echo $this->partial('listen', ['links' => MusicLibrary\Render\Services::album($page['album'])]);
+        echo $this->partial('listen', [
+            'links' => MusicLibrary\Render\Services::album($page['album']),
+            'player' => $this->listening === null ? '' : $this->partial('queue', ['songs' => $page['album']['tracks'], 'path' => $page['path']]),
+        ]);
     },
 
     'release' => function (array $page): void {

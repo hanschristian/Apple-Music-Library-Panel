@@ -28,7 +28,7 @@ macOS asks for two permissions: Media & Apple Music, and Automation > Music.
 
 | Every | It looks at |
 |---|---|
-| 15 seconds | The song that plays |
+| 15 seconds | The song that plays and, if it is turned on, whether someone wants [to listen](listening.md): every 2 while someone who can is there |
 | 1 minute | The library, and what the panel asks for |
 | 5 minutes | The size and date of the files |
 | 1 day | Countries, photos and links that are missing |
@@ -49,6 +49,7 @@ The files of Discogs are read in the Mac, only when the panel asks for it, and d
 | `orders.py`, `tag_writer.py` | What the panel asks to change, and the tags of one file |
 | `library.py` | The records, their IDs and the differences |
 | `plays.py`, `lastfm.py` | What was played: on the Mac, and in an export of Last.fm |
+| `listen.py` | The songs that someone listens to on the website |
 | `lookups.py`, `discogs.py` | Countries, photos, links, and the files of Discogs |
 | `song_ids.py` | IDs in the tags, in bulk |
 | `website.py`, `settings.py` | The API, and the folder on the Mac |
@@ -59,13 +60,15 @@ It is at `api/`, inside the address of the website. Every request has the token 
 
 | Request | What it does |
 |---|---|
-| `GET state` | `revision` of the library, jobs that the panel asks for, number of `orders` that wait, and whether it is paused |
+| `GET state` | `revision` of the library, jobs that the panel asks for, number of `orders` that wait, whether it is paused, and whether it has to attend to those who `listen` |
 | `GET manifest` | Hash of each song, playlist and station that the website has |
 | `GET work?task=` | What is missing: `covers`, `countries`, `photos`, `links`, `album-links`, `discogs` |
 | `POST batch?sync=&part=&kind=` | Records of the [import format](import-format.md), one per line, compressed with gzip. They wait until the commit |
 | `POST commit` | `sync`, number of `parts`, and IDs `removed`. Applies everything in one transaction |
 | `GET orders` | The oldest orders that wait: `id`, `kind` (`song`, `playlist` or `playlist-removal`), `song` and `values` |
 | `POST orders` | `items` with the `id` of each order and what there was before, `old`, or the `code` and `message` of the problem |
+| `GET listen` | `songs` that someone waits for, and `awake` when there can be more soon |
+| `POST audio?song=&type=&part=&parts=` | One part of a song, of 1 MB, or `problem` when it cannot be sent |
 | `POST image` | One size of a cover or of a photo |
 | `POST now-playing` | The song that plays, or nothing |
 | `POST report` | How a job goes, for the panel |

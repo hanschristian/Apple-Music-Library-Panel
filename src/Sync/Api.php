@@ -5,6 +5,7 @@ namespace MusicLibrary\Sync;
 
 use InvalidArgumentException;
 use JsonException;
+use MusicLibrary\Render\Listening;
 use MusicLibrary\Render\PageCache;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Render\Response;
@@ -44,6 +45,7 @@ final class Api
         private readonly Token $token,
         private readonly ImageFiles $images,
         private readonly string $cache,
+        private readonly Listening $listening,
         private readonly int $now,
     ) {
         $this->store = new AgentStore($db);
@@ -70,6 +72,9 @@ final class Api
                 $path === 'commit' && $isPost => $this->commit($request),
                 $path === 'image' && $isPost => $this->image($request),
                 $path === 'now-playing' && $isPost => $this->nowPlaying(self::body($request)),
+                $path === 'listen' && !$isPost => self::json($this->listening->forAgent()),
+                $path === 'audio' && $isPost => $this->listening->receive($request)
+                    ? self::json([]) : self::json(['error' => 'parts'], 409),
                 $path === 'report' && $isPost => $this->report(self::body($request)),
                 default => self::json(['error' => 'address'], 404),
             };
@@ -89,6 +94,7 @@ final class Api
             'accept_removals' => (bool) $this->store->get('accept_removals', false),
             'jobs' => array_keys($waiting),
             'orders' => (new OrderStore($this->db))->counts()['waiting'],
+            'listen' => $this->listening->isOn(),
             'fanart_key' => $this->store->get('fanart_key'),
         ]);
     }

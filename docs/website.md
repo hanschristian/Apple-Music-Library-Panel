@@ -41,6 +41,10 @@ These are buttons and not links, so that search engines do not go through every 
 
 Only `combine/` without anything chosen is in the sitemap. The combinations can be shared, but there are too many to index them or to keep them in the cache.
 
+## Player of a song
+
+A song with its own address on YouTube Music, which the agent looks for, has in its block `listen`, over the links to the services, a button that opens the player of YouTube on the page. Nothing is asked of YouTube until it is pressed, and closing it removes it. YouTube plays nothing without JavaScript, so then the block only has the links. Some songs cannot be played outside YouTube, because their owners do not allow it: YouTube says so in the player.
+
 ## Search
 
 The suggestions and the results page are in [Search](search.md).
