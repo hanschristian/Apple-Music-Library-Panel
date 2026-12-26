@@ -10,7 +10,7 @@ return [
                 $terms[] = $this->catalog->termNamed($kind, $station[$kind]);
             }
         } ?>
-<section class="card highlight head" aria-labelledby="page-h" data-station>
+<section <?= $this->highlight() ?> aria-labelledby="page-h" data-station>
 <?php if ($avatar !== null || $this->editor !== null): ?>
 <div class="cvn show"><?= $this->replaceable($avatar === null
     ? '<span class="cover nocover small"></span>'

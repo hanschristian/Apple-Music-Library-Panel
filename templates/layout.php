@@ -9,6 +9,7 @@
  */
 $title = $this->custom('title');
 $icon = $this->icon();
+$background = $this->background('page', '--back');
 $search = '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"'
     . ' stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>';
 $here = static fn (string $path, bool $exact = false): string => $page['path'] === $path
@@ -56,7 +57,7 @@ $item = fn (string $name, string $path, string $attributes): string => $this->li
 <script src="<?= self::e($site['edit_script']) ?>" defer></script>
 <?php endif ?>
 </head>
-<body>
+<body<?= $background === '' ? '' : " class=\"backed\" style=\"$background\"" ?>>
 <a class="skip" href="#main" title="<?= $this->t('titles.skip') ?>"><?= $this->t('skip') ?></a>
 <?= $editor?->bar() ?>
 <header class="top">

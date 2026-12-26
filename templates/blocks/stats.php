@@ -24,7 +24,7 @@ foreach (Statistics::CHARTS as $name) {
 return $blocks + [
     'header' => function (array $page): void {
         $totals = $this->catalog->totals(); ?>
-<section class="card highlight head" aria-labelledby="page-h"><div class="htext"><h1 id="page-h"><?= self::e($page['name']) ?></h1>
+<section <?= $this->highlight() ?> aria-labelledby="page-h"><div class="htext"><h1 id="page-h"><?= self::e($page['name']) ?></h1>
 <p class="m"><?= $this->facts(
     $this->n('units.song', $totals['songs']),
     $this->n('units.album', $totals['albums']),

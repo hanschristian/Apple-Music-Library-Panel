@@ -3,7 +3,7 @@
 return [
     'header' => function (): void {
         $charts = $this->insights->charts(25); ?>
-<section class="card highlight head" aria-labelledby="charts-h"><div class="htext"><h1 id="charts-h"><?= $this->t('nav.charts') ?></h1>
+<section <?= $this->highlight() ?> aria-labelledby="charts-h"><div class="htext"><h1 id="charts-h"><?= $this->t('nav.charts') ?></h1>
 <?php if ($charts): ?>
 <p class="m"><?= $this->t('modules.charts.as_of', ['date' => $this->text->date($charts['end'])]) ?></p>
 <ul class="pills">
@@ -26,6 +26,6 @@ return [
     },
 
     'recent_played' => function (array $page, array $block): void {
-        echo $this->recentlyPlayed($block);
+        echo $this->recentlyPlayed($page, $block);
     },
 ];

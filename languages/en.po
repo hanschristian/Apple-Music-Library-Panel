@@ -1606,6 +1606,12 @@ msgstr "TheAudioDB"
 msgid "credits.sources.wikimedia"
 msgstr "Wikimedia Commons"
 
+msgid "credits.pages"
+msgstr "Images of the pages"
+
+msgid "credits.page"
+msgstr "Page"
+
 msgid "subnav_label"
 msgstr "{name} sections"
 
@@ -1647,6 +1653,9 @@ msgstr "Last {n} albums played in {name}"
 
 msgid "blocks.genre_radios"
 msgstr "{name} radios"
+
+msgid "blocks.of"
+msgstr "{title}: {name}"
 
 msgid "search.title_query"
 msgstr "Search: {q}"
@@ -2678,7 +2687,7 @@ msgid "panel.block_buttons.down"
 msgstr "Move down: {name}"
 
 msgid "panel.block_buttons.cross"
-msgstr "Move to the other column: {name}"
+msgstr "Move to the next column: {name}"
 
 msgid "panel.block_buttons.remove"
 msgstr "Remove from the page: {name}"
@@ -2695,8 +2704,11 @@ msgstr "Move to the right: {name}"
 msgid "panel.block_buttons.drop"
 msgstr "Remove the column: {name}"
 
-msgid "panel.columns.left"
-msgstr "Left column"
+msgid "panel.block_buttons.half"
+msgstr "Put beside another block: {name}"
+
+msgid "panel.block_buttons.whole"
+msgstr "Double width: {name}"
 
 msgid "panel.page_types.home"
 msgstr "Home"
@@ -4424,6 +4436,9 @@ msgstr "Plays by year"
 msgid "panel.blocks.content"
 msgstr "Content"
 
+msgid "panel.blocks.last_played"
+msgstr "Last played song"
+
 msgid "panel.cards.own_pages.title"
 msgstr "Your pages"
 
@@ -4924,3 +4939,78 @@ msgstr "Make another link and end the old one"
 
 msgid "panel.done.new_link"
 msgstr "New link for {name}"
+
+msgid "panel.rows.name"
+msgstr "Row {n}"
+
+msgid "panel.rows.empty"
+msgstr "Drop a block here"
+
+msgid "panel.rows.add"
+msgstr "Add a row here, as row {n}"
+
+msgid "panel.rows.up"
+msgstr "Move row {n} up"
+
+msgid "panel.rows.down"
+msgstr "Move row {n} down"
+
+msgid "panel.rows.remove"
+msgstr "Remove row {n} and its blocks"
+
+msgid "panel.rows.fit"
+msgstr "Rearrange the blocks of row {n} so that its columns are as even as possible"
+
+msgid "panel.rows.full"
+msgstr "Row {n}: one column, of full width"
+
+msgid "panel.rows.half"
+msgstr "Row {n}: two equal columns"
+
+msgid "panel.rows.left"
+msgstr "Row {n}: narrow column on the left"
+
+msgid "panel.rows.right"
+msgstr "Row {n}: narrow column on the right"
+
+msgid "panel.rows.third"
+msgstr "Row {n}: three columns"
+
+msgid "panel.background.open"
+msgstr "Background"
+
+msgid "panel.background.open_title"
+msgstr "Choose the images behind this page"
+
+msgid "panel.background.page"
+msgstr "Behind the page"
+
+msgid "panel.background.header"
+msgstr "Behind the heading"
+
+msgid "panel.background.image"
+msgstr "Image"
+
+msgid "panel.background.other"
+msgstr "Another image"
+
+msgid "panel.background.author"
+msgstr "Author"
+
+msgid "panel.background.license"
+msgstr "License"
+
+msgid "panel.background.source"
+msgstr "Address of the source"
+
+msgid "panel.background.remove"
+msgstr "Remove"
+
+msgid "panel.background.remove_page"
+msgstr "Remove the image behind the page"
+
+msgid "panel.background.remove_header"
+msgstr "Remove the image behind the heading"
+
+msgid "panel.background.hint"
+msgstr "Author, license and source appear on the credits page."

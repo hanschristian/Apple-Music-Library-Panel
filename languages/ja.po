@@ -2080,6 +2080,14 @@ msgstr "TheAudioDB"
 msgid "credits.sources.wikimedia"
 msgstr "Wikimedia Commons"
 
+#. Images of the pages
+msgid "credits.pages"
+msgstr "ページの画像"
+
+#. Page
+msgid "credits.page"
+msgstr "ページ"
+
 #. {name} sections
 msgid "subnav_label"
 msgstr "{name}のセクション"
@@ -2135,6 +2143,10 @@ msgstr "{name}の最近聴いたアルバム {n}枚"
 #. {name} radios
 msgid "blocks.genre_radios"
 msgstr "{name}のラジオ"
+
+#. {title}: {name}
+msgid "blocks.of"
+msgstr "{title}：{name}"
 
 #. Search: {q}
 msgid "search.title_query"
@@ -3487,9 +3499,9 @@ msgstr "上へ：{name}"
 msgid "panel.block_buttons.down"
 msgstr "下へ：{name}"
 
-#. Move to the other column: {name}
+#. Move to the next column: {name}
 msgid "panel.block_buttons.cross"
-msgstr "反対の列へ：{name}"
+msgstr "次の列へ：{name}"
 
 #. Remove from the page: {name}
 msgid "panel.block_buttons.remove"
@@ -3511,9 +3523,13 @@ msgstr "右へ移動：{name}"
 msgid "panel.block_buttons.drop"
 msgstr "列を削除：{name}"
 
-#. Left column
-msgid "panel.columns.left"
-msgstr "左の列"
+#. Put beside another block: {name}
+msgid "panel.block_buttons.half"
+msgstr "別のブロックの横に並べる：{name}"
+
+#. Double width: {name}
+msgid "panel.block_buttons.whole"
+msgstr "2倍の幅：{name}"
 
 #. Home
 msgid "panel.page_types.home"
@@ -5616,6 +5632,10 @@ msgstr "年ごとの再生回数"
 msgid "panel.blocks.content"
 msgstr "内容"
 
+#. Last played song
+msgid "panel.blocks.last_played"
+msgstr "最後に再生した曲"
+
 #. Your pages
 msgid "panel.cards.own_pages.title"
 msgstr "自分のページ"
@@ -6200,3 +6220,103 @@ msgstr "別のリンクを作成し、古いリンクを無効にする"
 #. New link for {name}
 msgid "panel.done.new_link"
 msgstr "{name}の新しいリンク"
+
+#. Row {n}
+msgid "panel.rows.name"
+msgstr "行{n}"
+
+#. Drop a block here
+msgid "panel.rows.empty"
+msgstr "ここにブロックをドロップ"
+
+#. Add a row here, as row {n}
+msgid "panel.rows.add"
+msgstr "ここに行{n}として行を追加"
+
+#. Move row {n} up
+msgid "panel.rows.up"
+msgstr "行{n}を上へ"
+
+#. Move row {n} down
+msgid "panel.rows.down"
+msgstr "行{n}を下へ"
+
+#. Remove row {n} and its blocks
+msgid "panel.rows.remove"
+msgstr "行{n}とそのブロックを削除"
+
+#. Rearrange the blocks of row {n} so that its columns are as even as possible
+msgid "panel.rows.fit"
+msgstr "行{n}の列の高さがそろうようにブロックを並べ替え"
+
+#. Row {n}: one column, of full width
+msgid "panel.rows.full"
+msgstr "行{n}：1列（全幅）"
+
+#. Row {n}: two equal columns
+msgid "panel.rows.half"
+msgstr "行{n}：同じ幅の2列"
+
+#. Row {n}: narrow column on the left
+msgid "panel.rows.left"
+msgstr "行{n}：左に狭い列"
+
+#. Row {n}: narrow column on the right
+msgid "panel.rows.right"
+msgstr "行{n}：右に狭い列"
+
+#. Row {n}: three columns
+msgid "panel.rows.third"
+msgstr "行{n}：3列"
+
+#. Background
+msgid "panel.background.open"
+msgstr "背景"
+
+#. Choose the images behind this page
+msgid "panel.background.open_title"
+msgstr "このページの背景画像を選ぶ"
+
+#. Behind the page
+msgid "panel.background.page"
+msgstr "ページの背景"
+
+#. Behind the heading
+msgid "panel.background.header"
+msgstr "見出しの背景"
+
+#. Image
+msgid "panel.background.image"
+msgstr "画像"
+
+#. Another image
+msgid "panel.background.other"
+msgstr "別の画像"
+
+#. Author
+msgid "panel.background.author"
+msgstr "作者"
+
+#. License
+msgid "panel.background.license"
+msgstr "ライセンス"
+
+#. Address of the source
+msgid "panel.background.source"
+msgstr "出典のアドレス"
+
+#. Remove
+msgid "panel.background.remove"
+msgstr "削除"
+
+#. Remove the image behind the page
+msgid "panel.background.remove_page"
+msgstr "ページの背景画像を削除"
+
+#. Remove the image behind the heading
+msgid "panel.background.remove_header"
+msgstr "見出しの背景画像を削除"
+
+#. Author, license and source appear on the credits page.
+msgid "panel.background.hint"
+msgstr "作者、ライセンス、出典はクレジットページに表示されます。"

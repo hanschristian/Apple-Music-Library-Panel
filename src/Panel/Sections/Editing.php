@@ -44,6 +44,7 @@ final class Editing extends Section
             'text' => $this->writeText($page, $request),
             'image' => $this->changeImage($page, $request->files['image'] ?? null),
             'image-remove' => $this->changeImage($page, null, true),
+            'background' => $this->changeBackground($page, $request),
             'page', 'page-options', 'page-delete' => isset($page['own'])
                 ? $this->changeOwnPage($page['own'], $action, $request)
                 : Outcome::error('form'),
@@ -53,8 +54,11 @@ final class Editing extends Section
         if ($outcome->isError || $outcome->site !== null || $outcome->page !== null) {
             return $outcome;
         }
-        [, $block] = explode(':', $request->field('do')) + ['', ''];
-        $place = preg_match('/^[a-z_]+$|^text-\d+$/', $block) ? "#edit-$block" : '';
+        [, $block] = explode(':', $request->field('do', 2000)) + ['', ''];
+        if ($request->field('view') === '1') {
+            return $outcome->at(PageEditor::path($page));
+        }
+        $place = preg_match('/^[a-z_]+$|^text-\d+$/', $block) ? "#edit-$block" : (ctype_digit($block) ? "#edit-row-$block" : '');
         return $outcome->at(PageEditor::path($page) . "?edit$place");
     }
 
@@ -65,14 +69,17 @@ final class Editing extends Section
         return isset($page['type']) ? $page : null;
     }
 
-    /** @param array<string, mixed> $page */
+    /**
+     * The button that has been pressed says what to do, to which block or row, and where: see templates/edit/.
+     *
+     * @param array<string, mixed> $page
+     */
     private function changeBlocks(array $page, Request $request): Outcome
     {
         $type = Layout::type($page['type']);
-        $isHome = $type === 'home';
-        $before = $this->desk->view->layout->columns($type);
+        $before = $this->desk->view->layout->arrangement($type);
         $texts = $this->desk->own->texts($page['key']);
-        $editor = new LayoutEditor(Layout::withTexts($before, $texts, $isHome));
+        $editor = new LayoutEditor(Layout::withTexts($before, $texts));
         $known = Layout::catalogue($type);
 
         $limits = $request->form['limit'] ?? [];
@@ -84,64 +91,95 @@ final class Editing extends Section
             }
         }
 
-        [$do, $block, $column, $index] = explode(':', $request->field('do')) + ['', '', '', ''];
-        $column = $isHome || $column !== 'left' ? 'right' : 'left';
-        // What is new goes under the heading of the page.
-        $top = (int) (($editor->columns['right'][0]['block'] ?? '') === 'header');
-        if ($do === 'add' && $block === 'text') {
-            $id = $this->desk->own->addText($page['key'], 'right', '', $this->desk->now);
-            $texts[] = $text = ['id' => $id, 'side' => 'right', 'after' => '', 'versions' => []];
-            $editor->place("text-$id", 'right', $top, ['text' => $text]);
+        [$do, $what, $to, $column, $index] = explode(':', $request->field('do', 2000)) + ['', '', '', '', ''];
+        $new = [];
+        if ($do === 'add' && $what === 'text') {
+            $id = $this->desk->own->addText($page['key'], $this->desk->now);
+            $texts[] = $new['text'] = ['id' => $id, 'place' => 'row', 'after' => '', 'versions' => []];
+            $what = "text-$id";
         } elseif ($do === 'restore') {
-            $text = array_column($this->desk->own->texts($page['key'], true), null, 'id')[(int) $block] ?? null;
-            if ($text !== null) {
-                $this->desk->own->restoreText($text['id']);
-                $texts[] = $text;
-                $editor->place("text-{$text['id']}", 'right', $top, ['text' => $text]);
+            $new['text'] = array_column($this->desk->own->texts($page['key'], true), null, 'id')[(int) $what] ?? null;
+            if ($new['text'] !== null) {
+                $this->desk->own->restoreText($new['text']['id']);
+                $texts[] = $new['text'];
+                $what = "text-{$new['text']['id']}";
+                $do = 'add';
             }
-        } elseif (in_array($block, $known, true) || isset($editor->find($block)[0])) {
+        }
+        if (in_array($what, $known, true) || $new || $editor->find($what) !== null) {
+            match (true) {
+                $do === 'up' => $editor->move($what, -1),
+                $do === 'down' => $editor->move($what, 1),
+                $do === 'cross' => $editor->cross($what),
+                $do === 'half' => $editor->toggleHalf($what),
+                $do === 'remove' => $editor->remove($what),
+                $do === 'add' => $editor->add($what, $new),
+                $do === 'place' && $to === 'new' => $editor->placeAlone($what, (int) $column),
+                $do === 'place' => $editor->place($what, (int) $to, (int) $column, (int) $index),
+                default => null,
+            };
+        } elseif (ctype_digit($what)) {
             match ($do) {
-                'up' => $editor->move($block, -1),
-                'down' => $editor->move($block, 1),
-                'cross' => $isHome ? null : $editor->cross($block),
-                'remove' => $editor->remove($block),
-                'add' => $editor->place($block, 'right', $top),
-                'place' => $editor->place($block, $column, (int) $index),
+                'row' => $editor->addRow((int) $what),
+                'row-remove' => $editor->removeRow((int) $what),
+                'row-place' => $editor->moveRow((int) $what, (int) $to),
+                'row-size' => $editor->resize((int) $what, $to),
+                'row-fit' => $editor->arrange((int) $what, array_map(
+                    static fn (string $names): array => array_values(array_filter(explode(',', $names))),
+                    explode('|', $to)
+                )),
                 default => null,
             };
         }
         $this->desk->db->transaction(function () use ($type, $before, $texts, $editor): void {
-            $this->save($type, $before, $texts, $editor->columns);
+            $this->save($type, $before, $texts, $editor->rows());
         });
         return Outcome::done();
     }
 
     /**
-     * @param array{left: list<array<string, mixed>>, right: list<array<string, mixed>>} $before
+     * The blocks are the same on every page of a kind, and the texts are only on theirs, so each text remembers
+     * the block that it goes with: see Layout::withTexts().
+     *
+     * @param list<array{size: string, columns: list<list<array<string, mixed>>>}> $before
      * @param list<array<string, mixed>> $texts that the page had, or has now
-     * @param array{left: list<array<string, mixed>>, right: list<array<string, mixed>>} $columns with the texts
+     * @param list<array{size: string, columns: list<list<array<string, mixed>>>}> $rows with the texts
      */
-    private function save(string $type, array $before, array $texts, array $columns): void
+    private function save(string $type, array $before, array $texts, array $rows): void
     {
-        $blocks = ['left' => [], 'right' => []];
+        $saved = [];
         $gone = array_column($texts, 'id', 'id');
-        foreach ($columns as $side => $items) {
-            $after = '';
-            foreach ($items as $position => $item) {
-                if (isset($item['text'])) {
-                    $this->desk->own->placeText($item['text']['id'], $side, $after, $position);
+        $position = 0;
+        $last = '';
+        foreach ($rows as $row) {
+            $columns = array_map(static fn (array $c): array => array_values(array_filter($c, static fn (array $b): bool => !isset($b['text']))), $row['columns']);
+            $names = array_column(array_merge(...$columns), 'block');
+            foreach ($row['columns'] as $n => $items) {
+                $after = null;
+                foreach ($items as $item) {
+                    if (!isset($item['text'])) {
+                        $after = $item['block'];
+                        continue;
+                    }
+                    [$place, $block] = match (true) {
+                        !$names => ['row', $last],
+                        $after === null => ["column-$n", $names[0]],
+                        default => ['after', $after],
+                    };
+                    $this->desk->own->placeText($item['text']['id'], $place, $block, $position++);
                     unset($gone[$item['text']['id']]);
-                } else {
-                    $after = $item['block'];
-                    $blocks[$side][] = array_intersect_key($item, ['block' => true, 'limit' => true]);
                 }
             }
+            if ($names || !array_filter($row['columns'])) {
+                $saved[] = ['size' => $row['size'], 'columns' => $columns];
+            }
+            $last = $names ? $names[count($names) - 1] : $last;
         }
         foreach ($gone as $id) {
             $this->desk->own->deleteText($id, $this->desk->now);
         }
-        if ($blocks !== $before) {
-            $this->desk->settings->edit("blocks.$type", $blocks);
+        if ($saved !== $before) {
+            $this->desk->settings->edit("blocks.$type", ['rows' => $saved]);
         }
     }
 
@@ -203,6 +241,33 @@ final class Editing extends Section
         }
         $files->makeMosaics();
         return $done;
+    }
+
+    /** The image behind a page or behind its header, and its credits. @param array<string, mixed> $page */
+    private function changeBackground(array $page, Request $request): Outcome
+    {
+        $place = $request->field('place') === 'header' ? 'header' : 'page';
+        $pictures = $this->desk->pictures;
+        $image = null;
+        if ($request->field('do') !== 'remove') {
+            $source = $request->field('source', 500);
+            $source = $source === '' ? '' : $this->address($source);
+            if ($source === null || ($source !== '' && !str_starts_with($source, 'http'))) {
+                return Outcome::error('address', field: 'source');
+            }
+            $file = $request->files['image'] ?? null;
+            $isNew = ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+            $name = $isNew ? $pictures->saveBackground($file) : $this->desk->own->backgrounds($page['key'])[$place]['file'] ?? null;
+            if ($name === null) {
+                return Outcome::error('image');
+            }
+            $image = [
+                'file' => $name, 'author' => $request->field('author', 200), 'license' => $request->field('license', 200),
+                'source' => $source,
+            ];
+        }
+        $pictures->deleteBackground($this->desk->own->setBackground($page['key'], $place, $image, $this->desk->now));
+        return Outcome::done();
     }
 
     /** @param array<string, mixed> $own */

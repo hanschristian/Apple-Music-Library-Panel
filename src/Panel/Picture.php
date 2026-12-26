@@ -65,6 +65,35 @@ final class Picture
         return $name;
     }
 
+    /**
+     * Image for behind a page, in two sizes: for wide screens and for phones.
+     *
+     * @param array<string, mixed>|null $file of $_FILES
+     * @return string|null name of the large one. The name of the other one starts with Images::SMALL
+     */
+    public function saveBackground(?array $file): ?string
+    {
+        $image = self::read($file);
+        if ($image === null) {
+            return null;
+        }
+        [$width, $height] = [imagesx($image), imagesy($image)];
+        $name = null;
+        foreach (['' => 2000, Images::SMALL => 900] as $start => $most) {
+            $scale = min(1, $most / $width);
+            $copy = self::copy($image, 0, 0, $width, $height, (int) round($width * $scale), (int) round($height * $scale));
+            $name ??= 'back-' . substr(sha1($copy), 0, 16);
+            $this->write($copy, 'jpg', $start . $name);
+        }
+        return "$name.jpg";
+    }
+
+    public function deleteBackground(?string $name): void
+    {
+        $this->delete($name);
+        $this->delete($name === null ? null : Images::SMALL . $name);
+    }
+
     public function deleteCover(string $name): void
     {
         foreach (['', '-300', '-full'] as $end) {

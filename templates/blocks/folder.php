@@ -2,7 +2,7 @@
 /** Blocks of the page of a folder of playlists. */
 return [
     'header' => function (array $page): void { ?>
-<section class="card highlight head" aria-labelledby="page-h"><div class="htext"><p class="kicker"><?= $this->t('kind.folder') ?></p><h1 id="page-h" class="cl2"><?= self::e($page['name']) ?></h1><p class="m"><?= $this->n('units.playlist', count($page['playlists'])) ?></p></div></section>
+<section <?= $this->highlight() ?> aria-labelledby="page-h"><div class="htext"><p class="kicker"><?= $this->t('kind.folder') ?></p><h1 id="page-h" class="cl2"><?= self::e($page['name']) ?></h1><p class="m"><?= $this->n('units.playlist', count($page['playlists'])) ?></p></div></section>
 <?php },
 
     'playlists' => function (array $page): void { ?>

@@ -52,17 +52,64 @@ final class OwnStore
         ));
     }
 
+    // Backgrounds
+
+    /** @return array<string, array<string, mixed>> images behind a page and behind its header, by place */
+    public function backgrounds(string $page): array
+    {
+        return array_column($this->db->rows(
+            self::SAME_PAGE . ' SELECT * FROM backgrounds WHERE page IN (SELECT key FROM same) ORDER BY page = ?1',
+            [$page]
+        ), null, 'place');
+    }
+
+    /** @return list<array<string, mixed>> the ones of every page, with its path */
+    public function allBackgrounds(): array
+    {
+        return $this->db->rows(
+            "WITH RECURSIVE at (page, key, step) AS (
+                 SELECT DISTINCT page, page, 0 FROM backgrounds
+                 UNION SELECT a.page, u.target, a.step + 1 FROM at a JOIN urls u ON u.key = a.key
+                 WHERE u.state = 'merged' AND a.step < 20)
+             SELECT b.*, COALESCE(u.path, substr(b.page, 6)) AS path FROM backgrounds b
+             LEFT JOIN at a ON a.page = b.page AND EXISTS (SELECT 1 FROM urls c WHERE c.key = a.key AND c.state = 'current')
+             LEFT JOIN urls u ON u.key = a.key AND u.state = 'current'
+             WHERE u.path IS NOT NULL OR b.page LIKE 'page:%' ORDER BY path, b.place DESC"
+        );
+    }
+
+    /**
+     * @param array{file: string, author: string, license: string, source: string}|null $image null: none
+     * @return string|null file that nothing uses any more
+     */
+    public function setBackground(string $page, string $place, ?array $image, int $now): ?string
+    {
+        $old = $this->backgrounds($page)[$place]['file'] ?? null;
+        $this->db->run(
+            self::SAME_PAGE . ' DELETE FROM backgrounds WHERE page IN (SELECT key FROM same) AND place = ?2',
+            [$page, $place]
+        );
+        if ($image !== null) {
+            $this->db->run(
+                'INSERT INTO backgrounds (page, place, file, author, license, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [$page, $place, $image['file'], $image['author'], $image['license'], $image['source'], $now]
+            );
+        }
+        $isUsed = $old === null || $this->db->value('SELECT 1 FROM backgrounds WHERE file = ?', [$old]);
+        return $isUsed ? null : $old;
+    }
+
     // Texts
 
     /**
-     * @return list<array{id: int, side: string, after: string, versions: array<string, array{title: string, html: string}>}>
+     * @return list<array{id: int, place: string, after: string, versions: array<string, array{title: string, html: string}>}>
      *     texts of a page in order, with their versions by language
      */
     public function texts(string $page, bool $isDeleted = false): array
     {
         $texts = [];
         $rows = $this->db->rows(
-            self::SAME_PAGE . ' SELECT t.id, t.side, t.after, v.language, v.title, v.html
+            self::SAME_PAGE . ' SELECT t.id, t.place, t.after, v.language, v.title, v.html
              FROM texts t LEFT JOIN text_versions v ON v.text_id = t.id
              WHERE t.page IN (SELECT key FROM same) AND t.deleted_at IS ' . ($isDeleted ? 'NOT NULL' : 'NULL') . '
              ORDER BY t.position, t.id, v.language',
@@ -77,18 +124,16 @@ final class OwnStore
         return array_values($texts);
     }
 
-    public function addText(string $page, string $side, string $after, int $now): int
+    public function addText(string $page, int $now): int
     {
-        $this->db->run(
-            'INSERT INTO texts (page, side, after, position, created_at) VALUES (?, ?, ?, -1, ?)',
-            [$page, $side, $after, $now]
-        );
+        $this->db->run('INSERT INTO texts (page, position, created_at) VALUES (?, -1, ?)', [$page, $now]);
         return (int) $this->db->value('SELECT last_insert_rowid()');
     }
 
-    public function placeText(int $id, string $side, string $after, int $position): void
+    /** @param string $place row, after or column-<n>, next to the block $after: see Layout::withTexts() */
+    public function placeText(int $id, string $place, string $after, int $position): void
     {
-        $this->db->run('UPDATE texts SET side = ?, after = ?, position = ? WHERE id = ?', [$side, $after, $position, $id]);
+        $this->db->run('UPDATE texts SET place = ?, after = ?, position = ? WHERE id = ?', [$place, $after, $position, $id]);
     }
 
     /** @param array{title?: string, html?: string} $values */

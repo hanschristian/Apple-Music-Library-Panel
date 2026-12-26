@@ -1,15 +1,6 @@
 <?php
 /** Blocks of the page of a genre, grouping, language or country. $page['term'] is CatalogStore::term(). */
-use MusicLibrary\Storage\Scope;
-
-$tops = [];
-foreach (['top_albums', 'top_songs', 'last_albums', 'last_songs'] as $list) {
-    $tops[$list] = function (array $page, array $block) use ($list): void {
-        echo $this->tops($list, Scope::term($page['term']['id']), $block, $page['name']);
-    };
-}
-
-return $tops + [
+return [
     'header' => function (array $page): void {
         $term = $page['term'];
         $summary = $this->t('pages.term_summary', [
@@ -17,7 +8,7 @@ return $tops + [
             'albums' => $this->text->n('units.album', count($page['albums'])),
             'artists' => $this->text->n('units.artist', count($page['artists'])),
         ]); ?>
-<section class="card highlight head" aria-labelledby="term-h"><div class="htext"><p class="kicker"><?= $this->t("kind.{$term['kind']}") ?></p>
+<section <?= $this->highlight() ?> aria-labelledby="term-h"><div class="htext"><p class="kicker"><?= $this->t("kind.{$term['kind']}") ?></p>
 <h1 id="term-h" class="cl2"><?= self::e($page['name']) ?></h1>
 <p class="m"><?= $this->facts($summary, self::e($this->text->totalLength($term['length'])), $this->pageOf($page['pager'])) ?></p>
 <?php if ($page['decades']): ?>

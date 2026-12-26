@@ -39,7 +39,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.16.0';
+    public const VERSION = '0.17.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -582,6 +582,7 @@ final class App
                 $page['languages'][$other] = $other === $languages[0] ? $address : View::inLanguage($address, $other);
             }
         }
+        $view->backgrounds = isset($page['key']) ? $view->own->backgrounds($page['key']) : [];
         return ltrim($view->render('layout', [
             'page' => $page,
             'content' => $view->render("pages/{$page['template']}", ['page' => $page]),

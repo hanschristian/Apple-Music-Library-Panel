@@ -4,13 +4,23 @@ With a session of the [control panel](panel.md) open, every page of the website 
 
 ## Blocks
 
-- **Move:** drag a block by its name, or use its arrows. The horizontal arrow takes it to the other column. A page with an empty left column has only one, and so does the home page.
-- **Add:** the button **Add** has the blocks that are not on the page. They can be pressed, and go under the header, or dragged to their place. Every page can have the blocks of the home page about the whole library.
+- **Move:** drag a block by its name, or use its arrows. The double arrow takes it to the next column of its row.
+- **Add:** the button **Add** has the blocks that are not on the page. They can be pressed, and go under the header, or dragged to their place. Every page can have most of the blocks of the home page. On an artist, an album, a genre, a country, a language, a year, a decade, a playlist or a folder they are only about its songs: **Top genres** in a playlist has the genres of that playlist. On the page of a song they are about its artist. **Now playing**, **Radios** and **Rediscover** are the same everywhere.
 - **Remove:** the cross. The block goes back to **Add**.
 - **Items:** how many a list shows.
+- **Double width:** in a wide column, a block takes all of it or shares it with the next one: the buttons **½** and **1**.
 - **Back to original**, at the end of the page, gives the blocks that these pages had at first. The options of each kind of page are there too, such as the order of the songs.
 
 The blocks belong to the kind of page: moving one on an artist moves it on every artist. On a list with several pages, they are changed on the first one.
+
+## Rows
+
+A page is made of rows. The buttons of each one say its columns: one of full width, two equal ones, a narrow one on the left or on the right of a wide one, or three. Any block fits in any column: its look depends on the width that it has.
+
+- **+**, between two rows, adds one there. A block can also be dropped on it, and it gets a row of its own.
+- **⊞**, in rows of equal columns, shares out the blocks so that the columns end at almost the same height. What is left is filled by the last block of each column, so there are no holes. This button needs JavaScript, because it measures the blocks.
+- A row can be moved up and down, or removed with its blocks. One that loses its last block goes away, and visitors do not see the empty ones.
+- On a phone there is only one column.
 
 ## Texts
 
@@ -28,6 +38,10 @@ While a page is being changed, the picture of an artist, an album, a song, a pla
 - The picture of a song is that of its album.
 - The files of music are not touched, and a synchronisation does not bring the old picture back.
 - The page of credits leaves out the photos that have been replaced.
+
+## Backgrounds
+
+**Background**, in the bar, puts an image behind the page, which fades out downwards, and another one behind the heading, which becomes taller and has white letters. They are only for that page. Their author, license and source appear on the page of credits, with a link to the page.
 
 ## Pages
 
@@ -47,11 +61,14 @@ At the end of every page that is being changed there is the footer of the whole 
 
 ## Code
 
-- `src/Render/Layout.php` has the blocks of each kind of page and puts the texts among them. The setting is `blocks.<page>`. The settings before 0.11.0 (`home_layout`, `layouts.<page>.left`, `layouts.<page>.right` and `nowplaying.pages`) still count on the pages that have not been changed since.
-- `templates/blocks/` has the HTML of the blocks.
+- `src/Render/Layout.php` has the blocks of each kind of page and puts the texts among them. The setting is `blocks.<page>`, with a list of `rows`. The columns `left` and `right` that it had until 0.16.0 are still read. The settings before 0.11.0 (`home_layout`, `layouts.<page>.left`, `layouts.<page>.right` and `nowplaying.pages`) still count on the pages that have not been changed since.
+- `templates/blocks/` has the HTML of the blocks. `$page['scope']`, from `Pages.php`, says which songs a page is about.
+- `style.css` has the look of the blocks by their width, with container queries.
+- `src/Panel/LayoutEditor.php` changes the rows.
 - `src/Panel/PageEditor.php` and `templates/edit/` write the tools, and `src/Panel/Sections/Editing.php` gets their forms, at `admin/edit/`. They need the session and its token, like the ones of the panel.
 - `src/Storage/OwnStore.php` keeps the texts in the tables `texts` and `text_versions`. An import does not touch them, and the [backups](publishing.md) have them.
 - The images are in the table `own_images`, by page, and their files in `own/`, in the folder of images: `<file>.jpg`, `<file>-300.jpg` and `<file>-full.jpg`. `src/Render/Images.php` puts them before those of the library.
+- The backgrounds are in the table `backgrounds`, and their files in `own/` too: `back-<file>.jpg`, up to 2000 pixels wide, and `small-back-<file>.jpg` for phones.
 - The pages are in `own_pages` and `own_page_versions`, and their earlier addresses in `own_page_moves`. They are of the kind `own` in `Layout`.
 - `src/Render/Footer.php` reads the footer from the setting `site.footer_links`. While it is empty, the footer is the original one. `src/Panel/FooterEditor.php` changes it.
 - The images, the pages and the footer are in the backups too.

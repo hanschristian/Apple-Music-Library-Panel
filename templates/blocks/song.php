@@ -60,7 +60,7 @@ return [
     'header' => function (array $page) use ($cover): void {
         $song = $page['song'];
         $terms = $song['terms']; ?>
-<section class="card highlight head" aria-labelledby="song-h" data-song>
+<section <?= $this->highlight() ?> aria-labelledby="song-h" data-song>
 <?php if ($this->layout->has('song', 'cover')): ?>
 <div class="cvn"><?= $this->replaceable($cover($song, ' small'), $this->images->isChosen($song['album_path'])) ?></div>
 <?php endif ?>

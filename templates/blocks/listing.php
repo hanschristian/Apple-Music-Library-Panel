@@ -1,13 +1,6 @@
 <?php
 /** Blocks of the lists of artists, albums, songs and genres. */
-use MusicLibrary\Storage\Scope;
-
 $blocks = [];
-foreach (['top_albums', 'top_songs', 'last_albums', 'last_songs'] as $list) {
-    $blocks[$list] = function (array $page, array $block) use ($list): void {
-        echo $this->tops($list, Scope::all(), $block);
-    };
-}
 $bars = function (string $list, string $kind, array $rows, array $block): void {
     if ($rows): ?>
 <section class="card" aria-labelledby="<?= $list ?>"><?= $this->head($list, $this->text->t("blocks.$list", ['n' => $block['limit']]), '', $list) ?>

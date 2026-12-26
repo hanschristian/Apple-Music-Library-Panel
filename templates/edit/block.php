@@ -5,9 +5,9 @@
  * @var MusicLibrary\Panel\PageEditor $editor
  * @var MusicLibrary\Panel\Form $form
  * @var array<string, mixed> $block block, and limit or text
- * @var string $side
  * @var string $html
- * @var bool $isHome it has one column
+ * @var bool $canCross its row has more columns
+ * @var bool $canShare it can be beside another block in its column
  * @var string $name
  * @var array<string, string> $others languages in which the text is written, besides this one
  */
@@ -22,7 +22,7 @@ $version = $text['versions'][$this->text->language] ?? [];
 <?php if (isset($block['limit'])): ?>
 <label class="limit"><?= $form->t('items') ?> <input type="number" form="<?= PageEditor::FORM ?>" name="limit[<?= $id ?>]" value="<?= $block['limit'] ?>" min="1" max="100" required aria-label="<?= $form->t('items_of', ['name' => $name]) ?>"></label>
 <?php endif ?>
-<span><?= $editor->button('up', $id, '↑', $name) ?><?= $editor->button('down', $id, '↓', $name) ?><?= $isHome ? '' : $editor->button('cross', $id, $side === 'left' ? '→' : '←', $name) ?><?= $editor->button('remove', $id, '×', $name) ?></span></div>
+<span><?= $editor->button('up', $id, '↑', $name) ?><?= $editor->button('down', $id, '↓', $name) ?><?= $canCross ? $editor->button('cross', $id, '⇄', $name) : '' ?><?= $canShare ? $editor->button('half', $id, isset($block['half']) ? '1' : '½', $name, isset($block['half']) ? 'whole' : 'half') : '' ?><?= $editor->button('remove', $id, '×', $name) ?></span></div>
 <?php if ($text !== null): ?>
 <div class="card own"><?= $editor->open('text', 'data-autosave') ?><?= $form->hidden('id', $text['id']) ?>
 <?= $form->input('title', 'edit.text_title', $version['title'] ?? '', ['maxlength' => 200]) ?>

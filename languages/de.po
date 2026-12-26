@@ -2100,6 +2100,14 @@ msgstr "TheAudioDB"
 msgid "credits.sources.wikimedia"
 msgstr "Wikimedia Commons"
 
+#. Images of the pages
+msgid "credits.pages"
+msgstr "Bilder der Seiten"
+
+#. Page
+msgid "credits.page"
+msgstr "Seite"
+
 #. {name} sections
 msgid "subnav_label"
 msgstr "Bereiche von {name}"
@@ -2155,6 +2163,10 @@ msgstr "Die letzten {n} gehörten Alben: {name}"
 #. {name} radios
 msgid "blocks.genre_radios"
 msgstr "{name}-Radios"
+
+#. {title}: {name}
+msgid "blocks.of"
+msgstr "{title}: {name}"
 
 #. Search: {q}
 msgid "search.title_query"
@@ -3507,9 +3519,9 @@ msgstr "Nach oben: {name}"
 msgid "panel.block_buttons.down"
 msgstr "Nach unten: {name}"
 
-#. Move to the other column: {name}
+#. Move to the next column: {name}
 msgid "panel.block_buttons.cross"
-msgstr "In die andere Spalte: {name}"
+msgstr "In die nächste Spalte verschieben: {name}"
 
 #. Remove from the page: {name}
 msgid "panel.block_buttons.remove"
@@ -3531,9 +3543,13 @@ msgstr "Nach rechts: {name}"
 msgid "panel.block_buttons.drop"
 msgstr "Spalte entfernen: {name}"
 
-#. Left column
-msgid "panel.columns.left"
-msgstr "Linke Spalte"
+#. Put beside another block: {name}
+msgid "panel.block_buttons.half"
+msgstr "Neben einen anderen Block setzen: {name}"
+
+#. Double width: {name}
+msgid "panel.block_buttons.whole"
+msgstr "Doppelte Breite: {name}"
 
 #. Home
 msgid "panel.page_types.home"
@@ -5639,6 +5655,10 @@ msgstr "Wiedergaben nach Jahr"
 msgid "panel.blocks.content"
 msgstr "Inhalt"
 
+#. Last played song
+msgid "panel.blocks.last_played"
+msgstr "Zuletzt gehörter Titel"
+
 #. Your pages
 msgid "panel.cards.own_pages.title"
 msgstr "Deine Seiten"
@@ -6223,3 +6243,103 @@ msgstr "Einen anderen Link erstellen und den alten beenden"
 #. New link for {name}
 msgid "panel.done.new_link"
 msgstr "Neuer Link für {name}"
+
+#. Row {n}
+msgid "panel.rows.name"
+msgstr "Zeile {n}"
+
+#. Drop a block here
+msgid "panel.rows.empty"
+msgstr "Block hierher ziehen"
+
+#. Add a row here, as row {n}
+msgid "panel.rows.add"
+msgstr "Hier eine Zeile als Zeile {n} hinzufügen"
+
+#. Move row {n} up
+msgid "panel.rows.up"
+msgstr "Zeile {n} nach oben"
+
+#. Move row {n} down
+msgid "panel.rows.down"
+msgstr "Zeile {n} nach unten"
+
+#. Remove row {n} and its blocks
+msgid "panel.rows.remove"
+msgstr "Zeile {n} mit ihren Blöcken entfernen"
+
+#. Rearrange the blocks of row {n} so that its columns are as even as possible
+msgid "panel.rows.fit"
+msgstr "Blöcke der Zeile {n} so verteilen, dass die Spalten möglichst gleich hoch sind"
+
+#. Row {n}: one column, of full width
+msgid "panel.rows.full"
+msgstr "Zeile {n}: eine Spalte über die ganze Breite"
+
+#. Row {n}: two equal columns
+msgid "panel.rows.half"
+msgstr "Zeile {n}: zwei gleiche Spalten"
+
+#. Row {n}: narrow column on the left
+msgid "panel.rows.left"
+msgstr "Zeile {n}: schmale Spalte links"
+
+#. Row {n}: narrow column on the right
+msgid "panel.rows.right"
+msgstr "Zeile {n}: schmale Spalte rechts"
+
+#. Row {n}: three columns
+msgid "panel.rows.third"
+msgstr "Zeile {n}: drei Spalten"
+
+#. Background
+msgid "panel.background.open"
+msgstr "Hintergrund"
+
+#. Choose the images behind this page
+msgid "panel.background.open_title"
+msgstr "Hintergrundbilder dieser Seite wählen"
+
+#. Behind the page
+msgid "panel.background.page"
+msgstr "Hinter der Seite"
+
+#. Behind the heading
+msgid "panel.background.header"
+msgstr "Hinter der Kopfzeile"
+
+#. Image
+msgid "panel.background.image"
+msgstr "Bild"
+
+#. Another image
+msgid "panel.background.other"
+msgstr "Anderes Bild"
+
+#. Author
+msgid "panel.background.author"
+msgstr "Urheber"
+
+#. License
+msgid "panel.background.license"
+msgstr "Lizenz"
+
+#. Address of the source
+msgid "panel.background.source"
+msgstr "Adresse der Quelle"
+
+#. Remove
+msgid "panel.background.remove"
+msgstr "Entfernen"
+
+#. Remove the image behind the page
+msgid "panel.background.remove_page"
+msgstr "Bild hinter der Seite entfernen"
+
+#. Remove the image behind the heading
+msgid "panel.background.remove_header"
+msgstr "Bild hinter der Kopfzeile entfernen"
+
+#. Author, license and source appear on the credits page.
+msgid "panel.background.hint"
+msgstr "Urheber, Lizenz und Quelle erscheinen auf der Seite mit den Bildnachweisen."

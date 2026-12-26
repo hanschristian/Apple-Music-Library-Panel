@@ -1,7 +1,5 @@
 <?php
 /** Blocks of the page of an artist. $page['artist'] is CatalogStore::artist(). */
-use MusicLibrary\Storage\Scope;
-
 $photo = function (array $artist, string $class = ''): string {
     $photo = $this->images->photo($artist['path']);
     if ($photo !== null) {
@@ -64,7 +62,7 @@ return [
 
     'header' => function (array $page) use ($photo): void {
         $artist = $page['artist']; ?>
-<section class="card highlight head" aria-labelledby="artist-h">
+<section <?= $this->highlight() ?> aria-labelledby="artist-h">
 <?php if ($this->layout->has('artist', 'photo')): ?>
 <div class="cvn"><?= $this->replaceable($photo($artist, ' small'), $this->images->isChosen($artist['path'])) ?></div>
 <?php endif ?>
@@ -81,14 +79,6 @@ return [
 <?php endif ?>
 </div></section>
 <?php },
-
-    'top_songs' => function (array $page, array $block): void {
-        echo $this->tops('top_songs', Scope::artist($page['artist']['id']), $block, $page['artist']['name']);
-    },
-
-    'last_songs' => function (array $page, array $block): void {
-        echo $this->tops('last_songs', Scope::artist($page['artist']['id']), $block, $page['artist']['name']);
-    },
 
     'albums' => function (array $page): void {
         $albums = $page['artist']['own_albums'];

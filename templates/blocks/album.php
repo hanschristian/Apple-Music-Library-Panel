@@ -52,7 +52,7 @@ return [
         $country = $album['country'] === null ? []
             : [['kind' => 'country', 'name' => $album['country'], 'path' => $album['country_path']]];
         $discs = count(array_unique(array_map(static fn (array $s): int => $s['disc'] ?: 1, $album['tracks']))); ?>
-<section class="card highlight head" aria-labelledby="album-h">
+<section <?= $this->highlight() ?> aria-labelledby="album-h">
 <?php if ($this->layout->has('album', 'cover')): ?>
 <div class="cvn"><?= $this->replaceable($cover($album, ' small'), $this->images->isChosen($album['path'])) ?></div>
 <?php endif ?>

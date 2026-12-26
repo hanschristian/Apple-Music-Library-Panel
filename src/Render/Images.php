@@ -15,6 +15,9 @@ final class Images
     /** Folder of the images uploaded in the panel. */
     public const OWN = 'own/';
 
+    /** Start of the name of a background for phones. */
+    public const SMALL = 'small-';
+
     /** @param array<string, string> $chosen by the owner, instead of the ones of the agent: OwnStore::images() */
     public function __construct(private readonly string $folder, private readonly array $chosen = [])
     {

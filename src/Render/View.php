@@ -24,7 +24,13 @@ final class View
 {
     private const SEPARATOR = ' · ';
 
+    /** Lists that every page about some songs can have. */
+    private const TOPS = ['top_albums', 'top_songs', 'last_albums', 'last_songs'];
+
     private int $ids = 0;
+
+    /** @var array<string, array<string, mixed>> images behind the page and behind its header: OwnStore::backgrounds() */
+    public array $backgrounds = [];
 
     /** The tools of the owner, while the page is being changed. */
     public ?PageEditor $editor = null;
@@ -78,42 +84,75 @@ final class View
     }
 
     /**
-     * The blocks of a page in their columns.
+     * The blocks of a page in their rows. A column with nothing to show leaves its place to the others.
      *
      * @param array<string, mixed> $page
      */
     public function blocks(string $type, array $page): string
     {
-        $blocks = $this->functions(Layout::blocks($type));
         $isFirst = ($page['pager']['number'] ?? 1) === 1;
         $rows = $this->layout->rows($type, $isFirst, $isFirst ? $this->own->texts($page['key']) : []);
-        $columns = [];
-        foreach ($rows as $side => $list) {
-            $columns[$side] = '';
-            foreach ($list as $row) {
-                $content = '';
-                foreach ($row['blocks'] as $block) {
-                    $name = $block['block'];
-                    ob_start();
-                    if (isset($block['text'])) {
-                        echo $this->ownText($block['text']);
-                    } elseif ($type !== 'home' && !in_array($name, Layout::own($type), true)) {
-                        $this->functions('home')[$name]($page, $block);
-                    } elseif (isset($blocks[$name])) {
-                        $blocks[$name]($page, $block);
-                    }
-                    $html = (string) ob_get_clean();
-                    $content .= $this->editor?->block($side, $block, $html) ?? $html;
-                }
-                $columns[$side] .= $row['class'] && $content !== '' ? "<div class=\"{$row['class']}\">$content</div>" : $content;
+        foreach ($rows as $number => $row) {
+            foreach ($row['columns'] as $n => $blocks) {
+                $rows[$number]['html'][$n] = $this->stack($type, $page, $row['size'], $n, $blocks);
             }
         }
         if ($this->editor !== null) {
-            return $this->editor->page($columns);
+            return $this->editor->page($rows);
         }
-        return $columns['left'] === ''
-            ? $columns['right']
-            : "<div class=\"two\"><div class=\"lc\">{$columns['left']}</div><div class=\"rc\">{$columns['right']}</div></div>";
+        $html = '';
+        foreach ($rows as $row) {
+            $columns = array_filter($row['html'], static fn (string $c): bool => trim($c) !== '');
+            if (count($columns) < 2) {
+                $html .= implode('', $columns);
+                continue;
+            }
+            // On narrow screens, the header goes before the narrow column.
+            $isLed = $row['size'] === 'left' && ($row['columns'][1][0]['block'] ?? null) === 'header';
+            $class = count($columns) < count($row['columns']) ? 'half' : $row['size'];
+            $html .= "<div class=\"row $class" . ($isLed ? ' led' : '') . '"><div>' . implode('</div><div>', $columns) . '</div></div>';
+        }
+        return $html;
+    }
+
+    /** @param array<string, mixed> $page @param list<array<string, mixed>> $blocks of a column */
+    private function stack(string $type, array $page, string $size, int $column, array $blocks): string
+    {
+        $isWide = Layout::isWide($size, $column);
+        $html = $pair = '';
+        foreach ($blocks as $block) {
+            $content = $this->block($type, $page, $block);
+            if ($this->editor !== null) {
+                $content = $this->editor->block($block, $content, count($blocks), $size, $column);
+            }
+            if ($isWide && !empty($block['half'])) {
+                $pair .= $content;
+                continue;
+            }
+            $html .= self::pair($pair) . $content;
+            $pair = '';
+        }
+        return $html . self::pair($pair);
+    }
+
+    /** Blocks that share the width of a column. */
+    private static function pair(string $html): string
+    {
+        return trim($html) === '' ? '' : "<div class=\"duo\">$html</div>";
+    }
+
+    /** HTML of a block, which can be nothing. @param array<string, mixed> $page @param array<string, mixed> $block */
+    private function block(string $type, array $page, array $block): string
+    {
+        $name = $block['block'];
+        if (isset($block['text'])) {
+            return $this->ownText($block['text']);
+        }
+        $isOwn = in_array($name, Layout::own($type), true) || in_array($name, self::TOPS, true);
+        $function = ($isOwn ? $this->functions(Layout::blocks($type))[$name] ?? null : null) ?? $this->functions('home')[$name];
+        ob_start();
+        $function($page, $block);
+        return (string) ob_get_clean();
     }
 
     /** @return array<string, \Closure> functions of a file of templates/blocks/, which print the HTML of a block, by name */
@@ -123,7 +162,9 @@ final class View
             'nowplaying' => static function (): void {
                 echo NowPlaying::MARK;
             },
-        ];
+        ] + array_map(fn (string $list): \Closure => function (array $page, array $block) use ($list): void {
+            echo $this->tops($list, $page, $block);
+        }, array_combine(self::TOPS, self::TOPS));
     }
 
     /** A text of the owner, in the language of the page. Nothing when it is not written in it. @param array<string, mixed> $text */
@@ -463,16 +504,51 @@ final class View
 
     // Parts that several pages share
 
+    /** Attributes of the first card of a page, which can have an image behind. */
+    public function highlight(string $class = 'head'): string
+    {
+        $photo = $this->background('header', '--photo');
+        return "class=\"card highlight $class" . ($photo === '' ? '"' : " photo\" style=\"$photo\"");
+    }
+
+    /** Properties with the addresses of an image behind, for wide screens and for phones. Nothing when there is none. */
+    public function background(string $place, string $property): string
+    {
+        $file = $this->backgrounds[$place]['file'] ?? null;
+        $large = $this->images->own($file);
+        return $large === null ? '' : "$property:url({$this->url($large)});$property-small:url("
+            . $this->url($this->images->own(Images::SMALL . $file) ?? $large) . ')';
+    }
+
     /**
-     * Top or last albums or songs of a part of the library. See templates/partials/tops.php.
+     * Top or last albums or songs of the page, or of the whole library.
      *
+     * @param array<string, mixed> $page
      * @param array<string, mixed> $block
      */
-    public function tops(string $list, Scope $scope, array $block, string $name = ''): string
+    public function tops(string $list, array $page, array $block): string
     {
+        if (array_key_exists('scope', $page) && $page['scope'] === null) {
+            return '';
+        }
         return $this->partial('tops', [
-            'list' => $list, 'scope' => $scope, 'limit' => $block['limit'], 'name' => $name,
+            'list' => $list, 'scope' => self::scope($page), 'limit' => $block['limit'],
+            'name' => isset($page['scope']) ? $page['scope_name'] ?? $page['name'] : '',
         ]);
+    }
+
+    /** The songs that a page is about: by default, all of them. @param array<string, mixed> $page */
+    public static function scope(array $page): Scope
+    {
+        return $page['scope'] ?? Scope::all();
+    }
+
+    /** Title of a general block, with the name of what the page is about. @param array<string, mixed> $page */
+    public function titleOf(array $page, string $title): string
+    {
+        return isset($page['scope'])
+            ? $this->text->t('blocks.of', ['title' => $title, 'name' => $page['scope_name'] ?? $page['name']])
+            : $title;
     }
 
     /**
@@ -533,15 +609,15 @@ final class View
         return "<button name=\"sort\" value=\"$next\" title=\"$title\"$attributes>{$this->t($text)}</button>";
     }
 
-    /** @param array<string, mixed> $block */
-    public function recentlyPlayed(array $block): string
+    /** Card with the last plays of the page, or of the library. @param array<string, mixed> $page @param array<string, mixed> $block */
+    public function recentlyPlayed(array $page, array $block): string
     {
-        $songs = $this->insights->recentlyPlayed($block['limit']);
+        $songs = $this->insights->recentlyPlayed($block['limit'], $page['scope'] ?? null);
         return !$songs ? '' : '<section class="card" aria-labelledby="recent-played">'
             . $this->head(
                 'recent-played',
-                $this->text->t('modules.recent_played.title'),
-                $this->pill('recent/', 'history', 'nav_titles.recent'),
+                $this->titleOf($page, $this->text->t('modules.recent_played.title')),
+                isset($page['scope']) ? '' : $this->pill('recent/', 'history', 'nav_titles.recent'),
                 'recent_played'
             ) . $this->partial('songs', ['songs' => $songs, 'kind' => 'ago']) . '</section>';
     }

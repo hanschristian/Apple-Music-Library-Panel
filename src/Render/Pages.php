@@ -18,7 +18,8 @@ use MusicLibrary\Sync\LibraryBuilder;
  * A page has: path; template, in templates/pages/; type, when it is made of blocks; name, which is
  * its heading; title and description, for the browser and the search engines; index, false to keep
  * it out of the search engines; canonical, the path of the page it is a copy of; pager; key, which
- * identifies it for what the owner writes on it; sort, with the order of its list, when it has one;
+ * identifies it for what the owner writes on it; scope, the songs that it is about, when it is not all of
+ * them, and scope_name, when it is not the name of the page; sort, with the order of its list, when it has one;
  * and return, its address when it has a query.
  */
 final class Pages
@@ -224,7 +225,7 @@ final class Pages
         $sort = $this->sort(Order::COLUMNS['loved'], null);
         $pager = $this->pager('loved/', $totals['songs'], query: $sort['query']);
         return $sort['page'] + [
-            'type' => 'loved', 'name' => $this->text->t('nav.loved'), 'pager' => $pager, 'totals' => $totals,
+            'type' => 'loved', 'scope' => Scope::loved(), 'name' => $this->text->t('nav.loved'), 'pager' => $pager, 'totals' => $totals,
             'albums' => $albums, 'songs' => $this->insights->loved($sort['order'], $pager['size'], $pager['start']),
             'description' => $this->text->t('pages.loved_description', [
                 'songs' => $this->text->n('units.song', $totals['songs']),
@@ -255,8 +256,9 @@ final class Pages
             return null;
         }
         $order = $this->view->layout->option('artist', 'song_order', 'title') === 'plays' ? 'plays' : 'title';
-        return $this->songPages($path, Scope::artist($artist['id']), $order, $artist['songs']) + [
-            'type' => 'artist', 'name' => $artist['name'], 'artist' => $artist,
+        $scope = Scope::artist($artist['id']);
+        return $this->songPages($path, $scope, $order, $artist['songs']) + [
+            'type' => 'artist', 'scope' => $scope, 'name' => $artist['name'], 'artist' => $artist,
             'crumbs' => [$this->view->section('artists', 'artists/')],
             'description' => $this->text->t('pages.artist_description', [
                 'name' => $artist['name'],
@@ -271,7 +273,7 @@ final class Pages
     {
         $album = $this->catalog->album($path);
         return !$album ? null : [
-            'type' => 'album', 'name' => $album['title'], 'album' => $album,
+            'type' => 'album', 'scope' => Scope::album($album['id']), 'name' => $album['title'], 'album' => $album,
             'crumbs' => [$this->view->section('albums', 'albums/')],
             'title' => $this->text->t('pages.album_title', ['title' => $album['title'], 'artist' => $album['artist']]),
             'description' => $this->text->t('pages.album_description', [
@@ -289,6 +291,8 @@ final class Pages
         $song = $this->catalog->song($path);
         return !$song ? null : [
             'type' => 'song', 'name' => $song['title'], 'song' => $song,
+            // What it can have besides itself is about its artist.
+            'scope' => Scope::artist($song['artist_id']), 'scope_name' => $song['artist'],
             'crumbs' => [$this->view->artist([
                 'artist' => $song['album_artist'], 'artist_path' => $song['album_artist_path'],
             ])],
@@ -313,7 +317,7 @@ final class Pages
         $albums = $this->catalog->albumsOf($scope);
         $order = $kind === 'genre' ? $this->view->layout->option('genre', 'song_order', 'title') : 'title';
         return $this->songPages($path, $scope, $order, $term['songs']) + [
-            'type' => $kind, 'name' => $name, 'term' => $term, 'albums' => $albums,
+            'type' => $kind, 'scope' => $scope, 'name' => $name, 'term' => $term, 'albums' => $albums,
             'artists' => $this->catalog->termArtists($term),
             'decades' => $this->mainDecades($scope),
             'crumbs' => [$this->view->link(
@@ -421,7 +425,7 @@ final class Pages
             );
         }
         $page = [
-            'name' => $playlist['name'], 'playlist' => $playlist,
+            'name' => $playlist['name'], 'playlist' => $playlist, 'scope' => Scope::playlist($playlist['id']),
             'crumbs' => [$this->view->section('playlists', 'playlist/'), ...$crumbs],
         ];
         if ($playlist['kind'] === 'folder') {

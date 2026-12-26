@@ -18,16 +18,7 @@ $options = function (array $page, string $kind): array {
     }
     return $kind === 'decade' ? $options : $this->text->sorted($options, 'name');
 };
-$tops = [];
-foreach (['top_albums', 'top_songs', 'last_albums', 'last_songs'] as $list) {
-    $tops[$list] = function (array $page, array $block) use ($list): void {
-        if ($page['scope']) {
-            echo $this->tops($list, $page['scope'], $block, $page['name']);
-        }
-    };
-}
-
-return $tops + [
+return [
     'header' => function (array $page) use ($options): void {
         $chosen = $page['combination']->chosen;
         $totals = $page['totals'];
@@ -91,27 +82,6 @@ return $tops + [
 </section>
 <?php endforeach ?>
 </div>
-<?php endif;
-    },
-
-    'top_artists' => function (array $page, array $block): void {
-        $artists = $page['scope'] ? $this->insights->topArtistsOf($page['scope'], $block['limit']) : [];
-        if ($artists): ?>
-<section class="card" aria-labelledby="top-artists"><h2 id="top-artists"><?= $this->t('blocks.top_artists', ['n' => $block['limit']]) ?></h2>
-<?= $this->partial('bars', ['rows' => $this->artistBars($artists), 'kind' => 'plays', 'ranked' => true]) ?>
-</section>
-<?php endif;
-    },
-
-    'plays_year' => function (array $page): void {
-        $years = $page['scope'] ? $this->insights->playsByYear($page['scope']) : [];
-        if ($years): ?>
-<section class="card" aria-labelledby="plays-year"><h2 id="plays-year" title="<?= $this->t('modules.stats.charts.listen_year.help') ?>"><?= $this->t('modules.stats.charts.listen_year.title') ?></h2>
-<?= $this->partial('bars', [
-    'rows' => array_map(static fn (int|string $year, int $plays): array => [(string) $year, $plays], array_keys($years), $years),
-    'kind' => 'number',
-]) ?>
-</section>
 <?php endif;
     },
 

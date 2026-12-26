@@ -5,7 +5,7 @@ return [
         $playlist = $page['playlist'];
         $kinds = ['smart' => 'kind.smart_playlist', 'web' => 'kind.web_playlist', 'manual' => 'kind.playlist'];
         $cover = $this->playlistImage($playlist); ?>
-<section class="card highlight head" aria-labelledby="playlist-h">
+<section <?= $this->highlight() ?> aria-labelledby="playlist-h">
 <?php if ($cover !== null || $this->editor !== null): ?>
 <div class="cvn show"><?= $this->replaceable($cover === null
     ? '<span class="cover nocover small"></span>'

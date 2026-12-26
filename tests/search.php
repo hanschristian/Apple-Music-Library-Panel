@@ -162,7 +162,7 @@ unlink($file);
 $own = new MusicLibrary\Storage\OwnStore($library);
 $ids = [];
 foreach (['artist/the-lanterns/' => 'artist', 'country/japan/' => 'country', 'date/1990s/' => 'decade', 'date/1960s/1961/' => 'year'] as $path => $kind) {
-    $id = $ids[$kind] = $own->addText($own->key($path), 'right', '', 1);
+    $id = $ids[$kind] = $own->addText($own->key($path), 1);
     $own->writeText($id, 'es', ['title' => 'Opinión', 'html' => "<p>Una <b>maravilla</b>&nbsp;$kind</p>"], 1);
     same("a text on the page of a $kind", [[$kind], []], [
         array_column($index->find("maravilla $kind", 'es')['results'], 'kind'), $index->find('maravilla', 'en')['results'],

@@ -53,6 +53,9 @@ final class PageEditor
         return $this->view->render('edit/bar', [
             'editor' => $this, 'form' => $this->form, 'path' => self::path($this->page), 'message' => $this->message,
             'canEdit' => $type !== null, 'isEditing' => $isEditing, 'songs' => $this->songs(),
+            'background' => $type === null ? '' : $this->view->render('edit/background', [
+                'editor' => $this, 'form' => $this->form, 'backgrounds' => $this->view->backgrounds,
+            ]),
             'available' => $isEditing ? $this->available($type) : [],
             'deleted' => $isEditing ? array_map($this->excerpt(...), $this->view->own->texts($this->page['key'], true)) : [],
         ]);
@@ -72,7 +75,8 @@ final class PageEditor
     public function open(string $action, string $attributes = '', string $class = ''): string
     {
         return $this->form->open($action, "action=\"{$this->view->url('admin/edit/')}\" $attributes", $class)
-            . $this->form->hidden('page', self::path($this->page));
+            . $this->form->hidden('page', self::path($this->page))
+            . ($this->view->editor === null ? $this->form->hidden('view', '1') : '');
     }
 
     /**
@@ -80,13 +84,15 @@ final class PageEditor
      *
      * @param array<string, mixed> $block from Layout::rows()
      * @param string $html nothing when there is nothing to show on this page
+     * @param int $total blocks in its column
+     * @param string $size of its row
      */
-    public function block(string $side, array $block, string $html): string
+    public function block(array $block, string $html, int $total, string $size, int $column): string
     {
         $text = $block['text'] ?? null;
         return $this->view->render('edit/block', [
-            'editor' => $this, 'form' => $this->form, 'block' => $block, 'side' => $side, 'html' => trim($html),
-            'isHome' => $this->page['type'] === 'home',
+            'editor' => $this, 'form' => $this->form, 'block' => $block, 'html' => trim($html),
+            'canCross' => Layout::ROWS[$size] > 1, 'canShare' => $total > 1 && Layout::isWide($size, $column),
             'name' => $text === null
                 ? $this->view->text->t(Layout::label($this->page['type'], $block['block']))
                 : $this->form->text('blocks.text'),
@@ -104,12 +110,12 @@ final class PageEditor
         ]);
     }
 
-    /** The whole page. @param array{left: string, right: string} $columns HTML */
-    public function page(array $columns): string
+    /** The whole page. @param list<array<string, mixed>> $rows from Layout::rows(), with the html of each column */
+    public function page(array $rows): string
     {
         $type = Layout::type($this->page['type']);
         return $this->view->render('edit/page', [
-            'editor' => $this, 'form' => $this->form, 'columns' => $columns, 'type' => $type,
+            'editor' => $this, 'form' => $this->form, 'rows' => $rows, 'type' => $type,
             'options' => Fields::PAGE_OPTIONS[$type] ?? [], 'own' => $this->page['own'] ?? null,
             'isPlaying' => $this->view->layout->has($type, 'nowplaying'),
         ]);
@@ -148,18 +154,44 @@ final class PageEditor
     }
 
     /** A button of a block. */
-    public function button(string $do, string $block, string $sign, string $name): string
+    public function button(string $do, string $block, string $sign, string $name, ?string $text = null): string
     {
-        $title = $this->form->t("block_buttons.$do", ['name' => $name]);
+        $title = $this->form->t('block_buttons.' . ($text ?? $do), ['name' => $name]);
         return '<button class="mini" form="' . self::FORM . "\" name=\"do\" value=\"$do:$block\" title=\"$title\""
             . " aria-label=\"$title\">$sign</button>";
+    }
+
+    /**
+     * A button of a row.
+     *
+     * @param string $do with its values: see Sections\Editing
+     * @param int $number of the row, for people
+     */
+    public function rowButton(string $do, string $text, string $sign, int $number, ?bool $isPressed = null, string $attributes = ''): string
+    {
+        $title = $this->form->t("rows.$text", ['n' => $number]);
+        return '<button class="mini" form="' . self::FORM . "\" name=\"do\" value=\"$do\" title=\"$title\" aria-label=\"$title\""
+            . ($isPressed === null ? '' : ' aria-pressed="' . ($isPressed ? 'true' : 'false') . '"') . "$attributes>$sign</button>";
+    }
+
+    /** Drawing of the columns of a kind of row. */
+    public static function shape(string $size): string
+    {
+        $widths = ['full' => [18], 'half' => [8, 8], 'left' => [5, 11], 'right' => [11, 5], 'third' => [4.7, 4.6, 4.7]][$size];
+        $html = '';
+        $x = 1;
+        foreach ($widths as $width) {
+            $html .= "<rect x=\"$x\" y=\"1\" width=\"$width\" height=\"12\" rx=\"1.5\"/>";
+            $x += $width + 2;
+        }
+        return "<svg width=\"20\" height=\"14\" viewBox=\"0 0 20 14\" fill=\"currentColor\" aria-hidden=\"true\">$html</svg>";
     }
 
     /** @return array<string, string> names of the blocks that are not on the page */
     private function available(string $type): array
     {
         $names = [];
-        $used = array_column(array_merge(...array_values($this->view->layout->columns($type))), 'block');
+        $used = $this->view->layout->names($type);
         foreach (array_diff(Layout::catalogue($type), $used) as $block) {
             $names[$block] = $this->view->text->t(Layout::label($type, $block));
         }

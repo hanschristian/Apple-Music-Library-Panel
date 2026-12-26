@@ -40,9 +40,20 @@ final class Scope
         return new self('s.path IS NOT NULL AND s.album_id = ?', [$id]);
     }
 
+    /** The songs of a playlist, or of all the ones inside a folder. */
     public static function playlist(int $id): self
     {
-        return new self('s.path IS NOT NULL AND s.id IN (SELECT song_id FROM playlist_items WHERE playlist_id = ?)', [$id]);
+        return new self('s.path IS NOT NULL AND s.id IN (
+            WITH RECURSIVE inside (id, uid) AS (
+                SELECT id, uid FROM playlists WHERE id = ?
+                UNION SELECT p.id, p.uid FROM playlists p JOIN inside f ON p.parent_uid = f.uid
+            )
+            SELECT song_id FROM playlist_items WHERE song_id IS NOT NULL AND playlist_id IN (SELECT id FROM inside))', [$id]);
+    }
+
+    public static function loved(): self
+    {
+        return new self('s.path IS NOT NULL AND (s.loved = 1 OR s.id IN (SELECT song_id FROM lastfm_loved WHERE song_id IS NOT NULL))');
     }
 
     /** @param list<int> $ids */

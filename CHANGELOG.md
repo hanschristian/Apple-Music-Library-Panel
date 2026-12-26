@@ -2,6 +2,21 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.17.0 · 27 Dec 2026
+
+### Added
+- Pages are made of rows: of full width, of two or three equal columns, or with a narrow column on either side. Rows are added, moved and removed on the page itself, and any block can be in any column, or take the double of its width.
+- A button shares out the blocks of a row so that its columns end at almost the same height, and the last block of each column fills what is left.
+- "Last played" block, with the last song played of an artist, an album, a genre, a country, a language, a year, a decade or a playlist.
+- An image behind any page, which fades out downwards, and another one behind its heading, with their credits on the page of credits.
+
+### Changed
+- The blocks of the home page are about the songs of the page where they are, such as the top genres of a playlist. "Now playing", "Radios" and "Rediscover" are still about the whole library.
+- The look of each block depends on the width that it has, and not on the one of the screen.
+
+### Fixed
+- A block that had been moved to the narrow column could not have the full width again.
+
 ## 0.16.0 · 27 Dec 2026
 
 ### Added

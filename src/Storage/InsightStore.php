@@ -75,10 +75,20 @@ final class InsightStore
         return $this->artists('heard_at', $limit);
     }
 
-    /** @return list<array<string, mixed>> */
-    public function topTerms(string $kind, int $limit): array
+    /**
+     * @param Scope|null $scope null: the whole library
+     * @param int $except ID of a term that is left out: the one of its own page
+     * @return list<array<string, mixed>> by the plays of the songs of the scope
+     */
+    public function topTerms(string $kind, int $limit, ?Scope $scope = null, int $except = 0): array
     {
-        return $this->terms('plays', $kind, $limit);
+        return $scope === null ? $this->terms('plays', $kind, $limit) : $this->db->rows(
+            "SELECT t.kind, t.name, t.path, SUM(s.plays) AS value FROM songs s
+             JOIN song_terms l ON l.song_id = s.id JOIN terms t ON t.id = l.term_id
+             WHERE {$scope->condition} AND t.kind = ? AND t.id <> ?
+             GROUP BY t.id HAVING value > 0 ORDER BY value DESC, t.name LIMIT ?",
+            [...$scope->values, $kind, $except, $limit]
+        );
     }
 
     /** @return list<array<string, mixed>> */
@@ -87,21 +97,37 @@ final class InsightStore
         return $this->terms('heard_at', $kind, $limit);
     }
 
+    /**
+     * The song that was played last. The history can know less than Music, or more.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function lastPlayed(Scope $scope): ?array
+    {
+        $songs = [...$this->recentlyPlayed(1, $scope), ...$this->lastSongs($scope, 1)];
+        usort($songs, static fn (array $a, array $b): int => $b['value'] <=> $a['value']);
+        return $songs[0] ?? null;
+    }
+
     /** @return list<array<string, mixed>> the last plays of songs in the library */
-    public function recentlyPlayed(int $limit): array
+    public function recentlyPlayed(int $limit, ?Scope $scope = null): array
     {
         $plays = $this->db->rows(
-            'SELECT h.song_id, p.played_at ' . self::HEARD
+            'SELECT h.song_id, p.played_at ' . self::HEARD . self::among($scope)
             . ' AND h.song_id IS NOT NULL ORDER BY p.played_at DESC, p.id DESC LIMIT ?',
-            [$limit]
+            [...$scope->values ?? [], $limit]
         );
         return $this->withSongs($plays, 'played_at');
     }
 
     /** @return list<array<string, mixed>> */
-    public function recentlyAdded(int $limit): array
+    public function recentlyAdded(int $limit, ?Scope $scope = null): array
     {
-        return $this->catalog->albums(Order::by('added', Order::COLUMNS['albums']), $limit);
+        return $scope !== null ? $this->db->rows(
+            CatalogStore::ALBUM . " WHERE b.id IN (SELECT s.album_id FROM songs s WHERE {$scope->condition})
+             ORDER BY b.added_at DESC, b.id LIMIT ?",
+            [...$scope->values, $limit]
+        ) : $this->catalog->albums(Order::by('added', Order::COLUMNS['albums']), $limit);
     }
 
     /** @return array{total: int, first: ?int, last: ?int} */
@@ -175,7 +201,7 @@ final class InsightStore
     }
 
     /** @return list<array<string, mixed>> songs played on this day of other years, the most recent year first */
-    public function onThisDay(int $limit): array
+    public function onThisDay(int $limit, ?Scope $scope = null): array
     {
         $today = $this->now->setTime(0, 0);
         $first = $this->history()['first'];
@@ -190,9 +216,9 @@ final class InsightStore
             }
             $plays = $this->db->rows(
                 'SELECT h.song_id, MAX(p.played_at) AS last ' . self::HEARD
-                . ' AND p.played_at >= ? AND p.played_at < ? AND h.song_id IS NOT NULL
+                . self::among($scope) . ' AND p.played_at >= ? AND p.played_at < ? AND h.song_id IS NOT NULL
                  GROUP BY h.song_id ORDER BY last DESC',
-                [$day->getTimestamp(), $day->modify('+1 day')->getTimestamp()]
+                [...$scope->values ?? [], $day->getTimestamp(), $day->modify('+1 day')->getTimestamp()]
             );
             foreach ($plays as $play) {
                 $found[$play['song_id']] ??= ['song_id' => $play['song_id'], 'year' => (int) $day->format('Y')];
@@ -212,25 +238,34 @@ final class InsightStore
     }
 
     /** @return array{year: int, months: array<string, int>} plays of each month of this year */
-    public function listeningYear(): array
+    public function listeningYear(?Scope $scope = null): array
     {
         $year = (int) $this->now->format('Y');
-        $months = [];
-        for ($month = 1; $month <= 12; $month++) {
-            $start = $this->now->setDate($year, $month, 1)->setTime(0, 0);
-            $months[$start->format('Y-m')] = (int) $this->db->value(
-                'SELECT COUNT(*) FROM plays WHERE duplicate = 0 AND played_at >= ? AND played_at < ?',
-                [$start->getTimestamp(), $start->modify('+1 month')->getTimestamp()]
-            );
+        $months = array_map(fn (int $m): DateTimeImmutable => $this->now->setDate($year, $m, 1)->setTime(0, 0), range(1, 13));
+        $starts = array_map(static fn (DateTimeImmutable $m): int => $m->getTimestamp(), $months);
+        $sums = [];
+        for ($month = 0; $month < 12; $month++) {
+            $end = $starts[$month + 1];
+            $sums[] = "COALESCE(SUM(p.played_at >= $starts[$month] AND p.played_at < $end), 0)";
         }
-        return ['year' => $year, 'months' => $months];
+        // Without a scope, the plays of songs that are not in the library count too.
+        $totals = $this->db->rows(
+            'SELECT ' . implode(', ', $sums) . ' ' . self::HEARD . self::among($scope) . ' AND p.played_at >= ? AND p.played_at < ?',
+            [...$scope->values ?? [], $starts[0], $starts[12]]
+        )[0];
+        return ['year' => $year, 'months' => array_combine(
+            array_map(static fn (DateTimeImmutable $m): string => $m->format('Y-m'), array_slice($months, 0, 12)),
+            array_map(intval(...), array_values($totals))
+        )];
     }
 
     /** @return array<string, mixed>|null one album with a cover, the same one all day */
-    public function randomAlbum(): ?array
+    public function randomAlbum(?Scope $scope = null): ?array
     {
         $ids = array_column($this->db->rows(
-            'SELECT id FROM albums WHERE path IS NOT NULL AND cover_song_id IS NOT NULL ORDER BY key'
+            'SELECT id FROM albums WHERE path IS NOT NULL AND cover_song_id IS NOT NULL'
+            . ($scope === null ? '' : " AND id IN (SELECT s.album_id FROM songs s WHERE {$scope->condition})") . ' ORDER BY key',
+            $scope->values ?? []
         ), 'id');
         $id = $ids[crc32($this->now->format('Y-m-d')) % max(1, count($ids))] ?? null;
         return $id === null ? null : $this->catalog->albumsById([$id])[$id];
@@ -271,6 +306,18 @@ final class InsightStore
         return array_map(static fn (array $r): array => $r + ['song' => $songs[$r['song_id'] ?? 0] ?? null], $rows);
     }
 
+    /** @return list<array<string, mixed>> loved songs of a scope, the newest in the library first. The value is their plays */
+    public function lovedSongs(Scope $scope, int $limit): array
+    {
+        return $this->songs(
+            's.plays',
+            $scope,
+            '(s.loved = 1 OR EXISTS (SELECT 1 FROM lastfm_loved l WHERE l.song_id = s.id))',
+            's.added_at DESC, s.id',
+            $limit
+        );
+    }
+
     /** @return array{songs: int, lastfm: int} */
     public function lovedTotals(): array
     {
@@ -304,13 +351,17 @@ final class InsightStore
     /** @return array<string, int> plays by year */
     public function playsByYear(?Scope $scope = null): array
     {
-        $songs = $scope === null ? ''
-            : " AND h.song_id IN (SELECT s.id FROM songs s WHERE {$scope->condition})";
         return $this->db->pairs(
             "SELECT strftime('%Y', p.played_at, 'unixepoch') AS year, COUNT(*) "
-            . self::HEARD . "$songs GROUP BY year ORDER BY year",
+            . self::HEARD . self::among($scope) . ' GROUP BY year ORDER BY year',
             $scope->values ?? []
         );
+    }
+
+    /** Condition for the plays of the songs of a scope, after HEARD. */
+    private static function among(?Scope $scope): string
+    {
+        return $scope === null ? '' : " AND h.song_id IN (SELECT s.id FROM songs s WHERE {$scope->condition})";
     }
 
     /** @return list<array<string, mixed>> */

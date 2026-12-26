@@ -8,7 +8,7 @@ While there is no `config.ini`, `src/Install/Installer.php` answers instead, and
 
 `config.ini` has what depends on the server: addresses, paths and secrets. The rest is in the database, in the table `settings`, and the [control panel](panel.md) edits it.
 
-- **Blocks of each page:** `blocks.<page>`, with a `left` and a `right` column. The owner changes them [on the page itself](editing.md). The names of the blocks are in `src/Render/Layout.php`.
+- **Blocks of each page:** `blocks.<page>`, with its rows and columns. The owner changes them [on the page itself](editing.md). The names of the blocks are in `src/Render/Layout.php`.
 - **Colours, glass and fonts:** `theme.*`, with the names in `src/Render/Theme.php`. The fonts of Google Fonts are installed in the [control panel](panel.md#fonts), and their files are in `fonts.installed`.
 - **Languages:** `site.languages.enabled`, `site.languages.default` and `site.languages.detect`. When the last one is `false`, a visitor without a cookie sees the default language instead of that of the browser.
 - **Link of each language:** `site.languages.links`. See [Addresses](#addresses).

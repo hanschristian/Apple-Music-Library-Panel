@@ -1,15 +1,8 @@
 <?php
 /** Blocks of the page of a decade. */
-$tops = [];
-foreach (['top_albums', 'top_songs', 'last_albums', 'last_songs'] as $list) {
-    $tops[$list] = function (array $page, array $block) use ($list): void {
-        echo $this->tops($list, $page['scope'], $block, $page['name']);
-    };
-}
-
-return $tops + [
+return [
     'header' => function (array $page): void { ?>
-<section class="card highlight head" aria-labelledby="decade-h"><div class="htext"><p class="kicker"><?= $this->t('kind.decade') ?></p>
+<section <?= $this->highlight() ?> aria-labelledby="decade-h"><div class="htext"><p class="kicker"><?= $this->t('kind.decade') ?></p>
 <h1 id="decade-h"><?= self::e($page['name']) ?></h1>
 <p class="m"><?= $this->facts(
     $this->t('pages.decade_span', ['start' => $page['start'], 'end' => $page['start'] + 9]),
