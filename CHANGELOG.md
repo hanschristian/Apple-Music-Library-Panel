@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.10.1 · 26 Dec 2026
+
+### Changed
+- The README and the installation guide say apart what is needed on the Mac and on the server, and what everything has been tried on.
+
 ## 0.10.0 · 26 Dec 2026
 
 ### Added

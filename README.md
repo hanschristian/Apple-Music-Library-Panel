@@ -2,7 +2,7 @@
 
 Fast, accessible website and control panel for a personal Apple Music library. PHP 8 + SQLite, works without JavaScript.
 
-**Status:** version 0.10.0 has the website, the control panel, the Mac agent, the analytics and an installer. **[Install it on your web hosting](docs/install.md)**, without a terminal.
+**Status:** version 0.10.1 has the website, the control panel, the Mac agent, the analytics and an installer. **[Install it on your web hosting](docs/install.md)**, without a terminal.
 
 ## What it does
 
@@ -14,11 +14,11 @@ Fast, accessible website and control panel for a personal Apple Music library. P
 
 ## Requirements
 
-- A Mac with macOS, Python 3.9 or later, and a library in the Music app. macOS offers to install Python when it is missing. An Apple Music subscription is not needed for songs stored as files on the Mac.
-- Web hosting with PHP 8.1 or later, with the extensions `curl`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_sqlite` and `zlib`, and SQLite 3.34 or later with FTS5. HTTPS, unless the website is on the same Mac.
-- Optional: a Last.fm account, to add its listening history from an export file.
+- **Mac:** macOS with the Music app (10.15 Catalina or later; only tried on macOS 15 Sequoia), Python 3.9 or later, and a library in Music. macOS offers to install Python when it is missing. An Apple Music subscription is not needed for songs stored as files on the Mac.
+- **Server:** web hosting with PHP 8.1 or later, with the extensions `curl`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_sqlite` and `zlib`, and SQLite 3.34 or later with FTS5. Apache or LiteSpeed with `mod_rewrite`, or nginx. A folder outside the public one. HTTPS, unless the website is on the same Mac.
+- **Optional:** a Last.fm account, to add its listening history from an export file.
 
-The [installation guide](docs/install.md) has the details, and the installer checks the server.
+The [installation guide](docs/install.md) has the details and what it has been tried on, and the installer checks the server.
 
 ## How it works
 

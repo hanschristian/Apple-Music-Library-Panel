@@ -1,22 +1,37 @@
 # Installing the website
 
-This guide puts the website and its control panel on a web hosting service, and loads the library of a Mac in it. It takes about ten minutes, plus the time of the first load. Nothing has to be written in a terminal.
+This guide puts the website and its control panel on a web hosting service, and loads the library of a Mac in it. Nothing has to be written in a terminal.
 
 ## What is needed
 
+### On the Mac
+
 | What | Details |
 |---|---|
-| A Mac | With macOS and the Music app, and the songs as files on that Mac: MP3, AAC, ALAC or AIFF. It has been tried on macOS 15 Sequoia. An Apple Music subscription is not needed, and songs that are only in the cloud are left out |
-| Python 3.9 or later on the Mac | If it is missing, macOS offers to install its Command Line Tools, which have it |
+| macOS with the Music app | The Music app came with macOS 10.15 Catalina. The agent has only been tried on macOS 15 Sequoia |
+| The songs as files on that Mac | MP3, AAC, ALAC or AIFF. An Apple Music subscription is not needed, and songs that are only in the cloud are left out |
+| Python 3.9 or later | If it is missing, macOS offers to install its Command Line Tools, which have it |
+| Optional: a Last.fm account | To add what was played before the website existed |
+
+### On the server
+
+| What | Details |
+|---|---|
 | Web hosting with PHP 8.1 or later | With the extensions `curl`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_sqlite` and `zlib`, and Apache or LiteSpeed with `mod_rewrite`. For nginx, see [below](#nginx) |
 | SQLite 3.34 or later, with FTS5 | It comes inside PHP: there is no database to create |
 | A folder outside the public one | The settings and the data go there. In most services, it is the folder that contains `public_html` |
 | HTTPS | The Mac only sends the library with HTTPS |
-| Optional: a Last.fm account | To add what was played before the website existed |
 
 The installer checks everything that is of the server, and says what is missing.
 
-Space on the server: about 15 MB for the program, and the covers and the database of the library. A library of 8,700 songs takes about 230 MB.
+Space on the server: less than 5 MB for the program, and the covers and the database of the library. A library of 8,700 songs takes about 230 MB.
+
+### What it has been tried on
+
+- **The installer:** two new servers with Ubuntu 24.04, PHP 8.3 and SQLite 3.45, one with Apache 2.4 and the other with nginx 1.24, and with an invented library. It has not been tried on a shared hosting service yet.
+- **The website, the control panel and the agent:** in use with a library of 8,700 songs, a Mac with macOS 15 Sequoia, and a shared hosting service with cPanel, LiteSpeed and PHP 8.3, where they were put with [`tools/publish.sh`](publishing.md) and not with the installer.
+
+If something in this guide does not work on your server, [open an issue](https://github.com/hanschristian/Apple-Music-Library-Panel/issues).
 
 ## 1. Download
 
