@@ -50,11 +50,20 @@ final class Db
             if ($number <= $version) {
                 continue;
             }
-            $this->transaction(function () use ($file, $number): void {
-                $this->pdo->exec((string) file_get_contents($file));
-                $this->pdo->exec('PRAGMA user_version = ' . $number);
-            });
-            $applied[] = basename($file);
+            // Two visits can arrive at the same time: the second one waits here, and finds it done.
+            $this->pdo->exec('BEGIN IMMEDIATE');
+            try {
+                $isDone = (int) $this->value('PRAGMA user_version') >= $number;
+                if (!$isDone) {
+                    $this->pdo->exec((string) file_get_contents($file));
+                    $this->pdo->exec('PRAGMA user_version = ' . $number);
+                    $applied[] = basename($file);
+                }
+                $this->pdo->exec('COMMIT');
+            } catch (\Throwable $error) {
+                $this->pdo->exec('ROLLBACK');
+                throw $error;
+            }
         }
         return $applied;
     }

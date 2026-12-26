@@ -87,7 +87,7 @@ same('setup needs the secret', 422, panel('', ['action' => 'setup', 'key' => 'x'
 same('setup needs a long password', 422, panel('', ['action' => 'setup', 'key' => PANEL_SECRET, 'new' => 'short'] + $account)->status);
 same('setup from another website', 403, panel('', ['action' => 'setup', 'key' => PANEL_SECRET] + $account, ['origin' => 'https://example.org'])->status);
 $response = panel('', ['action' => 'setup', 'key' => PANEL_SECRET] + $account);
-same('setup', [303, 'admin/'], [$response->status, $response->cookies[Access::COOKIE]['path']]);
+same('setup', [303, ''], [$response->status, $response->cookies[Access::COOKIE]['path']]);
 same('inside', true, str_contains(panel()->body, 'id="library-h"'));
 $first = $session;
 same('cookie and database are different', 0, $library->value('SELECT COUNT(*) FROM sessions WHERE id = ?', [$first]));
@@ -129,6 +129,17 @@ same('a default value is not kept', null, $settings->get('site.languages.detect'
 same('clean texts', false, str_contains((string) $settings->get('site.footer'), 'x('));
 foreach (
     [
+        '<h1>A</h1><p>b<h2>c</h2>d' => '<h2>A</h2><p>b</p><h2>c</h2>d',
+        '<blockquote><p>a</p></blockquote><h3></h3>' => '<blockquote><p>a</p></blockquote>',
+        '<ul><li>a<li>b</ul><table>c</table>' => '<ul><li>a</li><li>b</li></ul>c',
+        '<a href="/x/" title="Y" class="z">a</a>' => '<a href="/x/" title="Y">a</a>',
+    ] as $input => $clean
+) {
+    same("cleaner: $input", $clean, HtmlCleaner::clean($input));
+}
+same('paragraphs', '<p>a<br>b</p><p><em>c</em></p><h2>d</h2><blockquote><p>e</p></blockquote><p>f</p>', HtmlCleaner::paragraphs("a\nb\n\n<em>c</em><h2>d</h2><blockquote><p>e</p></blockquote>f"));
+foreach (
+    [
         '<a href="javascript:alert(1)">x</a>', '<img src=x onerror=alert(1)>', '<svg><script>alert(1)</script></svg>',
         '<a href=" jav&#x09;ascript:alert(1)">x</a>', '<style>*{}</style>', '<p style="x:alert(1)">',
     ] as $input
@@ -139,11 +150,8 @@ foreach (
 // Every page in every language, with no text left out
 $wrong = [];
 $pages = ['', 'playlists/', 'playlists/?id=new', 'radios/', 'radios/?id=new', 'names/', 'names/?tab=credits',
-    'names/?tab=countries', 'discogs/', 'discogs/?list=none', 'discogs/?list=chosen', 'site/', 'home/', 'theme/', 'analytics/',
+    'names/?tab=countries', 'discogs/', 'discogs/?list=none', 'discogs/?list=chosen', 'site/', 'theme/', 'analytics/',
     'account/', 'agent/', 'help/', 'nothing/'];
-foreach (array_keys(MusicLibrary\Render\Layout::DEFAULTS) as $page) {
-    $pages[] = "pages/?page=$page";
-}
 foreach ($library->rows('SELECT uid FROM playlists') as $row) {
     $pages[] = 'playlists/?id=' . rawurlencode($row['uid']);
 }
@@ -228,24 +236,15 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$root/src
         }
     }
 }
-preg_match_all('/TEXTS\.(\w+)/', (string) file_get_contents("$root/public/assets/panel.js"), $match);
-foreach ($match[1] as $key) {
-    $needed[] = "js.$key";
+foreach (['forms', 'panel', 'edit'] as $script) {
+    preg_match_all('/TEXTS\.(\w+)|tool\(\'(\w+)/', (string) file_get_contents("$root/public/assets/$script.js"), $match);
+    foreach (array_filter([...$match[1], ...$match[2]]) as $key) {
+        $needed[] = "js.$key";
+    }
 }
 same('texts of the panel', [], array_values(array_filter($needed, static fn (string $k): bool => !isset($reference["panel.$k"]))));
 
-// Blocks
-edit('home/', ['action' => 'blocks', 'on' => ['decades' => '0'], 'do' => 'save']);
-$home = array_column($settings->get('home_layout'), 'enabled', 'block');
-same('a block is hidden', [false, true], [$home['decades'], $home['top_songs']]);
-edit('home/', ['action' => 'blocks', 'do' => 'place:radios:right:0', 'limit' => ['radios' => '3']]);
-same('a block is placed', ['radios', 3], [$settings->get('home_layout')[0]['block'], $settings->get('home_layout')[0]['limit']]);
-same('wrong limit', 'limit[radios]', edit('home/', ['action' => 'blocks', 'limit' => ['radios' => '0']])['field']);
-edit('home/', ['action' => 'reset']);
-same('original blocks', null, $settings->get('home_layout'));
-edit('pages/?page=year', ['action' => 'blocks', 'do' => 'place:top_songs:left:0']);
-same('a block is added to a page', 'top_songs', $settings->get('layouts.year.left')[0]['block']);
-edit('pages/?page=year', ['action' => 'reset']);
+require __DIR__ . '/editing.php';
 
 // Theme
 edit('theme/', ['action' => 'settings', 's' => ['theme.light.accent' => '#112233']]);

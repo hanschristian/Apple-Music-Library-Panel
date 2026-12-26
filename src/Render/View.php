@@ -4,8 +4,10 @@ declare(strict_types=1);
 namespace MusicLibrary\Render;
 
 use MusicLibrary\I18n\Translator;
+use MusicLibrary\Panel\PageEditor;
 use MusicLibrary\Storage\CatalogStore;
 use MusicLibrary\Storage\InsightStore;
+use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\RelatedStore;
 use MusicLibrary\Storage\Scope;
 use MusicLibrary\Sync\LibraryBuilder;
@@ -23,6 +25,12 @@ final class View
 
     private int $ids = 0;
 
+    /** The tools of the owner, while the page is being changed. */
+    public ?PageEditor $editor = null;
+
+    /** @var array<string, array<string, \Closure>> */
+    private array $functions = [];
+
     /** @param array<string, mixed> $settings */
     public function __construct(
         public readonly string $base,
@@ -33,6 +41,7 @@ final class View
         public readonly InsightStore $insights,
         public readonly RelatedStore $related,
         public readonly Images $images,
+        public readonly OwnStore $own,
     ) {
     }
 
@@ -62,29 +71,53 @@ final class View
      */
     public function blocks(string $type, array $page): string
     {
-        // Each file returns its blocks: functions that print HTML, by name.
-        $blocks = require dirname(__DIR__, 2) . '/templates/blocks/' . Layout::blocks($type) . '.php';
-        $blocks['nowplaying'] = static function (): void {
-            echo NowPlaying::MARK;
-        };
-        $rows = $this->layout->rows($type, ($page['pager']['number'] ?? 1) === 1);
-        $columns = array_map(function (array $rows) use ($blocks, $page): string {
-            $html = '';
-            foreach ($rows as $row) {
-                ob_start();
+        $blocks = $this->functions(Layout::blocks($type));
+        $isFirst = ($page['pager']['number'] ?? 1) === 1;
+        $rows = $this->layout->rows($type, $isFirst, $isFirst ? $this->own->texts($page['key']) : []);
+        $columns = [];
+        foreach ($rows as $side => $list) {
+            $columns[$side] = '';
+            foreach ($list as $row) {
+                $content = '';
                 foreach ($row['blocks'] as $block) {
-                    if (isset($blocks[$block['block']])) {
-                        $blocks[$block['block']]($page, $block);
+                    $name = $block['block'];
+                    ob_start();
+                    if (isset($block['text'])) {
+                        echo $this->ownText($block['text']);
+                    } elseif ($type !== 'home' && !in_array($name, Layout::own($type), true)) {
+                        $this->functions('home')[$name]($page, $block);
+                    } elseif (isset($blocks[$name])) {
+                        $blocks[$name]($page, $block);
                     }
+                    $html = (string) ob_get_clean();
+                    $content .= $this->editor?->block($side, $block, $html) ?? $html;
                 }
-                $content = (string) ob_get_clean();
-                $html .= $row['class'] && $content !== '' ? "<div class=\"{$row['class']}\">$content</div>" : $content;
+                $columns[$side] .= $row['class'] && $content !== '' ? "<div class=\"{$row['class']}\">$content</div>" : $content;
             }
-            return $html;
-        }, $rows);
+        }
+        if ($this->editor !== null) {
+            return $this->editor->page($columns);
+        }
         return $columns['left'] === ''
             ? $columns['right']
             : "<div class=\"two\"><div class=\"lc\">{$columns['left']}</div><div class=\"rc\">{$columns['right']}</div></div>";
+    }
+
+    /** @return array<string, \Closure> functions of a file of templates/blocks/, which print the HTML of a block, by name */
+    private function functions(string $file): array
+    {
+        return $this->functions[$file] ??= (require dirname(__DIR__, 2) . "/templates/blocks/$file.php") + [
+            'nowplaying' => static function (): void {
+                echo NowPlaying::MARK;
+            },
+        ];
+    }
+
+    /** A text of the owner, in the language of the page. Nothing when it is not written in it. @param array<string, mixed> $text */
+    private function ownText(array $text): string
+    {
+        $version = $text['versions'][$this->text->language] ?? null;
+        return $version === null ? '' : $this->partial('text', ['id' => $text['id']] + $version);
     }
 
     // Texts

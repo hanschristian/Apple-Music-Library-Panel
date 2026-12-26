@@ -14,7 +14,10 @@ use MusicLibrary\Storage\AccountStore;
  */
 final class Access
 {
-    public const COOKIE = 'panel';
+    public const COOKIE = 'owner';
+
+    /** Before 0.11.0, only the panel received the cookie. A session of then goes on in the new one. */
+    private const EARLIER_COOKIE = 'panel';
 
     /** Days without a visit after which a session ends. */
     public const DAYS = 30;
@@ -50,14 +53,24 @@ final class Access
         private readonly int $now,
     ) {
         $token = $request->cookies[self::COOKIE] ?? null;
+        $isEarlier = !is_string($token) || $token === '';
+        $token = $isEarlier ? $request->cookies[self::EARLIER_COOKIE] ?? null : $token;
         if (is_string($token) && $token !== '') {
             $this->session = $accounts->session($this->hash("session:$token"), $now - self::DAYS * 86400);
             $this->user = $this->session === null ? null : $accounts->user($this->session['user_id']);
             if ($this->session !== null && $now - $this->session['seen_at'] > 3600) {
                 $accounts->touchSession($this->session['id'], $now);
                 $this->cookie = $token;
+            } elseif ($this->session !== null && $isEarlier) {
+                $this->cookie = $token;
             }
         }
+    }
+
+    /** Whether the browser says that it has a session, which can be false. */
+    public static function isClaimed(Request $request): bool
+    {
+        return isset($request->cookies[self::COOKIE]);
     }
 
     // State
@@ -88,7 +101,7 @@ final class Access
     public function cookies(): array
     {
         return $this->cookie === null ? [] : [self::COOKIE => [
-            'value' => $this->cookie, 'path' => 'admin/', 'seconds' => self::DAYS * 86400,
+            'value' => $this->cookie, 'path' => '', 'seconds' => self::DAYS * 86400,
         ]];
     }
 

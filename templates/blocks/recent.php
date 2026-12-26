@@ -1,19 +1,23 @@
 <?php
-$history = $page['history'];
-?>
-<?= $this->partial('crumbs', ['links' => $page['crumbs'], 'here' => $page['name']]) ?>
-<?= $this->partial('header', [
-    'title' => $page['name'],
-    'facts' => $this->facts(
-        $this->n('units.play', $history['total']),
-        $history['total'] ? $this->t('recent.span', [
-            'first' => $this->text->date($history['first']),
-            'last' => $this->text->date($history['last']),
-        ]) : '',
-        $this->pageOf($page['pager'])
-    ),
-    'text' => '<p class="m">' . $this->t('recent.sources') . '</p>',
-]) ?>
+/** Blocks of the listening history. */
+return [
+    'header' => function (array $page): void {
+        $history = $page['history'];
+        echo $this->partial('header', [
+            'title' => $page['name'],
+            'facts' => $this->facts(
+                $this->n('units.play', $history['total']),
+                $history['total'] ? $this->t('recent.span', [
+                    'first' => $this->text->date($history['first']),
+                    'last' => $this->text->date($history['last']),
+                ]) : '',
+                $this->pageOf($page['pager'])
+            ),
+            'text' => '<p class="m">' . $this->t('recent.sources') . '</p>',
+        ]);
+    },
+
+    'plays' => function (array $page): void { ?>
 <section class="card" aria-label="<?= self::e($page['name']) ?>">
 <?php if ($page['plays']): ?>
 <ol class="rows">
@@ -27,3 +31,5 @@ $history = $page['history'];
 <?php endif ?>
 <?= $this->partial('pager', ['pager' => $page['pager']]) ?>
 </section>
+<?php },
+];

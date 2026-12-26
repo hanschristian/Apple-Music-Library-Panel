@@ -2303,14 +2303,6 @@ msgstr "Discogs"
 msgid "panel.nav.site"
 msgstr "Ajustes del sitio"
 
-#. Home layout
-msgid "panel.nav.home"
-msgstr "Diseño de la portada"
-
-#. Page layouts
-msgid "panel.nav.pages"
-msgstr "Diseño de las páginas"
-
 #. Theme
 msgid "panel.nav.theme"
 msgstr "Tema"
@@ -2346,14 +2338,6 @@ msgstr "Revisar qué disco de Discogs es cada álbum"
 #. Title, icon, languages and texts
 msgid "panel.nav_titles.site"
 msgstr "Título, icono, idiomas y textos"
-
-#. Blocks of the home page
-msgid "panel.nav_titles.home"
-msgstr "Bloques de la portada"
-
-#. Blocks and options of each kind of page
-msgid "panel.nav_titles.pages"
-msgstr "Bloques y opciones de cada tipo de página"
 
 #. Colours, gradients, glass and lists
 msgid "panel.nav_titles.theme"
@@ -2526,14 +2510,6 @@ msgstr "Elementos de {name}"
 #. Lists
 msgid "panel.lists_label"
 msgstr "Listas"
-
-#. Kinds of page
-msgid "panel.page_types_label"
-msgstr "Tipos de página"
-
-#. Layout of the pages: {name}
-msgid "panel.page_title"
-msgstr "Diseño de las páginas: {name}"
 
 #. Blocks that are not on the page
 msgid "panel.available"
@@ -2998,45 +2974,9 @@ msgstr "Traducciones"
 msgid "panel.cards.translations.help"
 msgstr "Tus propios textos en cada idioma. Un campo vacío muestra el texto de arriba."
 
-#. Blocks of the home page
-msgid "panel.cards.home.title"
-msgstr "Bloques de la portada"
-
-#. Drag them, or use the arrows. Blocks of half or a third of the width that go together share a row.
-msgid "panel.cards.home.help"
-msgstr "Arrástralos o usa las flechas. Los bloques de media página o de un tercio que van seguidos comparten fila."
-
-#. Blocks
-msgid "panel.cards.pages.title"
-msgstr "Bloques"
-
-#. Drag them from one column to the other, or use the buttons. With an empty left column, the page has only one.
-msgid "panel.cards.pages.help"
-msgstr "Arrástralos de una columna a otra o usa los botones. Con la columna izquierda vacía, la página tiene solo una."
-
-#. Options of these pages
-msgid "panel.cards.options.title"
-msgstr "Opciones de estas páginas"
-
-#. Order of the lists of these pages, and what they show.
-msgid "panel.cards.options.help"
-msgstr "Orden de las listas de estas páginas y lo que muestran."
-
-#. Related songs
-msgid "panel.cards.weights.title"
-msgstr "Canciones relacionadas"
-
 #. How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20.
 msgid "panel.cards.weights.help"
 msgstr "Cuánto cuenta cada cosa en común al elegir las canciones relacionadas. De 0, que la ignora, a 20."
-
-#. Now playing, on the whole website
-msgid "panel.cards.playing.title"
-msgstr "Sonando ahora, en toda la web"
-
-#. What plays in Music on the Mac and, when nothing plays, the last song for a while.
-msgid "panel.cards.playing.help"
-msgstr "Lo que suena en Música en el Mac y, cuando no suena nada, la última canción durante un rato."
 
 #. Colours
 msgid "panel.cards.colours.title"
@@ -3490,37 +3430,13 @@ msgstr "Pasar a la otra columna: {name}"
 msgid "panel.block_buttons.remove"
 msgstr "Quitar de la página: {name}"
 
-#. Add to the left column: {name}
-msgid "panel.block_buttons.add_left"
-msgstr "Añadir a la columna izquierda: {name}"
-
-#. Add to the main column: {name}
-msgid "panel.block_buttons.add_right"
-msgstr "Añadir a la columna principal: {name}"
+#. Add to the page: {name}
+msgid "panel.block_buttons.add"
+msgstr "Añadir a la página: {name}"
 
 #. Left column
 msgid "panel.columns.left"
 msgstr "Columna izquierda"
-
-#. Narrow, for images and data. It can be empty.
-msgid "panel.columns.left_hint"
-msgstr "Estrecha, para imágenes y datos. Puede estar vacía."
-
-#. Main column
-msgid "panel.columns.right"
-msgstr "Columna principal"
-
-#. Wide, for the title, the texts and the lists.
-msgid "panel.columns.right_hint"
-msgstr "Ancha, para el título, los textos y las listas."
-
-#. Add to left
-msgid "panel.columns.add_left"
-msgstr "A la izquierda"
-
-#. Add to main
-msgid "panel.columns.add_right"
-msgstr "A la principal"
 
 #. Home
 msgid "panel.page_types.home"
@@ -3586,357 +3502,253 @@ msgstr "Más escuchadas"
 msgid "panel.page_types.personal"
 msgstr "Personal"
 
+#. All groupings, languages or countries
+msgid "panel.page_types.terms"
+msgstr "Todas las agrupaciones, idiomas o países"
+
+#. Dates
+msgid "panel.page_types.dates"
+msgstr "Fechas"
+
+#. Explore
+msgid "panel.page_types.explore"
+msgstr "Explorar"
+
+#. Statistics
+msgid "panel.page_types.stats"
+msgstr "Estadísticas"
+
+#. Loved songs
+msgid "panel.page_types.loved"
+msgstr "Canciones favoritas"
+
+#. Listening history
+msgid "panel.page_types.recent"
+msgstr "Historial de escuchas"
+
+#. All radio stations
+msgid "panel.page_types.radios"
+msgstr "Todas las emisoras"
+
+#. Radio station
+msgid "panel.page_types.radio"
+msgstr "Emisora"
+
+#. All playlists
+msgid "panel.page_types.playlists"
+msgstr "Todas las listas"
+
+#. Folder of playlists
+msgid "panel.page_types.folder"
+msgstr "Carpeta de listas"
+
+#. Credits
+msgid "panel.page_types.credits"
+msgstr "Créditos"
+
 #. Header
 msgid "panel.blocks.header"
 msgstr "Cabecera"
-
-#. Title of the page and its main figures
-msgid "panel.blocks.header_about"
-msgstr "Título de la página y sus cifras principales"
 
 #. Now playing
 msgid "panel.blocks.nowplaying"
 msgstr "Sonando ahora"
 
-#. The song that plays on the Mac
-msgid "panel.blocks.nowplaying_about"
-msgstr "La canción que suena en el Mac"
-
 #. Recently added
 msgid "panel.blocks.recent_added"
 msgstr "Añadidos recientemente"
-
-#. Covers of the newest albums
-msgid "panel.blocks.recent_added_about"
-msgstr "Portadas de los álbumes más nuevos"
 
 #. Top songs
 msgid "panel.blocks.top_songs"
 msgstr "Canciones más escuchadas"
 
-#. The songs with the most plays
-msgid "panel.blocks.top_songs_about"
-msgstr "Las canciones con más reproducciones"
-
 #. Recently played
 msgid "panel.blocks.recent_played"
 msgstr "Escuchado recientemente"
-
-#. The last songs of the listening history
-msgid "panel.blocks.recent_played_about"
-msgstr "Las últimas canciones del historial"
 
 #. Top albums
 msgid "panel.blocks.top_albums"
 msgstr "Álbumes más escuchados"
 
-#. The albums with the most plays
-msgid "panel.blocks.top_albums_about"
-msgstr "Los álbumes con más reproducciones"
-
 #. Top artists
 msgid "panel.blocks.top_artists"
 msgstr "Artistas más escuchados"
-
-#. The artists with the most plays
-msgid "panel.blocks.top_artists_about"
-msgstr "Los artistas con más reproducciones"
 
 #. Top genres
 msgid "panel.blocks.top_genres"
 msgstr "Géneros más escuchados"
 
-#. The genres with the most plays
-msgid "panel.blocks.top_genres_about"
-msgstr "Los géneros con más reproducciones"
-
 #. This year
 msgid "panel.blocks.listening_year"
 msgstr "Este año"
-
-#. Plays of the year, with its top song and artist
-msgid "panel.blocks.listening_year_about"
-msgstr "Reproducciones del año, con su canción y artista más escuchados"
 
 #. On this day
 msgid "panel.blocks.on_this_day"
 msgstr "Tal día como hoy"
 
-#. Played on this date in other years
-msgid "panel.blocks.on_this_day_about"
-msgstr "Lo escuchado en esta fecha otros años"
-
 #. Rediscover
 msgid "panel.blocks.rediscover"
 msgstr "Redescubrir"
-
-#. Albums that have not been played for a long time
-msgid "panel.blocks.rediscover_about"
-msgstr "Álbumes que llevan mucho sin escucharse"
 
 #. Decades
 msgid "panel.blocks.decades"
 msgstr "Décadas"
 
-#. Songs of each decade
-msgid "panel.blocks.decades_about"
-msgstr "Canciones de cada década"
-
 #. Radios
 msgid "panel.blocks.radios"
 msgstr "Radios"
-
-#. Radio stations
-msgid "panel.blocks.radios_about"
-msgstr "Emisoras de radio"
 
 #. Loved songs
 msgid "panel.blocks.loved_recent"
 msgstr "Canciones favoritas"
 
-#. The newest songs marked as favourite
-msgid "panel.blocks.loved_recent_about"
-msgstr "Las canciones más nuevas marcadas como favoritas"
-
 #. Top countries
 msgid "panel.blocks.top_countries"
 msgstr "Países más escuchados"
-
-#. Countries of the artists with the most plays
-msgid "panel.blocks.top_countries_about"
-msgstr "Países de los artistas con más reproducciones"
 
 #. Album of the day
 msgid "panel.blocks.random_album"
 msgstr "Álbum del día"
 
-#. One album of the library, chosen at random
-msgid "panel.blocks.random_album_about"
-msgstr "Un álbum de la biblioteca elegido al azar"
-
 #. Cover
 msgid "panel.blocks.cover"
 msgstr "Portada"
-
-#. Large cover of the album
-msgid "panel.blocks.cover_about"
-msgstr "Portada grande del álbum"
 
 #. Listen
 msgid "panel.blocks.listen"
 msgstr "Escuchar"
 
-#. Links to the listening services
-msgid "panel.blocks.listen_about"
-msgstr "Enlaces a los servicios de música"
-
 #. Release
 msgid "panel.blocks.release"
 msgstr "Edición"
-
-#. Year, genres, format and other data of the album
-msgid "panel.blocks.release_about"
-msgstr "Año, géneros, formato y otros datos del álbum"
 
 #. Credits
 msgid "panel.blocks.credits"
 msgstr "Créditos"
 
-#. People who made the album
-msgid "panel.blocks.credits_about"
-msgstr "Personas que hicieron el álbum"
-
 #. Track list
 msgid "panel.blocks.tracklist"
 msgstr "Lista de canciones"
-
-#. Songs of the album, by disc
-msgid "panel.blocks.tracklist_about"
-msgstr "Canciones del álbum, por disco"
 
 #. Notes
 msgid "panel.blocks.notes"
 msgstr "Notas"
 
-#. Text about the album, when there is one
-msgid "panel.blocks.notes_about"
-msgstr "Texto sobre el álbum, si lo hay"
-
 #. More by the artist
 msgid "panel.blocks.more_by"
 msgstr "Más del artista"
-
-#. Other albums of the same artist
-msgid "panel.blocks.more_by_about"
-msgstr "Otros álbumes del mismo artista"
 
 #. Photo
 msgid "panel.blocks.photo"
 msgstr "Foto"
 
-#. Photo of the artist, or the cover of the latest album
-msgid "panel.blocks.photo_about"
-msgstr "Foto del artista o portada del último álbum"
-
 #. About
 msgid "panel.blocks.about"
 msgstr "Información"
-
-#. Country, genres, years and other data of the artist
-msgid "panel.blocks.about_about"
-msgstr "País, géneros, años y otros datos del artista"
 
 #. Last songs played
 msgid "panel.blocks.last_songs"
 msgstr "Últimas canciones escuchadas"
 
-#. Songs by the date of their last play
-msgid "panel.blocks.last_songs_about"
-msgstr "Canciones por la fecha de su última reproducción"
-
 #. Last albums played
 msgid "panel.blocks.last_albums"
 msgstr "Últimos álbumes escuchados"
-
-#. Albums by the date of their last play
-msgid "panel.blocks.last_albums_about"
-msgstr "Álbumes por la fecha de su última reproducción"
 
 #. Last artists played
 msgid "panel.blocks.last_artists"
 msgstr "Últimos artistas escuchados"
 
-#. Artists by the date of their last play
-msgid "panel.blocks.last_artists_about"
-msgstr "Artistas por la fecha de su última reproducción"
-
 #. Last genres played
 msgid "panel.blocks.last_genres"
 msgstr "Últimos géneros escuchados"
-
-#. Genres by the date of their last play
-msgid "panel.blocks.last_genres_about"
-msgstr "Géneros por la fecha de su última reproducción"
 
 #. Albums
 msgid "panel.blocks.albums"
 msgstr "Álbumes"
 
-#. Albums of the page
-msgid "panel.blocks.albums_about"
-msgstr "Álbumes de la página"
-
 #. Appears on
 msgid "panel.blocks.appears_on"
 msgstr "Aparece en"
-
-#. Albums of others with songs of the artist
-msgid "panel.blocks.appears_on_about"
-msgstr "Álbumes de otros con canciones del artista"
 
 #. Songs
 msgid "panel.blocks.songs"
 msgstr "Canciones"
 
-#. All the songs of the page
-msgid "panel.blocks.songs_about"
-msgstr "Todas las canciones de la página"
-
 #. Artists
 msgid "panel.blocks.artists"
 msgstr "Artistas"
-
-#. Artists from the country
-msgid "panel.blocks.artists_about"
-msgstr "Artistas del país"
 
 #. Details
 msgid "panel.blocks.details"
 msgstr "Detalles"
 
-#. Album, year, genres, plays and other data of the song
-msgid "panel.blocks.details_about"
-msgstr "Álbum, año, géneros, reproducciones y otros datos de la canción"
-
 #. Lyrics
 msgid "panel.blocks.lyrics"
 msgstr "Letra"
-
-#. Lyrics of the song, when the file has them
-msgid "panel.blocks.lyrics_about"
-msgstr "Letra de la canción, si el archivo la tiene"
 
 #. Related songs
 msgid "panel.blocks.related"
 msgstr "Canciones relacionadas"
 
-#. Songs with the most in common, by the weights below
-msgid "panel.blocks.related_about"
-msgstr "Canciones con más en común, según los pesos de abajo"
-
 #. Other versions
 msgid "panel.blocks.versions"
 msgstr "Otras versiones"
-
-#. Songs with the same title
-msgid "panel.blocks.versions_about"
-msgstr "Canciones con el mismo título"
 
 #. Years
 msgid "panel.blocks.years"
 msgstr "Años"
 
-#. Links to the years of the decade
-msgid "panel.blocks.years_about"
-msgstr "Enlaces a los años de la década"
-
 #. Table
 msgid "panel.blocks.table"
 msgstr "Tabla"
-
-#. The whole list, in pages
-msgid "panel.blocks.table_about"
-msgstr "La lista completa, por páginas"
 
 #. Gallery
 msgid "panel.blocks.gallery"
 msgstr "Galería"
 
-#. Covers of all the albums, in pages
-msgid "panel.blocks.gallery_about"
-msgstr "Portadas de todos los álbumes, por páginas"
-
 #. List
 msgid "panel.blocks.list"
 msgstr "Lista"
-
-#. All the genres and groupings
-msgid "panel.blocks.list_about"
-msgstr "Todos los géneros y agrupaciones"
 
 #. Charts by period
 msgid "panel.blocks.periods"
 msgstr "Más escuchadas por periodo"
 
-#. Most played of the week, the month, the year and all time
-msgid "panel.blocks.periods_about"
-msgstr "Lo más escuchado de la semana, el mes, el año y siempre"
-
 #. Charts
 msgid "panel.blocks.charts"
 msgstr "Más escuchadas"
-
-#. The most played artists, albums and songs
-msgid "panel.blocks.charts_about"
-msgstr "Los artistas, álbumes y canciones más escuchados"
 
 #. Loved songs
 msgid "panel.blocks.loved"
 msgstr "Canciones favoritas"
 
-#. Songs marked as favourite in Music
-msgid "panel.blocks.loved_about"
-msgstr "Canciones marcadas como favoritas en Música"
+#. Sections
+msgid "panel.blocks.sections"
+msgstr "Secciones"
+
+#. Plays
+msgid "panel.blocks.plays"
+msgstr "Reproducciones"
+
+#. Radio stations
+msgid "panel.blocks.stations"
+msgstr "Emisoras"
+
+#. Playlists and folders
+msgid "panel.blocks.tree"
+msgstr "Listas y carpetas"
+
+#. Playlists
+msgid "panel.blocks.playlists"
+msgstr "Listas"
+
+#. Credits of the photos
+msgid "panel.blocks.photos"
+msgstr "Créditos de las fotos"
+
+#. Text
+msgid "panel.blocks.text"
+msgstr "Texto"
 
 #. Main text
 msgid "panel.colours.fg"
@@ -4118,18 +3930,6 @@ msgstr "Introducción de la página Personal"
 msgid "panel.settings.site.footer"
 msgstr "Texto del pie"
 
-#. Pages that show it
-msgid "panel.settings.nowplaying.pages"
-msgstr "Páginas que lo muestran"
-
-#. Place on the home page
-msgid "panel.settings.nowplaying.home_position"
-msgstr "Lugar en la portada"
-
-#. Place on the other pages
-msgid "panel.settings.nowplaying.position"
-msgstr "Lugar en las demás páginas"
-
 #. When nothing plays
 msgid "panel.settings.nowplaying.idle_minutes"
 msgstr "Cuando no suena nada"
@@ -4265,30 +4065,6 @@ msgstr "1 año"
 #. 2 years
 msgid "panel.options.settings.analytics.retention_months.24"
 msgstr "2 años"
-
-#. After the header
-msgid "panel.options.settings.nowplaying.home_position.after_header"
-msgstr "Después de la cabecera"
-
-#. At the top
-msgid "panel.options.settings.nowplaying.home_position.top"
-msgstr "Arriba del todo"
-
-#. At the bottom
-msgid "panel.options.settings.nowplaying.home_position.bottom"
-msgstr "Abajo del todo"
-
-#. Left column, at the top
-msgid "panel.options.settings.nowplaying.position.left_top"
-msgstr "Columna izquierda, arriba"
-
-#. Main column, at the top
-msgid "panel.options.settings.nowplaying.position.right_top"
-msgstr "Columna principal, arriba"
-
-#. Left column, at the bottom
-msgid "panel.options.settings.nowplaying.position.left_bottom"
-msgstr "Columna izquierda, abajo"
 
 #. Last song for 30 minutes
 msgid "panel.options.settings.nowplaying.idle_minutes.30"
@@ -4978,6 +4754,26 @@ msgstr "Quitar el enlace"
 msgid "panel.js.address"
 msgstr "Dirección del enlace"
 
+#. Heading
+msgid "panel.js.heading"
+msgstr "Encabezado"
+
+#. Smaller heading
+msgid "panel.js.subheading"
+msgstr "Encabezado menor"
+
+#. Quotation
+msgid "panel.js.quote"
+msgstr "Cita"
+
+#. Title of the link
+msgid "panel.js.link_title"
+msgstr "Título del enlace"
+
+#. Add the link
+msgid "panel.js.link_add"
+msgstr "Añadir el enlace"
+
 #. {n} albums to review
 msgid "panel.to_review"
 msgid_plural "panel.to_review"
@@ -5526,3 +5322,87 @@ msgstr "Hay otra instalación en curso. Carga esta página de nuevo."
 
 msgid "install.problems.unexpected"
 msgstr "No se ha podido instalar la web, y no se ha guardado nada. El registro de errores del servidor dice por qué."
+
+#. Tools of the owner
+msgid "panel.edit.bar"
+msgstr "Herramientas del propietario"
+
+#. Edit page
+msgid "panel.edit.edit"
+msgstr "Editar página"
+
+#. Change the blocks and texts of this page
+msgid "panel.edit.edit_title"
+msgstr "Cambiar los bloques y textos de esta página"
+
+#. Done
+msgid "panel.edit.done"
+msgstr "Listo"
+
+#. See the page as visitors do
+msgid "panel.edit.done_title"
+msgstr "Ver la página como los visitantes"
+
+#. Control panel
+msgid "panel.edit.panel"
+msgstr "Panel de control"
+
+#. Go to the control panel
+msgid "panel.edit.panel_title"
+msgstr "Ir al panel de control"
+
+#. Add
+msgid "panel.edit.add"
+msgstr "Añadir"
+
+#. Show what can be added to the page
+msgid "panel.edit.add_title"
+msgstr "Mostrar lo que se puede añadir a la página"
+
+#. Add text
+msgid "panel.edit.add_text"
+msgstr "Añadir texto"
+
+#. Add a text of yours, only to this page
+msgid "panel.edit.add_text_title"
+msgstr "Añadir un texto propio, solo en esta página"
+
+#. Removed texts
+msgid "panel.edit.deleted"
+msgstr "Textos quitados"
+
+#. Put it back on the page: {name}
+msgid "panel.edit.restore"
+msgstr "Volver a ponerlo en la página: {name}"
+
+#. Nothing to show on this page
+msgid "panel.edit.nothing"
+msgstr "Nada que mostrar en esta página"
+
+#. The order of the blocks is the same on every page of this kind ({kind}). Texts are only on this page.
+msgid "panel.edit.note"
+msgstr "El orden de los bloques es el mismo en todas las páginas de este tipo ({kind}). Los textos son solo de esta página."
+
+#. Options of these pages: {kind}
+msgid "panel.edit.options"
+msgstr "Opciones de estas páginas: {kind}"
+
+#. Put back the blocks that these pages had at first. Texts stay.
+msgid "panel.edit.reset_hint"
+msgstr "Recuperar los bloques que estas páginas tenían al principio. Los textos se conservan."
+
+#. Title (optional)
+msgid "panel.edit.text_title"
+msgstr "Título (opcional)"
+
+#. Text
+msgid "panel.edit.text_html"
+msgstr "Texto"
+
+#. You are writing in {name}. It is shown only in the languages in which it is written.
+msgid "panel.edit.text_language"
+msgstr "Estás escribiendo en {name}. Solo se muestra en los idiomas en los que está escrito."
+
+#. Also written in: {names}.
+msgid "panel.edit.text_others"
+msgstr "También escrito en: {names}."

@@ -6,9 +6,9 @@ namespace MusicLibrary\Panel;
 use MusicLibrary\Panel\Sections\Account;
 use MusicLibrary\Panel\Sections\Agent;
 use MusicLibrary\Panel\Sections\Analytics;
-use MusicLibrary\Panel\Sections\Blocks;
 use MusicLibrary\Panel\Sections\Dashboard;
 use MusicLibrary\Panel\Sections\Discogs;
+use MusicLibrary\Panel\Sections\Editing;
 use MusicLibrary\Panel\Sections\Help;
 use MusicLibrary\Panel\Sections\Names;
 use MusicLibrary\Panel\Sections\Playlists;
@@ -31,7 +31,7 @@ final class Panel
     public const MENU = [
         'library' => ['dashboard' => '', 'playlists' => 'playlists/', 'radios' => 'radios/', 'names' => 'names/',
             'discogs' => 'discogs/'],
-        'website' => ['site' => 'site/', 'home' => 'home/', 'pages' => 'pages/', 'theme' => 'theme/'],
+        'website' => ['site' => 'site/', 'theme' => 'theme/'],
         'mac' => ['agent' => 'agent/', 'help' => 'help/'],
         'activity' => ['analytics' => 'analytics/', 'account' => 'account/'],
     ];
@@ -109,7 +109,9 @@ final class Panel
             return $this->page($request, $path, $section->show($request), 422, $outcome);
         }
         $this->access->setMessage(['text' => $this->message($outcome), 'error' => false]);
-        return $this->redirect($outcome->page ?? $this->address($path, $request));
+        return $outcome->site === null
+            ? $this->redirect($outcome->page ?? $this->address($path, $request))
+            : $this->redirect($outcome->site, '');
     }
 
     // Entry
@@ -196,8 +198,7 @@ final class Panel
             'names/' => new Names($this->desk),
             'discogs/' => new Discogs($this->desk),
             'site/' => new Site($this->desk),
-            'home/' => new Blocks($this->desk, true),
-            'pages/' => new Blocks($this->desk, false),
+            'edit/' => new Editing($this->desk),
             'theme/' => new Theme($this->desk),
             'agent/' => new Agent($this->desk, $this->frame['origin'] . $this->frame['base'], $this->frame['secret']),
             'help/' => new Help($this->desk),
@@ -257,9 +258,9 @@ final class Panel
         );
     }
 
-    private function redirect(string $to): Response
+    private function redirect(string $to, string $folder = 'admin/'): Response
     {
-        $answer = Response::redirect("{$this->frame['base']}admin/$to", 303);
+        $answer = Response::redirect($this->frame['base'] . $folder . $to, 303);
         return new Response('', 303, $answer->headers + self::HEADERS, $this->access->cookies());
     }
 

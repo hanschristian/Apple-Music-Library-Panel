@@ -178,6 +178,12 @@ final class Form
         return $this->view->t("panel.$key", $values);
     }
 
+    /** The same, as plain text. */
+    public function text(string $key): string
+    {
+        return $this->view->text->t("panel.$key");
+    }
+
     /** @param callable(string): string $control gets the attributes that every control has */
     private function field(string $name, string $label, callable $control): string
     {
@@ -216,7 +222,6 @@ final class Form
         foreach ($options as $option) {
             $texts[$option] = match (true) {
                 isset(Languages::ALL[$option]) => Languages::ALL[$option],
-                $label === 'settings.nowplaying.pages' => $this->view->text->t("panel.page_types.$option"),
                 default => $this->view->text->t("panel.options.$label.$option"),
             };
         }

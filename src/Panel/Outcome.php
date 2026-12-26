@@ -12,6 +12,7 @@ final class Outcome
      * @param string|null $page to go to next, inside the panel. Null: the same one
      * @param string|null $field with the error, by the name it has in the form
      * @param array<string, mixed>|null $show page to answer with, instead of a redirect
+     * @param string|null $site page of the website to go to next, instead of one of the panel
      */
     private function __construct(
         public readonly bool $isError,
@@ -20,6 +21,7 @@ final class Outcome
         public readonly ?string $page = null,
         public readonly ?string $field = null,
         public readonly ?array $show = null,
+        public readonly ?string $site = null,
     ) {
     }
 
@@ -27,6 +29,12 @@ final class Outcome
     public static function done(string $key = 'saved', array $values = [], ?string $page = null): self
     {
         return new self(false, "done.$key", $values, $page);
+    }
+
+    /** The same result, when it goes back to a page of the website. */
+    public function at(string $path): self
+    {
+        return new self($this->isError, $this->key, $this->values, field: $this->field, site: $path);
     }
 
     /** @param array<string, string|int|float> $values */

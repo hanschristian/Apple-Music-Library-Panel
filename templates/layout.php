@@ -5,6 +5,7 @@
  * @var array<string, mixed> $page title, description, path, canonical, index and pager
  * @var string $content
  * @var array<string, mixed> $site menu, theme, languages, stylesheet, script and icon
+ * @var MusicLibrary\Panel\PageEditor|null $editor tools of the owner. Nobody else receives them
  */
 $title = $this->custom('title');
 $icon = $this->icon();
@@ -47,9 +48,14 @@ $item = fn (string $name, string $path, string $attributes): string => $this->li
 <?php else: ?>
 <link rel="icon" href="<?= $this->url('favicon.svg') ?>" type="image/svg+xml">
 <?php endif ?>
+<?php if ($editor !== null): ?>
+<link rel="stylesheet" href="<?= self::e($site['edit_stylesheet']) ?>">
+<script src="<?= self::e($site['edit_script']) ?>" defer></script>
+<?php endif ?>
 </head>
 <body>
 <a class="skip" href="#main" title="<?= $this->t('titles.skip') ?>"><?= $this->t('skip') ?></a>
+<?= $editor?->bar() ?>
 <header class="top">
 <div class="masthead">
 <a class="brand" href="<?= $this->url() ?>" title="<?= $this->t('titles.home') ?>"><?php if ($icon): ?><img class="logo own" src="<?= $this->url($icon['180']) ?>" alt="" width="34" height="34"><?php else: ?><span class="logo" aria-hidden="true"></span><?php endif ?><span><?= self::e($title) ?></span></a>

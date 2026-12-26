@@ -1,0 +1,35 @@
+
+/* Tools of the owner on the pages of the website */
+body{padding-bottom:110px}
+aside.own{position:fixed;inset:auto 0 16px;z-index:40;display:grid;justify-items:center;gap:10px;pointer-events:none}
+aside.own>*{pointer-events:auto}
+aside #message:is(.good,.bad){position:static;margin:0}
+.own-bar{position:relative;display:flex;gap:8px;align-items:center;padding:8px;border-radius:var(--r-ctl);background:color-mix(in srgb,var(--glass) 88%,transparent);box-shadow:var(--hilite),var(--depth);-webkit-backdrop-filter:var(--glass-filter);backdrop-filter:var(--glass-filter)}
+.own-add summary{list-style:none}
+.own-add summary::-webkit-details-marker{display:none}
+.own-add>div{position:absolute;bottom:calc(100% + 10px);left:50%;translate:-50%;width:min(34rem,calc(100vw - 24px));max-height:60vh;overflow-y:auto;padding:18px 20px;border-radius:var(--r-inner);background:var(--glass);box-shadow:var(--hilite),var(--depth)}
+.own-add h2{margin:16px 0 10px;font-size:.875rem}
+.own-add p{margin:0}
+.own-add button.pill{border:0;font:inherit;font-size:.875rem;color:inherit;cursor:pointer}
+.own-add li[draggable=true] button{cursor:grab}
+
+.edit-note{margin:0 4px;font-size:.875rem;color:var(--text2)}
+.edit-column{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+.edit{min-width:0;border-radius:var(--r-inner);outline:1.5px dashed color-mix(in srgb,var(--muted) 60%,transparent);outline-offset:5px}
+.edit-tools{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 8px;padding:4px 6px;font-size:.8125rem;cursor:grab}
+.edit-tools strong{flex:1 1 auto}
+.edit-tools span{display:flex;gap:4px}
+.edit-nothing{margin:0;padding:14px 18px;font-size:.875rem;color:var(--muted)}
+[data-nowplaying]:not([hidden])+.edit-nothing{display:none}
+.edit.moving{opacity:.4}
+.edit.before{box-shadow:0 -7px 0 -2px var(--accent)}
+.edit.after{box-shadow:0 7px 0 -2px var(--accent)}
+:is(.duo,.trio)>.edit.before{box-shadow:-7px 0 0 -2px var(--accent)}
+:is(.duo,.trio)>.edit.after{box-shadow:7px 0 0 -2px var(--accent)}
+/* An empty left column is only a place to drop a block. */
+.edit-one{grid-template-columns:44px minmax(0,1fr)}
+.edit-one .lc{align-self:stretch;border-radius:var(--r-inner);outline:1.5px dashed color-mix(in srgb,var(--muted) 60%,transparent)}
+.edit-one .edit-nothing{writing-mode:vertical-rl;padding:18px 11px}
+.dragging .edit-one .lc{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.edit .hint{margin:12px 0 0}
+@media (max-width:900px){.edit-one{grid-template-columns:minmax(0,1fr)}.edit-one .lc{display:none}}

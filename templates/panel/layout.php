@@ -32,7 +32,7 @@ $item = function (string $name, string $address) use ($path, $review, $form): st
 <link rel="icon" href="<?= $this->url($this->icon()[32] ?? 'favicon.svg') ?>">
 <script src="<?= $this->url($frame['script']) ?>" defer></script>
 </head>
-<body class="panel<?= $isDoor ? ' door' : '' ?>">
+<body class="own panel<?= $isDoor ? ' door' : '' ?>">
 <a class="skip" href="#main" title="<?= $this->t('titles.skip') ?>"><?= $this->t('skip') ?></a>
 <?php if (!$isDoor): ?>
 <header class="side">

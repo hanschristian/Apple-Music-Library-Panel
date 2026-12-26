@@ -18,7 +18,7 @@ final class LayoutEditor
      */
     public function place(string $block, string $column, int $index, array $new = []): void
     {
-        $item = $this->remove($block) ?? ($new + ['block' => $block, 'enabled' => true]);
+        $item = $this->remove($block) ?? ($new + ['block' => $block]);
         array_splice($this->columns[$column], max(0, min($index, count($this->columns[$column]))), 0, [$item]);
     }
 
@@ -47,7 +47,7 @@ final class LayoutEditor
         }
     }
 
-    public function set(string $block, string $name, int|bool $value): void
+    public function set(string $block, string $name, int $value): void
     {
         $place = $this->find($block);
         if ($place !== null) {
@@ -56,7 +56,7 @@ final class LayoutEditor
     }
 
     /** @return array{0: string, 1: int}|null */
-    private function find(string $block): ?array
+    public function find(string $block): ?array
     {
         foreach ($this->columns as $column => $items) {
             $index = array_search($block, array_column($items, 'block'), true);

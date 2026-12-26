@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace MusicLibrary\Panel;
 
 use MusicLibrary\I18n\Languages;
-use MusicLibrary\Render\Layout;
 use MusicLibrary\Render\Theme;
 
 /** Every setting that is a field of the panel, by its name in the table settings. */
@@ -13,7 +12,7 @@ final class Fields
     /** Texts that the owner can translate. */
     public const TRANSLATED = ['title', 'tagline', 'home_text', 'personal_intro', 'footer'];
 
-    /** Options of some pages. */
+    /** Options of some pages, which are changed on the page itself. */
     public const PAGE_OPTIONS = [
         'artist' => ['layouts.artist.album_order', 'layouts.artist.song_order'],
         'album' => ['layouts.album.show_plays'],
@@ -23,10 +22,6 @@ final class Fields
             'related.weights.decade', 'related.weights.decade_near', 'related.weights.language',
             'related.weights.colisten',
         ],
-    ];
-
-    public const PLAYING = [
-        'nowplaying.pages', 'nowplaying.home_position', 'nowplaying.position', 'nowplaying.idle_minutes',
     ];
 
     public const DISPLAY = [
@@ -68,9 +63,6 @@ final class Fields
             'site.languages.default' => new Field('choice', null, options: $languages),
             'site.languages.detect' => new Field('switch', true),
             'site.blocked_bots' => new Field('bots', []),
-            'nowplaying.pages' => new Field('choices', ['home'], options: Layout::PLAYING),
-            'nowplaying.home_position' => new Field('choice', 'after_header', options: ['after_header', 'top', 'bottom']),
-            'nowplaying.position' => new Field('choice', 'left_top', options: ['left_top', 'right_top', 'left_bottom']),
             'nowplaying.idle_minutes' => new Field('choice', 30, options: ['30', '120', '0']),
             'layouts.artist.album_order' => new Field('choice', 'year_asc', options: ['year_asc', 'year_desc', 'plays']),
             'layouts.artist.song_order' => new Field('choice', 'title', options: ['title', 'plays']),

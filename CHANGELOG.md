@@ -2,6 +2,21 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.11.0 · 26 Dec 2026
+
+### Added
+- The pages are changed on the website itself. With the session of the panel open, a bar has **Edit page**: blocks are dragged, added and removed there, and visitors see the change at once. Without JavaScript there are buttons for everything.
+- Texts of the owner on any page, such as an opinion about an artist, an album or a genre, in each language.
+- Every page of the library is made of blocks: also the dates, statistics, loved songs, radio stations, playlists and credits. All of them can have the blocks of the home page.
+- The editor of texts has headings, quotations and the title of the links.
+
+### Changed
+- The session of the panel counts on the whole website. Nobody has to enter again.
+- The database is updated on the first visit after an update, not on the first one to the panel.
+
+### Removed
+- **Home layout** and **Page layouts** of the panel. What was chosen there is kept.
+
 ## 0.10.3 · 26 Dec 2026
 
 ### Added

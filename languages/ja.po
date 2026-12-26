@@ -2283,14 +2283,6 @@ msgstr "Discogs"
 msgid "panel.nav.site"
 msgstr "サイト設定"
 
-#. Home layout
-msgid "panel.nav.home"
-msgstr "ホームのレイアウト"
-
-#. Page layouts
-msgid "panel.nav.pages"
-msgstr "ページのレイアウト"
-
 #. Theme
 msgid "panel.nav.theme"
 msgstr "テーマ"
@@ -2326,14 +2318,6 @@ msgstr "各アルバムのDiscogs対応を確認"
 #. Title, icon, languages and texts
 msgid "panel.nav_titles.site"
 msgstr "タイトル、アイコン、言語、文章"
-
-#. Blocks of the home page
-msgid "panel.nav_titles.home"
-msgstr "ホームページのブロック"
-
-#. Blocks and options of each kind of page
-msgid "panel.nav_titles.pages"
-msgstr "ページ種類ごとのブロックとオプション"
 
 #. Colours, gradients, glass and lists
 msgid "panel.nav_titles.theme"
@@ -2506,14 +2490,6 @@ msgstr "{name}の件数"
 #. Lists
 msgid "panel.lists_label"
 msgstr "リスト"
-
-#. Kinds of page
-msgid "panel.page_types_label"
-msgstr "ページの種類"
-
-#. Layout of the pages: {name}
-msgid "panel.page_title"
-msgstr "ページのレイアウト：{name}"
 
 #. Blocks that are not on the page
 msgid "panel.available"
@@ -2978,45 +2954,9 @@ msgstr "翻訳"
 msgid "panel.cards.translations.help"
 msgstr "各言語の独自の文章。空欄なら上の文章を表示します。"
 
-#. Blocks of the home page
-msgid "panel.cards.home.title"
-msgstr "ホームのブロック"
-
-#. Drag them, or use the arrows. Blocks of half or a third of the width that go together share a row.
-msgid "panel.cards.home.help"
-msgstr "ドラッグするか矢印で並べ替えます。幅が半分や3分の1のブロックが続くと同じ行に並びます。"
-
-#. Blocks
-msgid "panel.cards.pages.title"
-msgstr "ブロック"
-
-#. Drag them from one column to the other, or use the buttons. With an empty left column, the page has only one.
-msgid "panel.cards.pages.help"
-msgstr "列の間でドラッグするかボタンを使います。左の列が空なら1列のページになります。"
-
-#. Options of these pages
-msgid "panel.cards.options.title"
-msgstr "このページのオプション"
-
-#. Order of the lists of these pages, and what they show.
-msgid "panel.cards.options.help"
-msgstr "リストの順序と表示内容。"
-
-#. Related songs
-msgid "panel.cards.weights.title"
-msgstr "関連する曲"
-
 #. How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20.
 msgid "panel.cards.weights.help"
 msgstr "関連する曲を選ぶ際の各共通点の重み。0（無視）から20まで。"
-
-#. Now playing, on the whole website
-msgid "panel.cards.playing.title"
-msgstr "再生中（サイト全体）"
-
-#. What plays in Music on the Mac and, when nothing plays, the last song for a while.
-msgid "panel.cards.playing.help"
-msgstr "Macのミュージックで再生中の曲。再生していないときは直前の曲をしばらく表示します。"
 
 #. Colours
 msgid "panel.cards.colours.title"
@@ -3470,37 +3410,13 @@ msgstr "反対の列へ：{name}"
 msgid "panel.block_buttons.remove"
 msgstr "ページから外す：{name}"
 
-#. Add to the left column: {name}
-msgid "panel.block_buttons.add_left"
-msgstr "左の列に追加：{name}"
-
-#. Add to the main column: {name}
-msgid "panel.block_buttons.add_right"
-msgstr "メインの列に追加：{name}"
+#. Add to the page: {name}
+msgid "panel.block_buttons.add"
+msgstr "ページに追加：{name}"
 
 #. Left column
 msgid "panel.columns.left"
 msgstr "左の列"
-
-#. Narrow, for images and data. It can be empty.
-msgid "panel.columns.left_hint"
-msgstr "画像やデータ用の狭い列。空でも構いません。"
-
-#. Main column
-msgid "panel.columns.right"
-msgstr "メインの列"
-
-#. Wide, for the title, the texts and the lists.
-msgid "panel.columns.right_hint"
-msgstr "タイトル、文章、リスト用の広い列。"
-
-#. Add to left
-msgid "panel.columns.add_left"
-msgstr "左に追加"
-
-#. Add to main
-msgid "panel.columns.add_right"
-msgstr "メインに追加"
 
 #. Home
 msgid "panel.page_types.home"
@@ -3566,357 +3482,253 @@ msgstr "チャート"
 msgid "panel.page_types.personal"
 msgstr "パーソナル"
 
+#. All groupings, languages or countries
+msgid "panel.page_types.terms"
+msgstr "グループ・言語・国の一覧"
+
+#. Dates
+msgid "panel.page_types.dates"
+msgstr "年代"
+
+#. Explore
+msgid "panel.page_types.explore"
+msgstr "見つける"
+
+#. Statistics
+msgid "panel.page_types.stats"
+msgstr "統計"
+
+#. Loved songs
+msgid "panel.page_types.loved"
+msgstr "お気に入りの曲"
+
+#. Listening history
+msgid "panel.page_types.recent"
+msgstr "再生履歴"
+
+#. All radio stations
+msgid "panel.page_types.radios"
+msgstr "すべてのラジオ局"
+
+#. Radio station
+msgid "panel.page_types.radio"
+msgstr "ラジオ局"
+
+#. All playlists
+msgid "panel.page_types.playlists"
+msgstr "すべてのプレイリスト"
+
+#. Folder of playlists
+msgid "panel.page_types.folder"
+msgstr "プレイリストフォルダ"
+
+#. Credits
+msgid "panel.page_types.credits"
+msgstr "クレジット"
+
 #. Header
 msgid "panel.blocks.header"
 msgstr "見出し"
-
-#. Title of the page and its main figures
-msgid "panel.blocks.header_about"
-msgstr "ページのタイトルと主な数値"
 
 #. Now playing
 msgid "panel.blocks.nowplaying"
 msgstr "再生中"
 
-#. The song that plays on the Mac
-msgid "panel.blocks.nowplaying_about"
-msgstr "Macで再生中の曲"
-
 #. Recently added
 msgid "panel.blocks.recent_added"
 msgstr "最近追加した項目"
-
-#. Covers of the newest albums
-msgid "panel.blocks.recent_added_about"
-msgstr "新しいアルバムのジャケット"
 
 #. Top songs
 msgid "panel.blocks.top_songs"
 msgstr "よく聴く曲"
 
-#. The songs with the most plays
-msgid "panel.blocks.top_songs_about"
-msgstr "再生回数の多い曲"
-
 #. Recently played
 msgid "panel.blocks.recent_played"
 msgstr "最近再生した曲"
-
-#. The last songs of the listening history
-msgid "panel.blocks.recent_played_about"
-msgstr "再生履歴の最新の曲"
 
 #. Top albums
 msgid "panel.blocks.top_albums"
 msgstr "よく聴くアルバム"
 
-#. The albums with the most plays
-msgid "panel.blocks.top_albums_about"
-msgstr "再生回数の多いアルバム"
-
 #. Top artists
 msgid "panel.blocks.top_artists"
 msgstr "よく聴くアーティスト"
-
-#. The artists with the most plays
-msgid "panel.blocks.top_artists_about"
-msgstr "再生回数の多いアーティスト"
 
 #. Top genres
 msgid "panel.blocks.top_genres"
 msgstr "よく聴くジャンル"
 
-#. The genres with the most plays
-msgid "panel.blocks.top_genres_about"
-msgstr "再生回数の多いジャンル"
-
 #. This year
 msgid "panel.blocks.listening_year"
 msgstr "今年"
-
-#. Plays of the year, with its top song and artist
-msgid "panel.blocks.listening_year_about"
-msgstr "今年の再生と、最もよく聴いた曲とアーティスト"
 
 #. On this day
 msgid "panel.blocks.on_this_day"
 msgstr "この日に聴いた曲"
 
-#. Played on this date in other years
-msgid "panel.blocks.on_this_day_about"
-msgstr "過去の同じ日に再生した曲"
-
 #. Rediscover
 msgid "panel.blocks.rediscover"
 msgstr "再発見"
-
-#. Albums that have not been played for a long time
-msgid "panel.blocks.rediscover_about"
-msgstr "長く聴いていないアルバム"
 
 #. Decades
 msgid "panel.blocks.decades"
 msgstr "年代"
 
-#. Songs of each decade
-msgid "panel.blocks.decades_about"
-msgstr "年代ごとの曲"
-
 #. Radios
 msgid "panel.blocks.radios"
 msgstr "ラジオ"
-
-#. Radio stations
-msgid "panel.blocks.radios_about"
-msgstr "ラジオ局"
 
 #. Loved songs
 msgid "panel.blocks.loved_recent"
 msgstr "お気に入りの曲"
 
-#. The newest songs marked as favourite
-msgid "panel.blocks.loved_recent_about"
-msgstr "新しくお気に入りにした曲"
-
 #. Top countries
 msgid "panel.blocks.top_countries"
 msgstr "よく聴く国"
-
-#. Countries of the artists with the most plays
-msgid "panel.blocks.top_countries_about"
-msgstr "再生回数の多いアーティストの国"
 
 #. Album of the day
 msgid "panel.blocks.random_album"
 msgstr "今日のアルバム"
 
-#. One album of the library, chosen at random
-msgid "panel.blocks.random_album_about"
-msgstr "ライブラリから無作為に選んだアルバム"
-
 #. Cover
 msgid "panel.blocks.cover"
 msgstr "ジャケット"
-
-#. Large cover of the album
-msgid "panel.blocks.cover_about"
-msgstr "アルバムの大きなジャケット"
 
 #. Listen
 msgid "panel.blocks.listen"
 msgstr "聴く"
 
-#. Links to the listening services
-msgid "panel.blocks.listen_about"
-msgstr "音楽サービスへのリンク"
-
 #. Release
 msgid "panel.blocks.release"
 msgstr "リリース情報"
-
-#. Year, genres, format and other data of the album
-msgid "panel.blocks.release_about"
-msgstr "年、ジャンル、形式などのデータ"
 
 #. Credits
 msgid "panel.blocks.credits"
 msgstr "クレジット"
 
-#. People who made the album
-msgid "panel.blocks.credits_about"
-msgstr "アルバムの制作者"
-
 #. Track list
 msgid "panel.blocks.tracklist"
 msgstr "曲目"
-
-#. Songs of the album, by disc
-msgid "panel.blocks.tracklist_about"
-msgstr "ディスクごとの曲"
 
 #. Notes
 msgid "panel.blocks.notes"
 msgstr "メモ"
 
-#. Text about the album, when there is one
-msgid "panel.blocks.notes_about"
-msgstr "アルバムの説明（ある場合）"
-
 #. More by the artist
 msgid "panel.blocks.more_by"
 msgstr "同じアーティストの作品"
-
-#. Other albums of the same artist
-msgid "panel.blocks.more_by_about"
-msgstr "同じアーティストの他のアルバム"
 
 #. Photo
 msgid "panel.blocks.photo"
 msgstr "写真"
 
-#. Photo of the artist, or the cover of the latest album
-msgid "panel.blocks.photo_about"
-msgstr "アーティストの写真、または最新アルバムのジャケット"
-
 #. About
 msgid "panel.blocks.about"
 msgstr "情報"
-
-#. Country, genres, years and other data of the artist
-msgid "panel.blocks.about_about"
-msgstr "国、ジャンル、年などのデータ"
 
 #. Last songs played
 msgid "panel.blocks.last_songs"
 msgstr "最近再生した曲"
 
-#. Songs by the date of their last play
-msgid "panel.blocks.last_songs_about"
-msgstr "最後に再生した日の順"
-
 #. Last albums played
 msgid "panel.blocks.last_albums"
 msgstr "最近再生したアルバム"
-
-#. Albums by the date of their last play
-msgid "panel.blocks.last_albums_about"
-msgstr "最後に再生した日の順"
 
 #. Last artists played
 msgid "panel.blocks.last_artists"
 msgstr "最近再生したアーティスト"
 
-#. Artists by the date of their last play
-msgid "panel.blocks.last_artists_about"
-msgstr "最後に再生した日の順"
-
 #. Last genres played
 msgid "panel.blocks.last_genres"
 msgstr "最近再生したジャンル"
-
-#. Genres by the date of their last play
-msgid "panel.blocks.last_genres_about"
-msgstr "最後に再生した日の順"
 
 #. Albums
 msgid "panel.blocks.albums"
 msgstr "アルバム"
 
-#. Albums of the page
-msgid "panel.blocks.albums_about"
-msgstr "ページのアルバム"
-
 #. Appears on
 msgid "panel.blocks.appears_on"
 msgstr "参加作品"
-
-#. Albums of others with songs of the artist
-msgid "panel.blocks.appears_on_about"
-msgstr "他の人のアルバムに入っている曲"
 
 #. Songs
 msgid "panel.blocks.songs"
 msgstr "曲"
 
-#. All the songs of the page
-msgid "panel.blocks.songs_about"
-msgstr "ページのすべての曲"
-
 #. Artists
 msgid "panel.blocks.artists"
 msgstr "アーティスト"
-
-#. Artists from the country
-msgid "panel.blocks.artists_about"
-msgstr "その国のアーティスト"
 
 #. Details
 msgid "panel.blocks.details"
 msgstr "詳細"
 
-#. Album, year, genres, plays and other data of the song
-msgid "panel.blocks.details_about"
-msgstr "アルバム、年、ジャンル、再生回数などのデータ"
-
 #. Lyrics
 msgid "panel.blocks.lyrics"
 msgstr "歌詞"
-
-#. Lyrics of the song, when the file has them
-msgid "panel.blocks.lyrics_about"
-msgstr "ファイルに歌詞がある場合に表示"
 
 #. Related songs
 msgid "panel.blocks.related"
 msgstr "関連する曲"
 
-#. Songs with the most in common, by the weights below
-msgid "panel.blocks.related_about"
-msgstr "下の重みに基づき、共通点の多い曲"
-
 #. Other versions
 msgid "panel.blocks.versions"
 msgstr "他のバージョン"
-
-#. Songs with the same title
-msgid "panel.blocks.versions_about"
-msgstr "同じタイトルの曲"
 
 #. Years
 msgid "panel.blocks.years"
 msgstr "年"
 
-#. Links to the years of the decade
-msgid "panel.blocks.years_about"
-msgstr "年代の各年へのリンク"
-
 #. Table
 msgid "panel.blocks.table"
 msgstr "表"
-
-#. The whole list, in pages
-msgid "panel.blocks.table_about"
-msgstr "ページ分けした全件の一覧"
 
 #. Gallery
 msgid "panel.blocks.gallery"
 msgstr "ギャラリー"
 
-#. Covers of all the albums, in pages
-msgid "panel.blocks.gallery_about"
-msgstr "ページ分けした全アルバムのジャケット"
-
 #. List
 msgid "panel.blocks.list"
 msgstr "一覧"
-
-#. All the genres and groupings
-msgid "panel.blocks.list_about"
-msgstr "すべてのジャンルとグループ"
 
 #. Charts by period
 msgid "panel.blocks.periods"
 msgstr "期間別チャート"
 
-#. Most played of the week, the month, the year and all time
-msgid "panel.blocks.periods_about"
-msgstr "週、月、年、全期間の再生ランキング"
-
 #. Charts
 msgid "panel.blocks.charts"
 msgstr "チャート"
-
-#. The most played artists, albums and songs
-msgid "panel.blocks.charts_about"
-msgstr "よく聴くアーティスト、アルバム、曲"
 
 #. Loved songs
 msgid "panel.blocks.loved"
 msgstr "お気に入りの曲"
 
-#. Songs marked as favourite in Music
-msgid "panel.blocks.loved_about"
-msgstr "ミュージックでお気に入りにした曲"
+#. Sections
+msgid "panel.blocks.sections"
+msgstr "セクション"
+
+#. Plays
+msgid "panel.blocks.plays"
+msgstr "再生"
+
+#. Radio stations
+msgid "panel.blocks.stations"
+msgstr "ラジオ局"
+
+#. Playlists and folders
+msgid "panel.blocks.tree"
+msgstr "プレイリストとフォルダ"
+
+#. Playlists
+msgid "panel.blocks.playlists"
+msgstr "プレイリスト"
+
+#. Credits of the photos
+msgid "panel.blocks.photos"
+msgstr "写真のクレジット"
+
+#. Text
+msgid "panel.blocks.text"
+msgstr "テキスト"
 
 #. Main text
 msgid "panel.colours.fg"
@@ -4098,18 +3910,6 @@ msgstr "パーソナルページの紹介文"
 msgid "panel.settings.site.footer"
 msgstr "フッターの文章"
 
-#. Pages that show it
-msgid "panel.settings.nowplaying.pages"
-msgstr "表示するページ"
-
-#. Place on the home page
-msgid "panel.settings.nowplaying.home_position"
-msgstr "ホームでの位置"
-
-#. Place on the other pages
-msgid "panel.settings.nowplaying.position"
-msgstr "他のページでの位置"
-
 #. When nothing plays
 msgid "panel.settings.nowplaying.idle_minutes"
 msgstr "再生していないとき"
@@ -4245,30 +4045,6 @@ msgstr "1年"
 #. 2 years
 msgid "panel.options.settings.analytics.retention_months.24"
 msgstr "2年"
-
-#. After the header
-msgid "panel.options.settings.nowplaying.home_position.after_header"
-msgstr "見出しの後"
-
-#. At the top
-msgid "panel.options.settings.nowplaying.home_position.top"
-msgstr "一番上"
-
-#. At the bottom
-msgid "panel.options.settings.nowplaying.home_position.bottom"
-msgstr "一番下"
-
-#. Left column, at the top
-msgid "panel.options.settings.nowplaying.position.left_top"
-msgstr "左の列の上"
-
-#. Main column, at the top
-msgid "panel.options.settings.nowplaying.position.right_top"
-msgstr "メインの列の上"
-
-#. Left column, at the bottom
-msgid "panel.options.settings.nowplaying.position.left_bottom"
-msgstr "左の列の下"
 
 #. Last song for 30 minutes
 msgid "panel.options.settings.nowplaying.idle_minutes.30"
@@ -4958,6 +4734,26 @@ msgstr "リンクを外す"
 msgid "panel.js.address"
 msgstr "リンクのアドレス"
 
+#. Heading
+msgid "panel.js.heading"
+msgstr "見出し"
+
+#. Smaller heading
+msgid "panel.js.subheading"
+msgstr "小見出し"
+
+#. Quotation
+msgid "panel.js.quote"
+msgstr "引用"
+
+#. Title of the link
+msgid "panel.js.link_title"
+msgstr "リンクのタイトル"
+
+#. Add the link
+msgid "panel.js.link_add"
+msgstr "リンクを追加"
+
 #. {n} albums to review
 msgid "panel.to_review"
 msgid_plural "panel.to_review"
@@ -5503,3 +5299,87 @@ msgstr "別のインストールが進行中です。このページを読み込
 
 msgid "install.problems.unexpected"
 msgstr "サイトをインストールできませんでした。何も保存されていません。理由はサーバーのエラーログにあります。"
+
+#. Tools of the owner
+msgid "panel.edit.bar"
+msgstr "オーナー用ツール"
+
+#. Edit page
+msgid "panel.edit.edit"
+msgstr "ページを編集"
+
+#. Change the blocks and texts of this page
+msgid "panel.edit.edit_title"
+msgstr "このページのブロックとテキストを変更"
+
+#. Done
+msgid "panel.edit.done"
+msgstr "完了"
+
+#. See the page as visitors do
+msgid "panel.edit.done_title"
+msgstr "訪問者と同じ表示に戻す"
+
+#. Control panel
+msgid "panel.edit.panel"
+msgstr "管理パネル"
+
+#. Go to the control panel
+msgid "panel.edit.panel_title"
+msgstr "管理パネルへ移動"
+
+#. Add
+msgid "panel.edit.add"
+msgstr "追加"
+
+#. Show what can be added to the page
+msgid "panel.edit.add_title"
+msgstr "追加できるものを表示"
+
+#. Add text
+msgid "panel.edit.add_text"
+msgstr "テキストを追加"
+
+#. Add a text of yours, only to this page
+msgid "panel.edit.add_text_title"
+msgstr "このページだけに自分のテキストを追加"
+
+#. Removed texts
+msgid "panel.edit.deleted"
+msgstr "削除したテキスト"
+
+#. Put it back on the page: {name}
+msgid "panel.edit.restore"
+msgstr "ページに戻す：{name}"
+
+#. Nothing to show on this page
+msgid "panel.edit.nothing"
+msgstr "このページには表示する内容がありません"
+
+#. The order of the blocks is the same on every page of this kind ({kind}). Texts are only on this page.
+msgid "panel.edit.note"
+msgstr "ブロックの順序は同じ種類のすべてのページ（{kind}）に共通です。テキストはこのページだけに表示されます。"
+
+#. Options of these pages: {kind}
+msgid "panel.edit.options"
+msgstr "このページの種類の設定：{kind}"
+
+#. Put back the blocks that these pages had at first. Texts stay.
+msgid "panel.edit.reset_hint"
+msgstr "このページの種類のブロックを最初の状態に戻します。テキストは残ります。"
+
+#. Title (optional)
+msgid "panel.edit.text_title"
+msgstr "タイトル（任意）"
+
+#. Text
+msgid "panel.edit.text_html"
+msgstr "本文"
+
+#. You are writing in {name}. It is shown only in the languages in which it is written.
+msgid "panel.edit.text_language"
+msgstr "{name}で入力中です。入力した言語でのみ表示されます。"
+
+#. Also written in: {names}.
+msgid "panel.edit.text_others"
+msgstr "他に入力済みの言語：{names}。"

@@ -6,9 +6,12 @@ namespace MusicLibrary\Render;
 /**
  * Which blocks each kind of page has, in which column and in which order.
  *
- * Settings: home_layout (list of blocks), layouts.<page>.left and layouts.<page>.right (lists of
- * blocks), and nowplaying.pages, nowplaying.home_position and nowplaying.position. Each block is
- * {"block": name, "enabled": true, "limit": 10}. A page without blocks on the left has one column.
+ * Setting blocks.<page>: {"left": [...], "right": [...]}, where each block is {"block": name, "limit": 10}.
+ * A page without blocks on the left has one column. The personal texts of a page go among its blocks.
+ *
+ * A page whose blocks have not been changed on the website still has the ones of the earlier settings:
+ * home_layout (list of blocks), layouts.<page>.left, layouts.<page>.right, nowplaying.pages,
+ * nowplaying.home_position and nowplaying.position.
  */
 final class Layout
 {
@@ -43,6 +46,10 @@ final class Layout
         'genres' => ['top_genres' => ['half', 10], 'last_genres' => ['half', 10]],
         'charts' => ['periods' => [self::FULL, 25], 'recent_played' => [self::FULL, 15]],
         'personal' => ['charts' => [self::FULL, 5], 'loved' => [self::FULL, 10]],
+        'stats' => [
+            'genres' => ['half', 0], 'decades' => ['half', 0], 'languages' => ['half', 0], 'countries' => ['half', 0],
+            'added_year' => ['half', 0], 'added_month' => ['half', 0], 'listen_year' => ['half', 0],
+        ],
     ];
 
     /** Left and right column of each page. */
@@ -69,6 +76,19 @@ final class Layout
         'genres' => [[], ['header', 'top_genres', 'last_genres', 'list']],
         'charts' => [[], ['header', 'periods', 'recent_played']],
         'personal' => [[], ['header', 'charts', 'loved']],
+        'terms' => [[], ['header', 'list']],
+        'dates' => [[], ['header', 'decades']],
+        'explore' => [[], ['header', 'sections']],
+        'stats' => [[], [
+            'header', 'genres', 'decades', 'languages', 'countries', 'added_year', 'added_month', 'listen_year',
+        ]],
+        'loved' => [[], ['header', 'albums', 'songs']],
+        'recent' => [[], ['header', 'plays']],
+        'radios' => [[], ['header', 'stations']],
+        'radio' => [[], ['header', 'details']],
+        'playlists' => [[], ['header', 'tree']],
+        'folder' => [[], ['header', 'playlists']],
+        'credits' => [[], ['header', 'photos']],
     ];
 
     public const HOME = [
@@ -80,20 +100,24 @@ final class Layout
     /** Blocks that a page can have, although it does not have them by default. */
     private const EXTRA = ['year' => ['top_albums', 'top_songs', 'last_albums', 'last_songs']];
 
-    /** Pages that can show the song that plays. */
-    public const PLAYING = [
-        'home', 'album', 'song', 'artist', 'genre', 'decade', 'year', 'language', 'country', 'playlist', 'charts',
-        'personal',
+    /** Blocks of the home page, about the whole library, that any other page can have. */
+    public const GENERAL = [
+        'nowplaying', 'recent_added', 'recent_played', 'top_artists', 'top_genres', 'top_countries', 'listening_year',
+        'on_this_day', 'rediscover', 'decades', 'radios', 'loved_recent', 'random_album',
     ];
+
+    /** Blocks that are not the same the next day. */
+    private const DAILY = ['listening_year', 'on_this_day', 'rediscover', 'random_album'];
 
     /** Pages that share the blocks of another one. */
     private const BLOCKS = [
         'genre' => 'term', 'grouping' => 'term', 'language' => 'term', 'country' => 'term',
         'artists' => 'listing', 'albums' => 'listing', 'songs' => 'listing', 'genres' => 'listing',
+        'terms' => 'listing',
     ];
 
     /** Blocks on every page of a list. The others are only on the first one. */
-    private const EVERY_PAGE = ['header', 'songs', 'table', 'gallery', 'list', 'cover', 'photo', 'listen'];
+    private const EVERY_PAGE = ['header', 'songs', 'table', 'gallery', 'list', 'cover', 'photo', 'listen', 'plays'];
 
     /** @param array<string, mixed> $settings */
     public function __construct(private readonly array $settings)
@@ -107,67 +131,116 @@ final class Layout
     }
 
     /**
+     * @param list<array<string, mixed>> $texts of the page, from OwnStore::texts()
      * @return array{left: list<array{class: ?string, blocks: list<array<string, mixed>>}>,
      *     right: list<array{class: ?string, blocks: list<array<string, mixed>>}>}
      */
-    public function rows(string $page, bool $firstPage = true): array
+    public function rows(string $page, bool $firstPage = true, array $texts = []): array
     {
-        [$left, $right] = $page === 'home' ? [[], $this->home()] : $this->columns($page);
-        if (!$firstPage) {
+        $columns = $this->columns($page);
+        if ($firstPage) {
+            $columns = self::withTexts($columns, $texts, $page === 'home');
+        } else {
             $every = static fn (array $b): bool => in_array($b['block'], self::EVERY_PAGE, true);
-            [$left, $right] = [array_filter($left, $every), array_filter($right, $every)];
+            $columns = array_map(static fn (array $blocks): array => array_filter($blocks, $every), $columns);
         }
-        return ['left' => self::group($left), 'right' => self::group($right)];
+        return array_map(fn (array $blocks): array => self::group(array_map(
+            static fn (array $b): array => $b + ['size' => self::size($page, $b['block'])[0]],
+            $blocks
+        )), $columns);
     }
 
     public function has(string $page, string $block): bool
     {
-        $blocks = $page === 'home' ? $this->home() : array_merge(...$this->columns($page));
-        return in_array($block, array_column($blocks, 'block'), true);
+        return in_array($block, array_column(array_merge(...array_values($this->columns($page))), 'block'), true);
+    }
+
+    /** Whether some page has a block that is not the same the next day, besides the home page. */
+    public function changesDaily(): bool
+    {
+        foreach ($this->settings as $name => $value) {
+            if (str_starts_with($name, 'blocks.') && is_array($value)
+                && array_intersect(self::DAILY, array_column(array_merge(...array_values($value)), 'block'))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** @return list<string> the blocks that belong to a kind of page */
+    public static function own(string $page): array
+    {
+        $page = self::type($page);
+        return $page === 'home' ? self::HOME : [...array_merge(...self::DEFAULTS[$page]), ...self::EXTRA[$page] ?? []];
     }
 
     /** @return list<string> every block that a page can have */
     public static function catalogue(string $page): array
     {
-        return $page === 'home'
-            ? self::HOME
-            : array_values(array_unique([...array_merge(...self::DEFAULTS[$page]), ...self::EXTRA[$page] ?? []]));
+        return array_values(array_unique([...self::own($page), ...self::GENERAL]));
     }
 
-    /** Items that a block shows when the settings do not say it. 0: it is not a list. */
-    public static function limit(string $page, string $block): int
+    /** Kind of page whose blocks are arranged together: groupings have the layout of genres. */
+    public static function type(string $page): string
     {
-        return (self::SIZES[$page][$block] ?? self::SIZES[self::blocks($page)][$block] ?? [self::FULL, 0])[1];
+        return $page === 'grouping' ? 'genre' : $page;
+    }
+
+    /** Name in the languages of a block of a kind of page. The same name can be another thing on another page. */
+    public static function label(string $page, string $block): string
+    {
+        return $page === 'stats' && $block !== 'header' && in_array($block, self::own($page), true)
+            ? "modules.stats.charts.$block.title"
+            : "panel.blocks.$block";
     }
 
     /**
-     * The blocks that are on a page, to change them in the panel. The home page only has the right
-     * column, with the blocks that are switched off too.
+     * The blocks of each column, in order.
      *
-     * @return array{left: list<array<string, mixed>>, right: list<array<string, mixed>>}
+     * @return array{left: list<array<string, mixed>>, right: list<array<string, mixed>>} each block has a limit when it is a list
      */
-    public function editable(string $page): array
+    public function columns(string $page): array
     {
+        $page = self::type($page);
+        $columns = $this->settings["blocks.$page"] ?? $this->earlierColumns($page);
         $known = self::catalogue($page);
-        $columns = [];
-        foreach (['left' => 0, 'right' => 1] as $column => $i) {
-            $items = $page === 'home'
-                ? ($i ? $this->settings['home_layout'] ?? self::HOME : [])
-                : $this->settings["layouts.$page.$column"] ?? self::DEFAULTS[$page][$i];
-            $columns[$column] = [];
+        return array_map(static function (array $items) use ($page, $known): array {
+            $blocks = [];
             foreach ($items as $item) {
-                $item = (is_string($item) ? ['block' => $item] : $item) + ['enabled' => true];
-                if (in_array($item['block'], $known, true) && ($page === 'home' || $item['enabled'])) {
-                    $limit = self::limit($page, $item['block']);
-                    $columns[$column][] = $item + ($limit ? ['limit' => $limit] : []);
+                $item = is_string($item) ? ['block' => $item] : $item;
+                if (($item['enabled'] ?? true) && in_array($item['block'], $known, true)) {
+                    $limit = self::size($page, $item['block'])[1];
+                    $blocks[] = ['block' => $item['block']] + ($limit ? ['limit' => $item['limit'] ?? $limit] : []);
                 }
             }
+            return $blocks;
+        }, ['left' => $columns['left'] ?? [], 'right' => $columns['right'] ?? []]);
+    }
+
+    /**
+     * Puts the texts of a page in its columns. One whose place has gone is the last one of its column.
+     *
+     * @param array{left: list<array<string, mixed>>, right: list<array<string, mixed>>} $columns
+     * @param list<array<string, mixed>> $texts
+     * @return array{left: list<array<string, mixed>>, right: list<array<string, mixed>>}
+     */
+    public static function withTexts(array $columns, array $texts, bool $isOneColumn = false): array
+    {
+        $places = ['left' => [], 'right' => []];
+        $sides = array_fill_keys(array_column($columns['left'], 'block'), 'left')
+            + array_fill_keys(array_column($columns['right'], 'block'), 'right');
+        foreach ($texts as $text) {
+            // A text follows its block to the other column.
+            $side = $isOneColumn ? 'right' : $sides[$text['after']] ?? $text['side'];
+            $known = $text['after'] === '' || isset($sides[$text['after']]);
+            $places[$side][$known ? $text['after'] : ' '][] = ['block' => "text-{$text['id']}", 'text' => $text];
         }
-        if ($page === 'home') {
-            foreach (array_diff($known, array_column($columns['right'], 'block')) as $block) {
-                $limit = self::limit($page, $block);
-                $columns['right'][] = ['block' => $block, 'enabled' => false] + ($limit ? ['limit' => $limit] : []);
+        foreach ($columns as $side => $blocks) {
+            $column = $places[$side][''] ?? [];
+            foreach ($blocks as $block) {
+                array_push($column, $block, ...$places[$side][$block['block']] ?? []);
             }
+            $columns[$side] = [...$column, ...$places[$side][' '] ?? []];
         }
         return $columns;
     }
@@ -178,66 +251,42 @@ final class Layout
         return (string) ($this->settings["layouts.$page.$name"] ?? $default);
     }
 
-    /** @return list<array<string, mixed>> */
-    private function home(): array
+    /** @return array{0: string, 1: int} width of a block, and items that it shows when the settings do not say it. 0: it is not a list */
+    private static function size(string $page, string $block): array
     {
-        $blocks = $this->entries('home', $this->settings['home_layout'] ?? self::HOME);
-        $playing = array_filter($blocks, static fn (array $b): bool => $b['block'] === 'nowplaying');
-        $others = array_values(array_diff_key($blocks, $playing));
-        if (!$playing || !$this->showsPlaying('home')) {
-            return $others;
-        }
-        $at = match ($this->settings['nowplaying.home_position'] ?? 'after_header') {
-            'top' => 0,
-            'bottom' => count($others),
-            default => ($others[0]['block'] ?? '') === 'header' ? 1 : 0,
-        };
-        array_splice($others, $at, 0, array_values($playing));
-        return $others;
+        return self::SIZES[$page][$block] ?? self::SIZES[self::blocks($page)][$block]
+            ?? (in_array($block, self::own($page), true) ? null : self::SIZES['home'][$block] ?? null) ?? [self::FULL, 0];
     }
 
-    /** @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>} */
-    private function columns(string $page): array
+    /** @return array{left: list<string|array<string, mixed>>, right: list<string|array<string, mixed>>} */
+    private function earlierColumns(string $page): array
     {
-        // Groupings have the layout of genres.
-        $page = $page === 'grouping' ? 'genre' : $page;
-        $columns = [
-            $this->entries($page, $this->settings["layouts.$page.left"] ?? self::DEFAULTS[$page][0]),
-            $this->entries($page, $this->settings["layouts.$page.right"] ?? self::DEFAULTS[$page][1]),
-        ];
-        if ($this->showsPlaying($page)) {
-            $position = $this->settings['nowplaying.position'] ?? 'left_top';
-            $column = $columns[0] && $position !== 'right_top' ? 0 : 1;
-            $first = $columns[$column][0]['block'] ?? '';
-            $at = $column === 0 && $position === 'left_bottom'
-                ? count($columns[0])
-                : (int) in_array($first, ['cover', 'photo', 'header'], true);
-            array_splice($columns[$column], $at, 0, $this->entries($page, ['nowplaying']));
+        $playing = in_array($page, $this->settings['nowplaying.pages'] ?? ['home'], true) ? ['nowplaying'] : [];
+        $name = static fn (string|array $item): string => is_string($item) ? $item : $item['block'];
+        if ($page === 'home') {
+            $blocks = $this->settings['home_layout'] ?? self::HOME;
+            $isOn = static fn (string|array $b): bool => is_string($b) || ($b['enabled'] ?? true);
+            $on = array_values(array_filter($blocks, $isOn));
+            $others = array_values(array_filter($on, static fn (string|array $b): bool => $name($b) !== 'nowplaying'));
+            $at = match ($this->settings['nowplaying.home_position'] ?? 'after_header') {
+                'top' => 0,
+                'bottom' => count($others),
+                default => $others && $name($others[0]) === 'header' ? 1 : 0,
+            };
+            array_splice($others, $at, 0, count($on) > count($others) ? $playing : []);
+            return ['left' => [], 'right' => $others];
         }
-        return $columns;
-    }
-
-    private function showsPlaying(string $page): bool
-    {
-        return in_array($page, $this->settings['nowplaying.pages'] ?? ['home'], true);
-    }
-
-    /**
-     * @param list<string|array<string, mixed>> $items
-     * @return list<array<string, mixed>> the blocks that are switched on, with their size and limit
-     */
-    private function entries(string $page, array $items): array
-    {
-        $entries = [];
-        foreach ($items as $item) {
-            $item = is_string($item) ? ['block' => $item] : $item;
-            if ($item['enabled'] ?? true) {
-                [$size, $limit] = self::SIZES[$page][$item['block']]
-                    ?? self::SIZES[self::blocks($page)][$item['block']] ?? [self::FULL, 0];
-                $entries[] = $item + ['size' => $size, 'limit' => $limit];
-            }
+        $left = $this->settings["layouts.$page.left"] ?? self::DEFAULTS[$page][0];
+        $right = $this->settings["layouts.$page.right"] ?? self::DEFAULTS[$page][1];
+        $position = $this->settings['nowplaying.position'] ?? 'left_top';
+        if ($left && $position === 'left_bottom') {
+            $left = [...$left, ...$playing];
+        } elseif ($left && $position !== 'right_top') {
+            array_splice($left, (int) in_array($name($left[0]), ['cover', 'photo'], true), 0, $playing);
+        } else {
+            array_splice($right, (int) ($right && $name($right[0]) === 'header'), 0, $playing);
         }
-        return $entries;
+        return ['left' => $left, 'right' => $right];
     }
 
     /**

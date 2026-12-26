@@ -1,21 +1,28 @@
 <?php
-$total = $page['totals'];
-?>
-<?= $this->partial('crumbs', ['links' => $page['crumbs'], 'here' => $page['name']]) ?>
-<?= $this->partial('header', [
-    'title' => $page['name'],
-    'facts' => $this->facts(
-        $this->n('units.song', $total['songs']),
-        $this->n('units.album', count($page['albums'])),
-        $this->pageOf($page['pager'])
-    ),
-    'text' => '<p class="m">' . $this->t($total['lastfm'] ? 'loved.sources' : 'loved.apple_only') . '</p>',
-]) ?>
-<?php if ($page['pager']['number'] === 1 && $page['albums']): ?>
+/** Blocks of the page of the loved songs and albums. */
+return [
+    'header' => function (array $page): void {
+        $total = $page['totals'];
+        echo $this->partial('header', [
+            'title' => $page['name'],
+            'facts' => $this->facts(
+                $this->n('units.song', $total['songs']),
+                $this->n('units.album', count($page['albums'])),
+                $this->pageOf($page['pager'])
+            ),
+            'text' => '<p class="m">' . $this->t($total['lastfm'] ? 'loved.sources' : 'loved.apple_only') . '</p>',
+        ]);
+    },
+
+    'albums' => function (array $page): void {
+        if ($page['pager']['number'] === 1 && $page['albums']): ?>
 <section class="card" aria-labelledby="albums-h"><h2 id="albums-h"><?= $this->t('headings.albums') ?></h2>
 <?= $this->partial('gallery', ['albums' => $page['albums']]) ?>
 </section>
-<?php endif ?>
+<?php endif;
+    },
+
+    'songs' => function (array $page): void { ?>
 <section class="card" aria-labelledby="songs-h"><h2 id="songs-h"><?= $this->t('headings.songs') ?></h2>
 <?php if ($page['songs']): ?>
 <div class="scroll"><table>
@@ -32,3 +39,5 @@ $total = $page['totals'];
 <?php endif ?>
 <?= $this->partial('pager', ['pager' => $page['pager']]) ?>
 </section>
+<?php },
+];

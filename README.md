@@ -17,7 +17,8 @@ PHP 8 and one SQLite file. No framework, no database server, no cookies to track
 - **Your library as a website:** artists, albums, songs, genres, languages, countries, decades, playlists and radio stations, each one with its own page.
 - **Your listening history, in your hands:** charts, statistics, what is playing now and what you played on this day in other years. It keeps recording what you play in Music, and the history of Last.fm can be added from an export.
 - **Always up to date:** the [Mac agent](docs/agent.md) reads Music and sends only what changes. It is downloaded from the panel, which also explains how to use it.
-- **A [control panel](docs/panel.md)** where each field is saved as it is edited: playlists made of rules, radio stations, blocks of each page, colours, languages and texts. It has passkeys and a second step to enter.
+- **A [control panel](docs/panel.md)** where each field is saved as it is edited: playlists made of rules, radio stations, colours, languages and texts. It has passkeys and a second step to enter.
+- **[Pages that are changed in place](docs/editing.md)**: blocks are dragged, added and removed on the website itself, and each page can have texts of the owner.
 - **Seven languages:** English, Spanish, French, German, European Portuguese, Italian and Japanese.
 - **[Analytics](docs/analytics.md) without tracking:** they are read from the access log of the server.
 

@@ -8,6 +8,7 @@ use MusicLibrary\Render\View;
 use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\LibraryStore;
+use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Sync\Api;
 use MusicLibrary\Sync\ImageFiles;
@@ -19,6 +20,7 @@ final class Desk
     public readonly SettingsStore $settings;
     public readonly LibraryStore $library;
     public readonly AgentStore $agent;
+    public readonly OwnStore $own;
 
     /**
      * @param string $images folder of the images
@@ -39,6 +41,7 @@ final class Desk
         $this->settings = new SettingsStore($db);
         $this->library = new LibraryStore($db);
         $this->agent = new AgentStore($db);
+        $this->own = new OwnStore($db);
     }
 
     /** @param array<string, string|int|float> $values */

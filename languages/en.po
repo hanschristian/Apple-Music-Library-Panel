@@ -1739,12 +1739,6 @@ msgstr "Discogs"
 msgid "panel.nav.site"
 msgstr "Site settings"
 
-msgid "panel.nav.home"
-msgstr "Home layout"
-
-msgid "panel.nav.pages"
-msgstr "Page layouts"
-
 msgid "panel.nav.theme"
 msgstr "Theme"
 
@@ -1771,12 +1765,6 @@ msgstr "Review which Discogs record each album is"
 
 msgid "panel.nav_titles.site"
 msgstr "Title, icon, languages and texts"
-
-msgid "panel.nav_titles.home"
-msgstr "Blocks of the home page"
-
-msgid "panel.nav_titles.pages"
-msgstr "Blocks and options of each kind of page"
 
 msgid "panel.nav_titles.theme"
 msgstr "Colours, gradients, glass and lists"
@@ -1906,12 +1894,6 @@ msgstr "Items of {name}"
 
 msgid "panel.lists_label"
 msgstr "Lists"
-
-msgid "panel.page_types_label"
-msgstr "Kinds of page"
-
-msgid "panel.page_title"
-msgstr "Layout of the pages: {name}"
 
 msgid "panel.available"
 msgstr "Blocks that are not on the page"
@@ -2264,35 +2246,8 @@ msgstr "Translations"
 msgid "panel.cards.translations.help"
 msgstr "Your own texts in each language. An empty field shows the text from above."
 
-msgid "panel.cards.home.title"
-msgstr "Blocks of the home page"
-
-msgid "panel.cards.home.help"
-msgstr "Drag them, or use the arrows. Blocks of half or a third of the width that go together share a row."
-
-msgid "panel.cards.pages.title"
-msgstr "Blocks"
-
-msgid "panel.cards.pages.help"
-msgstr "Drag them from one column to the other, or use the buttons. With an empty left column, the page has only one."
-
-msgid "panel.cards.options.title"
-msgstr "Options of these pages"
-
-msgid "panel.cards.options.help"
-msgstr "Order of the lists of these pages, and what they show."
-
-msgid "panel.cards.weights.title"
-msgstr "Related songs"
-
 msgid "panel.cards.weights.help"
 msgstr "How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20."
-
-msgid "panel.cards.playing.title"
-msgstr "Now playing, on the whole website"
-
-msgid "panel.cards.playing.help"
-msgstr "What plays in Music on the Mac and, when nothing plays, the last song for a while."
 
 msgid "panel.cards.colours.title"
 msgstr "Colours"
@@ -2633,29 +2588,11 @@ msgstr "Move to the other column: {name}"
 msgid "panel.block_buttons.remove"
 msgstr "Remove from the page: {name}"
 
-msgid "panel.block_buttons.add_left"
-msgstr "Add to the left column: {name}"
-
-msgid "panel.block_buttons.add_right"
-msgstr "Add to the main column: {name}"
+msgid "panel.block_buttons.add"
+msgstr "Add to the page: {name}"
 
 msgid "panel.columns.left"
 msgstr "Left column"
-
-msgid "panel.columns.left_hint"
-msgstr "Narrow, for images and data. It can be empty."
-
-msgid "panel.columns.right"
-msgstr "Main column"
-
-msgid "panel.columns.right_hint"
-msgstr "Wide, for the title, the texts and the lists."
-
-msgid "panel.columns.add_left"
-msgstr "Add to left"
-
-msgid "panel.columns.add_right"
-msgstr "Add to main"
 
 msgid "panel.page_types.home"
 msgstr "Home"
@@ -2705,269 +2642,191 @@ msgstr "Charts"
 msgid "panel.page_types.personal"
 msgstr "Personal"
 
+msgid "panel.page_types.terms"
+msgstr "All groupings, languages or countries"
+
+msgid "panel.page_types.dates"
+msgstr "Dates"
+
+msgid "panel.page_types.explore"
+msgstr "Explore"
+
+msgid "panel.page_types.stats"
+msgstr "Statistics"
+
+msgid "panel.page_types.loved"
+msgstr "Loved songs"
+
+msgid "panel.page_types.recent"
+msgstr "Listening history"
+
+msgid "panel.page_types.radios"
+msgstr "All radio stations"
+
+msgid "panel.page_types.radio"
+msgstr "Radio station"
+
+msgid "panel.page_types.playlists"
+msgstr "All playlists"
+
+msgid "panel.page_types.folder"
+msgstr "Folder of playlists"
+
+msgid "panel.page_types.credits"
+msgstr "Credits"
+
 msgid "panel.blocks.header"
 msgstr "Header"
-
-msgid "panel.blocks.header_about"
-msgstr "Title of the page and its main figures"
 
 msgid "panel.blocks.nowplaying"
 msgstr "Now playing"
 
-msgid "panel.blocks.nowplaying_about"
-msgstr "The song that plays on the Mac"
-
 msgid "panel.blocks.recent_added"
 msgstr "Recently added"
-
-msgid "panel.blocks.recent_added_about"
-msgstr "Covers of the newest albums"
 
 msgid "panel.blocks.top_songs"
 msgstr "Top songs"
 
-msgid "panel.blocks.top_songs_about"
-msgstr "The songs with the most plays"
-
 msgid "panel.blocks.recent_played"
 msgstr "Recently played"
-
-msgid "panel.blocks.recent_played_about"
-msgstr "The last songs of the listening history"
 
 msgid "panel.blocks.top_albums"
 msgstr "Top albums"
 
-msgid "panel.blocks.top_albums_about"
-msgstr "The albums with the most plays"
-
 msgid "panel.blocks.top_artists"
 msgstr "Top artists"
-
-msgid "panel.blocks.top_artists_about"
-msgstr "The artists with the most plays"
 
 msgid "panel.blocks.top_genres"
 msgstr "Top genres"
 
-msgid "panel.blocks.top_genres_about"
-msgstr "The genres with the most plays"
-
 msgid "panel.blocks.listening_year"
 msgstr "This year"
-
-msgid "panel.blocks.listening_year_about"
-msgstr "Plays of the year, with its top song and artist"
 
 msgid "panel.blocks.on_this_day"
 msgstr "On this day"
 
-msgid "panel.blocks.on_this_day_about"
-msgstr "Played on this date in other years"
-
 msgid "panel.blocks.rediscover"
 msgstr "Rediscover"
-
-msgid "panel.blocks.rediscover_about"
-msgstr "Albums that have not been played for a long time"
 
 msgid "panel.blocks.decades"
 msgstr "Decades"
 
-msgid "panel.blocks.decades_about"
-msgstr "Songs of each decade"
-
 msgid "panel.blocks.radios"
 msgstr "Radios"
-
-msgid "panel.blocks.radios_about"
-msgstr "Radio stations"
 
 msgid "panel.blocks.loved_recent"
 msgstr "Loved songs"
 
-msgid "panel.blocks.loved_recent_about"
-msgstr "The newest songs marked as favourite"
-
 msgid "panel.blocks.top_countries"
 msgstr "Top countries"
-
-msgid "panel.blocks.top_countries_about"
-msgstr "Countries of the artists with the most plays"
 
 msgid "panel.blocks.random_album"
 msgstr "Album of the day"
 
-msgid "panel.blocks.random_album_about"
-msgstr "One album of the library, chosen at random"
-
 msgid "panel.blocks.cover"
 msgstr "Cover"
-
-msgid "panel.blocks.cover_about"
-msgstr "Large cover of the album"
 
 msgid "panel.blocks.listen"
 msgstr "Listen"
 
-msgid "panel.blocks.listen_about"
-msgstr "Links to the listening services"
-
 msgid "panel.blocks.release"
 msgstr "Release"
-
-msgid "panel.blocks.release_about"
-msgstr "Year, genres, format and other data of the album"
 
 msgid "panel.blocks.credits"
 msgstr "Credits"
 
-msgid "panel.blocks.credits_about"
-msgstr "People who made the album"
-
 msgid "panel.blocks.tracklist"
 msgstr "Track list"
-
-msgid "panel.blocks.tracklist_about"
-msgstr "Songs of the album, by disc"
 
 msgid "panel.blocks.notes"
 msgstr "Notes"
 
-msgid "panel.blocks.notes_about"
-msgstr "Text about the album, when there is one"
-
 msgid "panel.blocks.more_by"
 msgstr "More by the artist"
-
-msgid "panel.blocks.more_by_about"
-msgstr "Other albums of the same artist"
 
 msgid "panel.blocks.photo"
 msgstr "Photo"
 
-msgid "panel.blocks.photo_about"
-msgstr "Photo of the artist, or the cover of the latest album"
-
 msgid "panel.blocks.about"
 msgstr "About"
-
-msgid "panel.blocks.about_about"
-msgstr "Country, genres, years and other data of the artist"
 
 msgid "panel.blocks.last_songs"
 msgstr "Last songs played"
 
-msgid "panel.blocks.last_songs_about"
-msgstr "Songs by the date of their last play"
-
 msgid "panel.blocks.last_albums"
 msgstr "Last albums played"
-
-msgid "panel.blocks.last_albums_about"
-msgstr "Albums by the date of their last play"
 
 msgid "panel.blocks.last_artists"
 msgstr "Last artists played"
 
-msgid "panel.blocks.last_artists_about"
-msgstr "Artists by the date of their last play"
-
 msgid "panel.blocks.last_genres"
 msgstr "Last genres played"
-
-msgid "panel.blocks.last_genres_about"
-msgstr "Genres by the date of their last play"
 
 msgid "panel.blocks.albums"
 msgstr "Albums"
 
-msgid "panel.blocks.albums_about"
-msgstr "Albums of the page"
-
 msgid "panel.blocks.appears_on"
 msgstr "Appears on"
-
-msgid "panel.blocks.appears_on_about"
-msgstr "Albums of others with songs of the artist"
 
 msgid "panel.blocks.songs"
 msgstr "Songs"
 
-msgid "panel.blocks.songs_about"
-msgstr "All the songs of the page"
-
 msgid "panel.blocks.artists"
 msgstr "Artists"
-
-msgid "panel.blocks.artists_about"
-msgstr "Artists from the country"
 
 msgid "panel.blocks.details"
 msgstr "Details"
 
-msgid "panel.blocks.details_about"
-msgstr "Album, year, genres, plays and other data of the song"
-
 msgid "panel.blocks.lyrics"
 msgstr "Lyrics"
-
-msgid "panel.blocks.lyrics_about"
-msgstr "Lyrics of the song, when the file has them"
 
 msgid "panel.blocks.related"
 msgstr "Related songs"
 
-msgid "panel.blocks.related_about"
-msgstr "Songs with the most in common, by the weights below"
-
 msgid "panel.blocks.versions"
 msgstr "Other versions"
-
-msgid "panel.blocks.versions_about"
-msgstr "Songs with the same title"
 
 msgid "panel.blocks.years"
 msgstr "Years"
 
-msgid "panel.blocks.years_about"
-msgstr "Links to the years of the decade"
-
 msgid "panel.blocks.table"
 msgstr "Table"
-
-msgid "panel.blocks.table_about"
-msgstr "The whole list, in pages"
 
 msgid "panel.blocks.gallery"
 msgstr "Gallery"
 
-msgid "panel.blocks.gallery_about"
-msgstr "Covers of all the albums, in pages"
-
 msgid "panel.blocks.list"
 msgstr "List"
-
-msgid "panel.blocks.list_about"
-msgstr "All the genres and groupings"
 
 msgid "panel.blocks.periods"
 msgstr "Charts by period"
 
-msgid "panel.blocks.periods_about"
-msgstr "Most played of the week, the month, the year and all time"
-
 msgid "panel.blocks.charts"
 msgstr "Charts"
-
-msgid "panel.blocks.charts_about"
-msgstr "The most played artists, albums and songs"
 
 msgid "panel.blocks.loved"
 msgstr "Loved songs"
 
-msgid "panel.blocks.loved_about"
-msgstr "Songs marked as favourite in Music"
+msgid "panel.blocks.sections"
+msgstr "Sections"
+
+msgid "panel.blocks.plays"
+msgstr "Plays"
+
+msgid "panel.blocks.stations"
+msgstr "Radio stations"
+
+msgid "panel.blocks.tree"
+msgstr "Playlists and folders"
+
+msgid "panel.blocks.playlists"
+msgstr "Playlists"
+
+msgid "panel.blocks.photos"
+msgstr "Credits of the photos"
+
+msgid "panel.blocks.text"
+msgstr "Text"
 
 msgid "panel.colours.fg"
 msgstr "Main text"
@@ -3104,15 +2963,6 @@ msgstr "Introduction of the Personal page"
 msgid "panel.settings.site.footer"
 msgstr "Text of the footer"
 
-msgid "panel.settings.nowplaying.pages"
-msgstr "Pages that show it"
-
-msgid "panel.settings.nowplaying.home_position"
-msgstr "Place on the home page"
-
-msgid "panel.settings.nowplaying.position"
-msgstr "Place on the other pages"
-
 msgid "panel.settings.nowplaying.idle_minutes"
 msgstr "When nothing plays"
 
@@ -3214,24 +3064,6 @@ msgstr "1 year"
 
 msgid "panel.options.settings.analytics.retention_months.24"
 msgstr "2 years"
-
-msgid "panel.options.settings.nowplaying.home_position.after_header"
-msgstr "After the header"
-
-msgid "panel.options.settings.nowplaying.home_position.top"
-msgstr "At the top"
-
-msgid "panel.options.settings.nowplaying.home_position.bottom"
-msgstr "At the bottom"
-
-msgid "panel.options.settings.nowplaying.position.left_top"
-msgstr "Left column, at the top"
-
-msgid "panel.options.settings.nowplaying.position.right_top"
-msgstr "Main column, at the top"
-
-msgid "panel.options.settings.nowplaying.position.left_bottom"
-msgstr "Left column, at the bottom"
 
 msgid "panel.options.settings.nowplaying.idle_minutes.30"
 msgstr "Last song for 30 minutes"
@@ -3748,6 +3580,21 @@ msgstr "Remove the link"
 
 msgid "panel.js.address"
 msgstr "Address of the link"
+
+msgid "panel.js.heading"
+msgstr "Heading"
+
+msgid "panel.js.subheading"
+msgstr "Smaller heading"
+
+msgid "panel.js.quote"
+msgstr "Quotation"
+
+msgid "panel.js.link_title"
+msgstr "Title of the link"
+
+msgid "panel.js.link_add"
+msgstr "Add the link"
 
 msgid "panel.to_review"
 msgid_plural "panel.to_review"
@@ -4294,3 +4141,66 @@ msgstr "Another installation is in progress. Load this page again."
 
 msgid "install.problems.unexpected"
 msgstr "The website could not be installed, and nothing has been kept. The error log of the server says why."
+
+msgid "panel.edit.bar"
+msgstr "Tools of the owner"
+
+msgid "panel.edit.edit"
+msgstr "Edit page"
+
+msgid "panel.edit.edit_title"
+msgstr "Change the blocks and texts of this page"
+
+msgid "panel.edit.done"
+msgstr "Done"
+
+msgid "panel.edit.done_title"
+msgstr "See the page as visitors do"
+
+msgid "panel.edit.panel"
+msgstr "Control panel"
+
+msgid "panel.edit.panel_title"
+msgstr "Go to the control panel"
+
+msgid "panel.edit.add"
+msgstr "Add"
+
+msgid "panel.edit.add_title"
+msgstr "Show what can be added to the page"
+
+msgid "panel.edit.add_text"
+msgstr "Add text"
+
+msgid "panel.edit.add_text_title"
+msgstr "Add a text of yours, only to this page"
+
+msgid "panel.edit.deleted"
+msgstr "Removed texts"
+
+msgid "panel.edit.restore"
+msgstr "Put it back on the page: {name}"
+
+msgid "panel.edit.nothing"
+msgstr "Nothing to show on this page"
+
+msgid "panel.edit.note"
+msgstr "The order of the blocks is the same on every page of this kind ({kind}). Texts are only on this page."
+
+msgid "panel.edit.options"
+msgstr "Options of these pages: {kind}"
+
+msgid "panel.edit.reset_hint"
+msgstr "Put back the blocks that these pages had at first. Texts stay."
+
+msgid "panel.edit.text_title"
+msgstr "Title (optional)"
+
+msgid "panel.edit.text_html"
+msgstr "Text"
+
+msgid "panel.edit.text_language"
+msgstr "You are writing in {name}. It is shown only in the languages in which it is written."
+
+msgid "panel.edit.text_others"
+msgstr "Also written in: {names}."

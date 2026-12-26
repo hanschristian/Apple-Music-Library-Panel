@@ -154,6 +154,16 @@ li,section{min-width:0}
 .profile{color:var(--text2);margin:14px 0 0;max-width:46rem}
 .notes{color:var(--text2)}
 .notes p:last-child,.profile p:last-child,.lyrics p:last-child{margin:0}
+/* Texts written by the owner */
+.prose{overflow-wrap:break-word}
+.prose>*{max-width:70ch}
+.prose :is(p,ul,ol,blockquote){margin:0 0 14px;line-height:1.6}
+.prose :is(ul,ol){padding-left:22px}
+.prose :is(h2,h3):not(:first-child){margin-top:26px}
+.prose h3{font-size:1.0625rem;text-transform:none;letter-spacing:0;color:var(--fg)}
+.prose a{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--muted) 55%,transparent);text-underline-offset:2px}
+.prose blockquote{padding-left:18px;border-left:3px solid var(--accent-mid);color:var(--text2)}
+.prose>:last-child{margin-bottom:0}
 .notice{padding:12px 18px;border-radius:var(--r-inner);background:color-mix(in srgb,#ffba5a 30%,transparent);color:var(--fg)}
 .crumbs{font-size:.875rem;color:var(--text2);margin:0 4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crumbs span{color:var(--fg)}

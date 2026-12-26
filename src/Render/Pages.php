@@ -14,7 +14,8 @@ use MusicLibrary\Sync\LibraryBuilder;
  *
  * A page has: path; template, in templates/pages/; type, when it is made of blocks; name, which is
  * its heading; title and description, for the browser and the search engines; index, false to keep
- * it out of the search engines; canonical, the path of the page it is a copy of; and pager.
+ * it out of the search engines; canonical, the path of the page it is a copy of; pager; and key, which
+ * identifies it for what the owner writes on it.
  */
 final class Pages
 {
@@ -69,6 +70,8 @@ final class Pages
         if ($this->number > 1) {
             $page['title'] = $this->text->t('pager.title_page', ['title' => $page['title'], 'n' => $this->number]);
         }
+        // The other orders of the albums are the same page.
+        $page['key'] = $this->view->own->key(isset(self::ALBUM_ORDERS[$list]) ? 'albums/' : $list);
         return $page + ['path' => $path, 'template' => 'blocks', 'description' => '', 'index' => true, 'pager' => null];
     }
 
@@ -97,17 +100,17 @@ final class Pages
             return [
                 'name' => $t("index.$kind"), 'kind' => $kind, 'terms' => $terms, 'summary' => $total,
                 'description' => $t('pages.terms_description', ['count' => $total]),
-            ] + ($kind === 'genre' ? ['type' => 'genres'] : ['template' => 'terms']);
+            ] + ['type' => $kind === 'genre' ? 'genres' : 'terms'];
         }
         return match ($path) {
             '' => ['type' => 'home', 'name' => '', 'description' => strip_tags($this->view->custom('home_text'))],
             'artists/' => $this->artists(),
             'songs/' => $this->songs(),
             'date/' => [
-                'template' => 'dates', 'name' => $t('nav.dates'), 'description' => $t('pages.dates_description'),
+                'type' => 'dates', 'name' => $t('nav.dates'), 'description' => $t('pages.dates_description'),
             ],
             'explore/' => [
-                'template' => 'explore', 'name' => $t('nav.explore'), 'description' => $t('pages.explore_description'),
+                'type' => 'explore', 'name' => $t('nav.explore'), 'description' => $t('pages.explore_description'),
             ],
             'personal/' => [
                 'type' => 'personal', 'name' => $t('nav.personal'), 'description' => $t('pages.personal_description'),
@@ -116,20 +119,20 @@ final class Pages
                 'type' => 'charts', 'name' => $t('nav.charts'), 'description' => $t('pages.charts_description'),
             ],
             'stats/' => [
-                'template' => 'stats', 'name' => $t('pages.stats.title'),
+                'type' => 'stats', 'name' => $t('pages.stats.title'),
                 'description' => $t('pages.stats.description'),
             ],
             'loved/' => $this->loved() + ['crumbs' => $personal()],
             'recent/' => $this->recent() + ['crumbs' => $personal()],
             'radio/' => [
-                'template' => 'radios', 'name' => $t('nav.radios'),
+                'type' => 'radios', 'name' => $t('nav.radios'),
                 'description' => $t('pages.radios_description', [
                     'stations' => $this->text->n('units.radio_station', count($this->catalog->stations())),
                 ]),
             ],
             'playlist/' => $this->playlists(),
             'credits/' => [
-                'template' => 'credits', 'name' => $t('credits.title'), 'description' => $t('credits.description'),
+                'type' => 'credits', 'name' => $t('credits.title'), 'description' => $t('credits.description'),
             ],
             default => null,
         };
@@ -213,7 +216,7 @@ final class Pages
         $albums = $this->insights->lovedAlbums();
         $pager = $this->pager('loved/', $totals['songs']);
         return [
-            'template' => 'loved', 'name' => $this->text->t('nav.loved'), 'pager' => $pager, 'totals' => $totals,
+            'type' => 'loved', 'name' => $this->text->t('nav.loved'), 'pager' => $pager, 'totals' => $totals,
             'albums' => $albums, 'songs' => $this->insights->loved($pager['size'], $pager['start']),
             'description' => $this->text->t('pages.loved_description', [
                 'songs' => $this->text->n('units.song', $totals['songs']),
@@ -228,7 +231,7 @@ final class Pages
         $history = $this->insights->history();
         $pager = $this->pager('recent/', $history['total']);
         return [
-            'template' => 'recent', 'name' => $this->text->t('nav.recent'), 'pager' => $pager, 'history' => $history,
+            'type' => 'recent', 'name' => $this->text->t('nav.recent'), 'pager' => $pager, 'history' => $history,
             'plays' => $this->insights->plays($pager['size'], $pager['start']),
             'description' => $this->text->t('pages.recent_description', [
                 'plays' => $this->text->n('units.play', $history['total']),
@@ -376,7 +379,7 @@ final class Pages
     {
         [$children, $total] = $this->playlistTree();
         return [
-            'template' => 'playlists', 'name' => $this->text->t('nav.playlists'), 'children' => $children,
+            'type' => 'playlists', 'name' => $this->text->t('nav.playlists'), 'children' => $children,
             'total' => $total, 'description' => $this->text->t('pages.playlists_description'),
         ];
     }
@@ -420,7 +423,7 @@ final class Pages
                 $children[$playlist['uid']] ?? []
             );
             return $page + [
-                'template' => 'folder', 'playlists' => $playlists,
+                'type' => 'folder', 'playlists' => $playlists,
                 'description' => $this->text->t('pages.folder_description', [
                     'name' => $playlist['name'], 'playlists' => $this->text->n('units.playlist', count($playlists)),
                 ]),
@@ -442,7 +445,7 @@ final class Pages
     {
         $station = $this->catalog->station($path);
         return !$station ? null : [
-            'template' => 'radio', 'name' => $station['name'], 'station' => $station,
+            'type' => 'radio', 'name' => $station['name'], 'station' => $station,
             'crumbs' => [$this->view->section('radios', 'radio/')],
             'description' => $station['description']
                 ?: $this->text->t('pages.radio_description', ['name' => $station['name']]),

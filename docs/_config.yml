@@ -14,6 +14,7 @@ defaults:
   - {scope: {path: faq.md}, values: {title: Questions, description: "Requirements, Last.fm, privacy and other questions about turning an Apple Music library into a website."}}
   - {scope: {path: design.md}, values: {title: Design decisions, description: "Why the project uses SQLite, pages kept on disk, no JavaScript and analytics from the access log."}}
   - {scope: {path: panel.md}, values: {title: The control panel, description: "Sections of the control panel, entry with passkeys and a second step, and how it works with the import."}}
+  - {scope: {path: editing.md}, values: {title: Changing the pages, description: "How the owner moves blocks and writes texts on the pages of the website, and how it works."}}
   - {scope: {path: agent.md}, values: {title: The Mac agent, description: "How the agent reads the Music app of the Mac and sends only the changes of the library to the website."}}
   - {scope: {path: analytics.md}, values: {title: Analytics, description: "Visits read from the access log of the server, without tracking code and without keeping IP addresses."}}
   - {scope: {path: song-ids.md}, values: {title: Song IDs, description: "An ID in the tags of each audio file, so that a song keeps its address and its listening history."}}

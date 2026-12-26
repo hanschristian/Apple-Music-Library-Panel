@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="<?= $this->url('admin/panel.css') ?>">
 </head>
-<body class="panel door">
+<body class="own panel door">
 <main>
 <h1><?= $this->t('panel.name') ?></h1>
 <div class="card"><p><?= $this->t('panel.no_secret') ?></p>

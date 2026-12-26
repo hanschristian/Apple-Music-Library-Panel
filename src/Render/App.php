@@ -10,6 +10,7 @@ use MusicLibrary\I18n\Languages;
 use MusicLibrary\I18n\Translator;
 use MusicLibrary\Panel\Access;
 use MusicLibrary\Panel\Desk;
+use MusicLibrary\Panel\PageEditor;
 use MusicLibrary\Panel\Panel;
 use MusicLibrary\Panel\Passkey;
 use MusicLibrary\Panel\Picture;
@@ -18,6 +19,7 @@ use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\CatalogStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\InsightStore;
+use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\RelatedStore;
 use MusicLibrary\Storage\SearchStore;
 use MusicLibrary\Storage\SettingsStore;
@@ -35,7 +37,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.10.3';
+    public const VERSION = '0.11.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -60,6 +62,9 @@ final class App
 
     /** Results of each kind in the suggestions of the search. */
     private const SUGGESTIONS = 5;
+
+    /** Script of the tools of the owner on the pages. */
+    private const EDITOR = ['forms.js', 'edit.js'];
 
     /** An address with a version never changes, and the version changes with the file. */
     private const FOREVER = 'public, max-age=31536000, immutable';
@@ -174,7 +179,11 @@ final class App
 
     private function open(): void
     {
-        $this->db ??= new Db($this->config->get('storage', 'database'));
+        if ($this->db === null) {
+            $this->db = new Db($this->config->get('storage', 'database'));
+            // The new tables of an update are made on the first visit.
+            $this->db->migrate(dirname(__DIR__, 2) . '/sql/sqlite');
+        }
         $this->settings = (new SettingsStore($this->db))->all();
         date_default_timezone_set($this->settings['site.timezone'] ?? 'UTC');
     }
@@ -201,16 +210,20 @@ final class App
             return Response::redirect("$request->path/");
         }
         $this->open();
-        // The tables of the panel are made on its first visit after an update.
-        $this->db->migrate(dirname(__DIR__, 2) . '/sql/sqlite');
         $language = $this->language($request);
-        $script = $this->script($language, 'panel.js', 'panel.js.');
-        $stylesheet = $this->stylesheet() . file_get_contents($this->asset('panel.css'));
+        $script = $this->script($language, ['forms.js', 'panel.js'], 'panel.js.');
+        $stylesheet = $this->stylesheet() . $this->files('forms.css', 'panel.css');
+        if ($path === 'edit.css') {
+            return $this->text($request, $this->files('forms.css', 'edit.css'), 'text/css');
+        }
+        if ($path === 'edit.js') {
+            return $this->text($request, $this->script($request->text('lang'), self::EDITOR, 'panel.js.'), 'text/javascript');
+        }
         if ($path === 'panel.css') {
             return $this->text($request, $stylesheet, 'text/css');
         }
         if ($path === 'panel.js') {
-            return $this->text($request, $this->script($request->text('lang'), 'panel.js', 'panel.js.'), 'text/javascript');
+            return $this->text($request, $this->script($request->text('lang'), ['forms.js', 'panel.js'], 'panel.js.'), 'text/javascript');
         }
         $view = $this->view($language);
         $secret = $this->config->get('security', 'session_secret');
@@ -219,22 +232,19 @@ final class App
                 'Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-store',
             ]);
         }
-        $address = parse_url($this->config->get('site', 'base_url'));
-        $origin = "{$address['scheme']}://{$address['host']}" . (isset($address['port']) ? ":{$address['port']}" : '');
-        $now = time();
         $desk = new Desk(
             $this->db,
             $view,
             new PageCache($this->config->get('storage', 'cache')),
             new Picture($this->config->get('storage', 'images')),
             $this->config->get('storage', 'images'),
-            new Access(new AccountStore($this->db), $secret, new Passkey($origin), $request, $now),
+            $this->access($request),
             $this->config->get('storage', 'analytics'),
             $this->languages()[0],
-            $now
+            time()
         );
         return (new Panel($desk, [
-            'base' => $this->base, 'origin' => $origin, 'secret' => $secret, 'devel' => $this->devel,
+            'base' => $this->base, 'origin' => $this->origin(), 'secret' => $secret, 'devel' => $this->devel,
             'theme' => $this->theme($request),
             'languages' => array_intersect_key(Languages::ALL, array_flip($this->languages())),
             'stylesheet' => 'admin/panel.css?' . self::version($stylesheet),
@@ -242,19 +252,81 @@ final class App
         ]))->handle($request, $path);
     }
 
+    private function access(Request $request): Access
+    {
+        $secret = $this->config->get('security', 'session_secret');
+        return new Access(new AccountStore($this->db), $secret, new Passkey($this->origin()), $request, time());
+    }
+
+    /** Scheme, host and port of the website. */
+    private function origin(): string
+    {
+        $address = parse_url($this->config->get('site', 'base_url'));
+        return "{$address['scheme']}://{$address['host']}" . (isset($address['port']) ? ":{$address['port']}" : '');
+    }
+
+    /** The session of the owner, or null for any other visitor. */
+    private function owner(Request $request): ?Access
+    {
+        if (!Access::isClaimed($request) || strlen($this->config->get('security', 'session_secret')) < 32) {
+            return null;
+        }
+        $access = $this->access($request);
+        return $access->isInside() ? $access : null;
+    }
+
     // Pages
+
+    /**
+     * A page with the tools of the owner. It is never in the cache, neither that of the website nor
+     * that of the browser, so nobody else receives them.
+     */
+    private function ownerPage(Request $request, string $path, Access $access): Response
+    {
+        $view = $this->view($this->language($request));
+        $page = (new Pages($view))->find($path);
+        $status = 200;
+        if ($page === null) {
+            $page = $this->oldPage($view, $path);
+            if ($page instanceof Response) {
+                return $page;
+            }
+            $status = $page === null ? 404 : 200;
+            $page ??= $this->notFound($view, $path);
+        }
+        $isEditing = isset($request->query['edit'], $page['type']);
+        if ($isEditing && ($page['pager']['number'] ?? 1) > 1) {
+            return Response::redirect("$this->base{$page['pager']['base']}?edit", 302);
+        }
+        $editor = new PageEditor($view, $page, $access->token(), $access->takeMessage());
+        $view->editor = $isEditing ? $editor : null;
+        $html = $this->render($view, $page, $this->theme($request), $editor);
+        return new Response(
+            str_replace(NowPlaying::MARK, $this->nowPlaying($view), $html),
+            $status,
+            [
+                'Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-store',
+                'X-Frame-Options' => 'DENY', 'Referrer-Policy' => 'same-origin',
+            ],
+            $access->cookies()
+        );
+    }
 
     private function page(Request $request, string $path): Response
     {
+        if ($access = $this->owner($request)) {
+            return $this->ownerPage($request, $path, $access);
+        }
         $language = $this->language($request);
         $theme = $this->theme($request);
-        // The home page has blocks that change every day.
-        $key = implode('|', [self::VERSION, $language, $theme, $path, $path === '' ? date('Y-m-d') : '']);
+        $view = $this->view($language);
+        // The home page has blocks that change every day, and the others can have them too.
+        $day = $path === '' || $view->layout->changesDaily() ? date('Y-m-d') : '';
+        $key = implode('|', [self::VERSION, $language, $theme, $path, $day]);
         $stored = $this->cache->get($key);
         if ($stored !== null) {
-            return $this->answer($request, $stored, fn (): View => $this->view($language));
+            return $this->answer($request, $stored, static fn (): View => $view);
         }
-        $view = $this->view($language);
         $page = (new Pages($view))->find($path);
         if ($page === null) {
             $page = $this->oldPage($view, $path);
@@ -370,8 +442,11 @@ final class App
         ];
     }
 
-    /** @param array<string, mixed> $page */
-    private function render(View $view, array $page, string $theme): string
+    /**
+     * @param array<string, mixed> $page
+     * @param PageEditor|null $editor when the visitor is the owner
+     */
+    private function render(View $view, array $page, string $theme, ?PageEditor $editor = null): string
     {
         $language = $view->text->language;
         $page['canonical'] = $page['index'] || isset($page['canonical'])
@@ -380,13 +455,18 @@ final class App
         return ltrim($view->render('layout', [
             'page' => $page,
             'content' => $view->render("pages/{$page['template']}", ['page' => $page]),
+            'editor' => $editor,
             'site' => [
                 'menu' => self::MENU,
                 'theme' => $theme,
                 'languages' => array_intersect_key(Languages::ALL, array_flip($this->languages())),
                 'stylesheet' => "{$this->base}style.css?" . self::version($this->stylesheet()),
                 'script' => "{$this->base}site.js?lang=$language&" . self::version($this->script($language)),
-            ],
+            ] + ($editor === null ? [] : [
+                'edit_stylesheet' => "{$this->base}admin/edit.css?" . self::version($this->files('forms.css', 'edit.css')),
+                'edit_script' => "{$this->base}admin/edit.js?lang=$language&"
+                    . self::version($this->script($language, self::EDITOR, 'panel.js.')),
+            ]),
         ]));
     }
 
@@ -464,13 +544,19 @@ final class App
         return Theme::css($this->settings) . file_get_contents($this->asset('style.css'));
     }
 
-    /** The script with its texts in one language. */
-    private function script(string $language, string $file = 'site.js', string $texts = 'js.'): string
+    /** The script with its texts in one language. @param list<string> $files */
+    private function script(string $language, array $files = ['site.js'], string $texts = 'js.'): string
     {
         $language = in_array($language, $this->languages(), true) ? $language : $this->languages()[0];
         $texts = (new Translator($language))->section($texts);
-        return 'const TEXTS=' . json_encode($texts, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . ";\n"
-            . file_get_contents($this->asset($file));
+        // Inside a block, so that a page can have two of them.
+        return '{const TEXTS=' . json_encode($texts, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . ";\n"
+            . $this->files(...$files) . '}';
+    }
+
+    private function files(string ...$names): string
+    {
+        return implode('', array_map(fn (string $name): string => (string) file_get_contents($this->asset($name)), $names));
     }
 
     /** Part of the address of a file that changes with it. */
@@ -577,7 +663,8 @@ final class App
             $catalog,
             new InsightStore($this->db, $catalog, new DateTimeImmutable('now', new DateTimeZone($zone))),
             new RelatedStore($this->db, $weights),
-            $this->images()
+            $this->images(),
+            new OwnStore($this->db)
         );
     }
 }

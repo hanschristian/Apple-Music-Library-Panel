@@ -1,17 +1,15 @@
 <?php
-$station = $page['station'];
-$avatar = $this->stationLogo($station);
-$terms = $this->stationGenres($station);
-foreach (['language', 'country'] as $kind) {
-    if ($station[$kind]) {
-        $terms[] = $this->catalog->termNamed($kind, $station[$kind]);
-    }
-}
-$website = (string) $station['website'];
-$address = rtrim((string) preg_replace('~^https?://(www\.)?~', '', $website), '/');
-$note = str_starts_with($station['stream'], 'https://') ? '' : ' <span class="m">' . $this->t('radio.http_note') . '</span>';
-?>
-<?= $this->partial('crumbs', ['links' => $page['crumbs'], 'here' => $page['name']]) ?>
+/** Blocks of the page of a radio station. $page['station'] is CatalogStore::station(). */
+return [
+    'header' => function (array $page): void {
+        $station = $page['station'];
+        $avatar = $this->stationLogo($station);
+        $terms = $this->stationGenres($station);
+        foreach (['language', 'country'] as $kind) {
+            if ($station[$kind]) {
+                $terms[] = $this->catalog->termNamed($kind, $station[$kind]);
+            }
+        } ?>
 <section class="card highlight head" aria-labelledby="page-h" data-station>
 <?php if ($avatar !== null): ?>
 <div class="cvn show"><img class="cover small" src="<?= $this->url($avatar) ?>" alt="<?= $this->t('alt.station_logo', ['name' => $station['name']]) ?>" width="300" height="300"></div>
@@ -20,8 +18,17 @@ $note = str_starts_with($station['stream'], 'https://') ? '' : ' <span class="m"
 <?= $station['description'] ? '<p class="lead">' . self::e($station['description']) . '</p>' : '' ?>
 <?= $terms ? "<p class=\"chips\">{$this->terms($terms)}</p>" : '' ?>
 <div class="player"><?= $this->partial('player', ['station' => $station]) ?></div></div></section>
+<?php },
+
+    'details' => function (array $page): void {
+        $station = $page['station'];
+        $website = (string) $station['website'];
+        $address = rtrim((string) preg_replace('~^https?://(www\.)?~', '', $website), '/');
+        $note = str_starts_with($station['stream'], 'https://') ? '' : ' <span class="m">' . $this->t('radio.http_note') . '</span>'; ?>
 <section class="card" aria-labelledby="details-h"><h2 id="details-h" class="label"><?= $this->t('headings.details') ?></h2><dl class="meta">
 <?= $this->fact('city', self::e($station['city'])) ?>
 <?= $this->fact('website', $website === '' ? '' : $this->external($website, $address, $this->text->t('titles.website'))) ?>
 <?= $this->fact('stream', $this->external($station['stream'], $station['stream'], $this->text->t('titles.stream')) . $note) ?>
 </dl></section>
+<?php },
+];

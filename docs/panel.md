@@ -30,16 +30,17 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Names and countries | Spellings that become one name, joint credits and countries of the artists |
 | Discogs | Which Discogs record each album is, when there are several candidates or none |
 | Site settings | Title, tagline, time zone, icon, languages and texts, with their translations |
-| Home layout, Page layouts | Blocks of each page, their order and how many items they show |
 | Theme | Colours, gradients, lights, glass, sizes and lists |
 | Mac agent | State of the [agent](agent.md), its download, its token and its jobs |
 | Agent guide | How to install, use and remove the agent, and what it sends |
 | Analytics | Visits, [read from the access log](analytics.md) of the server, and the bots that are blocked |
 | Account | Email, password, passkeys, second step and open sessions |
 
-Each field is saved when it is changed, and blocks and stations can be dragged. Without JavaScript there is a Save button in each form, and arrows to move things. The only exception are the passkeys, which browsers only offer to JavaScript.
+Each field is saved when it is changed, and stations can be dragged. Without JavaScript there is a Save button in each form, and arrows to move things. The only exception are the passkeys, which browsers only offer to JavaScript.
 
 A change is seen on the website at once: saving clears the page cache.
+
+The blocks and the texts of each page are changed [on the page itself](editing.md).
 
 ## The panel and the import
 

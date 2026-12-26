@@ -1,12 +1,18 @@
 <?php
+/** Blocks of the page of the credits of the photos. */
 $photos = array_filter($this->catalog->photos(), fn (array $p): bool => $this->images->photo($p['artist_path']) !== null);
-?>
-<?= $this->partial('header', [
-    'title' => $page['name'],
-    'facts' => $this->n('units.photo', count($photos)),
-    'text' => '<p class="lead">' . $this->t('credits.intro') . '</p>',
-]) ?>
-<?php if ($photos): ?>
+
+return [
+    'header' => function (array $page) use ($photos): void {
+        echo $this->partial('header', [
+            'title' => $page['name'],
+            'facts' => $this->n('units.photo', count($photos)),
+            'text' => '<p class="lead">' . $this->t('credits.intro') . '</p>',
+        ]);
+    },
+
+    'photos' => function (array $page) use ($photos): void {
+        if ($photos): ?>
 <section class="card" aria-label="<?= self::e($page['name']) ?>"><div class="scroll"><table>
 <thead><tr><th scope="col"><?= $this->t('credits.photo') ?></th><th scope="col"><?= $this->t('credits.artist') ?></th><th scope="col"><?= $this->t('credits.author') ?></th><th scope="col"><?= $this->t('credits.license') ?></th><th scope="col"><?= $this->t('credits.source') ?></th></tr></thead>
 <tbody>
@@ -17,4 +23,6 @@ $photos = array_filter($this->catalog->photos(), fn (array $p): bool => $this->i
 
 <?php endforeach ?>
 </tbody></table></div></section>
-<?php endif ?>
+<?php endif;
+    },
+];

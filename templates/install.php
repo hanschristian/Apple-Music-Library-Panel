@@ -32,7 +32,7 @@ $wrong = static fn (string $name): string => $field === $name ? "<p class=\"erro
 <link rel="stylesheet" href="<?= View::e($base) ?>install/style.css">
 <link rel="icon" href="data:,">
 </head>
-<body class="panel door">
+<body class="own panel door">
 <main>
 <h1><?= $plain('install.title') ?></h1>
 <div class="cards">
