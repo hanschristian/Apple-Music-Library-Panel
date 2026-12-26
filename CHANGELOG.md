@@ -5,7 +5,7 @@ All notable changes to Apple Music Library Panel. Versions follow [semantic vers
 ## 0.8.1 · 26 Dec 2026
 
 ### Fixed
-- `tools/backup.php` puts all the files in the archive at once. It wrote the whole archive again for each image, and took five minutes on the server.
+- `tools/backup.php` puts all the files in the archive at once. It wrote the whole archive again for each image, and took sixteen minutes on the server.
 
 ## 0.8.0 · 26 Dec 2026
 
