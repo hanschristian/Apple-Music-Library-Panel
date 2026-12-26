@@ -2,6 +2,27 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.3.0 · 26 Dec 2026
+
+### Added
+- Website in PHP, ported from the static one: every page is written on the server from the database, in seven languages and with the light, dark or system theme. It works without JavaScript.
+- Language and theme in cookies, chosen with buttons in the footer. Each page keeps one address in all the languages.
+- Page cache on disk, kept apart by language and theme, and cleared by each import.
+- Search in the whole library with SQLite FTS5, without accents, case or punctuation. Languages and countries are found by their name in any language of the interface.
+- Redirects from every old address, and a page for what is no longer in the library.
+- Interface texts in `languages/*.po`. `tools/i18n.php` compiles and checks them.
+- `Start Website.command`, to see the website on a Mac with a double click.
+- `docs/website.md`, and tests of the website.
+
+### Changed
+- SQLite 3.34 or later is needed.
+- The import works out the totals and dates of songs, albums, artists and genres, and fills the search index.
+
+### Fixed
+- The heading of an album, song or artist shows whole the letters that go below the line.
+- Contrast of chips, secondary text, hearts and violet buttons, which now meet WCAG 2.2 level AA in both themes.
+- Text wider than the screen on phones, in the footer and the search page.
+
 ## 0.2.0 · 26 Dec 2026
 
 ### Added

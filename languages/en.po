@@ -1,0 +1,1707 @@
+# Texts of the interface. The names between braces are filled in by the program.
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "abbr.BPM"
+msgstr "Beats per minute"
+
+msgid "abbr.ISRC"
+msgstr "International Standard Recording Code"
+
+msgid "abbr.URL"
+msgstr "Uniform Resource Locator"
+
+msgid "abbr.ID"
+msgstr "Identifier"
+
+msgid "abbr.MB"
+msgstr "Megabytes"
+
+msgid "abbr.GB"
+msgstr "Gigabytes"
+
+msgid "abbr.kbps"
+msgstr "Kilobits per second"
+
+msgid "abbr.kHz"
+msgstr "Kilohertz"
+
+msgid "abbr.MP3"
+msgstr "MPEG-1 Audio Layer III"
+
+msgid "abbr.AAC"
+msgstr "Advanced Audio Coding"
+
+msgid "abbr.ALAC"
+msgstr "Apple Lossless Audio Codec"
+
+msgid "abbr.AIFF"
+msgstr "Audio Interchange File Format"
+
+msgid "abbr.CD"
+msgstr "Compact Disc"
+
+msgid "abbr.LP"
+msgstr "Long-playing record"
+
+msgid "abbr.EP"
+msgstr "Extended play"
+
+msgid "abbr.RPM"
+msgstr "Revolutions per minute"
+
+msgid "abbr.HTTP"
+msgstr "Hypertext Transfer Protocol"
+
+msgid "abbr.HTTPS"
+msgstr "Hypertext Transfer Protocol Secure"
+
+msgid "abbr.SSH"
+msgstr "Secure Shell"
+
+msgid "abbr.YAML"
+msgstr "YAML Ain't Markup Language"
+
+msgid "abbr.CSS"
+msgstr "Cascading Style Sheets"
+
+msgid "abbr.JSON"
+msgstr "JavaScript Object Notation"
+
+msgid "abbr.CC0"
+msgstr "Creative Commons Zero (public domain)"
+
+msgid "abbr.PHP"
+msgstr "PHP Hypertext Preprocessor"
+
+msgid "abbr.JS"
+msgstr "JavaScript"
+
+msgid "abbr.CSV"
+msgstr "Comma-separated values"
+
+msgid "units.song"
+msgid_plural "units.song"
+msgstr[0] "{n} song"
+msgstr[1] "{n} songs"
+
+msgid "units.album"
+msgid_plural "units.album"
+msgstr[0] "{n} album"
+msgstr[1] "{n} albums"
+
+msgid "units.artist"
+msgid_plural "units.artist"
+msgstr[0] "{n} artist"
+msgstr[1] "{n} artists"
+
+msgid "units.album_artist"
+msgid_plural "units.album_artist"
+msgstr[0] "{n} album artist"
+msgstr[1] "{n} album artists"
+
+msgid "units.play"
+msgid_plural "units.play"
+msgstr[0] "{n} play"
+msgstr[1] "{n} plays"
+
+msgid "units.scrobble"
+msgid_plural "units.scrobble"
+msgstr[0] "{n} scrobble"
+msgstr[1] "{n} scrobbles"
+
+msgid "units.skip"
+msgid_plural "units.skip"
+msgstr[0] "{n} skip"
+msgstr[1] "{n} skips"
+
+msgid "units.track"
+msgid_plural "units.track"
+msgstr[0] "{n} track"
+msgstr[1] "{n} tracks"
+
+msgid "units.disc"
+msgid_plural "units.disc"
+msgstr[0] "{n} disc"
+msgstr[1] "{n} discs"
+
+msgid "units.playlist"
+msgid_plural "units.playlist"
+msgstr[0] "{n} playlist"
+msgstr[1] "{n} playlists"
+
+msgid "units.radio_station"
+msgid_plural "units.radio_station"
+msgstr[0] "{n} radio station"
+msgstr[1] "{n} radio stations"
+
+msgid "units.result"
+msgid_plural "units.result"
+msgstr[0] "{n} result"
+msgstr[1] "{n} results"
+
+msgid "units.genre"
+msgid_plural "units.genre"
+msgstr[0] "{n} genre"
+msgstr[1] "{n} genres"
+
+msgid "units.grouping"
+msgid_plural "units.grouping"
+msgstr[0] "{n} grouping"
+msgstr[1] "{n} groupings"
+
+msgid "units.language"
+msgid_plural "units.language"
+msgstr[0] "{n} language"
+msgstr[1] "{n} languages"
+
+msgid "units.country"
+msgid_plural "units.country"
+msgstr[0] "{n} country"
+msgstr[1] "{n} countries"
+
+msgid "units.day"
+msgid_plural "units.day"
+msgstr[0] "{n} day"
+msgstr[1] "{n} days"
+
+msgid "units.decade"
+msgid_plural "units.decade"
+msgstr[0] "{n} decade"
+msgstr[1] "{n} decades"
+
+msgid "units.year"
+msgid_plural "units.year"
+msgstr[0] "{n} year"
+msgstr[1] "{n} years"
+
+msgid "units.photo"
+msgid_plural "units.photo"
+msgstr[0] "{n} photo"
+msgstr[1] "{n} photos"
+
+msgid "time.hours"
+msgstr "{n} h"
+
+msgid "time.minutes"
+msgstr "{n} min"
+
+msgid "skip"
+msgstr "Skip to content"
+
+msgid "nav_label"
+msgstr "Sections"
+
+msgid "recent.sources"
+msgstr "Last.fm scrobbles and plays in Apple Music, merged without duplicates."
+
+msgid "recent.empty"
+msgstr "No plays yet."
+
+msgid "recent.span"
+msgstr "{first} to {last}"
+
+msgid "loved.empty"
+msgstr "No loved songs or albums yet."
+
+msgid "loved.sources"
+msgstr "Favourites in Apple Music and loved tracks on Last.fm, without duplicates."
+
+msgid "loved.apple_only"
+msgstr "Favourites in Apple Music."
+
+msgid "loved.source"
+msgstr "Loved on"
+
+msgid "loved.apple"
+msgstr "Apple Music"
+
+msgid "loved.lastfm"
+msgstr "Last.fm"
+
+msgid "affirmative"
+msgstr "Yes"
+
+msgid "instrumental"
+msgstr "Instrumental"
+
+msgid "added_on"
+msgstr "Added {date}"
+
+msgid "track_of"
+msgstr "{n} of {total}"
+
+msgid "disc_of"
+msgstr "Disc {n} of {total}"
+
+msgid "rating_of"
+msgstr "{n} of 5 stars"
+
+msgid "decade"
+msgstr "{n}s"
+
+msgid "language_names.Instrumental"
+msgstr "Instrumental"
+
+msgid "nav.recent"
+msgstr "Listening history"
+
+msgid "nav.artists"
+msgstr "Artists"
+
+msgid "nav.albums"
+msgstr "Albums"
+
+msgid "nav.songs"
+msgstr "Songs"
+
+msgid "nav.genres"
+msgstr "Genres"
+
+msgid "nav.dates"
+msgstr "Dates"
+
+msgid "nav.languages"
+msgstr "Languages"
+
+msgid "nav.countries"
+msgstr "Countries"
+
+msgid "nav.playlists"
+msgstr "Playlists"
+
+msgid "nav.charts"
+msgstr "Charts"
+
+msgid "nav.stats"
+msgstr "Stats"
+
+msgid "nav.radios"
+msgstr "Radios"
+
+msgid "nav.explore"
+msgstr "Explore"
+
+msgid "nav.personal"
+msgstr "Personal"
+
+msgid "nav.explore_overview"
+msgstr "Overview"
+
+msgid "nav.personal_overview"
+msgstr "Overview"
+
+msgid "nav.loved"
+msgstr "Loved"
+
+msgid "nav.library"
+msgstr "Library"
+
+msgid "nav_titles.recent"
+msgstr "Everything I have listened to, newest first"
+
+msgid "nav_titles.artists"
+msgstr "Browse every artist in the library"
+
+msgid "nav_titles.albums"
+msgstr "Browse every album, with covers"
+
+msgid "nav_titles.songs"
+msgstr "Every song in the library, A to Z"
+
+msgid "nav_titles.genres"
+msgstr "Browse the library by genre"
+
+msgid "nav_titles.dates"
+msgstr "Browse the library by decade and year"
+
+msgid "nav_titles.languages"
+msgstr "Browse songs by the language they are sung in"
+
+msgid "nav_titles.countries"
+msgstr "Browse artists and songs by country of origin"
+
+msgid "nav_titles.playlists"
+msgstr "Playlists, smart playlists and radio stations"
+
+msgid "nav_titles.charts"
+msgstr "What I play the most, by period"
+
+msgid "nav_titles.stats"
+msgstr "The library in numbers"
+
+msgid "nav_titles.search"
+msgstr "Search the library"
+
+msgid "nav_titles.radios"
+msgstr "Internet radio stations I listen to"
+
+msgid "nav_titles.explore"
+msgstr "Browse the library by date, language and country"
+
+msgid "nav_titles.personal"
+msgstr "My listening: charts, statistics, loved songs and playlists"
+
+msgid "nav_titles.explore_overview"
+msgstr "Dates, languages and countries at a glance"
+
+msgid "nav_titles.personal_overview"
+msgstr "Charts and loved songs at a glance"
+
+msgid "nav_titles.loved"
+msgstr "Songs and albums I love, from Apple Music and Last.fm"
+
+msgid "index.genre"
+msgstr "Genres"
+
+msgid "index.grouping"
+msgstr "Groupings"
+
+msgid "index.language"
+msgstr "Languages"
+
+msgid "index.country"
+msgstr "Countries"
+
+msgid "index_titles.genre"
+msgstr "All genres"
+
+msgid "index_titles.grouping"
+msgstr "All groupings"
+
+msgid "index_titles.language"
+msgstr "All languages"
+
+msgid "index_titles.country"
+msgstr "All countries"
+
+msgid "titles.skip"
+msgstr "Skip the menu and go to the main content"
+
+msgid "titles.home"
+msgstr "Go to the home page of the music library"
+
+msgid "titles.song"
+msgstr "Go to the song page"
+
+msgid "titles.album"
+msgstr "Go to the album page"
+
+msgid "titles.artist"
+msgstr "Go to the artist page"
+
+msgid "titles.year"
+msgstr "All songs from this year"
+
+msgid "titles.decade"
+msgstr "All songs from this decade"
+
+msgid "titles.genre"
+msgstr "All songs in this genre"
+
+msgid "titles.grouping"
+msgstr "All songs in this grouping"
+
+msgid "titles.language"
+msgstr "All songs in this language"
+
+msgid "titles.country"
+msgstr "Artists, albums and songs from this country"
+
+msgid "titles.playlist"
+msgstr "Go to the playlist"
+
+msgid "titles.folder"
+msgstr "Go to the playlist folder"
+
+msgid "titles.radio"
+msgstr "Go to the radio station page"
+
+msgid "titles.listen"
+msgstr "Find it on {service}"
+
+msgid "titles.stream"
+msgstr "Open the stream in a new tab"
+
+msgid "titles.website"
+msgstr "Official website of the station"
+
+msgid "titles.external"
+msgstr "External link"
+
+msgid "titles.more_charts"
+msgstr "See every chart by period"
+
+msgid "titles.more_recent"
+msgstr "See every recently added album"
+
+msgid "titles.period_charts"
+msgstr "Full charts: {period}"
+
+msgid "more.history"
+msgstr "Full history →"
+
+msgid "more.charts"
+msgstr "Full charts →"
+
+msgid "more.recent"
+msgstr "All albums →"
+
+msgid "more.loved"
+msgstr "All loved →"
+
+msgid "more.all"
+msgstr "All →"
+
+msgid "more.all_n"
+msgstr "All {n} →"
+
+msgid "more.charts_short"
+msgstr "Charts →"
+
+msgid "more.radios"
+msgstr "All radios →"
+
+msgid "more.stats"
+msgstr "Stats →"
+
+msgid "crumbs.label"
+msgstr "Breadcrumb"
+
+msgid "crumbs.root"
+msgstr "Music"
+
+msgid "pager.label"
+msgstr "Pages"
+
+msgid "pager.previous"
+msgstr "Previous"
+
+msgid "pager.next"
+msgstr "Next"
+
+msgid "pager.previous_title"
+msgstr "Go to the previous page"
+
+msgid "pager.next_title"
+msgstr "Go to the next page"
+
+msgid "pager.page_title"
+msgstr "Go to page {n}"
+
+msgid "pager.page_of"
+msgstr "page {n} of {total}"
+
+msgid "pager.title_page"
+msgstr "{title}, page {n}"
+
+msgid "search.title"
+msgstr "Search"
+
+msgid "search.label"
+msgstr "Search songs, albums, artists, genres and playlists"
+
+msgid "search.placeholder"
+msgstr "Songs, albums, artists, genres, playlists"
+
+msgid "search.button"
+msgstr "Search"
+
+msgid "search.button_title"
+msgstr "Search the whole library and show every result"
+
+msgid "search.recent"
+msgstr "Recent searches · only on this device"
+
+msgid "search.clear"
+msgstr "Clear recent searches"
+
+msgid "search.clear_title"
+msgstr "Forget the recent searches saved in this browser"
+
+msgid "search.hint"
+msgstr "Type the name of a song, album, artist, genre, grouping, language, country or playlist."
+
+msgid "search.privacy"
+msgstr "Searches are never stored on the server."
+
+msgid "search.none_hint"
+msgstr "Try a song title, an album, an artist, a genre, a language, a country or a playlist."
+
+msgid "search.kinds.song"
+msgstr "Songs"
+
+msgid "search.kinds.album"
+msgstr "Albums"
+
+msgid "search.kinds.artist"
+msgstr "Artists"
+
+msgid "search.kinds.genre"
+msgstr "Genres"
+
+msgid "search.kinds.grouping"
+msgstr "Groupings"
+
+msgid "search.kinds.language"
+msgstr "Languages"
+
+msgid "search.kinds.country"
+msgstr "Countries"
+
+msgid "search.kinds.playlist"
+msgstr "Playlists"
+
+msgid "nowplaying.label"
+msgstr "Now playing"
+
+msgid "nowplaying.link_title"
+msgstr "My listening profile on Last.fm"
+
+msgid "nowplaying.last"
+msgstr "Last played"
+
+msgid "alt.cover"
+msgstr "Cover of {title}"
+
+msgid "alt.cover_by"
+msgstr "Cover of {title} by {artist}"
+
+msgid "alt.playlist"
+msgstr "Artwork of the playlist {name}"
+
+msgid "alt.station_logo"
+msgstr "Logo of {name}"
+
+msgid "alt.artist_photo"
+msgstr "Photo of {name}"
+
+msgid "alt.artist_mosaic"
+msgstr "Photos of the artists of {name}"
+
+msgid "kind.album"
+msgstr "Album"
+
+msgid "kind.compilation"
+msgstr "Compilation"
+
+msgid "kind.song"
+msgstr "Song"
+
+msgid "kind.playlist"
+msgstr "Playlist"
+
+msgid "kind.smart_playlist"
+msgstr "Smart playlist"
+
+msgid "kind.web_playlist"
+msgstr "Web smart playlist"
+
+msgid "kind.folder"
+msgstr "Folder"
+
+msgid "kind.radio_station"
+msgstr "Radio station"
+
+msgid "kind.artist"
+msgstr "Artist"
+
+msgid "kind.genre"
+msgstr "Genre"
+
+msgid "kind.grouping"
+msgstr "Grouping"
+
+msgid "kind.language"
+msgstr "Language"
+
+msgid "kind.country"
+msgstr "Country"
+
+msgid "kind.decade"
+msgstr "Decade"
+
+msgid "kind.year"
+msgstr "Year"
+
+msgid "kind_lower.song"
+msgstr "song"
+
+msgid "kind_lower.album"
+msgstr "album"
+
+msgid "kind_lower.artist"
+msgstr "artist"
+
+msgid "kind_lower.genre"
+msgstr "genre"
+
+msgid "kind_lower.grouping"
+msgstr "grouping"
+
+msgid "kind_lower.language"
+msgstr "language"
+
+msgid "kind_lower.country"
+msgstr "country"
+
+msgid "kind_lower.decade"
+msgstr "decade"
+
+msgid "kind_lower.year"
+msgstr "year"
+
+msgid "kind_lower.playlist"
+msgstr "playlist"
+
+msgid "kind_lower.folder"
+msgstr "folder"
+
+msgid "kind_lower.radio_station"
+msgstr "radio station"
+
+msgid "radio.play"
+msgstr "Play {name}"
+
+msgid "radio.open_stream"
+msgstr "Open stream"
+
+msgid "radio.http_note"
+msgstr "(plain HTTP: opens in its own tab)"
+
+msgid "headings.lyrics"
+msgstr "Lyrics"
+
+msgid "headings.listen"
+msgstr "Listen"
+
+msgid "headings.details"
+msgstr "Details"
+
+msgid "headings.credits"
+msgstr "Credits"
+
+msgid "headings.release"
+msgstr "Release"
+
+msgid "headings.notes"
+msgstr "Notes"
+
+msgid "headings.other_versions"
+msgstr "Other versions"
+
+msgid "headings.appears_on"
+msgstr "Appears on"
+
+msgid "headings.songs"
+msgstr "Songs"
+
+msgid "headings.albums"
+msgstr "Albums"
+
+msgid "headings.artists"
+msgstr "Artists"
+
+msgid "headings.genres"
+msgstr "Genres"
+
+msgid "headings.radio_stations"
+msgstr "Radio stations"
+
+msgid "headings.by_decade"
+msgstr "By decade"
+
+msgid "headings.more_by"
+msgstr "More by {name}"
+
+msgid "headings.tracklist"
+msgstr "Tracklist"
+
+msgid "headings.about"
+msgstr "About"
+
+msgid "headings.all_songs"
+msgstr "All songs"
+
+msgid "headings.all_albums"
+msgstr "All albums"
+
+msgid "headings.all_artists"
+msgstr "All artists"
+
+msgid "headings.years"
+msgstr "Years"
+
+msgid "table.number"
+msgstr "#"
+
+msgid "table.title"
+msgstr "Title"
+
+msgid "table.artist"
+msgstr "Artist"
+
+msgid "table.album"
+msgstr "Album"
+
+msgid "table.year"
+msgstr "Year"
+
+msgid "table.time"
+msgstr "Time"
+
+msgid "table.plays"
+msgstr "Plays"
+
+msgid "table.country"
+msgstr "Country"
+
+msgid "table.albums"
+msgstr "Albums"
+
+msgid "table.songs"
+msgstr "Songs"
+
+msgid "table.disc"
+msgstr "Disc {n}"
+
+msgid "figures.songs"
+msgstr "Songs"
+
+msgid "figures.songs_help"
+msgstr "Songs with a file in the library"
+
+msgid "figures.albums"
+msgstr "Albums"
+
+msgid "figures.albums_help"
+msgstr "Albums, grouped by album artist and title"
+
+msgid "figures.artists"
+msgstr "Artists"
+
+msgid "figures.artists_help"
+msgstr "Every artist credited in Artist or Album Artist"
+
+msgid "figures.genres"
+msgstr "Genres"
+
+msgid "figures.genres_help"
+msgstr "Distinct genre terms used in the tags"
+
+msgid "fields.artist.label"
+msgstr "Artist"
+
+msgid "fields.artist.help"
+msgstr "The artist credited on this track"
+
+msgid "fields.album_artist.label"
+msgstr "Album artist"
+
+msgid "fields.album_artist.help"
+msgstr "The artist the album belongs to; it has its own page"
+
+msgid "fields.album.label"
+msgstr "Album"
+
+msgid "fields.album.help"
+msgstr "The album this song is on"
+
+msgid "fields.country.label"
+msgstr "Country"
+
+msgid "fields.country.help"
+msgstr "Country of origin of the artist, from MusicBrainz"
+
+msgid "fields.genres.label"
+msgstr "Genres"
+
+msgid "fields.genres.help"
+msgstr "Genres from the file tags; each one has its own page"
+
+msgid "fields.genre.label"
+msgstr "Genre"
+
+msgid "fields.genre.help"
+msgstr "The genre of this station"
+
+msgid "fields.grouping.label"
+msgstr "Grouping"
+
+msgid "fields.grouping.help"
+msgstr "Grouping tag of the file, often a collection or a mood"
+
+msgid "fields.language.label"
+msgstr "Language"
+
+msgid "fields.language.help"
+msgstr "Language the song is sung in"
+
+msgid "fields.languages.label"
+msgstr "Languages"
+
+msgid "fields.languages.help"
+msgstr "Languages of the songs"
+
+msgid "fields.year.label"
+msgstr "Year"
+
+msgid "fields.year.help"
+msgstr "Year from the file tags and its orthodox decade (1961 to 1970 is the 1960s)"
+
+msgid "fields.original_year.label"
+msgstr "Original year"
+
+msgid "fields.original_year.help"
+msgstr "Year of the first release when this one is a reissue"
+
+msgid "fields.track.label"
+msgstr "Track"
+
+msgid "fields.track.help"
+msgstr "Track number on the album and disc"
+
+msgid "fields.composer.label"
+msgstr "Composer"
+
+msgid "fields.composer.help"
+msgstr "Composer credited in the file tags"
+
+msgid "fields.lyricist.label"
+msgstr "Lyricist"
+
+msgid "fields.lyricist.help"
+msgstr "Lyricist credited in the file tags"
+
+msgid "fields.conductor.label"
+msgstr "Conductor"
+
+msgid "fields.conductor.help"
+msgstr "Conductor credited in the file tags"
+
+msgid "fields.remixer.label"
+msgstr "Remixer"
+
+msgid "fields.remixer.help"
+msgstr "Remixer credited in the file tags"
+
+msgid "fields.work.label"
+msgstr "Work"
+
+msgid "fields.work.help"
+msgstr "The musical work this recording belongs to"
+
+msgid "fields.bpm.label"
+msgstr "BPM"
+
+msgid "fields.bpm.help"
+msgstr "Tempo of the song"
+
+msgid "fields.musical_key.label"
+msgstr "Key"
+
+msgid "fields.musical_key.help"
+msgstr "Musical key of the song"
+
+msgid "fields.label.label"
+msgstr "Label"
+
+msgid "fields.label.help"
+msgstr "Record label of this release"
+
+msgid "fields.catalog_number.label"
+msgstr "Catalogue"
+
+msgid "fields.catalog_number.help"
+msgstr "Catalogue number given by the label"
+
+msgid "fields.isrc.label"
+msgstr "ISRC"
+
+msgid "fields.isrc.help"
+msgstr "Unique code that identifies this recording"
+
+msgid "fields.copyright.label"
+msgstr "Copyright"
+
+msgid "fields.copyright.help"
+msgstr "Copyright notice of the release"
+
+msgid "fields.duration.label"
+msgstr "Duration"
+
+msgid "fields.duration.help"
+msgstr "Length of the song"
+
+msgid "fields.file.label"
+msgstr "File"
+
+msgid "fields.file.help"
+msgstr "Audio format, bit rate, sample rate and size of the file"
+
+msgid "fields.plays.label"
+msgstr "Plays"
+
+msgid "fields.plays.help"
+msgstr "Plays counted by Music, scrobbles in my listening history and skips"
+
+msgid "fields.last_played.label"
+msgstr "Last played"
+
+msgid "fields.last_played.help"
+msgstr "Last time Music played this song"
+
+msgid "fields.added.label"
+msgstr "Added"
+
+msgid "fields.added.help"
+msgstr "When the song was added to the library"
+
+msgid "fields.loved.label"
+msgstr "Loved"
+
+msgid "fields.loved.help"
+msgstr "Marked as favourite in Music"
+
+msgid "fields.rating.label"
+msgstr "Rating"
+
+msgid "fields.rating.help"
+msgstr "Star rating set in Music"
+
+msgid "fields.comments.label"
+msgstr "Comments"
+
+msgid "fields.comments.help"
+msgstr "Comments field of the file tags"
+
+msgid "fields.playlists.label"
+msgstr "Playlists"
+
+msgid "fields.playlists.help"
+msgstr "Playlists that contain this song"
+
+msgid "fields.release_country.label"
+msgstr "Release country"
+
+msgid "fields.release_country.help"
+msgstr "Country where this edition was released"
+
+msgid "fields.format.label"
+msgstr "Format"
+
+msgid "fields.format.help"
+msgstr "Physical or digital format of this edition"
+
+msgid "fields.styles.label"
+msgstr "Styles"
+
+msgid "fields.styles.help"
+msgstr "Styles given to this release on Discogs"
+
+msgid "fields.real_name.label"
+msgstr "Real name"
+
+msgid "fields.real_name.help"
+msgstr "Real name of the artist"
+
+msgid "fields.members.label"
+msgstr "Members"
+
+msgid "fields.members.help"
+msgstr "Members of the group"
+
+msgid "fields.groups.label"
+msgstr "Groups"
+
+msgid "fields.groups.help"
+msgstr "Groups the artist has been part of"
+
+msgid "fields.aliases.label"
+msgstr "Aliases"
+
+msgid "fields.aliases.help"
+msgstr "Other names the artist has used"
+
+msgid "fields.links.label"
+msgstr "Links"
+
+msgid "fields.links.help"
+msgstr "Official and reference pages of the artist"
+
+msgid "fields.credited_artists.label"
+msgstr "Credited artists"
+
+msgid "fields.credited_artists.help"
+msgstr "Each artist of this joint credit, with their own page"
+
+msgid "fields.joint_credits.label"
+msgstr "Joint credits"
+
+msgid "fields.joint_credits.help"
+msgstr "Credits this artist shares with others"
+
+msgid "fields.website.label"
+msgstr "Website"
+
+msgid "fields.website.help"
+msgstr "Official website of the station"
+
+msgid "fields.stream.label"
+msgstr "Stream"
+
+msgid "fields.stream.help"
+msgstr "Address of the audio stream"
+
+msgid "fields.credit.help"
+msgstr "Role credited on Discogs"
+
+msgid "fields.city.label"
+msgstr "City"
+
+msgid "fields.city.help"
+msgstr "City the station broadcasts from"
+
+msgid "periods.week"
+msgstr "7 days"
+
+msgid "periods.month"
+msgstr "Month"
+
+msgid "periods.year"
+msgstr "Year"
+
+msgid "periods.all"
+msgstr "All time"
+
+msgid "periods_help.week"
+msgstr "Plays in the last 7 days of my listening history"
+
+msgid "periods_help.month"
+msgstr "Plays in the last 30 days"
+
+msgid "periods_help.year"
+msgstr "Plays in the last 365 days"
+
+msgid "periods_help.all"
+msgstr "Every play since 2006"
+
+msgid "why.artist"
+msgstr "Same artist"
+
+msgid "why.album"
+msgstr "Same album"
+
+msgid "why.album_artist"
+msgstr "Same album artist"
+
+msgid "why.colisten"
+msgstr "Often played together"
+
+msgid "why.credits"
+msgstr "Credits in common"
+
+msgid "why.similar"
+msgstr "Similar"
+
+msgid "help.button"
+msgstr "About this section: {name}"
+
+msgid "modules.recent_added.title"
+msgstr "Recently added"
+
+msgid "modules.recent_added.help"
+msgstr "The latest albums added to the library, newest first, with their cover and the date they were added."
+
+msgid "modules.charts.title"
+msgstr "Charts"
+
+msgid "modules.charts.home_title"
+msgstr "Top songs"
+
+msgid "modules.charts.empty"
+msgstr "Nothing played in this period."
+
+msgid "modules.charts.as_of"
+msgstr "From my scrobbles, as of {date}."
+
+msgid "modules.charts.help"
+msgstr "Most played songs, albums, artists and genres in my listening history (scrobbles), for the last 7 days, month, year and all time. Periods end at the latest scrobble of the export."
+
+msgid "modules.tops.title"
+msgstr "By play count"
+
+msgid "modules.tops.help"
+msgstr "Songs, albums, artists and genres with the most plays counted by Music."
+
+msgid "modules.recent_played.title"
+msgstr "Recently played"
+
+msgid "modules.recent_played.help"
+msgstr "The last songs in my listening history, as of the last update of the site."
+
+msgid "modules.stats.title"
+msgstr "Statistics"
+
+msgid "modules.stats.help"
+msgstr "The library in numbers: songs by genre, decade, language and country, songs added per year and month, and scrobbles per year."
+
+msgid "modules.stats.charts.genres.title"
+msgstr "Songs by genre"
+
+msgid "modules.stats.charts.genres.help"
+msgstr "Number of songs tagged with each genre (top 20)"
+
+msgid "modules.stats.charts.decades.title"
+msgstr "Songs by decade"
+
+msgid "modules.stats.charts.decades.help"
+msgstr "Number of songs per orthodox decade (1961 to 1970 is the 1960s)"
+
+msgid "modules.stats.charts.languages.title"
+msgstr "Songs by language"
+
+msgid "modules.stats.charts.languages.help"
+msgstr "Number of songs in each language"
+
+msgid "modules.stats.charts.countries.title"
+msgstr "Songs by country"
+
+msgid "modules.stats.charts.countries.help"
+msgstr "Number of songs by country of origin of the artist"
+
+msgid "modules.stats.charts.added_year.title"
+msgstr "Songs added per year"
+
+msgid "modules.stats.charts.added_year.help"
+msgstr "When the songs were added to the library"
+
+msgid "modules.stats.charts.added_month.title"
+msgstr "Songs added per month"
+
+msgid "modules.stats.charts.added_month.help"
+msgstr "Songs added in each of the last 24 months"
+
+msgid "modules.stats.charts.listen_year.title"
+msgstr "Scrobbles per year"
+
+msgid "modules.stats.charts.listen_year.help"
+msgstr "Songs played each year according to my listening history"
+
+msgid "modules.related_songs.title"
+msgstr "Related songs"
+
+msgid "modules.related_songs.help"
+msgstr "Songs chosen for this one by shared genres and groupings, same artist or album artist, close decade, same language, credits in common, and songs I often play in the same session."
+
+msgid "modules.top_songs.title"
+msgstr "Top songs"
+
+msgid "modules.top_songs.help"
+msgstr "The most played songs, adding Music's play count and my scrobbles without counting a play twice."
+
+msgid "modules.last_songs.title"
+msgstr "Last songs played"
+
+msgid "modules.last_songs.help"
+msgstr "The songs I played most recently, newest first, from my listening history and Music."
+
+msgid "modules.top_albums.title"
+msgstr "Top albums"
+
+msgid "modules.top_albums.help"
+msgstr "The most played albums: the plays of their songs, from Music and my scrobbles, without counting a play twice."
+
+msgid "modules.last_albums.title"
+msgstr "Last albums played"
+
+msgid "modules.last_albums.help"
+msgstr "Albums with a song played most recently, newest first."
+
+msgid "modules.top_artists.title"
+msgstr "Top artists"
+
+msgid "modules.top_artists.help"
+msgstr "The most played artists: the plays of their songs, from Music and my scrobbles."
+
+msgid "modules.last_artists.title"
+msgstr "Last artists played"
+
+msgid "modules.last_artists.help"
+msgstr "Artists with a song played most recently, newest first."
+
+msgid "modules.top_genres.title"
+msgstr "Top genres"
+
+msgid "modules.top_genres.help"
+msgstr "The most played genres: the plays of every song tagged with each genre."
+
+msgid "modules.last_genres.title"
+msgstr "Last genres played"
+
+msgid "modules.last_genres.help"
+msgstr "Genres of the songs played most recently, newest first."
+
+msgid "modules.top_countries.title"
+msgstr "Top countries"
+
+msgid "modules.top_countries.help"
+msgstr "Countries of origin of the artists I play the most."
+
+msgid "modules.genre_radios.title"
+msgstr "Radios of this genre"
+
+msgid "modules.genre_radios.help"
+msgstr "Internet radio stations whose genre is this one."
+
+msgid "modules.radios.title"
+msgstr "Radios"
+
+msgid "modules.radios.help"
+msgstr "Internet radio stations I listen to, with a player that works without leaving the page."
+
+msgid "modules.listening_year.title"
+msgstr "Listening this year"
+
+msgid "modules.listening_year.title_year"
+msgstr "Listening in {year}"
+
+msgid "modules.listening_year.total"
+msgstr "{scrobbles} this year"
+
+msgid "modules.listening_year.help"
+msgstr "Scrobbles in each month of the current year, from my listening history."
+
+msgid "modules.on_this_day.title"
+msgstr "On this day"
+
+msgid "modules.on_this_day.intro"
+msgstr "What I played on {date} in other years"
+
+msgid "modules.on_this_day.help"
+msgstr "Songs I played on this same day and month in earlier years, newest year first."
+
+msgid "modules.rediscover.title"
+msgstr "Rediscover"
+
+msgid "modules.rediscover.intro"
+msgstr "Albums I have not played for more than two years"
+
+msgid "modules.rediscover.help"
+msgstr "Albums I used to play that have not been played for more than two years, most played first."
+
+msgid "modules.random_album.title"
+msgstr "Random album"
+
+msgid "modules.random_album.help"
+msgstr "One album of the library chosen at random every day."
+
+msgid "modules.loved_recent.title"
+msgstr "Loved recently"
+
+msgid "modules.loved_recent.help"
+msgstr "The latest songs I marked as loved in Apple Music or on Last.fm."
+
+msgid "pages.artists_description"
+msgstr "All {n} artists in the library."
+
+msgid "pages.albums_description"
+msgstr "All {n} albums in the library, {order}."
+
+msgid "pages.songs_description"
+msgstr "All {n} songs in the library, A to Z."
+
+msgid "pages.terms_description"
+msgstr "{count} in the library."
+
+msgid "pages.term_description"
+msgstr "{name}: {songs} and {albums} in the library."
+
+msgid "pages.dates_description"
+msgstr "The library by decade and year."
+
+msgid "pages.decade_description"
+msgstr "Songs from {start} to {end}: {songs}."
+
+msgid "pages.decade_span"
+msgstr "{start} to {end}"
+
+msgid "pages.year_description"
+msgstr "Songs from {year}: {songs} on {albums}."
+
+msgid "pages.artist_description"
+msgstr "{name}: {albums} and {songs} in the library."
+
+msgid "pages.album_title"
+msgstr "{title} by {artist}"
+
+msgid "pages.album_description"
+msgstr "{title} by {artist}{year}: {tracks}, {length}."
+
+msgid "pages.song_title"
+msgstr "{title} by {artist}"
+
+msgid "pages.song_description"
+msgstr "{title} by {artist}, from {album}{year}."
+
+msgid "pages.playlists_description"
+msgstr "Playlists, smart playlists and radio stations from the library."
+
+msgid "pages.folder_description"
+msgstr "Playlist folder {name}: {playlists}."
+
+msgid "pages.playlist_description"
+msgstr "Playlist {name}: {songs}."
+
+msgid "pages.radio_description"
+msgstr "{name}, internet radio station."
+
+msgid "pages.charts_description"
+msgstr "What I play the most."
+
+msgid "pages.search_description"
+msgstr "Search the library."
+
+msgid "pages.album_orders.added_newest"
+msgstr "recently added first"
+
+msgid "pages.album_orders.added_oldest"
+msgstr "first added first"
+
+msgid "pages.album_orders.year_newest"
+msgstr "newest year first"
+
+msgid "pages.album_orders.year_oldest"
+msgstr "oldest year first"
+
+msgid "pages.album_orders.name_a_z"
+msgstr "name A to Z"
+
+msgid "pages.album_orders.name_z_a"
+msgstr "name Z to A"
+
+msgid "pages.album_orders.artist_a_z"
+msgstr "artist A to Z"
+
+msgid "pages.album_orders.artist_z_a"
+msgstr "artist Z to A"
+
+msgid "pages.album_orders.plays_most"
+msgstr "most played first"
+
+msgid "pages.album_orders.plays_least"
+msgstr "least played first"
+
+msgid "pages.stats.title"
+msgstr "Statistics"
+
+msgid "pages.stats.description"
+msgstr "The library in numbers: genres, decades, languages, countries, additions and listening."
+
+msgid "pages.dates_note"
+msgstr "Decades run from the year ending in 1 to the year ending in 0: the 1960s are 1961 to 1970."
+
+msgid "pages.not_found.title"
+msgstr "Not found"
+
+msgid "pages.not_found.text"
+msgstr "This page is not in the library."
+
+msgid "pages.not_found.search"
+msgstr "Search the library"
+
+msgid "pages.not_found.artists"
+msgstr "Browse the artists"
+
+msgid "pages.archived.notice"
+msgstr "This {kind} is no longer in the library."
+
+msgid "pages.archived.more_from"
+msgstr "More from"
+
+msgid "pages.archived.back"
+msgstr "Back to the library"
+
+msgid "pages.archived.title"
+msgstr "{title} (archived)"
+
+msgid "pages.archived.description"
+msgstr "No longer in the library."
+
+msgid "pages.radios_description"
+msgstr "Internet radio stations: {stations}."
+
+msgid "pages.explore_description"
+msgstr "The library by date, language and country."
+
+msgid "pages.personal_description"
+msgstr "My listening: charts by period and loved songs and albums."
+
+msgid "pages.loved_description"
+msgstr "Loved: {songs} and {albums}."
+
+msgid "pages.recent_description"
+msgstr "Listening history: {plays}."
+
+msgid "pages.term_summary"
+msgstr "{songs} on {albums} by {artists}."
+
+msgid "pages.albums_summary"
+msgstr "{albums}, {order}"
+
+msgid "pages.songs_summary"
+msgstr "{songs} · {length}"
+
+msgid "listen_services.lastfm"
+msgstr "Last.fm"
+
+msgid "listen_services.apple"
+msgstr "Apple Music"
+
+msgid "listen_services.discogs"
+msgstr "Discogs"
+
+msgid "listen_services.youtube"
+msgstr "YouTube Music"
+
+msgid "listen_services.spotify"
+msgstr "Spotify"
+
+msgid "footnav_label"
+msgstr "All sections"
+
+msgid "sort.label"
+msgstr "Sort albums"
+
+msgid "sort.title"
+msgstr "Show the albums {order}"
+
+msgid "explore.intro"
+msgstr "Three ways into the library besides artists, albums and genres."
+
+msgid "explore.dates"
+msgstr "Songs by decade and year of release."
+
+msgid "explore.languages"
+msgstr "Songs by the language they are sung in."
+
+msgid "explore.countries"
+msgstr "Artists, albums and songs by the artist’s country of origin."
+
+msgid "personal.artists"
+msgstr "Top artists"
+
+msgid "personal.albums"
+msgstr "Top albums"
+
+msgid "personal.songs"
+msgstr "Top songs"
+
+msgid "personal.genres"
+msgstr "Top genres"
+
+msgid "credits.title"
+msgstr "Photo credits"
+
+msgid "credits.description"
+msgstr "Authors, licences and sources of the artist photos."
+
+msgid "credits.intro"
+msgstr "The artist photos come from these sources. Photos from Wikimedia Commons are used under the licence shown, with their author."
+
+msgid "credits.photo"
+msgstr "Photo"
+
+msgid "credits.artist"
+msgstr "Artist"
+
+msgid "credits.author"
+msgstr "Author"
+
+msgid "credits.license"
+msgstr "Licence"
+
+msgid "credits.source"
+msgstr "Source"
+
+msgid "credits.unknown"
+msgstr "Not stated"
+
+msgid "credits.license_title"
+msgstr "Read the licence of this photo"
+
+msgid "credits.source_title"
+msgstr "Page of this photo on {source}"
+
+msgid "credits.link_title"
+msgstr "Authors, licences and sources of the artist photos"
+
+msgid "credits.terms_fanart"
+msgstr "Fanart.tv terms"
+
+msgid "credits.terms_deezer"
+msgstr "Deezer terms"
+
+msgid "credits.terms_theaudiodb"
+msgstr "TheAudioDB terms"
+
+msgid "credits.terms_wikimedia"
+msgstr "See the file page"
+
+msgid "credits.sources.fanart"
+msgstr "Fanart.tv"
+
+msgid "credits.sources.deezer"
+msgstr "Deezer"
+
+msgid "credits.sources.theaudiodb"
+msgstr "TheAudioDB"
+
+msgid "credits.sources.wikimedia"
+msgstr "Wikimedia Commons"
+
+msgid "subnav_label"
+msgstr "{name} sections"
+
+msgid "blocks.top_songs"
+msgstr "Top {n} songs"
+
+msgid "blocks.last_songs"
+msgstr "Last {n} songs played"
+
+msgid "blocks.top_albums"
+msgstr "Top {n} albums"
+
+msgid "blocks.last_albums"
+msgstr "Last {n} albums played"
+
+msgid "blocks.top_artists"
+msgstr "Top {n} artists"
+
+msgid "blocks.last_artists"
+msgstr "Last {n} artists played"
+
+msgid "blocks.top_genres"
+msgstr "Top {n} genres"
+
+msgid "blocks.last_genres"
+msgstr "Last {n} genres played"
+
+msgid "blocks.top_songs_in"
+msgstr "Top {n} songs in {name}"
+
+msgid "blocks.last_songs_in"
+msgstr "Last {n} songs played in {name}"
+
+msgid "blocks.top_albums_in"
+msgstr "Top {n} albums in {name}"
+
+msgid "blocks.last_albums_in"
+msgstr "Last {n} albums played in {name}"
+
+msgid "blocks.genre_radios"
+msgstr "{name} radios"
+
+msgid "search.title_query"
+msgstr "Search: {q}"
+
+msgid "search.none"
+msgstr "Nothing found for “{q}”"
+
+msgid "search.results_for"
+msgstr "{results} for “{q}”"
+
+msgid "search.showing"
+msgstr ", showing {n}"
+
+msgid "js.title"
+msgstr "Search"
+
+msgid "js.label"
+msgstr "Search songs, albums, artists, genres and playlists"
+
+msgid "js.placeholder"
+msgstr "Songs, albums, artists, genres, playlists"
+
+msgid "js.results"
+msgstr "Results"
+
+msgid "js.none"
+msgstr "Nothing found for “{q}”"
+
+msgid "js.none_hint"
+msgstr "Try a song title, an album, an artist, a genre, a language, a country or a playlist."
+
+msgid "js.recent"
+msgstr "Recent searches · only on this device"
+
+msgid "js.clear"
+msgstr "Clear recent searches"
+
+msgid "js.clear_title"
+msgstr "Forget the recent searches saved in this browser"
+
+msgid "js.again"
+msgstr "Search {q} again"
+
+msgid "js.move"
+msgstr "move"
+
+msgid "js.open"
+msgstr "open"
+
+msgid "js.or"
+msgstr "or"
+
+msgid "js.open_search"
+msgstr "open search"
+
+msgid "js.all"
+msgstr "See all results for “{q}”"
+
+msgid "js.all_title"
+msgstr "Open the full results page"
+
+msgid "js.privacy"
+msgstr "Searches are never stored on the server."
+
+msgid "js.error"
+msgstr "Search is not available right now."
+
+msgid "preferences.language"
+msgstr "Language"
+
+msgid "preferences.theme"
+msgstr "Theme"
+
+msgid "preferences.system"
+msgstr "System"
+
+msgid "preferences.light"
+msgstr "Light"
+
+msgid "preferences.dark"
+msgstr "Dark"
+
+msgid "preferences.language_title"
+msgstr "Show the website in {name}"
+
+msgid "preferences.system_title"
+msgstr "Use the light or dark theme of the system"
+
+msgid "preferences.light_title"
+msgstr "Use the light theme"
+
+msgid "preferences.dark_title"
+msgstr "Use the dark theme"
+
+msgid "pages.error.title"
+msgstr "Not available right now"
+
+msgid "pages.error.text"
+msgstr "The library cannot be shown at this moment. Try again in a few minutes."

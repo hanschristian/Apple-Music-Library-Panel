@@ -1,0 +1,56 @@
+<?php
+declare(strict_types=1);
+
+namespace MusicLibrary\Render;
+
+final class Request
+{
+    /**
+     * @param string $path decoded, without the query
+     * @param array<string, mixed> $query
+     * @param array<string, mixed> $form
+     * @param array<string, mixed> $cookies
+     * @param array<string, string> $headers names in lower case
+     */
+    public function __construct(
+        public readonly string $path,
+        public readonly array $query = [],
+        public readonly string $method = 'GET',
+        public readonly array $form = [],
+        public readonly array $cookies = [],
+        public readonly array $headers = [],
+    ) {
+    }
+
+    public static function current(): self
+    {
+        $headers = [];
+        foreach ($_SERVER as $name => $value) {
+            if (str_starts_with($name, 'HTTP_')) {
+                $headers[strtolower(strtr(substr($name, 5), '_', '-'))] = (string) $value;
+            }
+        }
+        $path = rawurldecode(explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0]);
+        return new self(
+            mb_check_encoding($path, 'UTF-8') ? $path : '',
+            $_GET,
+            $_SERVER['REQUEST_METHOD'] ?? 'GET',
+            $_POST,
+            $_COOKIE,
+            $headers
+        );
+    }
+
+    /** Text of a parameter, without control characters. Empty when there is none. */
+    public function text(string $name, int $most = 100): string
+    {
+        $value = $this->query[$name] ?? '';
+        $value = is_string($value) ? (string) preg_replace('/[\x00-\x1F\x7F]/u', '', $value) : '';
+        return trim(mb_substr($value, 0, $most));
+    }
+
+    public function header(string $name): string
+    {
+        return $this->headers[$name] ?? '';
+    }
+}

@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 use MusicLibrary\Config;
+use MusicLibrary\Render\PageCache;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Sync\Importer;
 
@@ -24,8 +25,11 @@ if ($folder === null) {
     fwrite(STDERR, 'Usage: php tools/db_import.php [--database=FILE] FOLDER' . PHP_EOL);
     exit(2);
 }
-$db = new Db($options['database'] ?? (new Config())->get('storage', 'database'));
+$config = new Config();
+$db = new Db($options['database'] ?? $config->get('storage', 'database'));
 $db->migrate(dirname(__DIR__) . '/sql/sqlite');
 foreach ((new Importer($db))->import($folder) as $name => $total) {
     printf("%-14s %d\n", $name, $total);
 }
+// The pages of the website are written again with the new data.
+(new PageCache($config->get('storage', 'cache')))->clear();

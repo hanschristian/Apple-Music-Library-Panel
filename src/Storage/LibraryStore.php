@@ -259,6 +259,50 @@ final class LibraryStore
         }
     }
 
+    /** Works out the totals of songs, albums, artists and terms that the pages show. */
+    public function summarise(): void
+    {
+        $this->db->run('DELETE FROM artist_songs');
+        foreach (
+            [
+                'SELECT b.artist_id, s.id, 1 FROM songs s JOIN albums b ON b.id = s.album_id',
+                'SELECT s.artist_id, s.id, 0 FROM songs s',
+                'SELECT m.member_id, s.id, 0 FROM songs s JOIN artist_members m ON m.joint_id = s.artist_id',
+            ] as $songs
+        ) {
+            $this->db->run(
+                "INSERT OR IGNORE INTO artist_songs (artist_id, song_id, own) $songs WHERE s.path IS NOT NULL"
+            );
+        }
+        $this->db->run(
+            'WITH h AS (
+                 SELECT h.song_id, COUNT(*) AS total, MAX(p.played_at) AS last
+                 FROM plays p JOIN heard h ON h.id = p.heard_id
+                 WHERE p.duplicate = 0 AND h.song_id IS NOT NULL GROUP BY h.song_id)
+             UPDATE songs SET (scrobbles, heard_at) = (
+                 SELECT COALESCE(MAX(h.total), 0),
+                     NULLIF(MAX(COALESCE(MAX(h.last), 0), COALESCE(songs.last_played_at, 0)), 0)
+                 FROM h WHERE h.song_id = songs.id)'
+        );
+        $this->db->run('UPDATE songs SET plays = MAX(play_count, scrobbles)');
+        $totals = 'COUNT(*), COALESCE(SUM(s.plays), 0), MAX(s.heard_at)';
+        $this->db->run(
+            "UPDATE albums SET (songs, plays, heard_at, length) = (
+                 SELECT $totals, COALESCE(SUM(s.length), 0) FROM songs s
+                 WHERE s.album_id = albums.id AND s.path IS NOT NULL)"
+        );
+        $this->db->run(
+            "UPDATE artists SET (songs, plays, heard_at) = (
+                 SELECT $totals FROM artist_songs l JOIN songs s ON s.id = l.song_id WHERE l.artist_id = artists.id),
+                 albums = (SELECT COUNT(*) FROM albums b WHERE b.artist_id = artists.id AND b.path IS NOT NULL)"
+        );
+        $this->db->run(
+            "UPDATE terms SET (songs, plays, heard_at, length) = (
+                 SELECT $totals, COALESCE(SUM(s.length), 0) FROM song_terms l JOIN songs s ON s.id = l.song_id
+                 WHERE l.term_id = terms.id AND s.path IS NOT NULL)"
+        );
+    }
+
     /** @return array<string, int> totals of the library, for reports and tests */
     public function totals(): array
     {

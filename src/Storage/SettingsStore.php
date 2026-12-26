@@ -15,6 +15,15 @@ final class SettingsStore
         $this->db->upsert('settings', ['name' => $name, 'value' => $json], ['name']);
     }
 
+    /** @return array<string, mixed> every setting by name */
+    public function all(): array
+    {
+        return array_map(
+            static fn (string $json): mixed => json_decode($json, true, 64, JSON_THROW_ON_ERROR),
+            $this->db->pairs('SELECT name, value FROM settings')
+        );
+    }
+
     public function get(string $name, mixed $default = null): mixed
     {
         $json = $this->db->value('SELECT value FROM settings WHERE name = ?', [$name]);

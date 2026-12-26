@@ -2,7 +2,7 @@
 
 Fast, accessible website and control panel for a personal Apple Music library. PHP 8 + SQLite, works without JavaScript.
 
-**Status:** early development. Version 0.2.0 has the database and the import. There is no website to install yet.
+**Status:** early development. Version 0.3.0 has the database, the import and the website. The control panel and the synchronisation with the Mac come next.
 
 ## What it will do
 
@@ -15,7 +15,7 @@ Fast, accessible website and control panel for a personal Apple Music library. P
 ## Requirements
 
 - A Mac with macOS and a library in the Music app. An Apple Music subscription is not needed for songs stored as files on the Mac.
-- Web hosting with PHP 8.1 or later, with the extensions `intl`, `mbstring` and `pdo_sqlite`, and SQLite 3.26 or later.
+- Web hosting with PHP 8.1 or later, with the extensions `intl`, `mbstring` and `pdo_sqlite`, and SQLite 3.34 or later with FTS5.
 - Optional: a Last.fm account, to add its listening history from an export file.
 
 The minimum versions will be listed with the first version that can be installed.
@@ -23,7 +23,8 @@ The minimum versions will be listed with the first version that can be installed
 ## How it works
 
 - **Server:** PHP 8 and one SQLite file. There is no framework and no database server.
-- **Page cache:** each page is written to disk on its first visit and removed when its data changes.
+- **Page cache:** each page is written to disk on its first visit, in each language and theme, and all of them are removed when the data changes.
+- **Languages:** each page has one address. The visitor chooses the language in the footer, and a cookie remembers it. Until then, the page is in the language of the browser. Search engines see the default language.
 - **Mac agent:** it reads the Music library and the tags of the audio files, then sends only the differences to an authenticated API.
 - **JavaScript:** optional wherever possible. Without it, the panel shows a Save button.
 
@@ -34,7 +35,7 @@ The minimum versions will be listed with the first version that can be installed
 | `public/` | Site, `admin/`, `api/` and `assets/`. The only folder that is served |
 | `src/` | `Storage/`, `Render/`, `I18n/`, `Panel/`, `Analytics/` and `Sync/`. Only the storage layer knows the database engine |
 | `templates/` | Plain PHP templates |
-| `languages/` | Interface texts: one `.pot`, and one `.po` and `.mo` per language |
+| `languages/` | Interface texts: one `.po` per language, and the `.php` that `tools/i18n.php` writes from it. `en.po` has all the texts |
 | `sql/sqlite/` | Database schema, applied in order |
 | `agent/` | macOS agent and library importer, in Python |
 | `sample/` | Invented library, for development and tests |
@@ -56,10 +57,21 @@ Every push is scanned for passwords, keys, email addresses, <abbr title="Interne
 
 Changes are made and reviewed in a development environment on the Mac, with its own settings and database. They are published in production only once they are approved.
 
-To load the invented library into a new database, and to run the tests:
+To see the website with the invented library, copy `config.sample.ini` as `config.ini`, write the paths of `database`, `images` and `cache` in it, and run these commands. The website is then at `http://localhost:8000/music/`:
 
 ```
-php tools/db_import.php --database=/path/to/sample.db sample
+php tools/db_import.php sample
+php -S localhost:8000 public/index.php
+```
+
+On a Mac, a double click on `Start Website.command` does the same without Terminal.
+
+With `environment = "devel"` no page is kept in the cache, so each change is seen at once. After a change in a `.po` file, run `php tools/i18n.php`. [How the website works](docs/website.md).
+
+To run the tests:
+
+```
+php tools/i18n.php --check
 php tests/run.php
 python3 -m unittest discover tests
 ```

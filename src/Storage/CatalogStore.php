@@ -1,0 +1,460 @@
+<?php
+declare(strict_types=1);
+
+namespace MusicLibrary\Storage;
+
+use MusicLibrary\Sync\LibraryBuilder;
+use MusicLibrary\Sync\Text;
+
+/**
+ * What the pages read: songs, albums, artists, terms, dates, playlists and stations.
+ *
+ * Every song row has the columns of SONG and every album row those of ALBUM, so that the same
+ * templates show them anywhere.
+ */
+final class CatalogStore
+{
+    public const SONG = 'SELECT s.id, s.title, s.path, s.loved, s.year, s.length, s.plays, s.heard_at,
+             a.name AS artist, a.path AS artist_path, a.is_various,
+             b.id AS album_id, b.title AS album, b.path AS album_path
+         FROM songs s JOIN artists a ON a.id = s.artist_id JOIN albums b ON b.id = s.album_id';
+
+    public const ALBUM = 'SELECT b.id, b.title, b.path, b.year, b.added_at, b.songs, b.length, b.plays, b.heard_at,
+             a.id AS artist_id, a.name AS artist, a.path AS artist_path, a.is_various
+         FROM albums b JOIN artists a ON a.id = b.artist_id';
+
+    /** Orders of the list of albums, by name and direction. */
+    private const ALBUM_ORDERS = [
+        'added' => 'b.added_at %s, b.id',
+        'year' => 'COALESCE(b.year, 0) %1$s, b.added_at %1$s, b.id',
+        'name' => 'b.sort %1$s, a.sort %1$s',
+        'artist' => 'a.sort %1$s, COALESCE(b.year, 0) %1$s, b.sort %1$s',
+        'plays' => 'b.plays %1$s, b.added_at %1$s, b.id',
+    ];
+
+    private const SONG_ORDERS = [
+        'title' => 's.sort, a.sort, s.id',
+        'album' => 's.sort, b.year, s.id',
+        'year' => 's.year, s.sort, s.id',
+        'plays' => 's.plays DESC, s.sort, s.id',
+    ];
+
+    /** @var array<int, array{songs: int, length: float}>|null */
+    private ?array $years = null;
+
+    public function __construct(private readonly Db $db)
+    {
+    }
+
+    /** @return array{songs: int, albums: int, artists: int, genres: int, plays: int, length: float} */
+    public function totals(): array
+    {
+        return $this->db->rows(
+            "SELECT COUNT(*) AS songs, COALESCE(SUM(length), 0) AS length,
+                 (SELECT COUNT(*) FROM albums WHERE path IS NOT NULL) AS albums,
+                 (SELECT COUNT(*) FROM artists WHERE path IS NOT NULL) AS artists,
+                 (SELECT COUNT(*) FROM terms WHERE kind = 'genre') AS genres,
+                 (SELECT COUNT(*) FROM plays WHERE duplicate = 0) AS plays
+             FROM songs WHERE path IS NOT NULL"
+        )[0];
+    }
+
+    // Songs
+
+    /** @return list<array<string, mixed>> */
+    public function songs(Scope $scope, string $order, int $limit, int $offset = 0): array
+    {
+        return $this->db->rows(
+            self::SONG . " WHERE {$scope->condition} ORDER BY " . self::SONG_ORDERS[$order] . ' LIMIT ? OFFSET ?',
+            [...$scope->values, $limit, $offset]
+        );
+    }
+
+    /** @return array{songs: int, length: float} */
+    public function count(Scope $scope): array
+    {
+        return $this->db->rows(
+            "SELECT COUNT(*) AS songs, COALESCE(SUM(s.length), 0) AS length FROM songs s WHERE {$scope->condition}",
+            $scope->values
+        )[0];
+    }
+
+    /**
+     * @param list<int> $ids
+     * @return array<int, array<string, mixed>> by ID, in the same order
+     */
+    public function songsById(array $ids): array
+    {
+        return $this->byId(self::SONG . ' WHERE s.path IS NOT NULL AND s.id', $ids);
+    }
+
+    /** @return array<string, mixed>|null the song with that persistent ID in Music */
+    public function songOnMac(string $persistentId): ?array
+    {
+        return $this->row(self::SONG . ' WHERE s.persistent_id = ? AND s.path IS NOT NULL', [$persistentId]);
+    }
+
+    /** @return array<string, mixed>|null everything about one song */
+    public function song(string $path): ?array
+    {
+        $song = $this->row(
+            'SELECT s.*, a.name AS artist, a.path AS artist_path, a.is_various, b.title AS album,
+                 b.path AS album_path, o.id AS album_artist_id, o.name AS album_artist, o.path AS album_artist_path,
+                 o.is_various AS compilation
+             FROM songs s JOIN artists a ON a.id = s.artist_id JOIN albums b ON b.id = s.album_id
+             JOIN artists o ON o.id = b.artist_id WHERE s.path = ?',
+            [$path]
+        );
+        if (!$song) {
+            return null;
+        }
+        $song['terms'] = $this->songTerms($song['id']);
+        $song['links'] = $this->links('song_links', 'song_id', $song['id'])
+            + array_intersect_key($this->links('album_links', 'album_id', $song['album_id']), ['spotify' => 0]);
+        $song['playlists'] = $this->db->rows(
+            'SELECT DISTINCT p.name, p.path FROM playlist_items i JOIN playlists p ON p.id = i.playlist_id
+             WHERE i.song_id = ? AND p.path IS NOT NULL ORDER BY p.sort',
+            [$song['id']]
+        );
+        $song['versions'] = $this->db->rows(
+            self::SONG . ' WHERE s.title_key = ? AND s.id <> ? AND s.path IS NOT NULL ORDER BY s.added_at, s.id',
+            [$song['title_key'], $song['id']]
+        );
+        return $song;
+    }
+
+    /** @return array<string, list<array<string, mixed>>> terms by kind */
+    public function songTerms(int $song): array
+    {
+        $terms = ['genre' => [], 'grouping' => [], 'language' => [], 'country' => []];
+        $rows = $this->db->rows(
+            'SELECT t.kind, t.name, t.path FROM song_terms l JOIN terms t ON t.id = l.term_id
+             WHERE l.song_id = ? ORDER BY l.position',
+            [$song]
+        );
+        foreach ($rows as $row) {
+            $terms[$row['kind']][] = $row;
+        }
+        return $terms;
+    }
+
+    // Albums
+
+    /** @return list<array<string, mixed>> */
+    public function albums(string $order, bool $descending, int $limit, int $offset = 0): array
+    {
+        $order = sprintf(self::ALBUM_ORDERS[$order], $descending ? 'DESC' : 'ASC');
+        return $this->db->rows(
+            self::ALBUM . " WHERE b.path IS NOT NULL ORDER BY $order LIMIT ? OFFSET ?",
+            [$limit, $offset]
+        );
+    }
+
+    /** @return list<array<string, mixed>> albums with a song in the scope, by artist and year */
+    public function albumsOf(Scope $scope): array
+    {
+        return $this->db->rows(
+            self::ALBUM . " WHERE b.id IN (SELECT s.album_id FROM songs s WHERE {$scope->condition})
+             ORDER BY a.sort, b.year, b.sort",
+            $scope->values
+        );
+    }
+
+    /**
+     * @param list<int> $ids
+     * @return array<int, array<string, mixed>> by ID, in the same order
+     */
+    public function albumsById(array $ids): array
+    {
+        return $this->byId(self::ALBUM . ' WHERE b.path IS NOT NULL AND b.id', $ids);
+    }
+
+    /** @return array<string, mixed>|null everything about one album */
+    public function album(string $path): ?array
+    {
+        $album = $this->row(
+            'SELECT b.*, a.name AS artist, a.path AS artist_path, a.is_various, c.name AS country, c.path AS country_path
+             FROM albums b JOIN artists a ON a.id = b.artist_id LEFT JOIN terms c ON c.id = a.country_id
+             WHERE b.path = ?',
+            [$path]
+        );
+        if (!$album) {
+            return null;
+        }
+        $album['discogs'] = self::decode($album['discogs']);
+        $album['tracks'] = $this->db->rows(
+            str_replace('s.id,', 's.id, s.track, s.disc, s.discogs_master, s.discogs_release,', self::SONG)
+            . ' WHERE s.album_id = ? AND s.path IS NOT NULL ORDER BY COALESCE(s.disc, 1), COALESCE(s.track, 999), s.sort',
+            [$album['id']]
+        );
+        $album['genres'] = $this->commonTerms('genre', 's.album_id = ?', $album['id']);
+        $album['languages'] = $this->commonTerms('language', 's.album_id = ?', $album['id']);
+        $album['links'] = $this->links('album_links', 'album_id', $album['id']);
+        $album['more'] = $album['is_various'] ? [] : $this->albumsBy($album['artist_id'], $album['id']);
+        return $album;
+    }
+
+    /** @return list<array<string, mixed>> albums of one artist, oldest first */
+    public function albumsBy(int $artist, int $except = 0): array
+    {
+        return $this->db->rows(
+            self::ALBUM . ' WHERE b.artist_id = ? AND b.id <> ? AND b.path IS NOT NULL
+             ORDER BY COALESCE(b.year, 9999), b.sort',
+            [$artist, $except]
+        );
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function albumGenres(int $album, int $limit): array
+    {
+        return array_slice($this->commonTerms('genre', 's.album_id = ?', $album), 0, $limit);
+    }
+
+    /** Terms of a group of songs, the most frequent first. */
+    private function commonTerms(string $kind, string $songs, int $id): array
+    {
+        return $this->db->rows(
+            "SELECT t.kind, t.name, t.path FROM songs s JOIN song_terms l ON l.song_id = s.id
+             JOIN terms t ON t.id = l.term_id
+             WHERE $songs AND s.path IS NOT NULL AND t.kind = ? GROUP BY t.id ORDER BY COUNT(*) DESC, t.key",
+            [$id, $kind]
+        );
+    }
+
+    // Artists
+
+    /** @return list<array<string, mixed>> */
+    public function artists(int $limit, int $offset = 0): array
+    {
+        return $this->db->rows(
+            'SELECT a.name AS artist, a.path AS artist_path, a.albums, a.songs, a.plays, c.kind, c.name, c.path
+             FROM artists a LEFT JOIN terms c ON c.id = a.country_id
+             WHERE a.path IS NOT NULL ORDER BY a.sort, a.id LIMIT ? OFFSET ?',
+            [$limit, $offset]
+        );
+    }
+
+    /** @return array<string, mixed>|null everything about one artist */
+    public function artist(string $path): ?array
+    {
+        $artist = $this->row(
+            'SELECT a.*, c.name AS country, c.path AS country_path
+             FROM artists a LEFT JOIN terms c ON c.id = a.country_id WHERE a.path = ?',
+            [$path]
+        );
+        if (!$artist) {
+            return null;
+        }
+        $id = $artist['id'];
+        $songs = 's.id IN (SELECT song_id FROM artist_songs WHERE artist_id = ?)';
+        return [
+            'discogs' => self::decode($artist['discogs']),
+            'genres' => $this->commonTerms('genre', $songs, $id),
+            'languages' => $this->commonTerms('language', $songs, $id),
+            'own_albums' => $this->albumsBy($id),
+            'appears_on' => $this->db->rows(
+                self::ALBUM . ' WHERE b.artist_id <> ? AND b.id IN (
+                     SELECT s.album_id FROM artist_songs l JOIN songs s ON s.id = l.song_id WHERE l.artist_id = ?)
+                 ORDER BY COALESCE(b.year, 9999), b.sort',
+                [$id, $id]
+            ),
+            'members' => $this->credits('joint_id', 'member_id', $id),
+            'credited_in' => $this->credits('member_id', 'joint_id', $id),
+        ] + $artist;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function credits(string $from, string $to, int $artist): array
+    {
+        return $this->db->rows(
+            "SELECT a.name AS artist, a.path AS artist_path FROM artist_members m JOIN artists a ON a.id = m.$to
+             WHERE m.$from = ? AND a.path IS NOT NULL ORDER BY m.position, a.sort",
+            [$artist]
+        );
+    }
+
+    /** Address of the page of an artist, from any way of writing the name. */
+    public function artistPath(string $name): ?string
+    {
+        return $this->db->value(
+            'SELECT path FROM artists WHERE key = ? AND path IS NOT NULL',
+            [Text::artistKey($name)]
+        ) ?: null;
+    }
+
+    /** @return list<array<string, mixed>> artists whose photo has a source */
+    public function photos(): array
+    {
+        $rows = $this->db->rows(
+            'SELECT name AS artist, path AS artist_path, photo FROM artists
+             WHERE photo IS NOT NULL AND path IS NOT NULL ORDER BY sort'
+        );
+        return array_map(static fn (array $row): array => $row + self::decode($row['photo']), $rows);
+    }
+
+    // Genres, groupings, languages and countries
+
+    /** @return list<array<string, mixed>> */
+    public function terms(string $kind, string $order = 'sort'): array
+    {
+        return $this->db->rows("SELECT * FROM terms WHERE kind = ? ORDER BY $order, sort", [$kind]);
+    }
+
+    /** @return array<string, mixed>|null */
+    public function term(string $path): ?array
+    {
+        return $this->row('SELECT * FROM terms WHERE path = ?', [$path]);
+    }
+
+    /** @return array<string, mixed> the term with that name, without a path when no song has it */
+    public function termNamed(string $kind, string $name): array
+    {
+        return $this->row('SELECT * FROM terms WHERE kind = ? AND key = ?', [$kind, Text::fold($name)])
+            ?? ['kind' => $kind, 'name' => $name, 'path' => null];
+    }
+
+    /** @return list<array<string, mixed>> artists of the songs of a term */
+    public function termArtists(array $term): array
+    {
+        $songs = 'FROM song_terms l JOIN songs s ON s.id = l.song_id JOIN albums b ON b.id = s.album_id
+                  WHERE l.term_id = ? AND s.path IS NOT NULL';
+        // The country of a song is that of its artist, so the artist of the album says nothing.
+        $both = $term['kind'] === 'country' ? '' : "UNION SELECT b.artist_id $songs";
+        return $this->db->rows(
+            "SELECT a.name AS artist, a.path AS artist_path, a.albums FROM artists a
+             WHERE a.is_various = 0 AND a.id IN (SELECT s.artist_id $songs $both) ORDER BY a.sort",
+            $both ? [$term['id'], $term['id']] : [$term['id']]
+        );
+    }
+
+    // Dates
+
+    /** @return array<int, array{songs: int, length: float}> by year */
+    public function years(): array
+    {
+        if ($this->years === null) {
+            $this->years = [];
+            $rows = $this->db->rows(
+                'SELECT year, COUNT(*) AS songs, SUM(length) AS length FROM songs
+                 WHERE path IS NOT NULL AND year > 0 GROUP BY year ORDER BY year'
+            );
+            foreach ($rows as $row) {
+                $this->years[$row['year']] = ['songs' => $row['songs'], 'length' => $row['length']];
+            }
+        }
+        return $this->years;
+    }
+
+    /** @return array<int, int> songs by year */
+    public function songYears(Scope $scope): array
+    {
+        return $this->db->pairs(
+            "SELECT s.year, COUNT(*) FROM songs s WHERE {$scope->condition} AND s.year > 0 GROUP BY s.year",
+            $scope->values
+        );
+    }
+
+    /** @return array<string, array<int, int>> songs of each year, by decade */
+    public function decades(): array
+    {
+        $decades = [];
+        foreach ($this->years() as $year => $totals) {
+            $decades[LibraryBuilder::decade($year)][$year] = $totals['songs'];
+        }
+        return $decades;
+    }
+
+    // Playlists and stations
+
+    /** @return list<array<string, mixed>> every playlist, with the number of songs and stations */
+    public function playlists(): array
+    {
+        return $this->db->rows(
+            "SELECT p.id, p.uid, p.parent_uid, p.kind, p.name, p.path, COUNT(i.position) AS items
+             FROM playlists p LEFT JOIN playlist_items i ON i.playlist_id = p.id
+             WHERE p.path IS NOT NULL GROUP BY p.id ORDER BY p.kind <> 'folder', p.sort"
+        );
+    }
+
+    /** @return array<string, mixed>|null */
+    public function playlist(string $path): ?array
+    {
+        return $this->row(
+            'SELECT p.*, COUNT(s.id) AS songs, SUM(s.length) AS length
+             FROM playlists p LEFT JOIN playlist_items i ON i.playlist_id = p.id LEFT JOIN songs s ON s.id = i.song_id
+             WHERE p.path = ? GROUP BY p.id',
+            [$path]
+        );
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function playlistSongs(int $playlist, int $limit, int $offset): array
+    {
+        return $this->db->rows(
+            self::SONG . ' JOIN playlist_items i ON i.song_id = s.id
+             WHERE i.playlist_id = ? AND s.path IS NOT NULL ORDER BY i.position LIMIT ? OFFSET ?',
+            [$playlist, $limit, $offset]
+        );
+    }
+
+    /** @return list<array<string, mixed>> all the stations, or those of a playlist */
+    public function stations(?int $playlist = null): array
+    {
+        return $playlist === null
+            ? $this->db->rows('SELECT * FROM stations WHERE path IS NOT NULL ORDER BY position')
+            : $this->db->rows(
+                'SELECT s.* FROM playlist_items i JOIN stations s ON s.id = i.station_id
+                 WHERE i.playlist_id = ? AND s.path IS NOT NULL ORDER BY i.position',
+                [$playlist]
+            );
+    }
+
+    /** @return array<string, mixed>|null */
+    public function station(string $path): ?array
+    {
+        return $this->row('SELECT * FROM stations WHERE path = ?', [$path]);
+    }
+
+    /** @return iterable<string> addresses of every page that exists */
+    public function paths(): iterable
+    {
+        foreach ($this->db->each("SELECT path FROM urls WHERE state = 'current' ORDER BY path") as $row) {
+            yield $row['path'];
+        }
+    }
+
+    /**
+     * @param list<int> $ids
+     * @return array<int, array<string, mixed>>
+     */
+    private function byId(string $sql, array $ids): array
+    {
+        $rows = array_column(
+            $this->db->rows("$sql IN (SELECT value FROM json_each(?))", [json_encode(array_values($ids))]),
+            null,
+            'id'
+        );
+        return array_filter(array_replace(array_fill_keys($ids, null), $rows));
+    }
+
+    /** @return array<string, string> address by service */
+    private function links(string $table, string $column, int $id): array
+    {
+        return $this->db->pairs("SELECT service, url FROM $table WHERE $column = ? AND url IS NOT NULL", [$id]);
+    }
+
+    /**
+     * @param list<scalar> $values
+     * @return array<string, mixed>|null
+     */
+    private function row(string $sql, array $values): ?array
+    {
+        return $this->db->rows($sql, $values)[0] ?? null;
+    }
+
+    /** @return array<string, mixed> */
+    private static function decode(?string $json): array
+    {
+        return $json === null ? [] : json_decode($json, true, 64, JSON_THROW_ON_ERROR);
+    }
+}

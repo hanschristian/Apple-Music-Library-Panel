@@ -1,0 +1,131 @@
+<?php
+declare(strict_types=1);
+
+namespace MusicLibrary\Storage;
+
+use MusicLibrary\I18n\Names;
+use MusicLibrary\Sync\Text;
+
+/** Search by any part of the names, without case, accents or punctuation. */
+final class SearchStore
+{
+    /** Kinds in the order of the results, with the number of them that the results page shows. */
+    public const KINDS = [
+        'song' => 200, 'album' => 48, 'artist' => 60, 'genre' => 60, 'grouping' => 60, 'language' => 30,
+        'country' => 60, 'playlist' => 60,
+    ];
+
+    private const MAX_WORDS = 8;
+
+    public function __construct(private readonly Db $db)
+    {
+    }
+
+    /** Writes the index again from the library. */
+    public function fill(): void
+    {
+        $this->db->run('DELETE FROM search');
+        $sources = [
+            'song' => 'SELECT s.id, s.title, a.name AS artist, s.plays AS popularity FROM songs s
+                 JOIN artists a ON a.id = s.artist_id WHERE s.path IS NOT NULL',
+            'album' => 'SELECT b.id, b.title, a.name AS artist, b.plays AS popularity FROM albums b
+                 JOIN artists a ON a.id = b.artist_id WHERE b.path IS NOT NULL',
+            'artist' => "SELECT id, name AS title, '' AS artist, plays AS popularity FROM artists
+                 WHERE path IS NOT NULL",
+            'playlist' => "SELECT p.id, p.name AS title, '' AS artist, COUNT(i.position) AS popularity FROM playlists p
+                 LEFT JOIN playlist_items i ON i.playlist_id = p.id
+                 WHERE p.path IS NOT NULL AND p.kind <> 'folder' GROUP BY p.id",
+        ];
+        foreach ($sources as $kind => $sql) {
+            foreach ($this->db->rows($sql) as $row) {
+                $this->add($kind, $row['id'], $row['title'] . ' ' . $row['artist'], $row['popularity']);
+            }
+        }
+        foreach ($this->db->rows('SELECT id, kind, name, songs FROM terms') as $row) {
+            // Countries and languages are found by their name in every language of the interface.
+            $names = in_array($row['kind'], ['country', 'language'], true)
+                ? Names::everywhere($row['kind'], $row['name'])
+                : [$row['name']];
+            $this->add($row['kind'], $row['id'], implode(' ', $names), $row['songs']);
+        }
+    }
+
+    private function add(string $kind, int $id, string $text, int $popularity): void
+    {
+        $this->db->run(
+            'INSERT INTO search (text, kind, item_id, popularity) VALUES (?, ?, ?, ?)',
+            [Text::words($text), $kind, $id, $popularity]
+        );
+    }
+
+    /**
+     * @param int|null $limit of each kind; by default, that of the results page
+     * @return array<string, array{total: int, items: list<array<string, mixed>>}> the kinds with results
+     */
+    public function find(string $text, CatalogStore $catalog, ?int $limit = null): array
+    {
+        $query = Text::words($text);
+        $words = array_slice(array_values(array_unique(explode(' ', $query))), 0, self::MAX_WORDS);
+        if ($query === '') {
+            return [];
+        }
+        // Only letters, numbers and spaces are left in the words, so none is a wildcard.
+        $rows = $this->db->rows(
+            'SELECT text, kind, item_id, popularity FROM search WHERE '
+            . implode(' AND ', array_fill(0, count($words), 'text LIKE ?')),
+            array_map(static fn (string $word): string => "%$word%", $words)
+        );
+        $scores = [];
+        foreach ($rows as $row) {
+            $scores[$row['kind']][$row['item_id']] = self::score($row['text'], $query, $words, (int) $row['popularity']);
+        }
+        $found = [];
+        foreach (self::KINDS as $kind => $most) {
+            if (isset($scores[$kind])) {
+                arsort($scores[$kind]);
+                $ids = array_slice(array_keys($scores[$kind]), 0, $limit ?? $most);
+                $found[$kind] = ['total' => count($scores[$kind]), 'items' => $this->items($kind, $ids, $catalog)];
+            }
+        }
+        return $found;
+    }
+
+    /** @param list<string> $words */
+    private static function score(string $text, string $query, array $words, int $popularity): float
+    {
+        $score = match (true) {
+            $text === $query => 1000,
+            str_starts_with($text, $query) => 400,
+            str_contains(" $text", " $query") => 150,
+            default => 0,
+        };
+        foreach ($words as $word) {
+            $score += str_contains(" $text", " $word") ? 40 : 0;
+        }
+        return $score + log(1 + $popularity) * 8 - strlen($text) * 0.05;
+    }
+
+    /**
+     * @param list<int> $ids
+     * @return list<array<string, mixed>>
+     */
+    private function items(string $kind, array $ids, CatalogStore $catalog): array
+    {
+        $rows = match ($kind) {
+            'song' => $catalog->songsById($ids),
+            'album' => $catalog->albumsById($ids),
+            default => array_column($this->db->rows(
+                match ($kind) {
+                    'artist' => 'SELECT a.id, a.name AS artist, a.path AS artist_path, a.albums, c.kind, c.name, c.path
+                         FROM artists a LEFT JOIN terms c ON c.id = a.country_id',
+                    'playlist' => 'SELECT a.id, a.name, a.path, a.kind, (
+                             SELECT COUNT(*) FROM playlist_items i WHERE i.playlist_id = a.id) AS songs
+                         FROM playlists a',
+                    default => 'SELECT a.id, a.kind, a.name, a.path, a.songs FROM terms a',
+                } . ' WHERE a.id IN (SELECT value FROM json_each(?))',
+                [json_encode($ids)]
+            ), null, 'id'),
+        };
+        return array_values(array_filter(array_map(static fn (int $id): ?array => $rows[$id] ?? null, $ids)));
+    }
+}

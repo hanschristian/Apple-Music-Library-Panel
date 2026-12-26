@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests of the database and the import, with the invented library only.
+ * Tests of the database, the import and the website, with the invented library only.
  *
  *   php tests/run.php
  */
@@ -60,14 +60,20 @@ function package(callable $change): string
     return $folder;
 }
 
-/** @return array<string, list<array<string, mixed>>> */
+/** @return array<string, list<array<string, mixed>>> everything but the search index and the time of the import */
 function contents(Db $db): array
 {
-    $tables = array_column($db->rows("SELECT name FROM sqlite_master WHERE type = 'table'"), 'name');
+    $tables = array_column($db->rows(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'search%'"
+    ), 'name');
     $contents = [];
     foreach ($tables as $table) {
         $contents[$table] = $db->rows("SELECT * FROM $table");
     }
+    $contents['settings'] = array_filter(
+        $contents['settings'],
+        static fn (array $row): bool => $row['name'] !== 'library.updated_at'
+    );
     return $contents;
 }
 
@@ -171,6 +177,8 @@ foreach (['no artist' => [['id' => 'x', 'title' => 'x']], 'no songs' => []] as $
     same("$case: refused", InvalidArgumentException::class, $error);
     same("$case: nothing changes", $before, contents($db));
 }
+
+require __DIR__ . '/website.php';
 
 printf("%d checks, %d failed\n", $checks, $failures);
 exit($failures ? 1 : 0);

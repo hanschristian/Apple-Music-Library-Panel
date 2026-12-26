@@ -1,0 +1,101 @@
+<?php
+/** Blocks of the page of an album. $page['album'] is CatalogStore::album(). */
+$cover = function (array $album, string $class = ''): string {
+    $file = $this->images->largeCover($album['path']);
+    return $file === null ? "<span class=\"cover nocover$class\"></span>"
+        : "<img class=\"cover$class\" src=\"{$this->url($file)}\" alt=\""
+            . $this->t('alt.cover_by', ['title' => $album['title'], 'artist' => $album['artist']])
+            . '" width="600" height="600" fetchpriority="high">';
+};
+
+return [
+    'cover' => function (array $page) use ($cover): void { ?>
+<section class="card art cvc" aria-label="<?= $this->t('alt.cover', ['title' => $page['album']['title']]) ?>"><?= $cover($page['album']) ?></section>
+<?php },
+
+    'listen' => function (array $page): void {
+        echo $this->partial('listen', ['links' => MusicLibrary\Render\Services::album($page['album'])]);
+    },
+
+    'release' => function (array $page): void {
+        $album = $page['album'];
+        $discogs = $album['discogs'];
+        $country = $discogs['release_country'] ?? $album['release_country'];
+        $styles = array_map(fn (string $s): array => $this->catalog->termNamed('genre', $s), $discogs['styles'] ?? []);
+        $facts = $this->fact('label', self::e($discogs['label'] ?? $album['label']))
+            . $this->fact('catalog_number', self::e($discogs['catalog_number'] ?? $album['catalog_number']))
+            . $this->fact('release_country', $country ? $this->term($this->catalog->termNamed('country', $country)) : '')
+            . $this->fact('format', $this->abbr($discogs['format'] ?? ''))
+            . $this->fact('original_year', $album['original_year'] === $album['year'] ? '' : $this->year($album['original_year']))
+            . $this->fact('styles', $this->terms($styles), 'chips')
+            . $this->fact('copyright', self::e($album['copyright']));
+        if ($facts !== ''): ?>
+<section class="card" aria-labelledby="release-h"><h2 id="release-h" class="label"><?= $this->t('headings.release') ?></h2><dl class="meta"><?= $facts ?></dl></section>
+<?php endif;
+    },
+
+    'credits' => function (array $page): void {
+        if ($credits = $page['album']['discogs']['credits'] ?? []): ?>
+<section class="card" aria-labelledby="credits-h"><h2 id="credits-h" class="label"><?= $this->t('headings.credits') ?></h2><dl class="meta">
+<?php foreach ($credits as [$role, $names]): ?>
+<dt title="<?= $this->t('fields.credit.help') ?>"><?= self::e($role) ?></dt><dd><?= self::e(implode(', ', $names)) ?></dd>
+<?php endforeach ?>
+</dl></section>
+<?php endif;
+    },
+
+    'header' => function (array $page) use ($cover): void {
+        $album = $page['album'];
+        $country = $album['country'] === null ? []
+            : [['kind' => 'country', 'name' => $album['country'], 'path' => $album['country_path']]];
+        $discs = count(array_unique(array_map(static fn (array $s): int => $s['disc'] ?: 1, $album['tracks']))); ?>
+<section class="card highlight head" aria-labelledby="album-h">
+<?php if ($this->layout->has('album', 'cover')): ?>
+<div class="cvn"><?= $cover($album, ' small') ?></div>
+<?php endif ?>
+<div class="htext"><p class="kicker"><?= $this->t($album['is_various'] ? 'kind.compilation' : 'kind.album') ?></p>
+<h1 id="album-h" class="cl2"><?= self::e($album['title']) ?></h1>
+<p class="by"><?= $this->artist($album) ?></p>
+<p class="chips"><?= $this->year($album['year']) ?> <?= $this->terms([...$album['genres'], ...$album['languages'], ...$country]) ?></p>
+<p class="m"><?= $this->facts(
+    $this->n('units.song', $album['songs']),
+    $this->text->length($album['length']),
+    $discs > 1 ? $this->n('units.disc', $discs) : '',
+    $album['plays'] ? $this->n('units.play', $album['plays']) : '',
+    $album['added_at'] ? $this->t('added_on', ['date' => $this->text->date($album['added_at'])]) : ''
+) ?></p></div></section>
+<?php },
+
+    'tracklist' => function (array $page): void {
+        $album = $page['album'];
+        $artists = $album['is_various'] || array_diff(array_column($album['tracks'], 'artist'), [$album['artist']]);
+        $discs = [];
+        foreach ($album['tracks'] as $song) {
+            $discs[$song['disc'] ?: 1][] = $song;
+        } ?>
+<section class="card" aria-labelledby="tracks-h"><h2 id="tracks-h"><?= $this->t('headings.tracklist') ?></h2>
+<?php foreach ($discs as $disc => $songs): ?>
+<?= count($discs) > 1 ? '<h3>' . $this->t('table.disc', ['n' => $disc]) . '</h3>' : '' ?>
+<ol class="tracks">
+<?php foreach ($songs as $song): ?>
+<li><span class="i n"><?= $song['track'] ?></span><span class="main"><span class="t"><?= $this->song($song) ?></span><?= $artists ? '<span class="s">' . $this->artist($song) . '</span>' : '' ?></span><span class="v n" title="<?= $this->t('table.plays') ?>"><?= $song['plays'] ? $this->number($song['plays']) : '' ?></span><span class="v n" title="<?= $this->t('table.time') ?>"><?= $this->text->length($song['length']) ?></span>
+<?php endforeach ?>
+</ol>
+<?php endforeach ?>
+</section>
+<?php },
+
+    'notes' => function (array $page): void {
+        if ($notes = $page['album']['discogs']['notes'] ?? ''): ?>
+<section class="card" aria-labelledby="notes-h"><h2 id="notes-h"><?= $this->t('headings.notes') ?></h2><div class="notes"><?= $this->paragraphs($notes) ?></div></section>
+<?php endif;
+    },
+
+    'more_by' => function (array $page, array $block): void {
+        if ($page['album']['more']): ?>
+<section class="card" aria-labelledby="more-h"><h2 id="more-h"><?= $this->t('headings.more_by', ['name' => $page['album']['artist']]) ?></h2>
+<?= $this->partial('gallery', ['albums' => array_slice($page['album']['more'], 0, $block['limit']), 'artist' => false]) ?>
+</section>
+<?php endif;
+    },
+];

@@ -1,0 +1,2260 @@
+# Texts of the interface. The names between braces are filled in by the program.
+msgid ""
+msgstr ""
+"Language: pt-PT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Beats per minute
+msgid "abbr.BPM"
+msgstr "Batidas por minuto"
+
+#. International Standard Recording Code
+msgid "abbr.ISRC"
+msgstr "Código Internacional Normalizado de Gravações"
+
+#. Uniform Resource Locator
+msgid "abbr.URL"
+msgstr "Localizador uniforme de recursos"
+
+#. Identifier
+msgid "abbr.ID"
+msgstr "Identificador"
+
+#. Megabytes
+msgid "abbr.MB"
+msgstr "Megabytes"
+
+#. Gigabytes
+msgid "abbr.GB"
+msgstr "Gigabytes"
+
+#. Kilobits per second
+msgid "abbr.kbps"
+msgstr "Kilobits por segundo"
+
+#. Kilohertz
+msgid "abbr.kHz"
+msgstr "Quilohertz"
+
+#. MPEG-1 Audio Layer III
+msgid "abbr.MP3"
+msgstr "MPEG-1 Audio Layer III"
+
+#. Advanced Audio Coding
+msgid "abbr.AAC"
+msgstr "Codificação de áudio avançada (Advanced Audio Coding)"
+
+#. Apple Lossless Audio Codec
+msgid "abbr.ALAC"
+msgstr "Codec de áudio sem perdas da Apple (Apple Lossless)"
+
+#. Audio Interchange File Format
+msgid "abbr.AIFF"
+msgstr "Formato de ficheiro de intercâmbio de áudio (Audio Interchange File Format)"
+
+#. Compact Disc
+msgid "abbr.CD"
+msgstr "Disco compacto"
+
+#. Long-playing record
+msgid "abbr.LP"
+msgstr "Disco de longa duração"
+
+#. Extended play
+msgid "abbr.EP"
+msgstr "Disco de duração alargada (Extended Play)"
+
+#. Revolutions per minute
+msgid "abbr.RPM"
+msgstr "Rotações por minuto"
+
+#. Hypertext Transfer Protocol
+msgid "abbr.HTTP"
+msgstr "Protocolo de transferência de hipertexto"
+
+#. Hypertext Transfer Protocol Secure
+msgid "abbr.HTTPS"
+msgstr "Protocolo seguro de transferência de hipertexto"
+
+#. Secure Shell
+msgid "abbr.SSH"
+msgstr "Secure Shell"
+
+#. YAML Ain't Markup Language
+msgid "abbr.YAML"
+msgstr "YAML Ain't Markup Language"
+
+#. Cascading Style Sheets
+msgid "abbr.CSS"
+msgstr "Folhas de estilo em cascata"
+
+#. JavaScript Object Notation
+msgid "abbr.JSON"
+msgstr "Notação de objetos JavaScript"
+
+#. Creative Commons Zero (public domain)
+msgid "abbr.CC0"
+msgstr "Creative Commons Zero (domínio público)"
+
+#. PHP Hypertext Preprocessor
+msgid "abbr.PHP"
+msgstr "PHP Hypertext Preprocessor"
+
+#. JavaScript
+msgid "abbr.JS"
+msgstr "JavaScript"
+
+#. Comma-separated values
+msgid "abbr.CSV"
+msgstr "Valores separados por vírgulas"
+
+#. {n} songs
+msgid "units.song"
+msgid_plural "units.song"
+msgstr[0] "{n} música"
+msgstr[1] "{n} músicas"
+
+#. {n} albums
+msgid "units.album"
+msgid_plural "units.album"
+msgstr[0] "{n} álbum"
+msgstr[1] "{n} álbuns"
+
+#. {n} artists
+msgid "units.artist"
+msgid_plural "units.artist"
+msgstr[0] "{n} artista"
+msgstr[1] "{n} artistas"
+
+#. {n} album artists
+msgid "units.album_artist"
+msgid_plural "units.album_artist"
+msgstr[0] "{n} artista do álbum"
+msgstr[1] "{n} artistas do álbum"
+
+#. {n} plays
+msgid "units.play"
+msgid_plural "units.play"
+msgstr[0] "{n} reprodução"
+msgstr[1] "{n} reproduções"
+
+#. {n} scrobbles
+msgid "units.scrobble"
+msgid_plural "units.scrobble"
+msgstr[0] "{n} scrobble"
+msgstr[1] "{n} scrobbles"
+
+#. {n} skips
+msgid "units.skip"
+msgid_plural "units.skip"
+msgstr[0] "{n} salto"
+msgstr[1] "{n} saltos"
+
+#. {n} tracks
+msgid "units.track"
+msgid_plural "units.track"
+msgstr[0] "{n} faixa"
+msgstr[1] "{n} faixas"
+
+#. {n} discs
+msgid "units.disc"
+msgid_plural "units.disc"
+msgstr[0] "{n} disco"
+msgstr[1] "{n} discos"
+
+#. {n} playlists
+msgid "units.playlist"
+msgid_plural "units.playlist"
+msgstr[0] "{n} playlist"
+msgstr[1] "{n} playlists"
+
+#. {n} radio stations
+msgid "units.radio_station"
+msgid_plural "units.radio_station"
+msgstr[0] "{n} estação de rádio"
+msgstr[1] "{n} estações de rádio"
+
+#. {n} results
+msgid "units.result"
+msgid_plural "units.result"
+msgstr[0] "{n} resultado"
+msgstr[1] "{n} resultados"
+
+#. {n} genres
+msgid "units.genre"
+msgid_plural "units.genre"
+msgstr[0] "{n} género"
+msgstr[1] "{n} géneros"
+
+#. {n} groupings
+msgid "units.grouping"
+msgid_plural "units.grouping"
+msgstr[0] "{n} agrupamento"
+msgstr[1] "{n} agrupamentos"
+
+#. {n} languages
+msgid "units.language"
+msgid_plural "units.language"
+msgstr[0] "{n} língua"
+msgstr[1] "{n} línguas"
+
+#. {n} countries
+msgid "units.country"
+msgid_plural "units.country"
+msgstr[0] "{n} país"
+msgstr[1] "{n} países"
+
+#. {n} days
+msgid "units.day"
+msgid_plural "units.day"
+msgstr[0] "{n} dia"
+msgstr[1] "{n} dias"
+
+#. {n} decades
+msgid "units.decade"
+msgid_plural "units.decade"
+msgstr[0] "{n} década"
+msgstr[1] "{n} décadas"
+
+#. {n} years
+msgid "units.year"
+msgid_plural "units.year"
+msgstr[0] "{n} ano"
+msgstr[1] "{n} anos"
+
+#. {n} photos
+msgid "units.photo"
+msgid_plural "units.photo"
+msgstr[0] "{n} fotografia"
+msgstr[1] "{n} fotografias"
+
+#. {n} h
+msgid "time.hours"
+msgstr "{n} h"
+
+#. {n} min
+msgid "time.minutes"
+msgstr "{n} min"
+
+#. Skip to content
+msgid "skip"
+msgstr "Saltar para o conteúdo"
+
+#. Sections
+msgid "nav_label"
+msgstr "Secções"
+
+#. Last.fm scrobbles and plays in Apple Music, merged without duplicates.
+msgid "recent.sources"
+msgstr "Scrobbles do Last.fm e reproduções no Apple Music, unidos sem duplicados."
+
+#. No plays yet.
+msgid "recent.empty"
+msgstr "Ainda não há reproduções."
+
+#. {first} to {last}
+msgid "recent.span"
+msgstr "De {first} a {last}"
+
+#. No loved songs or albums yet.
+msgid "loved.empty"
+msgstr "Ainda não há músicas nem álbuns favoritos."
+
+#. Favourites in Apple Music and loved tracks on Last.fm, without duplicates.
+msgid "loved.sources"
+msgstr "Favoritas do Apple Music e músicas adoradas no Last.fm, sem duplicados."
+
+#. Favourites in Apple Music.
+msgid "loved.apple_only"
+msgstr "Favoritas do Apple Music."
+
+#. Loved on
+msgid "loved.source"
+msgstr "Favorita no"
+
+#. Apple Music
+msgid "loved.apple"
+msgstr "Apple Music"
+
+#. Last.fm
+msgid "loved.lastfm"
+msgstr "Last.fm"
+
+#. Yes
+msgid "affirmative"
+msgstr "Sim"
+
+#. Instrumental
+msgid "instrumental"
+msgstr "Instrumental"
+
+#. Added {date}
+msgid "added_on"
+msgstr "Adicionado a {date}"
+
+#. {n} of {total}
+msgid "track_of"
+msgstr "{n} de {total}"
+
+#. Disc {n} of {total}
+msgid "disc_of"
+msgstr "Disco {n} de {total}"
+
+#. {n} of 5 stars
+msgid "rating_of"
+msgstr "{n} de 5 estrelas"
+
+#. {n}s
+msgid "decade"
+msgstr "Década de {n}"
+
+#. Instrumental
+msgid "language_names.Instrumental"
+msgstr "Instrumental"
+
+#. Listening history
+msgid "nav.recent"
+msgstr "Histórico de audição"
+
+#. Artists
+msgid "nav.artists"
+msgstr "Artistas"
+
+#. Albums
+msgid "nav.albums"
+msgstr "Álbuns"
+
+#. Songs
+msgid "nav.songs"
+msgstr "Músicas"
+
+#. Genres
+msgid "nav.genres"
+msgstr "Géneros"
+
+#. Dates
+msgid "nav.dates"
+msgstr "Datas"
+
+#. Languages
+msgid "nav.languages"
+msgstr "Línguas"
+
+#. Countries
+msgid "nav.countries"
+msgstr "Países"
+
+#. Playlists
+msgid "nav.playlists"
+msgstr "Playlists"
+
+#. Charts
+msgid "nav.charts"
+msgstr "Tops"
+
+#. Stats
+msgid "nav.stats"
+msgstr "Estatísticas"
+
+#. Radios
+msgid "nav.radios"
+msgstr "Rádios"
+
+#. Explore
+msgid "nav.explore"
+msgstr "Explorar"
+
+#. Personal
+msgid "nav.personal"
+msgstr "Pessoal"
+
+#. Overview
+msgid "nav.explore_overview"
+msgstr "Visão geral"
+
+#. Overview
+msgid "nav.personal_overview"
+msgstr "Visão geral"
+
+#. Loved
+msgid "nav.loved"
+msgstr "Favoritas"
+
+#. Library
+msgid "nav.library"
+msgstr "Biblioteca"
+
+#. Everything I have listened to, newest first
+msgid "nav_titles.recent"
+msgstr "Tudo o que ouvi, do mais recente para o mais antigo"
+
+#. Browse every artist in the library
+msgid "nav_titles.artists"
+msgstr "Todos os artistas da biblioteca"
+
+#. Browse every album, with covers
+msgid "nav_titles.albums"
+msgstr "Todos os álbuns, com as capas"
+
+#. Every song in the library, A to Z
+msgid "nav_titles.songs"
+msgstr "Todas as músicas da biblioteca, de A a Z"
+
+#. Browse the library by genre
+msgid "nav_titles.genres"
+msgstr "Explorar a biblioteca por género"
+
+#. Browse the library by decade and year
+msgid "nav_titles.dates"
+msgstr "Explorar a biblioteca por década e ano"
+
+#. Browse songs by the language they are sung in
+msgid "nav_titles.languages"
+msgstr "Explorar as músicas pela língua em que são cantadas"
+
+#. Browse artists and songs by country of origin
+msgid "nav_titles.countries"
+msgstr "Explorar artistas e músicas por país de origem"
+
+#. Playlists, smart playlists and radio stations
+msgid "nav_titles.playlists"
+msgstr "Playlists, playlists inteligentes e estações de rádio"
+
+#. What I play the most, by period
+msgid "nav_titles.charts"
+msgstr "O que mais ouço, por período"
+
+#. The library in numbers
+msgid "nav_titles.stats"
+msgstr "A biblioteca em números"
+
+#. Search the library
+msgid "nav_titles.search"
+msgstr "Pesquisar na biblioteca"
+
+#. Internet radio stations I listen to
+msgid "nav_titles.radios"
+msgstr "Estações de rádio na Internet que oiço"
+
+#. Browse the library by date, language and country
+msgid "nav_titles.explore"
+msgstr "Explorar a biblioteca por data, língua e país"
+
+#. My listening: charts, statistics, loved songs and playlists
+msgid "nav_titles.personal"
+msgstr "O que oiço: tops, estatísticas, favoritas e playlists"
+
+#. Dates, languages and countries at a glance
+msgid "nav_titles.explore_overview"
+msgstr "Datas, línguas e países num relance"
+
+#. Charts and loved songs at a glance
+msgid "nav_titles.personal_overview"
+msgstr "Tops e favoritas num relance"
+
+#. Songs and albums I love, from Apple Music and Last.fm
+msgid "nav_titles.loved"
+msgstr "Músicas e álbuns favoritos, do Apple Music e do Last.fm"
+
+#. Genres
+msgid "index.genre"
+msgstr "Géneros"
+
+#. Groupings
+msgid "index.grouping"
+msgstr "Agrupamentos"
+
+#. Languages
+msgid "index.language"
+msgstr "Línguas"
+
+#. Countries
+msgid "index.country"
+msgstr "Países"
+
+#. All genres
+msgid "index_titles.genre"
+msgstr "Todos os géneros"
+
+#. All groupings
+msgid "index_titles.grouping"
+msgstr "Todos os agrupamentos"
+
+#. All languages
+msgid "index_titles.language"
+msgstr "Todas as línguas"
+
+#. All countries
+msgid "index_titles.country"
+msgstr "Todos os países"
+
+#. Skip the menu and go to the main content
+msgid "titles.skip"
+msgstr "Saltar o menu e ir para o conteúdo principal"
+
+#. Go to the home page of the music library
+msgid "titles.home"
+msgstr "Ir para a página inicial da biblioteca musical"
+
+#. Go to the song page
+msgid "titles.song"
+msgstr "Ir para a página da música"
+
+#. Go to the album page
+msgid "titles.album"
+msgstr "Ir para a página do álbum"
+
+#. Go to the artist page
+msgid "titles.artist"
+msgstr "Ir para a página do artista"
+
+#. All songs from this year
+msgid "titles.year"
+msgstr "Todas as músicas deste ano"
+
+#. All songs from this decade
+msgid "titles.decade"
+msgstr "Todas as músicas desta década"
+
+#. All songs in this genre
+msgid "titles.genre"
+msgstr "Todas as músicas deste género"
+
+#. All songs in this grouping
+msgid "titles.grouping"
+msgstr "Todas as músicas deste agrupamento"
+
+#. All songs in this language
+msgid "titles.language"
+msgstr "Todas as músicas nesta língua"
+
+#. Artists, albums and songs from this country
+msgid "titles.country"
+msgstr "Artistas, álbuns e músicas deste país"
+
+#. Go to the playlist
+msgid "titles.playlist"
+msgstr "Ir para a playlist"
+
+#. Go to the playlist folder
+msgid "titles.folder"
+msgstr "Ir para a pasta de playlists"
+
+#. Go to the radio station page
+msgid "titles.radio"
+msgstr "Ir para a página da estação"
+
+#. Find it on {service}
+msgid "titles.listen"
+msgstr "Procurar no {service}"
+
+#. Open the stream in a new tab
+msgid "titles.stream"
+msgstr "Abrir a emissão num novo separador"
+
+#. Official website of the station
+msgid "titles.website"
+msgstr "Site oficial da estação"
+
+#. External link
+msgid "titles.external"
+msgstr "Ligação externa"
+
+#. See every chart by period
+msgid "titles.more_charts"
+msgstr "Ver todos os tops por período"
+
+#. See every recently added album
+msgid "titles.more_recent"
+msgstr "Ver todos os álbuns adicionados recentemente"
+
+#. Full charts: {period}
+msgid "titles.period_charts"
+msgstr "Tops completos: {period}"
+
+#. Full history →
+msgid "more.history"
+msgstr "Histórico completo →"
+
+#. Full charts →
+msgid "more.charts"
+msgstr "Todos os tops →"
+
+#. All albums →
+msgid "more.recent"
+msgstr "Todos os álbuns →"
+
+#. All loved →
+msgid "more.loved"
+msgstr "Todas as favoritas →"
+
+#. All →
+msgid "more.all"
+msgstr "Tudo →"
+
+#. All {n} →
+msgid "more.all_n"
+msgstr "Todas as {n} →"
+
+#. Charts →
+msgid "more.charts_short"
+msgstr "Tops →"
+
+#. All radios →
+msgid "more.radios"
+msgstr "Todas as rádios →"
+
+#. Stats →
+msgid "more.stats"
+msgstr "Estatísticas →"
+
+#. Breadcrumb
+msgid "crumbs.label"
+msgstr "Navegação estrutural"
+
+#. Music
+msgid "crumbs.root"
+msgstr "Música"
+
+#. Pages
+msgid "pager.label"
+msgstr "Páginas"
+
+#. Previous
+msgid "pager.previous"
+msgstr "Anterior"
+
+#. Next
+msgid "pager.next"
+msgstr "Seguinte"
+
+#. Go to the previous page
+msgid "pager.previous_title"
+msgstr "Ir para a página anterior"
+
+#. Go to the next page
+msgid "pager.next_title"
+msgstr "Ir para a página seguinte"
+
+#. Go to page {n}
+msgid "pager.page_title"
+msgstr "Ir para a página {n}"
+
+#. page {n} of {total}
+msgid "pager.page_of"
+msgstr "página {n} de {total}"
+
+#. {title}, page {n}
+msgid "pager.title_page"
+msgstr "{title}, página {n}"
+
+#. Search
+msgid "search.title"
+msgstr "Pesquisa"
+
+#. Search songs, albums, artists, genres and playlists
+msgid "search.label"
+msgstr "Pesquisar músicas, álbuns, artistas, géneros e playlists"
+
+#. Songs, albums, artists, genres, playlists
+msgid "search.placeholder"
+msgstr "Músicas, álbuns, artistas, géneros, playlists"
+
+#. Search
+msgid "search.button"
+msgstr "Pesquisar"
+
+#. Search the whole library and show every result
+msgid "search.button_title"
+msgstr "Pesquisar em toda a biblioteca e mostrar todos os resultados"
+
+#. Recent searches · only on this device
+msgid "search.recent"
+msgstr "Pesquisas recentes · apenas neste dispositivo"
+
+#. Clear recent searches
+msgid "search.clear"
+msgstr "Limpar pesquisas recentes"
+
+#. Forget the recent searches saved in this browser
+msgid "search.clear_title"
+msgstr "Esquecer as pesquisas recentes guardadas neste navegador"
+
+#. Type the name of a song, album, artist, genre, grouping, language, country or playlist.
+msgid "search.hint"
+msgstr "Escreva o nome de uma música, álbum, artista, género, agrupamento, língua, país ou playlist."
+
+#. Searches are never stored on the server.
+msgid "search.privacy"
+msgstr "As pesquisas nunca são guardadas no servidor."
+
+#. Try a song title, an album, an artist, a genre, a language, a country or a playlist.
+msgid "search.none_hint"
+msgstr "Experimente o título de uma música, um álbum, um artista, um género, uma língua, um país ou uma playlist."
+
+#. Songs
+msgid "search.kinds.song"
+msgstr "Músicas"
+
+#. Albums
+msgid "search.kinds.album"
+msgstr "Álbuns"
+
+#. Artists
+msgid "search.kinds.artist"
+msgstr "Artistas"
+
+#. Genres
+msgid "search.kinds.genre"
+msgstr "Géneros"
+
+#. Groupings
+msgid "search.kinds.grouping"
+msgstr "Agrupamentos"
+
+#. Languages
+msgid "search.kinds.language"
+msgstr "Línguas"
+
+#. Countries
+msgid "search.kinds.country"
+msgstr "Países"
+
+#. Playlists
+msgid "search.kinds.playlist"
+msgstr "Playlists"
+
+#. Now playing
+msgid "nowplaying.label"
+msgstr "A tocar agora"
+
+#. My listening profile on Last.fm
+msgid "nowplaying.link_title"
+msgstr "O meu perfil de audição no Last.fm"
+
+#. Last played
+msgid "nowplaying.last"
+msgstr "Última audição"
+
+#. Cover of {title}
+msgid "alt.cover"
+msgstr "Capa de {title}"
+
+#. Cover of {title} by {artist}
+msgid "alt.cover_by"
+msgstr "Capa de {title}, de {artist}"
+
+#. Artwork of the playlist {name}
+msgid "alt.playlist"
+msgstr "Imagem da playlist {name}"
+
+#. Logo of {name}
+msgid "alt.station_logo"
+msgstr "Logótipo de {name}"
+
+#. Photo of {name}
+msgid "alt.artist_photo"
+msgstr "Fotografia de {name}"
+
+#. Photos of the artists of {name}
+msgid "alt.artist_mosaic"
+msgstr "Fotografias dos artistas de {name}"
+
+#. Album
+msgid "kind.album"
+msgstr "Álbum"
+
+#. Compilation
+msgid "kind.compilation"
+msgstr "Compilação"
+
+#. Song
+msgid "kind.song"
+msgstr "Música"
+
+#. Playlist
+msgid "kind.playlist"
+msgstr "Playlist"
+
+#. Smart playlist
+msgid "kind.smart_playlist"
+msgstr "Playlist inteligente"
+
+#. Web smart playlist
+msgid "kind.web_playlist"
+msgstr "Playlist inteligente do site"
+
+#. Folder
+msgid "kind.folder"
+msgstr "Pasta"
+
+#. Radio station
+msgid "kind.radio_station"
+msgstr "Estação de rádio"
+
+#. Artist
+msgid "kind.artist"
+msgstr "Artista"
+
+#. Genre
+msgid "kind.genre"
+msgstr "Género"
+
+#. Grouping
+msgid "kind.grouping"
+msgstr "Agrupamento"
+
+#. Language
+msgid "kind.language"
+msgstr "Idioma"
+
+#. Country
+msgid "kind.country"
+msgstr "País"
+
+#. Decade
+msgid "kind.decade"
+msgstr "Década"
+
+#. Year
+msgid "kind.year"
+msgstr "Ano"
+
+#. song
+msgid "kind_lower.song"
+msgstr "música"
+
+#. album
+msgid "kind_lower.album"
+msgstr "álbum"
+
+#. artist
+msgid "kind_lower.artist"
+msgstr "artista"
+
+#. genre
+msgid "kind_lower.genre"
+msgstr "género"
+
+#. grouping
+msgid "kind_lower.grouping"
+msgstr "agrupamento"
+
+#. language
+msgid "kind_lower.language"
+msgstr "língua"
+
+#. country
+msgid "kind_lower.country"
+msgstr "país"
+
+#. decade
+msgid "kind_lower.decade"
+msgstr "década"
+
+#. year
+msgid "kind_lower.year"
+msgstr "ano"
+
+#. playlist
+msgid "kind_lower.playlist"
+msgstr "playlist"
+
+#. folder
+msgid "kind_lower.folder"
+msgstr "pasta"
+
+#. radio station
+msgid "kind_lower.radio_station"
+msgstr "estação de rádio"
+
+#. Play {name}
+msgid "radio.play"
+msgstr "Ouvir {name}"
+
+#. Open stream
+msgid "radio.open_stream"
+msgstr "Abrir emissão"
+
+#. (plain HTTP: opens in its own tab)
+msgid "radio.http_note"
+msgstr "(HTTP sem encriptação: abre num separador próprio)"
+
+#. Lyrics
+msgid "headings.lyrics"
+msgstr "Letra"
+
+#. Listen
+msgid "headings.listen"
+msgstr "Ouvir"
+
+#. Details
+msgid "headings.details"
+msgstr "Detalhes"
+
+#. Credits
+msgid "headings.credits"
+msgstr "Créditos"
+
+#. Release
+msgid "headings.release"
+msgstr "Edição"
+
+#. Notes
+msgid "headings.notes"
+msgstr "Notas"
+
+#. Other versions
+msgid "headings.other_versions"
+msgstr "Outras versões"
+
+#. Appears on
+msgid "headings.appears_on"
+msgstr "Aparece em"
+
+#. Songs
+msgid "headings.songs"
+msgstr "Músicas"
+
+#. Albums
+msgid "headings.albums"
+msgstr "Álbuns"
+
+#. Artists
+msgid "headings.artists"
+msgstr "Artistas"
+
+#. Genres
+msgid "headings.genres"
+msgstr "Géneros"
+
+#. Radio stations
+msgid "headings.radio_stations"
+msgstr "Estações de rádio"
+
+#. By decade
+msgid "headings.by_decade"
+msgstr "Por década"
+
+#. More by {name}
+msgid "headings.more_by"
+msgstr "Mais de {name}"
+
+#. Tracklist
+msgid "headings.tracklist"
+msgstr "Alinhamento"
+
+#. About
+msgid "headings.about"
+msgstr "Sobre"
+
+#. All songs
+msgid "headings.all_songs"
+msgstr "Todas as músicas"
+
+#. All albums
+msgid "headings.all_albums"
+msgstr "Todos os álbuns"
+
+#. All artists
+msgid "headings.all_artists"
+msgstr "Todos os artistas"
+
+#. Years
+msgid "headings.years"
+msgstr "Anos"
+
+#. #
+msgid "table.number"
+msgstr "N.º"
+
+#. Title
+msgid "table.title"
+msgstr "Título"
+
+#. Artist
+msgid "table.artist"
+msgstr "Artista"
+
+#. Album
+msgid "table.album"
+msgstr "Álbum"
+
+#. Year
+msgid "table.year"
+msgstr "Ano"
+
+#. Time
+msgid "table.time"
+msgstr "Duração"
+
+#. Plays
+msgid "table.plays"
+msgstr "Reprod."
+
+#. Country
+msgid "table.country"
+msgstr "País"
+
+#. Albums
+msgid "table.albums"
+msgstr "Álbuns"
+
+#. Songs
+msgid "table.songs"
+msgstr "Músicas"
+
+#. Disc {n}
+msgid "table.disc"
+msgstr "Disco {n}"
+
+#. Songs
+msgid "figures.songs"
+msgstr "Músicas"
+
+#. Songs with a file in the library
+msgid "figures.songs_help"
+msgstr "Músicas com um ficheiro na biblioteca"
+
+#. Albums
+msgid "figures.albums"
+msgstr "Álbuns"
+
+#. Albums, grouped by album artist and title
+msgid "figures.albums_help"
+msgstr "Álbuns, agrupados por artista do álbum e título"
+
+#. Artists
+msgid "figures.artists"
+msgstr "Artistas"
+
+#. Every artist credited in Artist or Album Artist
+msgid "figures.artists_help"
+msgstr "Todos os artistas creditados em Artista ou Artista do álbum"
+
+#. Genres
+msgid "figures.genres"
+msgstr "Géneros"
+
+#. Distinct genre terms used in the tags
+msgid "figures.genres_help"
+msgstr "Géneros distintos usados nas etiquetas"
+
+#. Artist
+msgid "fields.artist.label"
+msgstr "Artista"
+
+#. The artist credited on this track
+msgid "fields.artist.help"
+msgstr "O artista creditado nesta faixa"
+
+#. Album artist
+msgid "fields.album_artist.label"
+msgstr "Artista do álbum"
+
+#. The artist the album belongs to; it has its own page
+msgid "fields.album_artist.help"
+msgstr "O artista a quem pertence o álbum; tem página própria"
+
+#. Album
+msgid "fields.album.label"
+msgstr "Álbum"
+
+#. The album this song is on
+msgid "fields.album.help"
+msgstr "O álbum em que está esta música"
+
+#. Country
+msgid "fields.country.label"
+msgstr "País"
+
+#. Country of origin of the artist, from MusicBrainz
+msgid "fields.country.help"
+msgstr "País de origem do artista, segundo o MusicBrainz"
+
+#. Genres
+msgid "fields.genres.label"
+msgstr "Géneros"
+
+#. Genres from the file tags; each one has its own page
+msgid "fields.genres.help"
+msgstr "Géneros das etiquetas do ficheiro; cada um tem página própria"
+
+#. Genre
+msgid "fields.genre.label"
+msgstr "Género"
+
+#. The genre of this station
+msgid "fields.genre.help"
+msgstr "O género desta estação"
+
+#. Grouping
+msgid "fields.grouping.label"
+msgstr "Agrupamento"
+
+#. Grouping tag of the file, often a collection or a mood
+msgid "fields.grouping.help"
+msgstr "Etiqueta de agrupamento do ficheiro, muitas vezes uma coleção ou um ambiente"
+
+#. Language
+msgid "fields.language.label"
+msgstr "Língua"
+
+#. Language the song is sung in
+msgid "fields.language.help"
+msgstr "Língua em que a música é cantada"
+
+#. Languages
+msgid "fields.languages.label"
+msgstr "Línguas"
+
+#. Languages of the songs
+msgid "fields.languages.help"
+msgstr "Línguas das músicas"
+
+#. Year
+msgid "fields.year.label"
+msgstr "Ano"
+
+#. Year from the file tags and its orthodox decade (1961 to 1970 is the 1960s)
+msgid "fields.year.help"
+msgstr "Ano das etiquetas do ficheiro e a respetiva década ortodoxa (de 1961 a 1970 é a década de 1960)"
+
+#. Original year
+msgid "fields.original_year.label"
+msgstr "Ano original"
+
+#. Year of the first release when this one is a reissue
+msgid "fields.original_year.help"
+msgstr "Ano da primeira edição, quando esta é uma reedição"
+
+#. Track
+msgid "fields.track.label"
+msgstr "Faixa"
+
+#. Track number on the album and disc
+msgid "fields.track.help"
+msgstr "Número da faixa no álbum e no disco"
+
+#. Composer
+msgid "fields.composer.label"
+msgstr "Compositor"
+
+#. Composer credited in the file tags
+msgid "fields.composer.help"
+msgstr "Compositor creditado nas etiquetas do ficheiro"
+
+#. Lyricist
+msgid "fields.lyricist.label"
+msgstr "Letrista"
+
+#. Lyricist credited in the file tags
+msgid "fields.lyricist.help"
+msgstr "Letrista creditado nas etiquetas do ficheiro"
+
+#. Conductor
+msgid "fields.conductor.label"
+msgstr "Maestro"
+
+#. Conductor credited in the file tags
+msgid "fields.conductor.help"
+msgstr "Maestro creditado nas etiquetas do ficheiro"
+
+#. Remixer
+msgid "fields.remixer.label"
+msgstr "Remix"
+
+#. Remixer credited in the file tags
+msgid "fields.remixer.help"
+msgstr "Autor da remistura creditado nas etiquetas do ficheiro"
+
+#. Work
+msgid "fields.work.label"
+msgstr "Obra"
+
+#. The musical work this recording belongs to
+msgid "fields.work.help"
+msgstr "A obra musical a que pertence esta gravação"
+
+#. BPM
+msgid "fields.bpm.label"
+msgstr "BPM"
+
+#. Tempo of the song
+msgid "fields.bpm.help"
+msgstr "Andamento da música"
+
+#. Key
+msgid "fields.musical_key.label"
+msgstr "Tonalidade"
+
+#. Musical key of the song
+msgid "fields.musical_key.help"
+msgstr "Tonalidade da música"
+
+#. Label
+msgid "fields.label.label"
+msgstr "Editora"
+
+#. Record label of this release
+msgid "fields.label.help"
+msgstr "Editora discográfica desta edição"
+
+#. Catalogue
+msgid "fields.catalog_number.label"
+msgstr "Catálogo"
+
+#. Catalogue number given by the label
+msgid "fields.catalog_number.help"
+msgstr "Número de catálogo atribuído pela editora"
+
+#. ISRC
+msgid "fields.isrc.label"
+msgstr "ISRC"
+
+#. Unique code that identifies this recording
+msgid "fields.isrc.help"
+msgstr "Código único que identifica esta gravação"
+
+#. Copyright
+msgid "fields.copyright.label"
+msgstr "Copyright"
+
+#. Copyright notice of the release
+msgid "fields.copyright.help"
+msgstr "Aviso de copyright da edição"
+
+#. Duration
+msgid "fields.duration.label"
+msgstr "Duração"
+
+#. Length of the song
+msgid "fields.duration.help"
+msgstr "Duração da música"
+
+#. File
+msgid "fields.file.label"
+msgstr "Ficheiro"
+
+#. Audio format, bit rate, sample rate and size of the file
+msgid "fields.file.help"
+msgstr "Formato de áudio, taxa de bits, frequência de amostragem e tamanho do ficheiro"
+
+#. Plays
+msgid "fields.plays.label"
+msgstr "Reproduções"
+
+#. Plays counted by Music, scrobbles in my listening history and skips
+msgid "fields.plays.help"
+msgstr "Reproduções contadas pela Música, scrobbles do meu histórico de audição e saltos"
+
+#. Last played
+msgid "fields.last_played.label"
+msgstr "Última reprodução"
+
+#. Last time Music played this song
+msgid "fields.last_played.help"
+msgstr "A última vez que a Música reproduziu esta música"
+
+#. Added
+msgid "fields.added.label"
+msgstr "Adicionada"
+
+#. When the song was added to the library
+msgid "fields.added.help"
+msgstr "Quando a música foi adicionada à biblioteca"
+
+#. Loved
+msgid "fields.loved.label"
+msgstr "Adorada"
+
+#. Marked as favourite in Music
+msgid "fields.loved.help"
+msgstr "Marcada como favorita na Música"
+
+#. Rating
+msgid "fields.rating.label"
+msgstr "Classificação"
+
+#. Star rating set in Music
+msgid "fields.rating.help"
+msgstr "Classificação em estrelas atribuída na Música"
+
+#. Comments
+msgid "fields.comments.label"
+msgstr "Comentários"
+
+#. Comments field of the file tags
+msgid "fields.comments.help"
+msgstr "Campo de comentários das etiquetas do ficheiro"
+
+#. Playlists
+msgid "fields.playlists.label"
+msgstr "Playlists"
+
+#. Playlists that contain this song
+msgid "fields.playlists.help"
+msgstr "Playlists que contêm esta música"
+
+#. Release country
+msgid "fields.release_country.label"
+msgstr "País da edição"
+
+#. Country where this edition was released
+msgid "fields.release_country.help"
+msgstr "País onde esta edição foi publicada"
+
+#. Format
+msgid "fields.format.label"
+msgstr "Formato"
+
+#. Physical or digital format of this edition
+msgid "fields.format.help"
+msgstr "Formato físico ou digital desta edição"
+
+#. Styles
+msgid "fields.styles.label"
+msgstr "Estilos"
+
+#. Styles given to this release on Discogs
+msgid "fields.styles.help"
+msgstr "Estilos atribuídos a esta edição no Discogs"
+
+#. Real name
+msgid "fields.real_name.label"
+msgstr "Nome verdadeiro"
+
+#. Real name of the artist
+msgid "fields.real_name.help"
+msgstr "Nome verdadeiro do artista"
+
+#. Members
+msgid "fields.members.label"
+msgstr "Membros"
+
+#. Members of the group
+msgid "fields.members.help"
+msgstr "Membros da banda"
+
+#. Groups
+msgid "fields.groups.label"
+msgstr "Bandas"
+
+#. Groups the artist has been part of
+msgid "fields.groups.help"
+msgstr "Bandas de que o artista fez parte"
+
+#. Aliases
+msgid "fields.aliases.label"
+msgstr "Pseudónimos"
+
+#. Other names the artist has used
+msgid "fields.aliases.help"
+msgstr "Outros nomes que o artista usou"
+
+#. Links
+msgid "fields.links.label"
+msgstr "Ligações"
+
+#. Official and reference pages of the artist
+msgid "fields.links.help"
+msgstr "Páginas oficiais e de referência do artista"
+
+#. Credited artists
+msgid "fields.credited_artists.label"
+msgstr "Artistas creditados"
+
+#. Each artist of this joint credit, with their own page
+msgid "fields.credited_artists.help"
+msgstr "Cada artista deste crédito conjunto, com página própria"
+
+#. Joint credits
+msgid "fields.joint_credits.label"
+msgstr "Créditos conjuntos"
+
+#. Credits this artist shares with others
+msgid "fields.joint_credits.help"
+msgstr "Créditos que este artista partilha com outros"
+
+#. Website
+msgid "fields.website.label"
+msgstr "Site"
+
+#. Official website of the station
+msgid "fields.website.help"
+msgstr "Site oficial da estação"
+
+#. Stream
+msgid "fields.stream.label"
+msgstr "Emissão"
+
+#. Address of the audio stream
+msgid "fields.stream.help"
+msgstr "Endereço da emissão de áudio"
+
+#. Role credited on Discogs
+msgid "fields.credit.help"
+msgstr "Função creditada no Discogs"
+
+#. City
+msgid "fields.city.label"
+msgstr "Cidade"
+
+#. City the station broadcasts from
+msgid "fields.city.help"
+msgstr "Cidade de onde a estação emite"
+
+#. 7 days
+msgid "periods.week"
+msgstr "7 dias"
+
+#. Month
+msgid "periods.month"
+msgstr "Mês"
+
+#. Year
+msgid "periods.year"
+msgstr "Ano"
+
+#. All time
+msgid "periods.all"
+msgstr "Sempre"
+
+#. Plays in the last 7 days of my listening history
+msgid "periods_help.week"
+msgstr "Reproduções dos últimos 7 dias do meu histórico de audição"
+
+#. Plays in the last 30 days
+msgid "periods_help.month"
+msgstr "Reproduções dos últimos 30 dias"
+
+#. Plays in the last 365 days
+msgid "periods_help.year"
+msgstr "Reproduções dos últimos 365 dias"
+
+#. Every play since 2006
+msgid "periods_help.all"
+msgstr "Todas as reproduções desde 2006"
+
+#. Same artist
+msgid "why.artist"
+msgstr "Mesmo artista"
+
+#. Same album
+msgid "why.album"
+msgstr "Mesmo álbum"
+
+#. Same album artist
+msgid "why.album_artist"
+msgstr "Mesmo artista do álbum"
+
+#. Often played together
+msgid "why.colisten"
+msgstr "Costumam tocar juntas"
+
+#. Credits in common
+msgid "why.credits"
+msgstr "Créditos em comum"
+
+#. Similar
+msgid "why.similar"
+msgstr "Semelhante"
+
+#. About this section: {name}
+msgid "help.button"
+msgstr "Sobre esta secção: {name}"
+
+#. Recently added
+msgid "modules.recent_added.title"
+msgstr "Adicionados recentemente"
+
+#. The latest albums added to the library, newest first, with their cover and the date they were added.
+msgid "modules.recent_added.help"
+msgstr "Os últimos álbuns adicionados à biblioteca, do mais recente para o mais antigo, com a capa e a data em que foram adicionados."
+
+#. Charts
+msgid "modules.charts.title"
+msgstr "Tops"
+
+#. Top songs
+msgid "modules.charts.home_title"
+msgstr "Músicas mais ouvidas"
+
+#. Nothing played in this period.
+msgid "modules.charts.empty"
+msgstr "Não se ouviu nada neste período."
+
+#. From my scrobbles, as of {date}.
+msgid "modules.charts.as_of"
+msgstr "Segundo os meus scrobbles, à data de {date}."
+
+#. Most played songs, albums, artists and genres in my listening history (scrobbles), for the last 7 days, month, year and all time. Periods end at the latest scrobble of the export.
+msgid "modules.charts.help"
+msgstr "As músicas, álbuns, artistas e géneros mais ouvidos no meu histórico de audição (scrobbles), nos últimos 7 dias, no último mês, no último ano e desde sempre. Os períodos terminam no último scrobble da exportação."
+
+#. By play count
+msgid "modules.tops.title"
+msgstr "Por número de reproduções"
+
+#. Songs, albums, artists and genres with the most plays counted by Music.
+msgid "modules.tops.help"
+msgstr "Músicas, álbuns, artistas e géneros com mais reproduções contadas pela Música."
+
+#. Recently played
+msgid "modules.recent_played.title"
+msgstr "Ouvido recentemente"
+
+#. The last songs in my listening history, as of the last update of the site.
+msgid "modules.recent_played.help"
+msgstr "As últimas músicas do meu histórico de audição, à data da última atualização do site."
+
+#. Statistics
+msgid "modules.stats.title"
+msgstr "Estatísticas"
+
+#. The library in numbers: songs by genre, decade, language and country, songs added per year and month, and scrobbles per year.
+msgid "modules.stats.help"
+msgstr "A biblioteca em números: músicas por género, década, língua e país, músicas adicionadas por ano e por mês, e scrobbles por ano."
+
+#. Songs by genre
+msgid "modules.stats.charts.genres.title"
+msgstr "Músicas por género"
+
+#. Number of songs tagged with each genre (top 20)
+msgid "modules.stats.charts.genres.help"
+msgstr "Número de músicas com cada género (os 20 primeiros)"
+
+#. Songs by decade
+msgid "modules.stats.charts.decades.title"
+msgstr "Músicas por década"
+
+#. Number of songs per orthodox decade (1961 to 1970 is the 1960s)
+msgid "modules.stats.charts.decades.help"
+msgstr "Número de músicas por década ortodoxa (de 1961 a 1970 é a década de 1960)"
+
+#. Songs by language
+msgid "modules.stats.charts.languages.title"
+msgstr "Músicas por língua"
+
+#. Number of songs in each language
+msgid "modules.stats.charts.languages.help"
+msgstr "Número de músicas em cada língua"
+
+#. Songs by country
+msgid "modules.stats.charts.countries.title"
+msgstr "Músicas por país"
+
+#. Number of songs by country of origin of the artist
+msgid "modules.stats.charts.countries.help"
+msgstr "Número de músicas por país de origem do artista"
+
+#. Songs added per year
+msgid "modules.stats.charts.added_year.title"
+msgstr "Músicas adicionadas por ano"
+
+#. When the songs were added to the library
+msgid "modules.stats.charts.added_year.help"
+msgstr "Quando as músicas foram adicionadas à biblioteca"
+
+#. Songs added per month
+msgid "modules.stats.charts.added_month.title"
+msgstr "Músicas adicionadas por mês"
+
+#. Songs added in each of the last 24 months
+msgid "modules.stats.charts.added_month.help"
+msgstr "Músicas adicionadas em cada um dos últimos 24 meses"
+
+#. Scrobbles per year
+msgid "modules.stats.charts.listen_year.title"
+msgstr "Scrobbles por ano"
+
+#. Songs played each year according to my listening history
+msgid "modules.stats.charts.listen_year.help"
+msgstr "Músicas ouvidas em cada ano segundo o meu histórico de audição"
+
+#. Related songs
+msgid "modules.related_songs.title"
+msgstr "Músicas relacionadas"
+
+#. Songs chosen for this one by shared genres and groupings, same artist or album artist, close decade, same language, credits in common, and songs I often play in the same session.
+msgid "modules.related_songs.help"
+msgstr "Músicas escolhidas para esta por géneros e agrupamentos em comum, mesmo artista ou artista do álbum, década próxima, mesma língua, créditos em comum e músicas que costumo ouvir na mesma sessão."
+
+#. Top songs
+msgid "modules.top_songs.title"
+msgstr "Músicas mais ouvidas"
+
+#. The most played songs, adding Music's play count and my scrobbles without counting a play twice.
+msgid "modules.top_songs.help"
+msgstr "As músicas mais ouvidas, somando o contador do Music e os meus scrobbles sem contar duas vezes a mesma audição."
+
+#. Last songs played
+msgid "modules.last_songs.title"
+msgstr "Últimas músicas ouvidas"
+
+#. The songs I played most recently, newest first, from my listening history and Music.
+msgid "modules.last_songs.help"
+msgstr "As músicas que ouvi mais recentemente, da mais nova para a mais antiga, segundo o meu histórico e o Music."
+
+#. Top albums
+msgid "modules.top_albums.title"
+msgstr "Álbuns mais ouvidos"
+
+#. The most played albums: the plays of their songs, from Music and my scrobbles, without counting a play twice.
+msgid "modules.top_albums.help"
+msgstr "Os álbuns mais ouvidos: as audições das suas músicas, no Music e nos meus scrobbles, sem duplicados."
+
+#. Last albums played
+msgid "modules.last_albums.title"
+msgstr "Últimos álbuns ouvidos"
+
+#. Albums with a song played most recently, newest first.
+msgid "modules.last_albums.help"
+msgstr "Álbuns com alguma música ouvida recentemente, do mais recente para o mais antigo."
+
+#. Top artists
+msgid "modules.top_artists.title"
+msgstr "Artistas mais ouvidos"
+
+#. The most played artists: the plays of their songs, from Music and my scrobbles.
+msgid "modules.top_artists.help"
+msgstr "Os artistas mais ouvidos: as audições das suas músicas, no Music e nos meus scrobbles."
+
+#. Last artists played
+msgid "modules.last_artists.title"
+msgstr "Últimos artistas ouvidos"
+
+#. Artists with a song played most recently, newest first.
+msgid "modules.last_artists.help"
+msgstr "Artistas com alguma música ouvida recentemente, do mais recente para o mais antigo."
+
+#. Top genres
+msgid "modules.top_genres.title"
+msgstr "Géneros mais ouvidos"
+
+#. The most played genres: the plays of every song tagged with each genre.
+msgid "modules.top_genres.help"
+msgstr "Os géneros mais ouvidos: as audições de todas as músicas de cada género."
+
+#. Last genres played
+msgid "modules.last_genres.title"
+msgstr "Últimos géneros ouvidos"
+
+#. Genres of the songs played most recently, newest first.
+msgid "modules.last_genres.help"
+msgstr "Géneros das músicas ouvidas mais recentemente."
+
+#. Top countries
+msgid "modules.top_countries.title"
+msgstr "Países mais ouvidos"
+
+#. Countries of origin of the artists I play the most.
+msgid "modules.top_countries.help"
+msgstr "Países de origem dos artistas que mais ouço."
+
+#. Radios of this genre
+msgid "modules.genre_radios.title"
+msgstr "Rádios deste género"
+
+#. Internet radio stations whose genre is this one.
+msgid "modules.genre_radios.help"
+msgstr "Estações de rádio na internet deste género."
+
+#. Radios
+msgid "modules.radios.title"
+msgstr "Rádios"
+
+#. Internet radio stations I listen to, with a player that works without leaving the page.
+msgid "modules.radios.help"
+msgstr "Estações de rádio na internet que ouço, com um leitor que funciona sem sair da página."
+
+#. Listening this year
+msgid "modules.listening_year.title"
+msgstr "Audições deste ano"
+
+#. Listening in {year}
+msgid "modules.listening_year.title_year"
+msgstr "Audições em {year}"
+
+#. {scrobbles} this year
+msgid "modules.listening_year.total"
+msgstr "{scrobbles} este ano"
+
+#. Scrobbles in each month of the current year, from my listening history.
+msgid "modules.listening_year.help"
+msgstr "Scrobbles de cada mês do ano em curso, segundo o meu histórico de audições."
+
+#. On this day
+msgid "modules.on_this_day.title"
+msgstr "Neste dia"
+
+#. What I played on {date} in other years
+msgid "modules.on_this_day.intro"
+msgstr "O que ouvi a {date} noutros anos"
+
+#. Songs I played on this same day and month in earlier years, newest year first.
+msgid "modules.on_this_day.help"
+msgstr "Músicas que ouvi neste mesmo dia em anos anteriores, do ano mais recente para o mais antigo."
+
+#. Rediscover
+msgid "modules.rediscover.title"
+msgstr "Redescobrir"
+
+#. Albums I have not played for more than two years
+msgid "modules.rediscover.intro"
+msgstr "Álbuns que não ouço há mais de dois anos"
+
+#. Albums I used to play that have not been played for more than two years, most played first.
+msgid "modules.rediscover.help"
+msgstr "Álbuns que costumava ouvir e que não tocam há mais de dois anos, dos mais ouvidos para os menos ouvidos."
+
+#. Random album
+msgid "modules.random_album.title"
+msgstr "Álbum ao acaso"
+
+#. One album of the library chosen at random every day.
+msgid "modules.random_album.help"
+msgstr "Um álbum da biblioteca escolhido ao acaso todos os dias."
+
+#. Loved recently
+msgid "modules.loved_recent.title"
+msgstr "Favoritas recentes"
+
+#. The latest songs I marked as loved in Apple Music or on Last.fm.
+msgid "modules.loved_recent.help"
+msgstr "As últimas músicas que marquei como favoritas no Apple Music ou no Last.fm."
+
+#. All {n} artists in the library.
+msgid "pages.artists_description"
+msgstr "Os {n} artistas da biblioteca."
+
+#. All {n} albums in the library, {order}.
+msgid "pages.albums_description"
+msgstr "Os {n} álbuns da biblioteca, {order}."
+
+#. All {n} songs in the library, A to Z.
+msgid "pages.songs_description"
+msgstr "As {n} músicas da biblioteca, de A a Z."
+
+#. {count} in the library.
+msgid "pages.terms_description"
+msgstr "{count} na biblioteca."
+
+#. {name}: {songs} and {albums} in the library.
+msgid "pages.term_description"
+msgstr "{name}: {songs} e {albums} na biblioteca."
+
+#. The library by decade and year.
+msgid "pages.dates_description"
+msgstr "A biblioteca por década e ano."
+
+#. Songs from {start} to {end}: {songs}.
+msgid "pages.decade_description"
+msgstr "Músicas de {start} a {end}: {songs}."
+
+#. {start} to {end}
+msgid "pages.decade_span"
+msgstr "De {start} a {end}"
+
+#. Songs from {year}: {songs} on {albums}.
+msgid "pages.year_description"
+msgstr "Músicas de {year}: {songs} em {albums}."
+
+#. {name}: {albums} and {songs} in the library.
+msgid "pages.artist_description"
+msgstr "{name}: {albums} e {songs} na biblioteca."
+
+#. {title} by {artist}
+msgid "pages.album_title"
+msgstr "{title}, de {artist}"
+
+#. {title} by {artist}{year}: {tracks}, {length}.
+msgid "pages.album_description"
+msgstr "{title}, de {artist}{year}: {tracks}, {length}."
+
+#. {title} by {artist}
+msgid "pages.song_title"
+msgstr "{title}, de {artist}"
+
+#. {title} by {artist}, from {album}{year}.
+msgid "pages.song_description"
+msgstr "{title}, de {artist}, do álbum {album}{year}."
+
+#. Playlists, smart playlists and radio stations from the library.
+msgid "pages.playlists_description"
+msgstr "Playlists, playlists inteligentes e estações de rádio da biblioteca."
+
+#. Playlist folder {name}: {playlists}.
+msgid "pages.folder_description"
+msgstr "Pasta de playlists {name}: {playlists}."
+
+#. Playlist {name}: {songs}.
+msgid "pages.playlist_description"
+msgstr "Playlist {name}: {songs}."
+
+#. {name}, internet radio station.
+msgid "pages.radio_description"
+msgstr "{name}, estação de rádio na Internet."
+
+#. What I play the most.
+msgid "pages.charts_description"
+msgstr "O que mais ouço."
+
+#. Search the library.
+msgid "pages.search_description"
+msgstr "Pesquisar na biblioteca."
+
+#. recently added first
+msgid "pages.album_orders.added_newest"
+msgstr "adicionados recentemente primeiro"
+
+#. first added first
+msgid "pages.album_orders.added_oldest"
+msgstr "adicionados há mais tempo primeiro"
+
+#. newest year first
+msgid "pages.album_orders.year_newest"
+msgstr "ano mais recente primeiro"
+
+#. oldest year first
+msgid "pages.album_orders.year_oldest"
+msgstr "ano mais antigo primeiro"
+
+#. name A to Z
+msgid "pages.album_orders.name_a_z"
+msgstr "nome de A a Z"
+
+#. name Z to A
+msgid "pages.album_orders.name_z_a"
+msgstr "nome de Z a A"
+
+#. artist A to Z
+msgid "pages.album_orders.artist_a_z"
+msgstr "artista de A a Z"
+
+#. artist Z to A
+msgid "pages.album_orders.artist_z_a"
+msgstr "artista de Z a A"
+
+#. most played first
+msgid "pages.album_orders.plays_most"
+msgstr "mais ouvidos primeiro"
+
+#. least played first
+msgid "pages.album_orders.plays_least"
+msgstr "menos ouvidos primeiro"
+
+#. Statistics
+msgid "pages.stats.title"
+msgstr "Estatísticas"
+
+#. The library in numbers: genres, decades, languages, countries, additions and listening.
+msgid "pages.stats.description"
+msgstr "A biblioteca em números: géneros, décadas, línguas, países, adições e audições."
+
+#. Decades run from the year ending in 1 to the year ending in 0: the 1960s are 1961 to 1970.
+msgid "pages.dates_note"
+msgstr "As décadas vão do ano terminado em 1 ao ano terminado em 0: a década de 1960 vai de 1961 a 1970."
+
+#. Not found
+msgid "pages.not_found.title"
+msgstr "Não encontrado"
+
+#. This page is not in the library.
+msgid "pages.not_found.text"
+msgstr "Esta página não está na biblioteca."
+
+#. Search the library
+msgid "pages.not_found.search"
+msgstr "Pesquisar na biblioteca"
+
+#. Browse the artists
+msgid "pages.not_found.artists"
+msgstr "Ver os artistas"
+
+#. This {kind} is no longer in the library.
+msgid "pages.archived.notice"
+msgstr "Já não está na biblioteca ({kind})."
+
+#. More from
+msgid "pages.archived.more_from"
+msgstr "Mais de"
+
+#. Back to the library
+msgid "pages.archived.back"
+msgstr "Voltar à biblioteca"
+
+#. {title} (archived)
+msgid "pages.archived.title"
+msgstr "{title} (arquivado)"
+
+#. No longer in the library.
+msgid "pages.archived.description"
+msgstr "Já não está na biblioteca."
+
+#. Internet radio stations: {stations}.
+msgid "pages.radios_description"
+msgstr "Estações de rádio na Internet: {stations}."
+
+#. The library by date, language and country.
+msgid "pages.explore_description"
+msgstr "A biblioteca por data, língua e país."
+
+#. My listening: charts by period and loved songs and albums.
+msgid "pages.personal_description"
+msgstr "O que oiço: tops por período e músicas e álbuns favoritos."
+
+#. Loved: {songs} and {albums}.
+msgid "pages.loved_description"
+msgstr "Favoritas: {songs} e {albums}."
+
+#. Listening history: {plays}.
+msgid "pages.recent_description"
+msgstr "Histórico de audição: {plays}."
+
+#. {songs} on {albums} by {artists}.
+msgid "pages.term_summary"
+msgstr "{songs} em {albums} de {artists}."
+
+#. {albums}, {order}
+msgid "pages.albums_summary"
+msgstr "{albums}, {order}"
+
+#. {songs} · {length}
+msgid "pages.songs_summary"
+msgstr "{songs} · {length}"
+
+#. Last.fm
+msgid "listen_services.lastfm"
+msgstr "Last.fm"
+
+#. Apple Music
+msgid "listen_services.apple"
+msgstr "Apple Music"
+
+#. Discogs
+msgid "listen_services.discogs"
+msgstr "Discogs"
+
+#. YouTube Music
+msgid "listen_services.youtube"
+msgstr "YouTube Music"
+
+#. Spotify
+msgid "listen_services.spotify"
+msgstr "Spotify"
+
+#. All sections
+msgid "footnav_label"
+msgstr "Todas as secções"
+
+#. Sort albums
+msgid "sort.label"
+msgstr "Ordenar álbuns"
+
+#. Show the albums {order}
+msgid "sort.title"
+msgstr "Mostrar os álbuns {order}"
+
+#. Three ways into the library besides artists, albums and genres.
+msgid "explore.intro"
+msgstr "Três formas de percorrer a biblioteca além de artistas, álbuns e géneros."
+
+#. Songs by decade and year of release.
+msgid "explore.dates"
+msgstr "Músicas por década e ano de lançamento."
+
+#. Songs by the language they are sung in.
+msgid "explore.languages"
+msgstr "Músicas pela língua em que são cantadas."
+
+#. Artists, albums and songs by the artist’s country of origin.
+msgid "explore.countries"
+msgstr "Artistas, álbuns e músicas pelo país de origem do artista."
+
+#. Top artists
+msgid "personal.artists"
+msgstr "Artistas mais ouvidos"
+
+#. Top albums
+msgid "personal.albums"
+msgstr "Álbuns mais ouvidos"
+
+#. Top songs
+msgid "personal.songs"
+msgstr "Músicas mais ouvidas"
+
+#. Top genres
+msgid "personal.genres"
+msgstr "Géneros mais ouvidos"
+
+#. Photo credits
+msgid "credits.title"
+msgstr "Créditos das fotografias"
+
+#. Authors, licences and sources of the artist photos.
+msgid "credits.description"
+msgstr "Autores, licenças e fontes das fotografias de artistas."
+
+#. The artist photos come from these sources. Photos from Wikimedia Commons are used under the licence shown, with their author.
+msgid "credits.intro"
+msgstr "As fotografias de artistas provêm destas fontes. As do Wikimedia Commons são usadas com a licença indicada e com o respetivo autor."
+
+#. Photo
+msgid "credits.photo"
+msgstr "Fotografia"
+
+#. Artist
+msgid "credits.artist"
+msgstr "Artista"
+
+#. Author
+msgid "credits.author"
+msgstr "Autor"
+
+#. Licence
+msgid "credits.license"
+msgstr "Licença"
+
+#. Source
+msgid "credits.source"
+msgstr "Fonte"
+
+#. Not stated
+msgid "credits.unknown"
+msgstr "Não indicado"
+
+#. Read the licence of this photo
+msgid "credits.license_title"
+msgstr "Ler a licença desta fotografia"
+
+#. Page of this photo on {source}
+msgid "credits.source_title"
+msgstr "Página desta fotografia em {source}"
+
+#. Authors, licences and sources of the artist photos
+msgid "credits.link_title"
+msgstr "Autores, licenças e fontes das fotografias de artistas"
+
+#. Fanart.tv terms
+msgid "credits.terms_fanart"
+msgstr "Termos do Fanart.tv"
+
+#. Deezer terms
+msgid "credits.terms_deezer"
+msgstr "Termos do Deezer"
+
+#. TheAudioDB terms
+msgid "credits.terms_theaudiodb"
+msgstr "Termos do TheAudioDB"
+
+#. See the file page
+msgid "credits.terms_wikimedia"
+msgstr "Ver a página do ficheiro"
+
+#. Fanart.tv
+msgid "credits.sources.fanart"
+msgstr "Fanart.tv"
+
+#. Deezer
+msgid "credits.sources.deezer"
+msgstr "Deezer"
+
+#. TheAudioDB
+msgid "credits.sources.theaudiodb"
+msgstr "TheAudioDB"
+
+#. Wikimedia Commons
+msgid "credits.sources.wikimedia"
+msgstr "Wikimedia Commons"
+
+#. {name} sections
+msgid "subnav_label"
+msgstr "Secções de {name}"
+
+#. Top {n} songs
+msgid "blocks.top_songs"
+msgstr "As {n} músicas mais ouvidas"
+
+#. Last {n} songs played
+msgid "blocks.last_songs"
+msgstr "As últimas {n} músicas ouvidas"
+
+#. Top {n} albums
+msgid "blocks.top_albums"
+msgstr "Os {n} álbuns mais ouvidos"
+
+#. Last {n} albums played
+msgid "blocks.last_albums"
+msgstr "Os últimos {n} álbuns ouvidos"
+
+#. Top {n} artists
+msgid "blocks.top_artists"
+msgstr "Os {n} artistas mais ouvidos"
+
+#. Last {n} artists played
+msgid "blocks.last_artists"
+msgstr "Os últimos {n} artistas ouvidos"
+
+#. Top {n} genres
+msgid "blocks.top_genres"
+msgstr "Os {n} géneros mais ouvidos"
+
+#. Last {n} genres played
+msgid "blocks.last_genres"
+msgstr "Os últimos {n} géneros ouvidos"
+
+#. Top {n} songs in {name}
+msgid "blocks.top_songs_in"
+msgstr "As {n} músicas mais ouvidas de {name}"
+
+#. Last {n} songs played in {name}
+msgid "blocks.last_songs_in"
+msgstr "As últimas {n} músicas ouvidas de {name}"
+
+#. Top {n} albums in {name}
+msgid "blocks.top_albums_in"
+msgstr "Os {n} álbuns mais ouvidos de {name}"
+
+#. Last {n} albums played in {name}
+msgid "blocks.last_albums_in"
+msgstr "Os últimos {n} álbuns ouvidos de {name}"
+
+#. {name} radios
+msgid "blocks.genre_radios"
+msgstr "Rádios de {name}"
+
+#. Search: {q}
+msgid "search.title_query"
+msgstr "Pesquisa: {q}"
+
+#. Nothing found for “{q}”
+msgid "search.none"
+msgstr "Nada encontrado para «{q}»"
+
+#. {results} for “{q}”
+msgid "search.results_for"
+msgstr "{results} para «{q}»"
+
+#. , showing {n}
+msgid "search.showing"
+msgstr ", a mostrar {n}"
+
+#. Search
+msgid "js.title"
+msgstr "Pesquisa"
+
+#. Search songs, albums, artists, genres and playlists
+msgid "js.label"
+msgstr "Pesquisar músicas, álbuns, artistas, géneros e playlists"
+
+#. Songs, albums, artists, genres, playlists
+msgid "js.placeholder"
+msgstr "Músicas, álbuns, artistas, géneros, playlists"
+
+#. Results
+msgid "js.results"
+msgstr "Resultados"
+
+#. Nothing found for “{q}”
+msgid "js.none"
+msgstr "Nada encontrado para «{q}»"
+
+#. Try a song title, an album, an artist, a genre, a language, a country or a playlist.
+msgid "js.none_hint"
+msgstr "Experimente o título de uma música, um álbum, um artista, um género, uma língua, um país ou uma playlist."
+
+#. Recent searches · only on this device
+msgid "js.recent"
+msgstr "Pesquisas recentes · apenas neste dispositivo"
+
+#. Clear recent searches
+msgid "js.clear"
+msgstr "Limpar pesquisas recentes"
+
+#. Forget the recent searches saved in this browser
+msgid "js.clear_title"
+msgstr "Esquecer as pesquisas recentes guardadas neste navegador"
+
+#. Search {q} again
+msgid "js.again"
+msgstr "Pesquisar {q} novamente"
+
+#. move
+msgid "js.move"
+msgstr "mover"
+
+#. open
+msgid "js.open"
+msgstr "abrir"
+
+#. or
+msgid "js.or"
+msgstr "ou"
+
+#. open search
+msgid "js.open_search"
+msgstr "abrir a pesquisa"
+
+#. See all results for “{q}”
+msgid "js.all"
+msgstr "Ver todos os resultados para «{q}»"
+
+#. Open the full results page
+msgid "js.all_title"
+msgstr "Abrir a página completa de resultados"
+
+#. Searches are never stored on the server.
+msgid "js.privacy"
+msgstr "As pesquisas nunca são guardadas no servidor."
+
+#. Search is not available right now.
+msgid "js.error"
+msgstr "A pesquisa não está disponível neste momento."
+
+#. Language
+msgid "preferences.language"
+msgstr "Língua"
+
+#. Theme
+msgid "preferences.theme"
+msgstr "Tema"
+
+#. System
+msgid "preferences.system"
+msgstr "Sistema"
+
+#. Light
+msgid "preferences.light"
+msgstr "Claro"
+
+#. Dark
+msgid "preferences.dark"
+msgstr "Escuro"
+
+#. Show the website in {name}
+msgid "preferences.language_title"
+msgstr "Mostrar o site em {name}"
+
+#. Use the light or dark theme of the system
+msgid "preferences.system_title"
+msgstr "Usar o tema claro ou escuro do sistema"
+
+#. Use the light theme
+msgid "preferences.light_title"
+msgstr "Usar o tema claro"
+
+#. Use the dark theme
+msgid "preferences.dark_title"
+msgstr "Usar o tema escuro"
+
+#. Not available right now
+msgid "pages.error.title"
+msgstr "Indisponível de momento"
+
+#. The library cannot be shown at this moment. Try again in a few minutes.
+msgid "pages.error.text"
+msgstr "Não é possível mostrar a biblioteca neste momento. Tente novamente dentro de alguns minutos."

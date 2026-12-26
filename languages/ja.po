@@ -1,0 +1,2240 @@
+# Texts of the interface. The names between braces are filled in by the program.
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. Beats per minute
+msgid "abbr.BPM"
+msgstr "1分あたりの拍数"
+
+#. International Standard Recording Code
+msgid "abbr.ISRC"
+msgstr "国際標準レコーディングコード"
+
+#. Uniform Resource Locator
+msgid "abbr.URL"
+msgstr "統一資源位置指定子"
+
+#. Identifier
+msgid "abbr.ID"
+msgstr "識別子"
+
+#. Megabytes
+msgid "abbr.MB"
+msgstr "メガバイト"
+
+#. Gigabytes
+msgid "abbr.GB"
+msgstr "ギガバイト"
+
+#. Kilobits per second
+msgid "abbr.kbps"
+msgstr "キロビット毎秒"
+
+#. Kilohertz
+msgid "abbr.kHz"
+msgstr "キロヘルツ"
+
+#. MPEG-1 Audio Layer III
+msgid "abbr.MP3"
+msgstr "MPEG-1 Audio Layer III"
+
+#. Advanced Audio Coding
+msgid "abbr.AAC"
+msgstr "Advanced Audio Coding"
+
+#. Apple Lossless Audio Codec
+msgid "abbr.ALAC"
+msgstr "Apple Lossless Audio Codec"
+
+#. Audio Interchange File Format
+msgid "abbr.AIFF"
+msgstr "Audio Interchange File Format"
+
+#. Compact Disc
+msgid "abbr.CD"
+msgstr "コンパクトディスク"
+
+#. Long-playing record
+msgid "abbr.LP"
+msgstr "LPレコード"
+
+#. Extended play
+msgid "abbr.EP"
+msgstr "EP盤（Extended Play）"
+
+#. Revolutions per minute
+msgid "abbr.RPM"
+msgstr "毎分回転数"
+
+#. Hypertext Transfer Protocol
+msgid "abbr.HTTP"
+msgstr "ハイパーテキスト転送プロトコル"
+
+#. Hypertext Transfer Protocol Secure
+msgid "abbr.HTTPS"
+msgstr "ハイパーテキスト転送プロトコル（セキュア）"
+
+#. Secure Shell
+msgid "abbr.SSH"
+msgstr "Secure Shell"
+
+#. YAML Ain't Markup Language
+msgid "abbr.YAML"
+msgstr "YAML Ain't Markup Language"
+
+#. Cascading Style Sheets
+msgid "abbr.CSS"
+msgstr "カスケーディング・スタイル・シート"
+
+#. JavaScript Object Notation
+msgid "abbr.JSON"
+msgstr "JavaScript Object Notation"
+
+#. Creative Commons Zero (public domain)
+msgid "abbr.CC0"
+msgstr "クリエイティブ・コモンズ・ゼロ（パブリックドメイン）"
+
+#. PHP Hypertext Preprocessor
+msgid "abbr.PHP"
+msgstr "PHP Hypertext Preprocessor"
+
+#. JavaScript
+msgid "abbr.JS"
+msgstr "JavaScript"
+
+#. Comma-separated values
+msgid "abbr.CSV"
+msgstr "カンマ区切り値"
+
+#. {n} songs
+msgid "units.song"
+msgid_plural "units.song"
+msgstr[0] "{n}曲"
+
+#. {n} albums
+msgid "units.album"
+msgid_plural "units.album"
+msgstr[0] "{n}枚のアルバム"
+
+#. {n} artists
+msgid "units.artist"
+msgid_plural "units.artist"
+msgstr[0] "{n}組のアーティスト"
+
+#. {n} album artists
+msgid "units.album_artist"
+msgid_plural "units.album_artist"
+msgstr[0] "{n}組のアルバムアーティスト"
+
+#. {n} plays
+msgid "units.play"
+msgid_plural "units.play"
+msgstr[0] "{n}回再生"
+
+#. {n} scrobbles
+msgid "units.scrobble"
+msgid_plural "units.scrobble"
+msgstr[0] "{n}回のスクロブル"
+
+#. {n} skips
+msgid "units.skip"
+msgid_plural "units.skip"
+msgstr[0] "{n}回スキップ"
+
+#. {n} tracks
+msgid "units.track"
+msgid_plural "units.track"
+msgstr[0] "{n}トラック"
+
+#. {n} discs
+msgid "units.disc"
+msgid_plural "units.disc"
+msgstr[0] "{n}枚組"
+
+#. {n} playlists
+msgid "units.playlist"
+msgid_plural "units.playlist"
+msgstr[0] "{n}件のプレイリスト"
+
+#. {n} radio stations
+msgid "units.radio_station"
+msgid_plural "units.radio_station"
+msgstr[0] "{n}局のラジオ局"
+
+#. {n} results
+msgid "units.result"
+msgid_plural "units.result"
+msgstr[0] "{n}件"
+
+#. {n} genres
+msgid "units.genre"
+msgid_plural "units.genre"
+msgstr[0] "{n}ジャンル"
+
+#. {n} groupings
+msgid "units.grouping"
+msgid_plural "units.grouping"
+msgstr[0] "{n}件のグループ"
+
+#. {n} languages
+msgid "units.language"
+msgid_plural "units.language"
+msgstr[0] "{n}言語"
+
+#. {n} countries
+msgid "units.country"
+msgid_plural "units.country"
+msgstr[0] "{n}か国"
+
+#. {n} days
+msgid "units.day"
+msgid_plural "units.day"
+msgstr[0] "{n}日"
+
+#. {n} decades
+msgid "units.decade"
+msgid_plural "units.decade"
+msgstr[0] "{n}年代"
+
+#. {n} years
+msgid "units.year"
+msgid_plural "units.year"
+msgstr[0] "{n}年"
+
+#. {n} photos
+msgid "units.photo"
+msgid_plural "units.photo"
+msgstr[0] "{n}枚の写真"
+
+#. {n} h
+msgid "time.hours"
+msgstr "{n}時間"
+
+#. {n} min
+msgid "time.minutes"
+msgstr "{n}分"
+
+#. Skip to content
+msgid "skip"
+msgstr "本文へスキップ"
+
+#. Sections
+msgid "nav_label"
+msgstr "セクション"
+
+#. Last.fm scrobbles and plays in Apple Music, merged without duplicates.
+msgid "recent.sources"
+msgstr "Last.fm のスクロブルと Apple Music の再生を、重複なしでまとめています。"
+
+#. No plays yet.
+msgid "recent.empty"
+msgstr "まだ再生履歴はありません。"
+
+#. {first} to {last}
+msgid "recent.span"
+msgstr "{first}〜{last}"
+
+#. No loved songs or albums yet.
+msgid "loved.empty"
+msgstr "お気に入りの曲やアルバムはまだありません。"
+
+#. Favourites in Apple Music and loved tracks on Last.fm, without duplicates.
+msgid "loved.sources"
+msgstr "Apple Musicのお気に入りとLast.fmのラブトラック（重複なし）。"
+
+#. Favourites in Apple Music.
+msgid "loved.apple_only"
+msgstr "Apple Musicのお気に入り。"
+
+#. Loved on
+msgid "loved.source"
+msgstr "お気に入り登録"
+
+#. Apple Music
+msgid "loved.apple"
+msgstr "Apple Music"
+
+#. Last.fm
+msgid "loved.lastfm"
+msgstr "Last.fm"
+
+#. Yes
+msgid "affirmative"
+msgstr "はい"
+
+#. Instrumental
+msgid "instrumental"
+msgstr "インストゥルメンタル"
+
+#. Added {date}
+msgid "added_on"
+msgstr "{date}に追加"
+
+#. {n} of {total}
+msgid "track_of"
+msgstr "{n} / {total}"
+
+#. Disc {n} of {total}
+msgid "disc_of"
+msgstr "ディスク {n} / {total}"
+
+#. {n} of 5 stars
+msgid "rating_of"
+msgstr "5つ星中{n}つ星"
+
+#. {n}s
+msgid "decade"
+msgstr "{n}年代"
+
+#. Instrumental
+msgid "language_names.Instrumental"
+msgstr "インストゥルメンタル"
+
+#. Listening history
+msgid "nav.recent"
+msgstr "再生履歴"
+
+#. Artists
+msgid "nav.artists"
+msgstr "アーティスト"
+
+#. Albums
+msgid "nav.albums"
+msgstr "アルバム"
+
+#. Songs
+msgid "nav.songs"
+msgstr "曲"
+
+#. Genres
+msgid "nav.genres"
+msgstr "ジャンル"
+
+#. Dates
+msgid "nav.dates"
+msgstr "年代"
+
+#. Languages
+msgid "nav.languages"
+msgstr "言語"
+
+#. Countries
+msgid "nav.countries"
+msgstr "国"
+
+#. Playlists
+msgid "nav.playlists"
+msgstr "プレイリスト"
+
+#. Charts
+msgid "nav.charts"
+msgstr "チャート"
+
+#. Stats
+msgid "nav.stats"
+msgstr "統計"
+
+#. Radios
+msgid "nav.radios"
+msgstr "ラジオ"
+
+#. Explore
+msgid "nav.explore"
+msgstr "探す"
+
+#. Personal
+msgid "nav.personal"
+msgstr "パーソナル"
+
+#. Overview
+msgid "nav.explore_overview"
+msgstr "概要"
+
+#. Overview
+msgid "nav.personal_overview"
+msgstr "概要"
+
+#. Loved
+msgid "nav.loved"
+msgstr "お気に入り"
+
+#. Library
+msgid "nav.library"
+msgstr "ライブラリ"
+
+#. Everything I have listened to, newest first
+msgid "nav_titles.recent"
+msgstr "これまでに聴いたすべての曲（新しい順）"
+
+#. Browse every artist in the library
+msgid "nav_titles.artists"
+msgstr "ライブラリのすべてのアーティスト"
+
+#. Browse every album, with covers
+msgid "nav_titles.albums"
+msgstr "すべてのアルバム（ジャケット付き）"
+
+#. Every song in the library, A to Z
+msgid "nav_titles.songs"
+msgstr "ライブラリのすべての曲（A〜Z順）"
+
+#. Browse the library by genre
+msgid "nav_titles.genres"
+msgstr "ジャンルからライブラリを見る"
+
+#. Browse the library by decade and year
+msgid "nav_titles.dates"
+msgstr "年代と年からライブラリを見る"
+
+#. Browse songs by the language they are sung in
+msgid "nav_titles.languages"
+msgstr "歌われている言語から曲を見る"
+
+#. Browse artists and songs by country of origin
+msgid "nav_titles.countries"
+msgstr "出身国からアーティストと曲を見る"
+
+#. Playlists, smart playlists and radio stations
+msgid "nav_titles.playlists"
+msgstr "プレイリスト、スマートプレイリスト、ラジオ局"
+
+#. What I play the most, by period
+msgid "nav_titles.charts"
+msgstr "期間別のよく聴く曲"
+
+#. The library in numbers
+msgid "nav_titles.stats"
+msgstr "数字で見るライブラリ"
+
+#. Search the library
+msgid "nav_titles.search"
+msgstr "ライブラリを検索"
+
+#. Internet radio stations I listen to
+msgid "nav_titles.radios"
+msgstr "聴いているインターネットラジオ局"
+
+#. Browse the library by date, language and country
+msgid "nav_titles.explore"
+msgstr "年代、言語、国からライブラリを見る"
+
+#. My listening: charts, statistics, loved songs and playlists
+msgid "nav_titles.personal"
+msgstr "私の再生記録：チャート、統計、お気に入り、プレイリスト"
+
+#. Dates, languages and countries at a glance
+msgid "nav_titles.explore_overview"
+msgstr "年代、言語、国をひと目で"
+
+#. Charts and loved songs at a glance
+msgid "nav_titles.personal_overview"
+msgstr "チャートとお気に入りをひと目で"
+
+#. Songs and albums I love, from Apple Music and Last.fm
+msgid "nav_titles.loved"
+msgstr "Apple MusicとLast.fmのお気に入りの曲とアルバム"
+
+#. Genres
+msgid "index.genre"
+msgstr "ジャンル"
+
+#. Groupings
+msgid "index.grouping"
+msgstr "グループ"
+
+#. Languages
+msgid "index.language"
+msgstr "言語"
+
+#. Countries
+msgid "index.country"
+msgstr "国"
+
+#. All genres
+msgid "index_titles.genre"
+msgstr "すべてのジャンル"
+
+#. All groupings
+msgid "index_titles.grouping"
+msgstr "すべてのグループ"
+
+#. All languages
+msgid "index_titles.language"
+msgstr "すべての言語"
+
+#. All countries
+msgid "index_titles.country"
+msgstr "すべての国"
+
+#. Skip the menu and go to the main content
+msgid "titles.skip"
+msgstr "メニューを飛ばして本文へ移動"
+
+#. Go to the home page of the music library
+msgid "titles.home"
+msgstr "ミュージックライブラリのトップページへ"
+
+#. Go to the song page
+msgid "titles.song"
+msgstr "曲のページへ"
+
+#. Go to the album page
+msgid "titles.album"
+msgstr "アルバムのページへ"
+
+#. Go to the artist page
+msgid "titles.artist"
+msgstr "アーティストのページへ"
+
+#. All songs from this year
+msgid "titles.year"
+msgstr "この年のすべての曲"
+
+#. All songs from this decade
+msgid "titles.decade"
+msgstr "この年代のすべての曲"
+
+#. All songs in this genre
+msgid "titles.genre"
+msgstr "このジャンルのすべての曲"
+
+#. All songs in this grouping
+msgid "titles.grouping"
+msgstr "このグループのすべての曲"
+
+#. All songs in this language
+msgid "titles.language"
+msgstr "この言語のすべての曲"
+
+#. Artists, albums and songs from this country
+msgid "titles.country"
+msgstr "この国のアーティスト、アルバム、曲"
+
+#. Go to the playlist
+msgid "titles.playlist"
+msgstr "プレイリストへ"
+
+#. Go to the playlist folder
+msgid "titles.folder"
+msgstr "プレイリストフォルダへ"
+
+#. Go to the radio station page
+msgid "titles.radio"
+msgstr "ラジオ局のページへ"
+
+#. Find it on {service}
+msgid "titles.listen"
+msgstr "{service}で探す"
+
+#. Open the stream in a new tab
+msgid "titles.stream"
+msgstr "ストリームを新しいタブで開く"
+
+#. Official website of the station
+msgid "titles.website"
+msgstr "ラジオ局の公式サイト"
+
+#. External link
+msgid "titles.external"
+msgstr "外部リンク"
+
+#. See every chart by period
+msgid "titles.more_charts"
+msgstr "期間別のすべてのチャートを見る"
+
+#. See every recently added album
+msgid "titles.more_recent"
+msgstr "最近追加したすべてのアルバムを見る"
+
+#. Full charts: {period}
+msgid "titles.period_charts"
+msgstr "すべてのチャート：{period}"
+
+#. Full history →
+msgid "more.history"
+msgstr "すべての履歴 →"
+
+#. Full charts →
+msgid "more.charts"
+msgstr "すべてのチャート →"
+
+#. All albums →
+msgid "more.recent"
+msgstr "すべてのアルバム →"
+
+#. All loved →
+msgid "more.loved"
+msgstr "すべてのお気に入り →"
+
+#. All →
+msgid "more.all"
+msgstr "すべて →"
+
+#. All {n} →
+msgid "more.all_n"
+msgstr "全{n}件 →"
+
+#. Charts →
+msgid "more.charts_short"
+msgstr "チャート →"
+
+#. All radios →
+msgid "more.radios"
+msgstr "すべてのラジオ →"
+
+#. Stats →
+msgid "more.stats"
+msgstr "統計 →"
+
+#. Breadcrumb
+msgid "crumbs.label"
+msgstr "パンくずリスト"
+
+#. Music
+msgid "crumbs.root"
+msgstr "ミュージック"
+
+#. Pages
+msgid "pager.label"
+msgstr "ページ"
+
+#. Previous
+msgid "pager.previous"
+msgstr "前へ"
+
+#. Next
+msgid "pager.next"
+msgstr "次へ"
+
+#. Go to the previous page
+msgid "pager.previous_title"
+msgstr "前のページへ"
+
+#. Go to the next page
+msgid "pager.next_title"
+msgstr "次のページへ"
+
+#. Go to page {n}
+msgid "pager.page_title"
+msgstr "{n}ページ目へ"
+
+#. page {n} of {total}
+msgid "pager.page_of"
+msgstr "{total}ページ中{n}ページ目"
+
+#. {title}, page {n}
+msgid "pager.title_page"
+msgstr "{title}（{n}ページ目）"
+
+#. Search
+msgid "search.title"
+msgstr "検索"
+
+#. Search songs, albums, artists, genres and playlists
+msgid "search.label"
+msgstr "曲、アルバム、アーティスト、ジャンル、プレイリストを検索"
+
+#. Songs, albums, artists, genres, playlists
+msgid "search.placeholder"
+msgstr "曲、アルバム、アーティスト、ジャンル、プレイリスト"
+
+#. Search
+msgid "search.button"
+msgstr "検索"
+
+#. Search the whole library and show every result
+msgid "search.button_title"
+msgstr "ライブラリ全体を検索して、すべての結果を表示"
+
+#. Recent searches · only on this device
+msgid "search.recent"
+msgstr "最近の検索 · このデバイスのみ"
+
+#. Clear recent searches
+msgid "search.clear"
+msgstr "最近の検索を消去"
+
+#. Forget the recent searches saved in this browser
+msgid "search.clear_title"
+msgstr "このブラウザに保存された最近の検索を消去"
+
+#. Type the name of a song, album, artist, genre, grouping, language, country or playlist.
+msgid "search.hint"
+msgstr "曲、アルバム、アーティスト、ジャンル、グループ、言語、国、プレイリストの名前を入力してください。"
+
+#. Searches are never stored on the server.
+msgid "search.privacy"
+msgstr "検索内容がサーバーに保存されることはありません。"
+
+#. Try a song title, an album, an artist, a genre, a language, a country or a playlist.
+msgid "search.none_hint"
+msgstr "曲名、アルバム、アーティスト、ジャンル、言語、国、プレイリストで試してください。"
+
+#. Songs
+msgid "search.kinds.song"
+msgstr "曲"
+
+#. Albums
+msgid "search.kinds.album"
+msgstr "アルバム"
+
+#. Artists
+msgid "search.kinds.artist"
+msgstr "アーティスト"
+
+#. Genres
+msgid "search.kinds.genre"
+msgstr "ジャンル"
+
+#. Groupings
+msgid "search.kinds.grouping"
+msgstr "グループ"
+
+#. Languages
+msgid "search.kinds.language"
+msgstr "言語"
+
+#. Countries
+msgid "search.kinds.country"
+msgstr "国"
+
+#. Playlists
+msgid "search.kinds.playlist"
+msgstr "プレイリスト"
+
+#. Now playing
+msgid "nowplaying.label"
+msgstr "再生中"
+
+#. My listening profile on Last.fm
+msgid "nowplaying.link_title"
+msgstr "Last.fmの再生履歴プロフィール"
+
+#. Last played
+msgid "nowplaying.last"
+msgstr "最後に再生"
+
+#. Cover of {title}
+msgid "alt.cover"
+msgstr "{title}のジャケット"
+
+#. Cover of {title} by {artist}
+msgid "alt.cover_by"
+msgstr "{artist}『{title}』のジャケット"
+
+#. Artwork of the playlist {name}
+msgid "alt.playlist"
+msgstr "プレイリスト「{name}」のアートワーク"
+
+#. Logo of {name}
+msgid "alt.station_logo"
+msgstr "{name}のロゴ"
+
+#. Photo of {name}
+msgid "alt.artist_photo"
+msgstr "{name}の写真"
+
+#. Photos of the artists of {name}
+msgid "alt.artist_mosaic"
+msgstr "{name}のアーティストの写真"
+
+#. Album
+msgid "kind.album"
+msgstr "アルバム"
+
+#. Compilation
+msgid "kind.compilation"
+msgstr "コンピレーション"
+
+#. Song
+msgid "kind.song"
+msgstr "曲"
+
+#. Playlist
+msgid "kind.playlist"
+msgstr "プレイリスト"
+
+#. Smart playlist
+msgid "kind.smart_playlist"
+msgstr "スマートプレイリスト"
+
+#. Web smart playlist
+msgid "kind.web_playlist"
+msgstr "サイト独自のスマートプレイリスト"
+
+#. Folder
+msgid "kind.folder"
+msgstr "フォルダ"
+
+#. Radio station
+msgid "kind.radio_station"
+msgstr "ラジオ局"
+
+#. Artist
+msgid "kind.artist"
+msgstr "アーティスト"
+
+#. Genre
+msgid "kind.genre"
+msgstr "ジャンル"
+
+#. Grouping
+msgid "kind.grouping"
+msgstr "グループ"
+
+#. Language
+msgid "kind.language"
+msgstr "言語"
+
+#. Country
+msgid "kind.country"
+msgstr "国"
+
+#. Decade
+msgid "kind.decade"
+msgstr "年代"
+
+#. Year
+msgid "kind.year"
+msgstr "年"
+
+#. song
+msgid "kind_lower.song"
+msgstr "曲"
+
+#. album
+msgid "kind_lower.album"
+msgstr "アルバム"
+
+#. artist
+msgid "kind_lower.artist"
+msgstr "アーティスト"
+
+#. genre
+msgid "kind_lower.genre"
+msgstr "ジャンル"
+
+#. grouping
+msgid "kind_lower.grouping"
+msgstr "グループ"
+
+#. language
+msgid "kind_lower.language"
+msgstr "言語"
+
+#. country
+msgid "kind_lower.country"
+msgstr "国"
+
+#. decade
+msgid "kind_lower.decade"
+msgstr "年代"
+
+#. year
+msgid "kind_lower.year"
+msgstr "年"
+
+#. playlist
+msgid "kind_lower.playlist"
+msgstr "プレイリスト"
+
+#. folder
+msgid "kind_lower.folder"
+msgstr "フォルダ"
+
+#. radio station
+msgid "kind_lower.radio_station"
+msgstr "ラジオ局"
+
+#. Play {name}
+msgid "radio.play"
+msgstr "{name}を再生"
+
+#. Open stream
+msgid "radio.open_stream"
+msgstr "ストリームを開く"
+
+#. (plain HTTP: opens in its own tab)
+msgid "radio.http_note"
+msgstr "（暗号化されていないHTTP：別のタブで開きます）"
+
+#. Lyrics
+msgid "headings.lyrics"
+msgstr "歌詞"
+
+#. Listen
+msgid "headings.listen"
+msgstr "聴く"
+
+#. Details
+msgid "headings.details"
+msgstr "詳細"
+
+#. Credits
+msgid "headings.credits"
+msgstr "クレジット"
+
+#. Release
+msgid "headings.release"
+msgstr "リリース情報"
+
+#. Notes
+msgid "headings.notes"
+msgstr "ノート"
+
+#. Other versions
+msgid "headings.other_versions"
+msgstr "別バージョン"
+
+#. Appears on
+msgid "headings.appears_on"
+msgstr "参加作品"
+
+#. Songs
+msgid "headings.songs"
+msgstr "曲"
+
+#. Albums
+msgid "headings.albums"
+msgstr "アルバム"
+
+#. Artists
+msgid "headings.artists"
+msgstr "アーティスト"
+
+#. Genres
+msgid "headings.genres"
+msgstr "ジャンル"
+
+#. Radio stations
+msgid "headings.radio_stations"
+msgstr "ラジオ局"
+
+#. By decade
+msgid "headings.by_decade"
+msgstr "年代別"
+
+#. More by {name}
+msgid "headings.more_by"
+msgstr "{name}のその他の作品"
+
+#. Tracklist
+msgid "headings.tracklist"
+msgstr "トラックリスト"
+
+#. About
+msgid "headings.about"
+msgstr "概要"
+
+#. All songs
+msgid "headings.all_songs"
+msgstr "すべての曲"
+
+#. All albums
+msgid "headings.all_albums"
+msgstr "すべてのアルバム"
+
+#. All artists
+msgid "headings.all_artists"
+msgstr "すべてのアーティスト"
+
+#. Years
+msgid "headings.years"
+msgstr "年"
+
+#. #
+msgid "table.number"
+msgstr "#"
+
+#. Title
+msgid "table.title"
+msgstr "タイトル"
+
+#. Artist
+msgid "table.artist"
+msgstr "アーティスト"
+
+#. Album
+msgid "table.album"
+msgstr "アルバム"
+
+#. Year
+msgid "table.year"
+msgstr "年"
+
+#. Time
+msgid "table.time"
+msgstr "時間"
+
+#. Plays
+msgid "table.plays"
+msgstr "再生回数"
+
+#. Country
+msgid "table.country"
+msgstr "国"
+
+#. Albums
+msgid "table.albums"
+msgstr "アルバム"
+
+#. Songs
+msgid "table.songs"
+msgstr "曲"
+
+#. Disc {n}
+msgid "table.disc"
+msgstr "ディスク {n}"
+
+#. Songs
+msgid "figures.songs"
+msgstr "曲"
+
+#. Songs with a file in the library
+msgid "figures.songs_help"
+msgstr "ライブラリにファイルがある曲"
+
+#. Albums
+msgid "figures.albums"
+msgstr "アルバム"
+
+#. Albums, grouped by album artist and title
+msgid "figures.albums_help"
+msgstr "アルバムアーティストとタイトルでまとめたアルバム"
+
+#. Artists
+msgid "figures.artists"
+msgstr "アーティスト"
+
+#. Every artist credited in Artist or Album Artist
+msgid "figures.artists_help"
+msgstr "アーティストまたはアルバムアーティストとしてクレジットされたすべてのアーティスト"
+
+#. Genres
+msgid "figures.genres"
+msgstr "ジャンル"
+
+#. Distinct genre terms used in the tags
+msgid "figures.genres_help"
+msgstr "タグで使われているジャンルの数"
+
+#. Artist
+msgid "fields.artist.label"
+msgstr "アーティスト"
+
+#. The artist credited on this track
+msgid "fields.artist.help"
+msgstr "このトラックにクレジットされているアーティスト"
+
+#. Album artist
+msgid "fields.album_artist.label"
+msgstr "アルバムアーティスト"
+
+#. The artist the album belongs to; it has its own page
+msgid "fields.album_artist.help"
+msgstr "アルバムが属するアーティスト。専用のページがあります"
+
+#. Album
+msgid "fields.album.label"
+msgstr "アルバム"
+
+#. The album this song is on
+msgid "fields.album.help"
+msgstr "この曲が収録されているアルバム"
+
+#. Country
+msgid "fields.country.label"
+msgstr "国"
+
+#. Country of origin of the artist, from MusicBrainz
+msgid "fields.country.help"
+msgstr "アーティストの出身国（MusicBrainzによる）"
+
+#. Genres
+msgid "fields.genres.label"
+msgstr "ジャンル"
+
+#. Genres from the file tags; each one has its own page
+msgid "fields.genres.help"
+msgstr "ファイルのタグのジャンル。それぞれ専用のページがあります"
+
+#. Genre
+msgid "fields.genre.label"
+msgstr "ジャンル"
+
+#. The genre of this station
+msgid "fields.genre.help"
+msgstr "このラジオ局のジャンル"
+
+#. Grouping
+msgid "fields.grouping.label"
+msgstr "グループ"
+
+#. Grouping tag of the file, often a collection or a mood
+msgid "fields.grouping.help"
+msgstr "ファイルのグループタグ。多くはコレクションや雰囲気"
+
+#. Language
+msgid "fields.language.label"
+msgstr "言語"
+
+#. Language the song is sung in
+msgid "fields.language.help"
+msgstr "この曲が歌われている言語"
+
+#. Languages
+msgid "fields.languages.label"
+msgstr "言語"
+
+#. Languages of the songs
+msgid "fields.languages.help"
+msgstr "曲の言語"
+
+#. Year
+msgid "fields.year.label"
+msgstr "年"
+
+#. Year from the file tags and its orthodox decade (1961 to 1970 is the 1960s)
+msgid "fields.year.help"
+msgstr "ファイルのタグの年と、その年代（1961〜1970年が1960年代）"
+
+#. Original year
+msgid "fields.original_year.label"
+msgstr "オリジナルの年"
+
+#. Year of the first release when this one is a reissue
+msgid "fields.original_year.help"
+msgstr "再発盤の場合、最初にリリースされた年"
+
+#. Track
+msgid "fields.track.label"
+msgstr "トラック"
+
+#. Track number on the album and disc
+msgid "fields.track.help"
+msgstr "アルバムとディスクでのトラック番号"
+
+#. Composer
+msgid "fields.composer.label"
+msgstr "作曲"
+
+#. Composer credited in the file tags
+msgid "fields.composer.help"
+msgstr "ファイルのタグにクレジットされている作曲者"
+
+#. Lyricist
+msgid "fields.lyricist.label"
+msgstr "作詞"
+
+#. Lyricist credited in the file tags
+msgid "fields.lyricist.help"
+msgstr "ファイルのタグにクレジットされている作詞者"
+
+#. Conductor
+msgid "fields.conductor.label"
+msgstr "指揮"
+
+#. Conductor credited in the file tags
+msgid "fields.conductor.help"
+msgstr "ファイルのタグにクレジットされている指揮者"
+
+#. Remixer
+msgid "fields.remixer.label"
+msgstr "リミックス"
+
+#. Remixer credited in the file tags
+msgid "fields.remixer.help"
+msgstr "ファイルのタグにクレジットされているリミキサー"
+
+#. Work
+msgid "fields.work.label"
+msgstr "作品"
+
+#. The musical work this recording belongs to
+msgid "fields.work.help"
+msgstr "この録音が属する楽曲作品"
+
+#. BPM
+msgid "fields.bpm.label"
+msgstr "BPM"
+
+#. Tempo of the song
+msgid "fields.bpm.help"
+msgstr "曲のテンポ"
+
+#. Key
+msgid "fields.musical_key.label"
+msgstr "キー"
+
+#. Musical key of the song
+msgid "fields.musical_key.help"
+msgstr "曲の調"
+
+#. Label
+msgid "fields.label.label"
+msgstr "レーベル"
+
+#. Record label of this release
+msgid "fields.label.help"
+msgstr "このリリースのレコードレーベル"
+
+#. Catalogue
+msgid "fields.catalog_number.label"
+msgstr "品番"
+
+#. Catalogue number given by the label
+msgid "fields.catalog_number.help"
+msgstr "レーベルが付けたカタログ番号"
+
+#. ISRC
+msgid "fields.isrc.label"
+msgstr "ISRC"
+
+#. Unique code that identifies this recording
+msgid "fields.isrc.help"
+msgstr "この録音を識別する固有のコード"
+
+#. Copyright
+msgid "fields.copyright.label"
+msgstr "著作権"
+
+#. Copyright notice of the release
+msgid "fields.copyright.help"
+msgstr "リリースの著作権表示"
+
+#. Duration
+msgid "fields.duration.label"
+msgstr "時間"
+
+#. Length of the song
+msgid "fields.duration.help"
+msgstr "曲の長さ"
+
+#. File
+msgid "fields.file.label"
+msgstr "ファイル"
+
+#. Audio format, bit rate, sample rate and size of the file
+msgid "fields.file.help"
+msgstr "オーディオ形式、ビットレート、サンプルレート、ファイルサイズ"
+
+#. Plays
+msgid "fields.plays.label"
+msgstr "再生回数"
+
+#. Plays counted by Music, scrobbles in my listening history and skips
+msgid "fields.plays.help"
+msgstr "ミュージックが数えた再生回数、再生履歴のスクロブル、スキップ"
+
+#. Last played
+msgid "fields.last_played.label"
+msgstr "最後に再生"
+
+#. Last time Music played this song
+msgid "fields.last_played.help"
+msgstr "ミュージックでこの曲を最後に再生した日時"
+
+#. Added
+msgid "fields.added.label"
+msgstr "追加日"
+
+#. When the song was added to the library
+msgid "fields.added.help"
+msgstr "この曲をライブラリに追加した日"
+
+#. Loved
+msgid "fields.loved.label"
+msgstr "ラブ"
+
+#. Marked as favourite in Music
+msgid "fields.loved.help"
+msgstr "ミュージックでお気に入りに登録済み"
+
+#. Rating
+msgid "fields.rating.label"
+msgstr "評価"
+
+#. Star rating set in Music
+msgid "fields.rating.help"
+msgstr "ミュージックで付けた星の評価"
+
+#. Comments
+msgid "fields.comments.label"
+msgstr "コメント"
+
+#. Comments field of the file tags
+msgid "fields.comments.help"
+msgstr "ファイルのタグのコメント欄"
+
+#. Playlists
+msgid "fields.playlists.label"
+msgstr "プレイリスト"
+
+#. Playlists that contain this song
+msgid "fields.playlists.help"
+msgstr "この曲を含むプレイリスト"
+
+#. Release country
+msgid "fields.release_country.label"
+msgstr "リリース国"
+
+#. Country where this edition was released
+msgid "fields.release_country.help"
+msgstr "このエディションがリリースされた国"
+
+#. Format
+msgid "fields.format.label"
+msgstr "フォーマット"
+
+#. Physical or digital format of this edition
+msgid "fields.format.help"
+msgstr "このエディションの物理またはデジタルのフォーマット"
+
+#. Styles
+msgid "fields.styles.label"
+msgstr "スタイル"
+
+#. Styles given to this release on Discogs
+msgid "fields.styles.help"
+msgstr "Discogsでこのリリースに付けられたスタイル"
+
+#. Real name
+msgid "fields.real_name.label"
+msgstr "本名"
+
+#. Real name of the artist
+msgid "fields.real_name.help"
+msgstr "アーティストの本名"
+
+#. Members
+msgid "fields.members.label"
+msgstr "メンバー"
+
+#. Members of the group
+msgid "fields.members.help"
+msgstr "グループのメンバー"
+
+#. Groups
+msgid "fields.groups.label"
+msgstr "所属グループ"
+
+#. Groups the artist has been part of
+msgid "fields.groups.help"
+msgstr "アーティストが参加したグループ"
+
+#. Aliases
+msgid "fields.aliases.label"
+msgstr "別名義"
+
+#. Other names the artist has used
+msgid "fields.aliases.help"
+msgstr "アーティストが使ったその他の名義"
+
+#. Links
+msgid "fields.links.label"
+msgstr "リンク"
+
+#. Official and reference pages of the artist
+msgid "fields.links.help"
+msgstr "アーティストの公式ページと参考ページ"
+
+#. Credited artists
+msgid "fields.credited_artists.label"
+msgstr "クレジットされたアーティスト"
+
+#. Each artist of this joint credit, with their own page
+msgid "fields.credited_artists.help"
+msgstr "この共同クレジットの各アーティスト（それぞれ専用ページあり）"
+
+#. Joint credits
+msgid "fields.joint_credits.label"
+msgstr "共同クレジット"
+
+#. Credits this artist shares with others
+msgid "fields.joint_credits.help"
+msgstr "このアーティストが他のアーティストと共有するクレジット"
+
+#. Website
+msgid "fields.website.label"
+msgstr "ウェブサイト"
+
+#. Official website of the station
+msgid "fields.website.help"
+msgstr "ラジオ局の公式サイト"
+
+#. Stream
+msgid "fields.stream.label"
+msgstr "ストリーム"
+
+#. Address of the audio stream
+msgid "fields.stream.help"
+msgstr "オーディオストリームのアドレス"
+
+#. Role credited on Discogs
+msgid "fields.credit.help"
+msgstr "Discogsでクレジットされている役割"
+
+#. City
+msgid "fields.city.label"
+msgstr "都市"
+
+#. City the station broadcasts from
+msgid "fields.city.help"
+msgstr "ラジオ局の放送拠点の都市"
+
+#. 7 days
+msgid "periods.week"
+msgstr "7日間"
+
+#. Month
+msgid "periods.month"
+msgstr "1か月"
+
+#. Year
+msgid "periods.year"
+msgstr "1年"
+
+#. All time
+msgid "periods.all"
+msgstr "全期間"
+
+#. Plays in the last 7 days of my listening history
+msgid "periods_help.week"
+msgstr "再生履歴の直近7日間の再生"
+
+#. Plays in the last 30 days
+msgid "periods_help.month"
+msgstr "直近30日間の再生"
+
+#. Plays in the last 365 days
+msgid "periods_help.year"
+msgstr "直近365日間の再生"
+
+#. Every play since 2006
+msgid "periods_help.all"
+msgstr "2006年以降のすべての再生"
+
+#. Same artist
+msgid "why.artist"
+msgstr "同じアーティスト"
+
+#. Same album
+msgid "why.album"
+msgstr "同じアルバム"
+
+#. Same album artist
+msgid "why.album_artist"
+msgstr "同じアルバムアーティスト"
+
+#. Often played together
+msgid "why.colisten"
+msgstr "よく一緒に聴く"
+
+#. Credits in common
+msgid "why.credits"
+msgstr "共通のクレジット"
+
+#. Similar
+msgid "why.similar"
+msgstr "似ている曲"
+
+#. About this section: {name}
+msgid "help.button"
+msgstr "このセクションについて：{name}"
+
+#. Recently added
+msgid "modules.recent_added.title"
+msgstr "最近追加した項目"
+
+#. The latest albums added to the library, newest first, with their cover and the date they were added.
+msgid "modules.recent_added.help"
+msgstr "最近ライブラリに追加したアルバムを新しい順に、ジャケットと追加日とともに表示します。"
+
+#. Charts
+msgid "modules.charts.title"
+msgstr "チャート"
+
+#. Top songs
+msgid "modules.charts.home_title"
+msgstr "よく聴く曲"
+
+#. Nothing played in this period.
+msgid "modules.charts.empty"
+msgstr "この期間に再生した曲はありません。"
+
+#. From my scrobbles, as of {date}.
+msgid "modules.charts.as_of"
+msgstr "スクロブルより（{date}時点）。"
+
+#. Most played songs, albums, artists and genres in my listening history (scrobbles), for the last 7 days, month, year and all time. Periods end at the latest scrobble of the export.
+msgid "modules.charts.help"
+msgstr "再生履歴（スクロブル）で最もよく聴いた曲、アルバム、アーティスト、ジャンル。直近7日間、1か月、1年、全期間。各期間はエクスポートの最後のスクロブルで終わります。"
+
+#. By play count
+msgid "modules.tops.title"
+msgstr "再生回数順"
+
+#. Songs, albums, artists and genres with the most plays counted by Music.
+msgid "modules.tops.help"
+msgstr "ミュージックが数えた再生回数が多い曲、アルバム、アーティスト、ジャンル。"
+
+#. Recently played
+msgid "modules.recent_played.title"
+msgstr "最近再生した曲"
+
+#. The last songs in my listening history, as of the last update of the site.
+msgid "modules.recent_played.help"
+msgstr "サイトの最終更新時点での、再生履歴の最新の曲。"
+
+#. Statistics
+msgid "modules.stats.title"
+msgstr "統計"
+
+#. The library in numbers: songs by genre, decade, language and country, songs added per year and month, and scrobbles per year.
+msgid "modules.stats.help"
+msgstr "数字で見るライブラリ：ジャンル別、年代別、言語別、国別の曲数、年別と月別の追加曲数、年別のスクロブル数。"
+
+#. Songs by genre
+msgid "modules.stats.charts.genres.title"
+msgstr "ジャンル別の曲数"
+
+#. Number of songs tagged with each genre (top 20)
+msgid "modules.stats.charts.genres.help"
+msgstr "各ジャンルのタグが付いた曲の数（上位20）"
+
+#. Songs by decade
+msgid "modules.stats.charts.decades.title"
+msgstr "年代別の曲数"
+
+#. Number of songs per orthodox decade (1961 to 1970 is the 1960s)
+msgid "modules.stats.charts.decades.help"
+msgstr "年代ごとの曲の数（1961〜1970年が1960年代）"
+
+#. Songs by language
+msgid "modules.stats.charts.languages.title"
+msgstr "言語別の曲数"
+
+#. Number of songs in each language
+msgid "modules.stats.charts.languages.help"
+msgstr "各言語の曲の数"
+
+#. Songs by country
+msgid "modules.stats.charts.countries.title"
+msgstr "国別の曲数"
+
+#. Number of songs by country of origin of the artist
+msgid "modules.stats.charts.countries.help"
+msgstr "アーティストの出身国ごとの曲の数"
+
+#. Songs added per year
+msgid "modules.stats.charts.added_year.title"
+msgstr "年別の追加曲数"
+
+#. When the songs were added to the library
+msgid "modules.stats.charts.added_year.help"
+msgstr "曲をライブラリに追加した時期"
+
+#. Songs added per month
+msgid "modules.stats.charts.added_month.title"
+msgstr "月別の追加曲数"
+
+#. Songs added in each of the last 24 months
+msgid "modules.stats.charts.added_month.help"
+msgstr "直近24か月の各月に追加した曲"
+
+#. Scrobbles per year
+msgid "modules.stats.charts.listen_year.title"
+msgstr "年別のスクロブル数"
+
+#. Songs played each year according to my listening history
+msgid "modules.stats.charts.listen_year.help"
+msgstr "再生履歴による年ごとの再生曲数"
+
+#. Related songs
+msgid "modules.related_songs.title"
+msgstr "関連する曲"
+
+#. Songs chosen for this one by shared genres and groupings, same artist or album artist, close decade, same language, credits in common, and songs I often play in the same session.
+msgid "modules.related_songs.help"
+msgstr "共通のジャンルとグループ、同じアーティストまたはアルバムアーティスト、近い年代、同じ言語、共通のクレジット、同じセッションでよく一緒に聴く曲をもとに選んだ曲。"
+
+#. Top songs
+msgid "modules.top_songs.title"
+msgstr "よく聴く曲"
+
+#. The most played songs, adding Music's play count and my scrobbles without counting a play twice.
+msgid "modules.top_songs.help"
+msgstr "最も再生された曲。Music の再生回数と scrobble を、同じ再生を二重に数えずに合算しています。"
+
+#. Last songs played
+msgid "modules.last_songs.title"
+msgstr "最近聴いた曲"
+
+#. The songs I played most recently, newest first, from my listening history and Music.
+msgid "modules.last_songs.help"
+msgstr "再生履歴と Music による、最近聴いた曲（新しい順）。"
+
+#. Top albums
+msgid "modules.top_albums.title"
+msgstr "よく聴くアルバム"
+
+#. The most played albums: the plays of their songs, from Music and my scrobbles, without counting a play twice.
+msgid "modules.top_albums.help"
+msgstr "最も再生されたアルバム。収録曲の Music と scrobble の再生数を、二重に数えずに合算しています。"
+
+#. Last albums played
+msgid "modules.last_albums.title"
+msgstr "最近聴いたアルバム"
+
+#. Albums with a song played most recently, newest first.
+msgid "modules.last_albums.help"
+msgstr "最近いずれかの曲を聴いたアルバム（新しい順）。"
+
+#. Top artists
+msgid "modules.top_artists.title"
+msgstr "よく聴くアーティスト"
+
+#. The most played artists: the plays of their songs, from Music and my scrobbles.
+msgid "modules.top_artists.help"
+msgstr "最も再生されたアーティスト。曲の Music と scrobble の再生数によります。"
+
+#. Last artists played
+msgid "modules.last_artists.title"
+msgstr "最近聴いたアーティスト"
+
+#. Artists with a song played most recently, newest first.
+msgid "modules.last_artists.help"
+msgstr "最近いずれかの曲を聴いたアーティスト（新しい順）。"
+
+#. Top genres
+msgid "modules.top_genres.title"
+msgstr "よく聴くジャンル"
+
+#. The most played genres: the plays of every song tagged with each genre.
+msgid "modules.top_genres.help"
+msgstr "最も再生されたジャンル。各ジャンルのタグが付いた全曲の再生数です。"
+
+#. Last genres played
+msgid "modules.last_genres.title"
+msgstr "最近聴いたジャンル"
+
+#. Genres of the songs played most recently, newest first.
+msgid "modules.last_genres.help"
+msgstr "最近聴いた曲のジャンル。"
+
+#. Top countries
+msgid "modules.top_countries.title"
+msgstr "よく聴く国"
+
+#. Countries of origin of the artists I play the most.
+msgid "modules.top_countries.help"
+msgstr "よく聴くアーティストの出身国。"
+
+#. Radios of this genre
+msgid "modules.genre_radios.title"
+msgstr "このジャンルのラジオ"
+
+#. Internet radio stations whose genre is this one.
+msgid "modules.genre_radios.help"
+msgstr "このジャンルのインターネットラジオ局。"
+
+#. Radios
+msgid "modules.radios.title"
+msgstr "ラジオ"
+
+#. Internet radio stations I listen to, with a player that works without leaving the page.
+msgid "modules.radios.help"
+msgstr "よく聴くインターネットラジオ局。ページを離れずに再生できます。"
+
+#. Listening this year
+msgid "modules.listening_year.title"
+msgstr "今年の再生"
+
+#. Listening in {year}
+msgid "modules.listening_year.title_year"
+msgstr "{year}年の再生"
+
+#. {scrobbles} this year
+msgid "modules.listening_year.total"
+msgstr "今年 {scrobbles}"
+
+#. Scrobbles in each month of the current year, from my listening history.
+msgid "modules.listening_year.help"
+msgstr "再生履歴による、今年の各月の scrobble 数。"
+
+#. On this day
+msgid "modules.on_this_day.title"
+msgstr "今日という日"
+
+#. What I played on {date} in other years
+msgid "modules.on_this_day.intro"
+msgstr "ほかの年の{date}に聴いた曲"
+
+#. Songs I played on this same day and month in earlier years, newest year first.
+msgid "modules.on_this_day.help"
+msgstr "以前の年の同じ日に聴いた曲（新しい年から）。"
+
+#. Rediscover
+msgid "modules.rediscover.title"
+msgstr "再発見"
+
+#. Albums I have not played for more than two years
+msgid "modules.rediscover.intro"
+msgstr "2年以上聴いていないアルバム"
+
+#. Albums I used to play that have not been played for more than two years, most played first.
+msgid "modules.rediscover.help"
+msgstr "以前よく聴いていて、2年以上再生していないアルバム（再生回数の多い順）。"
+
+#. Random album
+msgid "modules.random_album.title"
+msgstr "ランダムなアルバム"
+
+#. One album of the library chosen at random every day.
+msgid "modules.random_album.help"
+msgstr "ライブラリから毎日ランダムに選ぶアルバム。"
+
+#. Loved recently
+msgid "modules.loved_recent.title"
+msgstr "最近のお気に入り"
+
+#. The latest songs I marked as loved in Apple Music or on Last.fm.
+msgid "modules.loved_recent.help"
+msgstr "Apple Music または Last.fm で最近お気に入りにした曲。"
+
+#. All {n} artists in the library.
+msgid "pages.artists_description"
+msgstr "ライブラリの全{n}組のアーティスト。"
+
+#. All {n} albums in the library, {order}.
+msgid "pages.albums_description"
+msgstr "ライブラリの全{n}枚のアルバム（{order}）。"
+
+#. All {n} songs in the library, A to Z.
+msgid "pages.songs_description"
+msgstr "ライブラリの全{n}曲（A〜Z順）。"
+
+#. {count} in the library.
+msgid "pages.terms_description"
+msgstr "ライブラリに{count}。"
+
+#. {name}: {songs} and {albums} in the library.
+msgid "pages.term_description"
+msgstr "{name}：ライブラリに{songs}、{albums}。"
+
+#. The library by decade and year.
+msgid "pages.dates_description"
+msgstr "年代と年で見るライブラリ。"
+
+#. Songs from {start} to {end}: {songs}.
+msgid "pages.decade_description"
+msgstr "{start}年から{end}年の曲：{songs}。"
+
+#. {start} to {end}
+msgid "pages.decade_span"
+msgstr "{start}〜{end}年"
+
+#. Songs from {year}: {songs} on {albums}.
+msgid "pages.year_description"
+msgstr "{year}年の曲：{albums}に{songs}。"
+
+#. {name}: {albums} and {songs} in the library.
+msgid "pages.artist_description"
+msgstr "{name}：ライブラリに{albums}、{songs}。"
+
+#. {title} by {artist}
+msgid "pages.album_title"
+msgstr "{artist}『{title}』"
+
+#. {title} by {artist}{year}: {tracks}, {length}.
+msgid "pages.album_description"
+msgstr "{artist}『{title}』{year}：{tracks}、{length}。"
+
+#. {title} by {artist}
+msgid "pages.song_title"
+msgstr "{artist}「{title}」"
+
+#. {title} by {artist}, from {album}{year}.
+msgid "pages.song_description"
+msgstr "{artist}「{title}」、アルバム『{album}』より{year}。"
+
+#. Playlists, smart playlists and radio stations from the library.
+msgid "pages.playlists_description"
+msgstr "ライブラリのプレイリスト、スマートプレイリスト、ラジオ局。"
+
+#. Playlist folder {name}: {playlists}.
+msgid "pages.folder_description"
+msgstr "プレイリストフォルダ「{name}」：{playlists}。"
+
+#. Playlist {name}: {songs}.
+msgid "pages.playlist_description"
+msgstr "プレイリスト「{name}」：{songs}。"
+
+#. {name}, internet radio station.
+msgid "pages.radio_description"
+msgstr "{name}、インターネットラジオ局。"
+
+#. What I play the most.
+msgid "pages.charts_description"
+msgstr "よく聴いているもの。"
+
+#. Search the library.
+msgid "pages.search_description"
+msgstr "ライブラリを検索。"
+
+#. recently added first
+msgid "pages.album_orders.added_newest"
+msgstr "追加日の新しい順"
+
+#. first added first
+msgid "pages.album_orders.added_oldest"
+msgstr "追加日の古い順"
+
+#. newest year first
+msgid "pages.album_orders.year_newest"
+msgstr "年の新しい順"
+
+#. oldest year first
+msgid "pages.album_orders.year_oldest"
+msgstr "年の古い順"
+
+#. name A to Z
+msgid "pages.album_orders.name_a_z"
+msgstr "タイトル A〜Z"
+
+#. name Z to A
+msgid "pages.album_orders.name_z_a"
+msgstr "タイトル Z〜A"
+
+#. artist A to Z
+msgid "pages.album_orders.artist_a_z"
+msgstr "アーティスト A〜Z"
+
+#. artist Z to A
+msgid "pages.album_orders.artist_z_a"
+msgstr "アーティスト Z〜A"
+
+#. most played first
+msgid "pages.album_orders.plays_most"
+msgstr "再生回数の多い順"
+
+#. least played first
+msgid "pages.album_orders.plays_least"
+msgstr "再生回数の少ない順"
+
+#. Statistics
+msgid "pages.stats.title"
+msgstr "統計"
+
+#. The library in numbers: genres, decades, languages, countries, additions and listening.
+msgid "pages.stats.description"
+msgstr "数字で見るライブラリ：ジャンル、年代、言語、国、追加と再生。"
+
+#. Decades run from the year ending in 1 to the year ending in 0: the 1960s are 1961 to 1970.
+msgid "pages.dates_note"
+msgstr "年代は末尾が1の年から末尾が0の年までです。1960年代は1961年から1970年です。"
+
+#. Not found
+msgid "pages.not_found.title"
+msgstr "見つかりません"
+
+#. This page is not in the library.
+msgid "pages.not_found.text"
+msgstr "このページはライブラリにありません。"
+
+#. Search the library
+msgid "pages.not_found.search"
+msgstr "ライブラリを検索"
+
+#. Browse the artists
+msgid "pages.not_found.artists"
+msgstr "アーティストを見る"
+
+#. This {kind} is no longer in the library.
+msgid "pages.archived.notice"
+msgstr "この{kind}はライブラリにありません。"
+
+#. More from
+msgid "pages.archived.more_from"
+msgstr "関連："
+
+#. Back to the library
+msgid "pages.archived.back"
+msgstr "ライブラリに戻る"
+
+#. {title} (archived)
+msgid "pages.archived.title"
+msgstr "{title}（アーカイブ）"
+
+#. No longer in the library.
+msgid "pages.archived.description"
+msgstr "ライブラリにはもうありません。"
+
+#. Internet radio stations: {stations}.
+msgid "pages.radios_description"
+msgstr "インターネットラジオ局：{stations}。"
+
+#. The library by date, language and country.
+msgid "pages.explore_description"
+msgstr "年代、言語、国で見るライブラリ。"
+
+#. My listening: charts by period and loved songs and albums.
+msgid "pages.personal_description"
+msgstr "私の再生記録：期間別チャートとお気に入りの曲とアルバム。"
+
+#. Loved: {songs} and {albums}.
+msgid "pages.loved_description"
+msgstr "お気に入り：{songs}、{albums}。"
+
+#. Listening history: {plays}.
+msgid "pages.recent_description"
+msgstr "再生履歴：{plays}。"
+
+#. {songs} on {albums} by {artists}.
+msgid "pages.term_summary"
+msgstr "{artists}による{albums}の{songs}。"
+
+#. {albums}, {order}
+msgid "pages.albums_summary"
+msgstr "{albums}・{order}"
+
+#. {songs} · {length}
+msgid "pages.songs_summary"
+msgstr "{songs}・{length}"
+
+#. Last.fm
+msgid "listen_services.lastfm"
+msgstr "Last.fm"
+
+#. Apple Music
+msgid "listen_services.apple"
+msgstr "Apple Music"
+
+#. Discogs
+msgid "listen_services.discogs"
+msgstr "Discogs"
+
+#. YouTube Music
+msgid "listen_services.youtube"
+msgstr "YouTube Music"
+
+#. Spotify
+msgid "listen_services.spotify"
+msgstr "Spotify"
+
+#. All sections
+msgid "footnav_label"
+msgstr "すべてのセクション"
+
+#. Sort albums
+msgid "sort.label"
+msgstr "アルバムの並べ替え"
+
+#. Show the albums {order}
+msgid "sort.title"
+msgstr "アルバムを表示：{order}"
+
+#. Three ways into the library besides artists, albums and genres.
+msgid "explore.intro"
+msgstr "アーティスト、アルバム、ジャンル以外にライブラリを見る3つの方法。"
+
+#. Songs by decade and year of release.
+msgid "explore.dates"
+msgstr "リリースの年代と年ごとの曲。"
+
+#. Songs by the language they are sung in.
+msgid "explore.languages"
+msgstr "歌われている言語ごとの曲。"
+
+#. Artists, albums and songs by the artist’s country of origin.
+msgid "explore.countries"
+msgstr "アーティストの出身国ごとのアーティスト、アルバム、曲。"
+
+#. Top artists
+msgid "personal.artists"
+msgstr "トップアーティスト"
+
+#. Top albums
+msgid "personal.albums"
+msgstr "トップアルバム"
+
+#. Top songs
+msgid "personal.songs"
+msgstr "トップソング"
+
+#. Top genres
+msgid "personal.genres"
+msgstr "トップジャンル"
+
+#. Photo credits
+msgid "credits.title"
+msgstr "写真クレジット"
+
+#. Authors, licences and sources of the artist photos.
+msgid "credits.description"
+msgstr "アーティスト写真の作者、ライセンス、出典。"
+
+#. The artist photos come from these sources. Photos from Wikimedia Commons are used under the licence shown, with their author.
+msgid "credits.intro"
+msgstr "アーティスト写真の出典は次のとおりです。Wikimedia Commonsの写真は、表示のライセンスに従い作者名とともに使用しています。"
+
+#. Photo
+msgid "credits.photo"
+msgstr "写真"
+
+#. Artist
+msgid "credits.artist"
+msgstr "アーティスト"
+
+#. Author
+msgid "credits.author"
+msgstr "作者"
+
+#. Licence
+msgid "credits.license"
+msgstr "ライセンス"
+
+#. Source
+msgid "credits.source"
+msgstr "出典"
+
+#. Not stated
+msgid "credits.unknown"
+msgstr "記載なし"
+
+#. Read the licence of this photo
+msgid "credits.license_title"
+msgstr "この写真のライセンスを読む"
+
+#. Page of this photo on {source}
+msgid "credits.source_title"
+msgstr "{source}のこの写真のページ"
+
+#. Authors, licences and sources of the artist photos
+msgid "credits.link_title"
+msgstr "アーティスト写真の作者、ライセンス、出典"
+
+#. Fanart.tv terms
+msgid "credits.terms_fanart"
+msgstr "Fanart.tvの規約"
+
+#. Deezer terms
+msgid "credits.terms_deezer"
+msgstr "Deezerの規約"
+
+#. TheAudioDB terms
+msgid "credits.terms_theaudiodb"
+msgstr "TheAudioDBの規約"
+
+#. See the file page
+msgid "credits.terms_wikimedia"
+msgstr "ファイルページを参照"
+
+#. Fanart.tv
+msgid "credits.sources.fanart"
+msgstr "Fanart.tv"
+
+#. Deezer
+msgid "credits.sources.deezer"
+msgstr "Deezer"
+
+#. TheAudioDB
+msgid "credits.sources.theaudiodb"
+msgstr "TheAudioDB"
+
+#. Wikimedia Commons
+msgid "credits.sources.wikimedia"
+msgstr "Wikimedia Commons"
+
+#. {name} sections
+msgid "subnav_label"
+msgstr "{name}のセクション"
+
+#. Top {n} songs
+msgid "blocks.top_songs"
+msgstr "よく聴く曲トップ{n}"
+
+#. Last {n} songs played
+msgid "blocks.last_songs"
+msgstr "最近聴いた曲 {n}曲"
+
+#. Top {n} albums
+msgid "blocks.top_albums"
+msgstr "よく聴くアルバム トップ{n}"
+
+#. Last {n} albums played
+msgid "blocks.last_albums"
+msgstr "最近聴いたアルバム {n}枚"
+
+#. Top {n} artists
+msgid "blocks.top_artists"
+msgstr "よく聴くアーティスト トップ{n}"
+
+#. Last {n} artists played
+msgid "blocks.last_artists"
+msgstr "最近聴いたアーティスト {n}組"
+
+#. Top {n} genres
+msgid "blocks.top_genres"
+msgstr "よく聴くジャンル トップ{n}"
+
+#. Last {n} genres played
+msgid "blocks.last_genres"
+msgstr "最近聴いたジャンル {n}件"
+
+#. Top {n} songs in {name}
+msgid "blocks.top_songs_in"
+msgstr "{name}のよく聴く曲トップ{n}"
+
+#. Last {n} songs played in {name}
+msgid "blocks.last_songs_in"
+msgstr "{name}の最近聴いた曲 {n}曲"
+
+#. Top {n} albums in {name}
+msgid "blocks.top_albums_in"
+msgstr "{name}のよく聴くアルバム トップ{n}"
+
+#. Last {n} albums played in {name}
+msgid "blocks.last_albums_in"
+msgstr "{name}の最近聴いたアルバム {n}枚"
+
+#. {name} radios
+msgid "blocks.genre_radios"
+msgstr "{name}のラジオ"
+
+#. Search: {q}
+msgid "search.title_query"
+msgstr "検索：{q}"
+
+#. Nothing found for “{q}”
+msgid "search.none"
+msgstr "「{q}」に一致する結果はありません"
+
+#. {results} for “{q}”
+msgid "search.results_for"
+msgstr "「{q}」の検索結果：{results}"
+
+#. , showing {n}
+msgid "search.showing"
+msgstr "（{n}件を表示）"
+
+#. Search
+msgid "js.title"
+msgstr "検索"
+
+#. Search songs, albums, artists, genres and playlists
+msgid "js.label"
+msgstr "曲、アルバム、アーティスト、ジャンル、プレイリストを検索"
+
+#. Songs, albums, artists, genres, playlists
+msgid "js.placeholder"
+msgstr "曲、アルバム、アーティスト、ジャンル、プレイリスト"
+
+#. Results
+msgid "js.results"
+msgstr "検索結果"
+
+#. Nothing found for “{q}”
+msgid "js.none"
+msgstr "「{q}」に一致する結果はありません"
+
+#. Try a song title, an album, an artist, a genre, a language, a country or a playlist.
+msgid "js.none_hint"
+msgstr "曲名、アルバム、アーティスト、ジャンル、言語、国、プレイリストで試してください。"
+
+#. Recent searches · only on this device
+msgid "js.recent"
+msgstr "最近の検索 · このデバイスのみ"
+
+#. Clear recent searches
+msgid "js.clear"
+msgstr "最近の検索を消去"
+
+#. Forget the recent searches saved in this browser
+msgid "js.clear_title"
+msgstr "このブラウザに保存された最近の検索を消去"
+
+#. Search {q} again
+msgid "js.again"
+msgstr "「{q}」をもう一度検索"
+
+#. move
+msgid "js.move"
+msgstr "移動"
+
+#. open
+msgid "js.open"
+msgstr "開く"
+
+#. or
+msgid "js.or"
+msgstr "または"
+
+#. open search
+msgid "js.open_search"
+msgstr "検索を開く"
+
+#. See all results for “{q}”
+msgid "js.all"
+msgstr "「{q}」のすべての結果を見る"
+
+#. Open the full results page
+msgid "js.all_title"
+msgstr "検索結果ページを開く"
+
+#. Searches are never stored on the server.
+msgid "js.privacy"
+msgstr "検索内容がサーバーに保存されることはありません。"
+
+#. Search is not available right now.
+msgid "js.error"
+msgstr "現在、検索は利用できません。"
+
+#. Language
+msgid "preferences.language"
+msgstr "言語"
+
+#. Theme
+msgid "preferences.theme"
+msgstr "テーマ"
+
+#. System
+msgid "preferences.system"
+msgstr "システム"
+
+#. Light
+msgid "preferences.light"
+msgstr "ライト"
+
+#. Dark
+msgid "preferences.dark"
+msgstr "ダーク"
+
+#. Show the website in {name}
+msgid "preferences.language_title"
+msgstr "サイトを{name}で表示"
+
+#. Use the light or dark theme of the system
+msgid "preferences.system_title"
+msgstr "システムのライトまたはダークテーマを使用"
+
+#. Use the light theme
+msgid "preferences.light_title"
+msgstr "ライトテーマを使用"
+
+#. Use the dark theme
+msgid "preferences.dark_title"
+msgstr "ダークテーマを使用"
+
+#. Not available right now
+msgid "pages.error.title"
+msgstr "現在ご利用いただけません"
+
+#. The library cannot be shown at this moment. Try again in a few minutes.
+msgid "pages.error.text"
+msgstr "現在ライブラリを表示できません。数分後にもう一度お試しください。"

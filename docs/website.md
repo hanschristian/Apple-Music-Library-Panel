@@ -1,0 +1,34 @@
+# The website
+
+`public/index.php` answers every request. `src/Render/App.php` decides what to do with the address, `Pages.php` finds the data of the page and `View.php` renders the files in `templates/`.
+
+## Settings
+
+`config.ini` has what depends on the server: addresses, paths and secrets. The rest is in the database, in the table `settings`, and the control panel will edit it.
+
+- **Blocks of each page:** `home_layout`, and `layouts.<page>.left` and `layouts.<page>.right`. The names of the blocks are in `src/Render/Layout.php`.
+- **Colours and glass:** `theme.*`, with the names in `src/Render/Theme.php`.
+- **Languages:** `site.languages.enabled`, `site.languages.default` and `site.languages.detect`. When the last one is `false`, a visitor without a cookie sees the default language instead of that of the browser.
+
+## Addresses
+
+A page has the same address in every language. An address that has existed always answers: with its page, with a redirect to the one that took its place, or with a page that says that it is no longer in the library.
+
+## Images
+
+The folder of the setting `storage.images` has the same tree as the addresses:
+
+| File | Image |
+|---|---|
+| `album/<artist>/<album>/cover.jpg` and `cover-600.jpg` | Cover, 300 and 600 pixels wide |
+| `playlist/<playlist>/cover.jpg` | Image of a playlist |
+| `artist/<artist>/photo-300.webp` and `photo-600.webp` | Photo of an artist |
+| `radio/<station>/avatar.jpg` | Logo of a radio station |
+
+## Cache
+
+Pages are kept in `storage.cache`, except in development. `tools/db_import.php` deletes them. The song that plays now is added on each visit, from the file `nowplaying.json` in that same folder.
+
+## Texts
+
+No text is written in the templates. Each one has a key in `languages/<language>.po`, and `en.po` is the reference. After a change, `php tools/i18n.php` writes the files that the website reads, and fails if a language has a text missing.

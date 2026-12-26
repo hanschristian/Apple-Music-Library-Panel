@@ -7,6 +7,7 @@ use InvalidArgumentException;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\HistoryStore;
 use MusicLibrary\Storage\LibraryStore;
+use MusicLibrary\Storage\SearchStore;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Storage\UrlStore;
 
@@ -62,6 +63,7 @@ final class Importer
                 $this->history->addLoved($key, $r['artist'], $r['title'], $r['at'] ?? null);
             }
             $this->rebuild();
+            $this->settings->set('library.updated_at', time());
         });
         return $this->library->totals();
     }
@@ -102,6 +104,8 @@ final class Importer
                 $build->songs
             ));
             $this->history->match($matcher->find(...));
+            $this->library->summarise();
+            (new SearchStore($this->db))->fill();
         });
     }
 

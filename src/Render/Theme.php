@@ -1,0 +1,141 @@
+<?php
+declare(strict_types=1);
+
+namespace MusicLibrary\Render;
+
+/**
+ * Colours, gradients and glass of the website, as CSS custom properties. Any value can be changed
+ * with a setting named theme.<name>, such as theme.light.accent or theme.glass.blur.
+ */
+final class Theme
+{
+    private const DEFAULTS = [
+        'light' => [
+            'fg' => '#1d1b2e', 'muted' => '#454259', 'text2' => '#3e3b55', 'link' => '#5b4ee8',
+            'accent' => '#6c57ee', 'accent-mid' => '#8e7bfb', 'accent2' => '#bcaeff', 'accent-ink' => '#3023a3',
+            'button' => '#5441cb', 'button-mid' => '#6551de', 'button2' => '#7561ea',
+            'teal' => '#3db5aa', 'teal-mid' => '#72dacd', 'teal2' => '#b2f3ea', 'teal-ink' => '#0b4741',
+            'glass' => '#ffffff', 'inner' => '#ffffff', 'shadow' => '#281e5a', 'love' => '#c2225c',
+        ],
+        'dark' => [
+            'fg' => '#f2f0fa', 'muted' => '#c3bfd9', 'text2' => '#d9d6ea', 'link' => '#c4bbff',
+            'accent' => '#6c57ee', 'accent-mid' => '#8e7bfb', 'accent2' => '#bcaeff', 'accent-ink' => '#f1eeff',
+            'button' => '#5441cb', 'button-mid' => '#6551de', 'button2' => '#7561ea',
+            'teal' => '#3db5aa', 'teal-mid' => '#72dacd', 'teal2' => '#b2f3ea', 'teal-ink' => '#d9fdf8',
+            'glass' => '#2c2848', 'inner' => '#ffffff', 'shadow' => '#05040a', 'love' => '#ff7aa6',
+        ],
+        // Gradients: angle and stops (colour, position and opacity). Spots of light: colour, x, y, size and opacity.
+        'gradients' => [
+            'light' => [
+                'background' => ['angle' => 165, 'stops' => [
+                    ['#f2e5dc', 0], ['#e2d6dc', 38], ['#c9c2d4', 70], ['#a9a8c2', 100],
+                ]],
+                'spots' => [
+                    ['color' => '#a597ff', 'x' => 92, 'y' => 4, 'size' => 520, 'opacity' => 55],
+                    ['color' => '#7fe3d6', 'x' => 4, 'y' => 46, 'size' => 520, 'opacity' => 50],
+                    ['color' => '#ffb4c9', 'x' => 90, 'y' => 88, 'size' => 520, 'opacity' => 45],
+                    ['color' => '#6d7495', 'x' => 100, 'y' => 0, 'size' => 760, 'opacity' => 30],
+                ],
+                'highlight' => ['angle' => 140, 'stops' => [
+                    ['#ffb8a6', 0, 62], ['#daa4f2', 50, 55], ['#8ca8fc', 100, 55],
+                ]],
+            ],
+            'dark' => [
+                'background' => ['angle' => 165, 'stops' => [['#1c1928', 0], ['#231f33', 45], ['#2f2a45', 100]]],
+                'spots' => [
+                    ['color' => '#5b4ee8', 'x' => 92, 'y' => 4, 'size' => 520, 'opacity' => 40],
+                    ['color' => '#1f8f86', 'x' => 4, 'y' => 46, 'size' => 520, 'opacity' => 35],
+                    ['color' => '#a23f6a', 'x' => 90, 'y' => 88, 'size' => 520, 'opacity' => 30],
+                ],
+                'highlight' => ['angle' => 140, 'stops' => [
+                    ['#7c4c5e', 0, 70], ['#5c4080', 50, 70], ['#3d4c88', 100, 70],
+                ]],
+            ],
+        ],
+        'glass' => ['blur' => 30, 'saturate' => 190, 'opacity' => 46, 'opacity_dark' => 78],
+        'radius' => 34,
+        'font_size' => '16px',
+        'measure' => '74rem',
+    ];
+
+    /**
+     * The theme of the system, unless the page has data-theme="light" or data-theme="dark".
+     *
+     * @param array<string, mixed> $settings
+     */
+    public static function css(array $settings): string
+    {
+        $theme = self::merge(self::DEFAULTS, $settings);
+        $common = sprintf(
+            '--blur:%spx;--saturate:%s%%;--r-panel:%spx;--font-size:%s;--measure:%s;',
+            $theme['glass']['blur'],
+            $theme['glass']['saturate'],
+            $theme['radius'],
+            $theme['font_size'],
+            $theme['measure']
+        );
+        $light = self::mode($theme, 'light');
+        $dark = self::mode($theme, 'dark');
+        return ":root{{$common}{$light}}"
+            . "@media (prefers-color-scheme:dark){:root:not([data-theme=light]){{$dark}}}"
+            . ":root[data-theme=dark]{{$dark}}\n";
+    }
+
+    /**
+     * The settings over the defaults. Lists, such as the stops of a gradient, are replaced whole.
+     *
+     * @param array<string, mixed> $defaults
+     * @param array<string, mixed> $settings
+     * @return array<string, mixed>
+     */
+    private static function merge(array $defaults, array $settings, string $prefix = 'theme.'): array
+    {
+        foreach ($defaults as $name => $value) {
+            $defaults[$name] = is_array($value) && !array_is_list($value)
+                ? self::merge($value, $settings, "$prefix$name.")
+                : $settings[$prefix . $name] ?? $value;
+        }
+        return $defaults;
+    }
+
+    /** @param array<string, mixed> $theme */
+    private static function mode(array $theme, string $mode): string
+    {
+        $css = '';
+        foreach ($theme[$mode] as $name => $colour) {
+            $css .= "--$name:$colour;";
+        }
+        $gradients = $theme['gradients'][$mode];
+        $spots = array_map(static fn (array $s): string => sprintf(
+            'radial-gradient(circle %spx at %s%% %s%%,%s,transparent 70%%)',
+            $s['size'],
+            $s['x'],
+            $s['y'],
+            self::colour($s['color'], $s['opacity'])
+        ), $gradients['spots']);
+        return $css . sprintf(
+            '--glass-a:%s%%;--bg-gradient:%s;--spots:%s;--hl-gradient:%s;color-scheme:%s',
+            $theme['glass'][$mode === 'light' ? 'opacity' : 'opacity_dark'],
+            self::gradient($gradients['background']),
+            implode(',', $spots) ?: 'none',
+            self::gradient($gradients['highlight']),
+            $mode
+        );
+    }
+
+    /** @param array{angle: int, stops: list<array{0: string, 1: int, 2?: int}>} $gradient */
+    private static function gradient(array $gradient): string
+    {
+        $stops = array_map(
+            static fn (array $s): string => self::colour($s[0], $s[2] ?? 100) . " $s[1]%",
+            $gradient['stops']
+        );
+        return "linear-gradient({$gradient['angle']}deg," . implode(',', $stops) . ')';
+    }
+
+    private static function colour(string $hex, int $opacity): string
+    {
+        $hex = strlen($hex) === 4 ? "#$hex[1]$hex[1]$hex[2]$hex[2]$hex[3]$hex[3]" : $hex;
+        return $opacity >= 100 ? $hex : $hex . sprintf('%02x', (int) round($opacity * 2.55));
+    }
+}

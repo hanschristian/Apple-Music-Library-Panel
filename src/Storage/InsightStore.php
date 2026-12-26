@@ -1,0 +1,360 @@
+<?php
+declare(strict_types=1);
+
+namespace MusicLibrary\Storage;
+
+use DateTimeImmutable;
+
+/**
+ * Lists worked out from what has been played: tops, last played, charts and memories.
+ * Lists with a value are rows with one more column, value: plays, a date or a year.
+ */
+final class InsightStore
+{
+    private const DAY = 86400;
+
+    /** Days of each chart. The charts end at the last play, because an export is not live. */
+    public const PERIODS = ['week' => 7, 'month' => 30, 'year' => 365, 'all' => null];
+
+    private const HEARD = 'FROM plays p JOIN heard h ON h.id = p.heard_id WHERE p.duplicate = 0';
+
+    /** @var array<int, array<string, mixed>|null> */
+    private array $charts = [];
+
+    public function __construct(
+        private readonly Db $db,
+        private readonly CatalogStore $catalog,
+        private readonly DateTimeImmutable $now,
+    ) {
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function topSongs(Scope $scope, int $limit): array
+    {
+        return $this->songs('s.plays', $scope, 's.plays > 0', 's.plays DESC, s.title, s.id', $limit);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function lastSongs(Scope $scope, int $limit): array
+    {
+        return $this->songs('s.heard_at', $scope, 's.heard_at > 0', 's.heard_at DESC, s.id', $limit);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function topAlbums(Scope $scope, int $limit): array
+    {
+        return $this->albums('SUM(s.plays)', $scope, $limit);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function lastAlbums(Scope $scope, int $limit): array
+    {
+        return $this->albums('MAX(s.heard_at)', $scope, $limit);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function topArtists(int $limit): array
+    {
+        return $this->artists('plays', $limit);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function lastArtists(int $limit): array
+    {
+        return $this->artists('heard_at', $limit);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function topTerms(string $kind, int $limit): array
+    {
+        return $this->terms('plays', $kind, $limit);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function lastTerms(string $kind, int $limit): array
+    {
+        return $this->terms('heard_at', $kind, $limit);
+    }
+
+    /** @return list<array<string, mixed>> the last plays of songs in the library */
+    public function recentlyPlayed(int $limit): array
+    {
+        $plays = $this->db->rows(
+            'SELECT h.song_id, p.played_at ' . self::HEARD
+            . ' AND h.song_id IS NOT NULL ORDER BY p.played_at DESC, p.id DESC LIMIT ?',
+            [$limit]
+        );
+        return $this->withSongs($plays, 'played_at');
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function recentlyAdded(int $limit): array
+    {
+        return $this->catalog->albums('added', true, $limit);
+    }
+
+    /** @return array{total: int, first: ?int, last: ?int} */
+    public function history(): array
+    {
+        return $this->db->rows(
+            'SELECT COUNT(*) AS total, MIN(played_at) AS first, MAX(played_at) AS last FROM plays WHERE duplicate = 0'
+        )[0];
+    }
+
+    /** @return list<array<string, mixed>> plays, newest first, each one with its song when it is in the library */
+    public function plays(int $limit, int $offset): array
+    {
+        $plays = $this->db->rows(
+            'SELECT h.song_id, p.played_at, h.artist, h.title, h.album ' . self::HEARD
+            . ' ORDER BY p.played_at DESC, p.id DESC LIMIT ? OFFSET ?',
+            [$limit, $offset]
+        );
+        $songs = $this->catalog->songsById(array_filter(array_column($plays, 'song_id')));
+        return array_map(static fn (array $p): array => $p + ['song' => $songs[$p['song_id'] ?? 0] ?? null], $plays);
+    }
+
+    /** @return array{end: int, periods: array<string, array<string, mixed>>}|null null when nothing was played */
+    public function charts(int $limit): ?array
+    {
+        if (!array_key_exists($limit, $this->charts)) {
+            $end = $this->history()['last'];
+            $this->charts[$limit] = $end === null ? null : ['end' => $end, 'periods' => array_map(
+                fn (?int $days): array => $this->chart($days === null ? null : $end - $days * self::DAY, $limit),
+                self::PERIODS
+            )];
+        }
+        return $this->charts[$limit];
+    }
+
+    /** @return array<string, mixed> */
+    private function chart(?int $start, int $limit): array
+    {
+        if ($start === null) {
+            return [
+                'total' => (int) $this->db->value('SELECT SUM(plays) FROM songs WHERE path IS NOT NULL'),
+                'songs' => $this->topSongs(Scope::all(), $limit),
+                'albums' => $this->topAlbums(Scope::all(), $limit),
+                'artists' => $this->topArtists($limit),
+                'genres' => $this->topTerms('genre', $limit),
+            ];
+        }
+        $counts = 'WITH c AS (SELECT h.song_id, COUNT(*) AS total ' . self::HEARD
+            . ' AND p.played_at >= ? AND h.song_id IS NOT NULL GROUP BY h.song_id)';
+        $top = fn (string $sql): array => $this->db->rows("$counts $sql LIMIT ?", [$start, $limit]);
+        return [
+            'total' => (int) $this->db->value("$counts SELECT SUM(total) FROM c", [$start]),
+            'songs' => $this->withSongs($top(
+                'SELECT c.song_id, c.total FROM c JOIN songs s ON s.id = c.song_id ORDER BY c.total DESC, s.sort, s.id'
+            ), 'total'),
+            'albums' => $this->withAlbums($top(
+                'SELECT s.album_id, SUM(c.total) AS total FROM c JOIN songs s ON s.id = c.song_id
+                 GROUP BY s.album_id ORDER BY total DESC, s.album_id'
+            ), 'total'),
+            'artists' => $top(
+                'SELECT a.name AS artist, a.path AS artist_path, SUM(c.total) AS value FROM c
+                 JOIN songs s ON s.id = c.song_id JOIN artists a ON a.id = s.artist_id
+                 WHERE a.is_various = 0 GROUP BY a.id ORDER BY value DESC, a.sort'
+            ),
+            'genres' => $top(
+                "SELECT t.kind, t.name, t.path, SUM(c.total) AS value FROM c
+                 JOIN song_terms l ON l.song_id = c.song_id JOIN terms t ON t.id = l.term_id
+                 WHERE t.kind = 'genre' GROUP BY t.id ORDER BY value DESC, t.sort"
+            ),
+        ];
+    }
+
+    /** @return list<array<string, mixed>> songs played on this day of other years, the most recent year first */
+    public function onThisDay(int $limit): array
+    {
+        $today = $this->now->setTime(0, 0);
+        $first = $this->history()['first'];
+        $found = [];
+        for ($ago = 1; $first !== null && count($found) < $limit; $ago++) {
+            $day = $today->modify("-$ago years");
+            if ($day->getTimestamp() + self::DAY < $first) {
+                break;
+            }
+            if ($day->format('d') !== $today->format('d')) {
+                continue; // 29 February
+            }
+            $plays = $this->db->rows(
+                'SELECT h.song_id, MAX(p.played_at) AS last ' . self::HEARD
+                . ' AND p.played_at >= ? AND p.played_at < ? AND h.song_id IS NOT NULL
+                 GROUP BY h.song_id ORDER BY last DESC',
+                [$day->getTimestamp(), $day->modify('+1 day')->getTimestamp()]
+            );
+            foreach ($plays as $play) {
+                $found[$play['song_id']] ??= ['song_id' => $play['song_id'], 'year' => (int) $day->format('Y')];
+            }
+        }
+        return $this->withSongs(array_slice($found, 0, $limit), 'year');
+    }
+
+    /** @return list<array<string, mixed>> albums that were played, but not in the last two years */
+    public function rediscover(int $limit): array
+    {
+        return $this->db->rows(
+            CatalogStore::ALBUM . ' WHERE b.path IS NOT NULL AND b.plays > 0 AND b.heard_at < ?
+                 AND b.cover_song_id IS NOT NULL ORDER BY b.plays DESC, b.title LIMIT ?',
+            [$this->now->modify('-2 years')->getTimestamp(), $limit]
+        );
+    }
+
+    /** @return array{year: int, months: array<string, int>} plays of each month of this year */
+    public function listeningYear(): array
+    {
+        $year = (int) $this->now->format('Y');
+        $months = [];
+        for ($month = 1; $month <= 12; $month++) {
+            $start = $this->now->setDate($year, $month, 1)->setTime(0, 0);
+            $months[$start->format('Y-m')] = (int) $this->db->value(
+                'SELECT COUNT(*) FROM plays WHERE duplicate = 0 AND played_at >= ? AND played_at < ?',
+                [$start->getTimestamp(), $start->modify('+1 month')->getTimestamp()]
+            );
+        }
+        return ['year' => $year, 'months' => $months];
+    }
+
+    /** @return array<string, mixed>|null one album with a cover, the same one all day */
+    public function randomAlbum(): ?array
+    {
+        $ids = array_column($this->db->rows(
+            'SELECT id FROM albums WHERE path IS NOT NULL AND cover_song_id IS NOT NULL ORDER BY key'
+        ), 'id');
+        $id = $ids[crc32($this->now->format('Y-m-d')) % max(1, count($ids))] ?? null;
+        return $id === null ? null : $this->catalog->albumsById([$id])[$id];
+    }
+
+    /**
+     * Loved in Music (newest in the library first), then loved only in Last.fm, then those that are
+     * not in the library.
+     *
+     * @return list<array<string, mixed>> song (or null), artist, title, apple and lastfm
+     */
+    public function loved(int $limit = -1, int $offset = 0): array
+    {
+        $rows = $this->db->rows(
+            'SELECT * FROM (SELECT s.id AS song_id, a.name AS artist, s.title, 1 AS apple,
+                 EXISTS (SELECT 1 FROM lastfm_loved l WHERE l.song_id = s.id) AS lastfm,
+                 s.added_at AS at, s.id AS id
+             FROM songs s JOIN artists a ON a.id = s.artist_id WHERE s.loved = 1 AND s.path IS NOT NULL
+             UNION ALL
+             SELECT l.song_id, l.artist, l.title, 0, 1, MAX(COALESCE(l.loved_at, 0)), l.id
+             FROM lastfm_loved l LEFT JOIN songs s ON s.id = l.song_id
+             WHERE COALESCE(s.loved, 0) = 0 GROUP BY COALESCE(l.song_id, -l.id))
+             ORDER BY song_id IS NULL, apple DESC, at DESC, id LIMIT ? OFFSET ?',
+            [$limit, $offset]
+        );
+        $songs = $this->catalog->songsById(array_filter(array_column($rows, 'song_id')));
+        return array_map(static fn (array $r): array => $r + ['song' => $songs[$r['song_id'] ?? 0] ?? null], $rows);
+    }
+
+    /** @return array{songs: int, lastfm: int} */
+    public function lovedTotals(): array
+    {
+        return $this->db->rows(
+            'SELECT (SELECT COUNT(*) FROM songs WHERE loved = 1 AND path IS NOT NULL)
+                 + (SELECT COUNT(DISTINCT COALESCE(l.song_id, -l.id)) FROM lastfm_loved l
+                    LEFT JOIN songs s ON s.id = l.song_id WHERE COALESCE(s.loved, 0) = 0) AS songs,
+                 (SELECT COUNT(*) FROM lastfm_loved) AS lastfm'
+        )[0];
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function lovedAlbums(int $limit = -1): array
+    {
+        return $this->db->rows(
+            CatalogStore::ALBUM . ' WHERE b.loved = 1 AND b.path IS NOT NULL ORDER BY b.added_at DESC, b.id LIMIT ?',
+            [$limit]
+        );
+    }
+
+    /** @return array<string, int> songs added by year (%Y) or month (%Y-%m) */
+    public function added(string $format): array
+    {
+        return $this->db->pairs(
+            "SELECT strftime(?, added_at, 'unixepoch') AS date, COUNT(*) FROM songs
+             WHERE path IS NOT NULL AND added_at IS NOT NULL GROUP BY date ORDER BY date",
+            [$format]
+        );
+    }
+
+    /** @return array<string, int> plays by year */
+    public function playsByYear(): array
+    {
+        return $this->db->pairs(
+            "SELECT strftime('%Y', played_at, 'unixepoch') AS year, COUNT(*) FROM plays
+             WHERE duplicate = 0 GROUP BY year ORDER BY year"
+        );
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function songs(string $value, Scope $scope, string $condition, string $order, int $limit): array
+    {
+        return $this->db->rows(
+            str_replace(' FROM songs s', ", $value AS value FROM songs s", CatalogStore::SONG)
+            . " WHERE {$scope->condition} AND $condition ORDER BY $order LIMIT ?",
+            [...$scope->values, $limit]
+        );
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function albums(string $value, Scope $scope, int $limit): array
+    {
+        return $this->withAlbums($this->db->rows(
+            "SELECT s.album_id, $value AS value FROM songs s JOIN albums b ON b.id = s.album_id
+             WHERE {$scope->condition} GROUP BY s.album_id HAVING value > 0 ORDER BY value DESC, b.key LIMIT ?",
+            [...$scope->values, $limit]
+        ), 'value');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function artists(string $value, int $limit): array
+    {
+        return $this->db->rows(
+            "SELECT name AS artist, path AS artist_path, $value AS value FROM artists
+             WHERE path IS NOT NULL AND is_various = 0 AND $value > 0 ORDER BY $value DESC, name LIMIT ?",
+            [$limit]
+        );
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function terms(string $value, string $kind, int $limit): array
+    {
+        return $this->db->rows(
+            "SELECT kind, name, path, $value AS value FROM terms
+             WHERE kind = ? AND $value > 0 ORDER BY $value DESC, name LIMIT ?",
+            [$kind, $limit]
+        );
+    }
+
+    /**
+     * @param array<array<string, mixed>> $rows with song_id
+     * @return list<array<string, mixed>> the songs, with the column $value of each row
+     */
+    private function withSongs(array $rows, string $value): array
+    {
+        return self::join($this->catalog->songsById(array_column($rows, 'song_id')), $rows, 'song_id', $value);
+    }
+
+    /**
+     * @param array<array<string, mixed>> $rows with album_id
+     * @return list<array<string, mixed>> the albums, with the column $value of each row
+     */
+    private function withAlbums(array $rows, string $value): array
+    {
+        return self::join($this->catalog->albumsById(array_column($rows, 'album_id')), $rows, 'album_id', $value);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function join(array $items, array $rows, string $id, string $value): array
+    {
+        $joined = [];
+        foreach ($rows as $row) {
+            if (isset($items[$row[$id]])) {
+                $joined[] = ['value' => $row[$value]] + $items[$row[$id]];
+            }
+        }
+        return $joined;
+    }
+}

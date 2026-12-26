@@ -1,0 +1,458 @@
+<?php
+declare(strict_types=1);
+
+namespace MusicLibrary\Render;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use MusicLibrary\Config;
+use MusicLibrary\I18n\Languages;
+use MusicLibrary\I18n\Translator;
+use MusicLibrary\Storage\CatalogStore;
+use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\InsightStore;
+use MusicLibrary\Storage\RelatedStore;
+use MusicLibrary\Storage\SearchStore;
+use MusicLibrary\Storage\SettingsStore;
+use MusicLibrary\Storage\UrlStore;
+
+/**
+ * The website: an answer for each request.
+ *
+ * Every page has one address in all the languages. The language and the theme are in cookies, which
+ * the buttons of the footer set. Without a cookie, the language is that of the browser, or the
+ * default one, which is what search engines see.
+ */
+final class App
+{
+    public const VERSION = '0.3.0';
+
+    private const THEMES = ['system', 'light', 'dark'];
+
+    /** Sections by name. A group has its own page first. */
+    private const MENU = [
+        'artists' => 'artists/', 'albums' => 'albums/', 'songs' => 'songs/', 'genres' => 'genres/',
+        'radios' => 'radio/',
+        'explore' => [
+            'explore_overview' => 'explore/', 'dates' => 'date/', 'languages' => 'language/',
+            'countries' => 'country/',
+        ],
+        'personal' => [
+            'personal_overview' => 'personal/', 'charts' => 'charts/', 'stats' => 'stats/', 'loved' => 'loved/',
+            'playlists' => 'playlist/',
+        ],
+    ];
+
+    /** Addresses that sections had before. */
+    private const MOVED = [
+        'decades/' => 'date/', 'languages/' => 'language/', 'playlist/radio-stations/' => 'radio/',
+    ];
+
+    /** Results of each kind in the suggestions of the search. */
+    private const SUGGESTIONS = 5;
+
+    /** An address with a version never changes, and the version changes with the file. */
+    private const FOREVER = 'public, max-age=31536000, immutable';
+
+    private readonly string $base;
+    private readonly bool $devel;
+    private readonly PageCache $cache;
+    private ?Db $db = null;
+
+    /** @var array<string, mixed> */
+    private array $settings = [];
+
+    public function __construct(private readonly Config $config)
+    {
+        $this->base = $config->get('site', 'base_path', '/music/');
+        $this->devel = $config->get('site', 'environment', 'production') === 'devel';
+        // In development, every page shows the last change of the templates.
+        $this->cache = new PageCache($this->devel ? '' : $config->get('storage', 'cache'));
+    }
+
+    public function base(): string
+    {
+        return $this->base;
+    }
+
+    public function handle(Request $request): Response
+    {
+        if ($redirect = $this->mainHost($request)) {
+            return $redirect;
+        }
+        if (!str_starts_with($request->path, $this->base)) {
+            return $request->path . '/' === $this->base || $this->devel
+                ? Response::redirect($this->base, $this->devel ? 302 : 301)
+                : new Response('', 404);
+        }
+        $path = substr($request->path, strlen($this->base));
+        if ($path === 'preferences') {
+            return $this->savePreferences($request);
+        }
+        if (!in_array($request->method, ['GET', 'HEAD'], true)) {
+            return new Response('', 405, ['Allow' => 'GET, HEAD']);
+        }
+        $image = $this->images()->find($path);
+        if ($image !== null) {
+            return $this->file($request, $image['file'], $image['type'], 'public, max-age=2592000');
+        }
+        $this->db ??= new Db($this->config->get('storage', 'database'));
+        $this->settings = (new SettingsStore($this->db))->all();
+        date_default_timezone_set($this->settings['site.timezone'] ?? 'UTC');
+        return match ($path) {
+            'favicon.svg' => $this->file($request, $this->asset($path), 'image/svg+xml', 'public, max-age=2592000'),
+            'style.css' => $this->text($request, $this->stylesheet(), 'text/css'),
+            'site.js' => $this->text($request, $this->script($request->text('lang')), 'text/javascript'),
+            'sitemap.xml' => $this->sitemap($request),
+            'nowplaying' => $this->answer($request, $this->nowPlaying($this->view($this->language($request)))),
+            'search.php' => Response::redirect("{$this->base}search/?q=" . rawurlencode($request->text('q'))),
+            'search/' => $this->search($request),
+            default => $this->page($request, $path),
+        };
+    }
+
+    /** What to show when the website cannot answer, such as when it has no database yet. */
+    public function failure(Request $request): Response
+    {
+        $language = Languages::preferred($request->header('accept-language'), array_keys(Languages::ALL));
+        $text = new Translator($language ?? $this->config->get('site', 'default_language', 'en'));
+        ob_start();
+        require dirname(__DIR__, 2) . '/templates/error.php';
+        return new Response((string) ob_get_clean(), 503, [
+            'Content-Type' => 'text/html; charset=utf-8', 'Retry-After' => '600', 'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    // Pages
+
+    private function page(Request $request, string $path): Response
+    {
+        $language = $this->language($request);
+        $theme = $this->theme($request);
+        // The home page has blocks that change every day.
+        $key = implode('|', [self::VERSION, $language, $theme, $path, $path === '' ? date('Y-m-d') : '']);
+        $stored = $this->cache->get($key);
+        if ($stored !== null) {
+            return $this->answer($request, $stored, fn (): View => $this->view($language));
+        }
+        $view = $this->view($language);
+        $page = (new Pages($view))->find($path);
+        if ($page === null) {
+            $page = $this->oldPage($view, $path);
+            if ($page instanceof Response) {
+                return $page;
+            }
+        }
+        $html = $this->render($view, $page ?? $this->notFound($view, $path), $theme);
+        if ($page === null) {
+            return $this->answer($request, $html, status: 404);
+        }
+        // A page that is completed on every visit is not worth compressing.
+        $this->cache->put($key, str_contains($html, NowPlaying::MARK) ? $html : (string) gzencode($html, 9));
+        return $this->answer($request, $html, static fn (): View => $view);
+    }
+
+    /**
+     * An address that is not of a page now: another one took its place, or its thing left the library.
+     *
+     * @return Response|array<string, mixed>|null
+     */
+    private function oldPage(View $view, string $path): Response|array|null
+    {
+        $moved = self::MOVED[$path] ?? (string) preg_replace('~(^|/)index\.(html|php)$~', '$1', $path);
+        if ($moved !== $path) {
+            return Response::redirect($this->base . $moved);
+        }
+        $old = (new UrlStore($this->db))->find($path);
+        if ($old !== null && $old['path'] !== $path) {
+            return Response::redirect($this->base . $old['path']);
+        }
+        if ($old !== null && $old['state'] === 'archived') {
+            $kind = strtok($old['key'], ':');
+            return [
+                'template' => 'archived', 'path' => $path, 'old' => $old, 'index' => false,
+                'kind' => $kind === 'radio' ? 'radio_station' : $kind,
+                'title' => $view->text->t('pages.archived.title', ['title' => $old['title']]), 'pager' => null,
+                'name' => $old['title'], 'description' => $view->text->t('pages.archived.description'),
+            ];
+        }
+        // A page of a list that is shorter now.
+        $list = preg_match('~^(.+/)page/(\d+)/$~', $path, $match) ? (new Pages($view))->find($match[1]) : null;
+        if (isset($list['pager'])) {
+            $last = $list['pager']['total'];
+            return Response::redirect(
+                $this->base . $match[1] . ($last === 1 || $match[2] < 2 ? '' : "page/$last/")
+            );
+        }
+        // Without the last slash.
+        $page = str_ends_with($path, '/') ? null : (new Pages($view))->find("$path/");
+        return $page === null && (str_ends_with($path, '/') || !(new UrlStore($this->db))->find("$path/"))
+            ? null
+            : Response::redirect("$this->base$path/");
+    }
+
+    /** @return array<string, mixed> */
+    private function notFound(View $view, string $path): array
+    {
+        $title = $view->text->t('pages.not_found.title');
+        return [
+            'template' => 'not-found', 'path' => $path, 'name' => $title, 'title' => $title, 'description' => '',
+            'index' => false, 'pager' => null, 'return' => self::encode($path),
+        ];
+    }
+
+    private function search(Request $request): Response
+    {
+        $query = $request->text('q');
+        $view = $this->view($this->language($request));
+        $json = $request->text('format') === 'json';
+        $found = (new SearchStore($this->db))->find($query, $view->catalog, $json ? self::SUGGESTIONS : null);
+        if ($json) {
+            return $this->answer(
+                $request,
+                (string) json_encode($this->suggestions($view, $found), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                type: 'application/json'
+            );
+        }
+        $title = $view->text->t('search.title');
+        return $this->answer($request, $this->render($view, [
+            'template' => 'search', 'path' => 'search/', 'name' => $title, 'query' => $query, 'found' => $found,
+            'title' => $query === '' ? $title : $view->text->t('search.title_query', ['q' => $query]),
+            'description' => $view->text->t('pages.search_description'), 'index' => $query === '', 'pager' => null,
+            'return' => 'search/' . ($query === '' ? '' : '?q=' . rawurlencode($query)),
+        ], $this->theme($request)));
+    }
+
+    /**
+     * @param array<string, array{total: int, items: list<array<string, mixed>>}> $found
+     * @return array<string, mixed> results for the suggestions of site.js
+     */
+    private function suggestions(View $view, array $found): array
+    {
+        $text = $view->text;
+        $groups = [];
+        foreach ($found as $kind => $results) {
+            $items = array_map(fn (array $item): array => match ($kind) {
+                'song' => [$item['title'], "{$item['artist']} · {$item['album']}", $item['path']],
+                'album' => [$item['title'], $item['artist'], $item['path']],
+                'artist' => [$item['artist'], $text->n('units.album', $item['albums']), $item['artist_path']],
+                'playlist' => [$item['name'], $text->n('units.song', $item['songs']), $item['path']],
+                default => [$text->term($kind, $item['name']), $text->n('units.song', $item['songs']), $item['path']],
+            }, $results['items']);
+            foreach ($items as $i => $item) {
+                $items[$i][2] = $this->base . $item[2];
+            }
+            $groups[] = ['name' => $text->t("search.kinds.$kind"), 'items' => $items];
+        }
+        $total = array_sum(array_column($found, 'total'));
+        return [
+            'groups' => $groups, 'summary' => $text->n('units.result', $total),
+            'more' => $total > array_sum(array_map(static fn (array $f): int => count($f['items']), $found)),
+        ];
+    }
+
+    /** @param array<string, mixed> $page */
+    private function render(View $view, array $page, string $theme): string
+    {
+        $language = $view->text->language;
+        $page['canonical'] = $page['index'] || isset($page['canonical'])
+            ? $this->address($page['canonical'] ?? $page['path'])
+            : null;
+        $version = fn (string $content): string => 'v=' . substr(sha1($content), 0, 10);
+        return ltrim($view->render('layout', [
+            'page' => $page,
+            'content' => $view->render("pages/{$page['template']}", ['page' => $page]),
+            'site' => [
+                'menu' => self::MENU,
+                'theme' => $theme,
+                'languages' => array_intersect_key(Languages::ALL, array_flip($this->languages())),
+                'stylesheet' => "{$this->base}style.css?" . $version($this->stylesheet()),
+                'script' => "{$this->base}site.js?lang=$language&" . $version($this->script($language)),
+            ],
+        ]));
+    }
+
+    private function sitemap(Request $request): Response
+    {
+        $key = self::VERSION . '|sitemap';
+        $stored = $this->cache->get($key);
+        if ($stored === null) {
+            $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+                . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+            foreach ((new Pages($this->view($this->languages()[0])))->all() as $path) {
+                $xml .= '<url><loc>' . View::e($this->address($path)) . "</loc></url>\n";
+            }
+            $stored = (string) gzencode($xml . "</urlset>\n", 9);
+            $this->cache->put($key, $stored);
+        }
+        return $this->answer($request, $stored, type: 'application/xml');
+    }
+
+    private function nowPlaying(View $view): string
+    {
+        $folder = $this->config->get('storage', 'cache');
+        return (new NowPlaying($folder === '' ? '' : "$folder/nowplaying.json"))->html($view, time());
+    }
+
+    // Choices of the visitor
+
+    private function savePreferences(Request $request): Response
+    {
+        $page = $request->form['page'] ?? '';
+        // Only pages of this website.
+        $isOwn = is_string($page) && str_starts_with($page, $this->base)
+            && !preg_match('~//|[\\\\\x00-\x1F\x7F]~', $page);
+        $choices = ['lang' => array_keys(Languages::ALL), 'theme' => self::THEMES];
+        $cookies = [];
+        foreach ($choices as $name => $values) {
+            if (in_array($request->form[$name] ?? null, $values, true)) {
+                $cookies[$name] = $request->form[$name];
+            }
+        }
+        $answer = Response::redirect($isOwn ? $page : $this->base, 303);
+        return new Response('', 303, $answer->headers + ['Cache-Control' => 'no-store'], $cookies);
+    }
+
+    private function language(Request $request): string
+    {
+        $enabled = $this->languages();
+        $chosen = $request->cookies['lang'] ?? null;
+        if (in_array($chosen, $enabled, true)) {
+            return $chosen;
+        }
+        $detect = $this->settings['site.languages.detect'] ?? true;
+        return ($detect ? Languages::preferred($request->header('accept-language'), $enabled) : null) ?? $enabled[0];
+    }
+
+    /** @return non-empty-list<string> languages of the interface that are switched on, the default one first */
+    private function languages(): array
+    {
+        $all = array_keys(Languages::ALL);
+        $default = $this->settings['site.languages.default'] ?? $this->config->get('site', 'default_language', 'en');
+        $enabled = array_intersect($this->settings['site.languages.enabled'] ?? $all, $all);
+        return array_values(array_unique([in_array($default, $all, true) ? $default : 'en', ...$enabled]));
+    }
+
+    private function theme(Request $request): string
+    {
+        $theme = $request->cookies['theme'] ?? $this->settings['display.default_theme'] ?? 'system';
+        return in_array($theme, self::THEMES, true) ? $theme : 'system';
+    }
+
+    // Files
+
+    private function stylesheet(): string
+    {
+        return Theme::css($this->settings) . file_get_contents($this->asset('style.css'));
+    }
+
+    /** The script with its texts in one language. */
+    private function script(string $language): string
+    {
+        $language = in_array($language, $this->languages(), true) ? $language : $this->languages()[0];
+        $texts = (new Translator($language))->section('js.');
+        return 'const TEXTS=' . json_encode($texts, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . ";\n"
+            . file_get_contents($this->asset('site.js'));
+    }
+
+    private function asset(string $name): string
+    {
+        return dirname(__DIR__, 2) . "/public/assets/$name";
+    }
+
+    private function file(Request $request, string $file, string $type, string $cache): Response
+    {
+        $modified = gmdate('D, d M Y H:i:s', (int) filemtime($file)) . ' GMT';
+        $headers = ['Content-Type' => $type, 'Cache-Control' => $cache, 'Last-Modified' => $modified];
+        return $request->header('if-modified-since') === $modified
+            ? new Response('', 304, $headers)
+            : new Response('', 200, $headers, [], $file);
+    }
+
+    private function text(Request $request, string $text, string $type): Response
+    {
+        return $this->answer($request, $text, type: $type, cache: $this->devel ? 'no-cache' : self::FOREVER);
+    }
+
+    // Answers
+
+    /**
+     * @param string $body can be compressed with gzip already
+     * @param (callable(): View)|null $view of the page, when it can have a block that is not in the cache
+     */
+    private function answer(
+        Request $request,
+        string $body,
+        ?callable $view = null,
+        int $status = 200,
+        string $type = 'text/html',
+        string $cache = 'private, no-cache',
+    ): Response {
+        $accepts = str_contains($request->header('accept-encoding'), 'gzip');
+        $compressed = str_starts_with($body, "\x1F\x8B");
+        if ($compressed && !$accepts) {
+            $body = (string) gzdecode($body);
+        } elseif ($view !== null && str_contains($body, NowPlaying::MARK)) {
+            $body = str_replace(NowPlaying::MARK, $this->nowPlaying($view()), $body);
+        }
+        $headers = [
+            'Content-Type' => "$type; charset=utf-8",
+            'Cache-Control' => $cache,
+            'ETag' => 'W/"' . substr(sha1($body), 0, 20) . '"',
+            'Vary' => $cache === self::FOREVER ? 'Accept-Encoding' : 'Accept-Encoding, Accept-Language, Cookie',
+        ];
+        if ($status === 200 && $request->header('if-none-match') === $headers['ETag']) {
+            return new Response('', 304, $headers);
+        }
+        return $accepts
+            ? new Response($compressed ? $body : (string) gzencode($body), $status, $headers + ['Content-Encoding' => 'gzip'])
+            : new Response($body, $status, $headers);
+    }
+
+    /** The website has one address: other names of the server redirect to it. */
+    private function mainHost(Request $request): ?Response
+    {
+        $main = parse_url($this->config->get('site', 'base_url'));
+        $host = ($main['host'] ?? '') . (isset($main['port']) ? ":{$main['port']}" : '');
+        return $this->devel || $host === '' || $request->method === 'POST' || $request->header('host') === $host
+            ? null
+            : Response::redirect("{$main['scheme']}://$host" . ($_SERVER['REQUEST_URI'] ?? $this->base));
+    }
+
+    private function address(string $path): string
+    {
+        return rtrim($this->config->get('site', 'base_url'), '/') . $this->base . self::encode($path);
+    }
+
+    private static function encode(string $path): string
+    {
+        return implode('/', array_map(rawurlencode(...), explode('/', $path)));
+    }
+
+    private function images(): Images
+    {
+        return new Images(rtrim($this->config->get('storage', 'images'), '/'));
+    }
+
+    private function view(string $language): View
+    {
+        $zone = $this->settings['site.timezone'] ?? 'UTC';
+        $catalog = new CatalogStore($this->db);
+        $weights = [];
+        foreach ($this->settings as $name => $value) {
+            if (str_starts_with($name, 'related.weights.')) {
+                $weights[substr($name, strlen('related.weights.'))] = (float) $value;
+            }
+        }
+        return new View(
+            $this->base,
+            new Translator($language, $zone),
+            $this->settings,
+            new Layout($this->settings),
+            $catalog,
+            new InsightStore($this->db, $catalog, new DateTimeImmutable('now', new DateTimeZone($zone))),
+            new RelatedStore($this->db, $weights),
+            $this->images()
+        );
+    }
+}

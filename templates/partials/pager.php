@@ -1,0 +1,31 @@
+<?php
+/**
+ * Links to the other pages of a list.
+ *
+ * @var array{number: int, total: int, previous: ?string, next: ?string, base: string} $pager
+ */
+if ($pager['total'] < 2) {
+    return;
+}
+$path = static fn (int $n): string => $pager['base'] . ($n === 1 ? '' : "page/$n/");
+$near = array_filter(
+    range(1, $pager['total']),
+    static fn (int $n): bool => $n === 1 || $n === $pager['total'] || abs($n - $pager['number']) < 3
+);
+$before = 0;
+?>
+<nav class="pager" aria-label="<?= $this->t('pager.label') ?>"><ul>
+<?php if ($pager['previous'] !== null): ?>
+<li><?= $this->link($pager['previous'], $this->text->t('pager.previous'), $this->text->t('pager.previous_title'), ' rel="prev"') ?>
+
+<?php endif ?>
+<?php foreach ($near as $n): ?>
+<?= $n - $before > 1 ? '<li><span>…</span>' : '' ?><li><?= $this->link($path($n), (string) $n, $this->text->t('pager.page_title', ['n' => $n]), $n === $pager['number'] ? ' aria-current="page"' : '') ?>
+
+<?php $before = $n ?>
+<?php endforeach ?>
+<?php if ($pager['next'] !== null): ?>
+<li><?= $this->link($pager['next'], $this->text->t('pager.next'), $this->text->t('pager.next_title'), ' rel="next"') ?>
+
+<?php endif ?>
+</ul></nav>

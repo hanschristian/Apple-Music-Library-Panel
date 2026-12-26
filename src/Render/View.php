@@ -1,0 +1,447 @@
+<?php
+declare(strict_types=1);
+
+namespace MusicLibrary\Render;
+
+use MusicLibrary\I18n\Translator;
+use MusicLibrary\Storage\CatalogStore;
+use MusicLibrary\Storage\InsightStore;
+use MusicLibrary\Storage\RelatedStore;
+use MusicLibrary\Storage\Scope;
+use MusicLibrary\Sync\LibraryBuilder;
+use MusicLibrary\Sync\Terms;
+
+/**
+ * Renders the files in templates/, where $this is this object.
+ *
+ * Its methods return HTML, already escaped. $this->text returns plain text: it is for texts that go
+ * inside other texts, such as a number in a sentence.
+ */
+final class View
+{
+    private const SEPARATOR = ' · ';
+
+    private int $ids = 0;
+
+    /** @param array<string, mixed> $settings */
+    public function __construct(
+        public readonly string $base,
+        public readonly Translator $text,
+        public readonly array $settings,
+        public readonly Layout $layout,
+        public readonly CatalogStore $catalog,
+        public readonly InsightStore $insights,
+        public readonly RelatedStore $related,
+        public readonly Images $images,
+    ) {
+    }
+
+    /** @param array<string, mixed> $values variables of the template */
+    public function render(string $template, array $values = []): string
+    {
+        extract($values);
+        ob_start();
+        try {
+            require dirname(__DIR__, 2) . "/templates/$template.php";
+        } finally {
+            $html = (string) ob_get_clean();
+        }
+        return $html;
+    }
+
+    /** @param array<string, mixed> $values */
+    public function partial(string $name, array $values = []): string
+    {
+        return $this->render("partials/$name", $values);
+    }
+
+    /**
+     * The blocks of a page in their columns.
+     *
+     * @param array<string, mixed> $page
+     */
+    public function blocks(string $type, array $page): string
+    {
+        // Each file returns its blocks: functions that print HTML, by name.
+        $blocks = require dirname(__DIR__, 2) . '/templates/blocks/' . Layout::blocks($type) . '.php';
+        $blocks['nowplaying'] = static function (): void {
+            echo NowPlaying::MARK;
+        };
+        $rows = $this->layout->rows($type, ($page['pager']['number'] ?? 1) === 1);
+        $columns = array_map(function (array $rows) use ($blocks, $page): string {
+            $html = '';
+            foreach ($rows as $row) {
+                ob_start();
+                foreach ($row['blocks'] as $block) {
+                    if (isset($blocks[$block['block']])) {
+                        $blocks[$block['block']]($page, $block);
+                    }
+                }
+                $content = (string) ob_get_clean();
+                $html .= $row['class'] && $content !== '' ? "<div class=\"{$row['class']}\">$content</div>" : $content;
+            }
+            return $html;
+        }, $rows);
+        return $columns['left'] === ''
+            ? $columns['right']
+            : "<div class=\"two\"><div class=\"lc\">{$columns['left']}</div><div class=\"rc\">{$columns['right']}</div></div>";
+    }
+
+    // Texts
+
+    public static function e(string|int|float|null $text): string
+    {
+        return htmlspecialchars((string) $text, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
+    }
+
+    /** @param array<string, string|int> $values */
+    public function t(string $key, array $values = []): string
+    {
+        return self::e($this->text->t($key, $values));
+    }
+
+    public function n(string $key, int $count): string
+    {
+        return self::e($this->text->n($key, $count));
+    }
+
+    public function number(int $number): string
+    {
+        return self::e($this->text->number($number));
+    }
+
+    /** Facts of a header, on one line. The empty ones are left out. */
+    public function facts(string ...$facts): string
+    {
+        return implode(self::SEPARATOR, array_filter($facts, static fn (string $f): bool => $f !== ''));
+    }
+
+    /** "page 2 of 5", only when there is more than one. */
+    public function pageOf(array $pager): string
+    {
+        return $pager['total'] > 1
+            ? $this->t('pager.page_of', ['n' => $pager['number'], 'total' => $pager['total']])
+            : '';
+    }
+
+    /** Long titles are cut in lists. The whole one is in the title of the link and on its page. */
+    public function cut(string $text): string
+    {
+        $most = (int) ($this->settings['display.truncate'] ?? 60);
+        return $most && mb_strlen($text) > $most ? rtrim(mb_substr($text, 0, $most - 1)) . '…' : $text;
+    }
+
+    /** Text with its acronyms explained. */
+    public function abbr(string $text): string
+    {
+        $names = $this->text->section('abbr.');
+        return (string) preg_replace_callback(
+            '/\b(' . implode('|', array_keys($names)) . ')\b/',
+            static fn (array $m): string => '<abbr title="' . self::e($names[$m[1]]) . "\">$m[1]</abbr>",
+            self::e($text)
+        );
+    }
+
+    /** Lines and paragraphs of a long text. */
+    public function paragraphs(string $text): string
+    {
+        $text = trim((string) preg_replace('/\r\n?/', "\n", $text));
+        $html = '';
+        foreach (preg_split('/\n\s*\n/', $text) ?: [] as $paragraph) {
+            $html .= '<p>' . str_replace("\n", '<br>', self::e(trim($paragraph))) . '</p>';
+        }
+        return $html;
+    }
+
+    public function time(int $time, bool $relative = false): string
+    {
+        return '<time datetime="' . gmdate('Y-m-d\TH:i:s\Z', $time) . '"' . ($relative ? ' data-ago' : '') . '>'
+            . self::e($this->text->dateTime($time)) . '</time>';
+    }
+
+    // Links
+
+    public function url(string $path = ''): string
+    {
+        return self::e($this->base . $path);
+    }
+
+    /** A link, or only its text when there is no page to go to. The title is the text, unless another is given. */
+    public function link(?string $path, string $text, ?string $title = null, string $attributes = ''): string
+    {
+        return $path === null
+            ? self::e($text)
+            : "<a href=\"{$this->url($path)}\" title=\"" . self::e($title ?? $text) . "\"$attributes>" . self::e($text)
+                . '</a>';
+    }
+
+    public function external(string $url, string $text, string $title): string
+    {
+        return preg_match('~^https?://~i', $url)
+            ? '<a href="' . self::e($url) . '" rel="noopener" title="' . self::e($title) . '">' . self::e($text) . '</a>'
+            : self::e($text);
+    }
+
+    /** A link to a section, with the text and title it has in the menu. */
+    public function section(string $name, string $path): string
+    {
+        return $this->link($path, $this->text->t("nav.$name"), $this->text->t("nav_titles.$name"));
+    }
+
+    public function pill(string $path, string $text, string $title): string
+    {
+        return $this->link($path, $this->text->t("more.$text"), $this->text->t($title), ' class="pill"');
+    }
+
+    /** @param array<string, mixed> $song */
+    public function song(array $song): string
+    {
+        return $this->link($song['path'], $this->cut($song['title']), $song['title'])
+            . ($song['loved'] ? $this->heart() : '');
+    }
+
+    public function heart(): string
+    {
+        $name = $this->t('fields.loved.label');
+        return "<span class=\"love\" role=\"img\" aria-label=\"$name\" title=\"$name\">♥</span>";
+    }
+
+    /** @param array<string, mixed> $item song or album */
+    public function album(array $item): string
+    {
+        $title = $item['album'] ?? $item['title'];
+        return $this->link($item['album_path'] ?? $item['path'], $this->cut($title), $title);
+    }
+
+    /** @param array<string, mixed> $item artist, or song or album of the artist */
+    public function artist(array $item): string
+    {
+        return $this->link($item['artist_path'], $this->cut($item['artist']), $item['artist']);
+    }
+
+    /** @param list<array<string, mixed>> $artists */
+    public function artists(array $artists): string
+    {
+        return implode(', ', array_map($this->artist(...), $artists));
+    }
+
+    /** @param array<string, mixed> $term kind, name and path */
+    public function term(array $term): string
+    {
+        return $this->link(
+            $term['path'],
+            $this->text->term($term['kind'], $term['name']),
+            $this->text->t("titles.{$term['kind']}")
+        );
+    }
+
+    /** @param list<array<string, mixed>> $terms */
+    public function terms(array $terms, string $separator = ' '): string
+    {
+        return implode($separator, array_map($this->term(...), $terms));
+    }
+
+    public function year(?int $year): string
+    {
+        $path = isset($this->catalog->years()[$year ?? 0]) ? 'date/' . LibraryBuilder::decade($year) . "/$year/" : null;
+        return $year ? $this->link($path, (string) $year, $this->text->t('titles.year')) : '';
+    }
+
+    /** @param string|null $decade such as 1960s */
+    public function decade(?string $decade): string
+    {
+        return $decade === null
+            ? ''
+            : $this->link("date/$decade/", $this->text->decade($decade), $this->text->t('titles.decade'));
+    }
+
+    /** Names of a credit ("A/ B, C"): each one links to the page of the artist, when there is one. */
+    public function people(string $credit): string
+    {
+        $link = fn (string $name): string => $this->link($this->catalog->artistPath($name), $name);
+        return implode('/ ', array_map(function (string $part) use ($link): string {
+            $part = trim($part);
+            // A name with a comma, such as Earth, Wind & Fire, can be one artist.
+            return $this->catalog->artistPath($part) !== null
+                ? $link($part)
+                : implode(', ', array_map($link, explode(', ', $part)));
+        }, explode('/', $credit)));
+    }
+
+    // Parts of a card
+
+    /**
+     * Heading of a card, with an optional link to see more and an optional help button.
+     *
+     * @param string $more link, from pill()
+     * @param string $help key of the module
+     */
+    public function head(string $id, string $title, string $more = '', string $help = ''): string
+    {
+        return "<div class=\"sechead\"><h2 id=\"$id\">" . self::e($title) . "</h2>$more"
+            . ($help === '' ? '' : $this->help($help)) . '</div>';
+    }
+
+    public function help(string $module): string
+    {
+        $id = 'help-' . ++$this->ids;
+        $title = $this->t("modules.$module.title");
+        $button = $this->t('help.button', ['name' => $this->text->t("modules.$module.title")]);
+        return "<button type=\"button\" class=\"help\" popovertarget=\"$id\" aria-label=\"$button\" title=\"$button\">"
+            . "?</button><div id=\"$id\" popover class=\"pop\"><p><strong>$title</strong></p><p>"
+            . $this->t("modules.$module.help") . '</p></div>';
+    }
+
+    /** One line of a list of facts. Nothing when it has no value. */
+    public function fact(string $field, string $html, string $class = ''): string
+    {
+        return $html === '' ? '' : '<dt title="' . $this->t("fields.$field.help") . '">'
+            . $this->abbr($this->text->t("fields.$field.label")) . '</dt><dd'
+            . ($class === '' ? '' : " class=\"$class\"") . ">$html</dd>";
+    }
+
+    /** Small cover of a list. */
+    public function cover(?string $folder): string
+    {
+        $file = $folder === null ? null : $this->images->cover($folder);
+        return $this->thumbnail($file);
+    }
+
+    public function thumbnail(?string $file): string
+    {
+        return $file === null
+            ? '<span class="cov nocover"></span>'
+            : "<img class=\"cov\" src=\"{$this->url($file)}\" alt=\"\" width=\"46\" height=\"46\" loading=\"lazy\""
+                . ' decoding="async">';
+    }
+
+    /** Value of a row: plays, the date of the last play or a year. */
+    public function value(int $value, string $kind): string
+    {
+        return match ($kind) {
+            'plays' => $this->n('units.play', $value),
+            'ago' => $this->time($value, true),
+            default => (string) $value,
+        };
+    }
+
+    // Parts that several pages share
+
+    /**
+     * Top or last albums or songs of a part of the library. See templates/partials/tops.php.
+     *
+     * @param array<string, mixed> $block
+     */
+    public function tops(string $list, Scope $scope, array $block, string $name = ''): string
+    {
+        return $this->partial('tops', [
+            'list' => $list, 'scope' => $scope, 'limit' => $block['limit'], 'name' => $name,
+        ]);
+    }
+
+    /**
+     * Card with the table of songs of this page and the links to the others.
+     *
+     * @param array<string, mixed> $page
+     * @param array<string, mixed> $options of templates/partials/table.php
+     */
+    public function songList(array $page, array $options = [], string $title = 'headings.all_songs'): string
+    {
+        return "<section class=\"card\" aria-labelledby=\"songs-h\"><h2 id=\"songs-h\">{$this->t($title)}</h2>"
+            . $this->partial('table', ['songs' => $page['songs']] + $options)
+            . $this->partial('pager', ['pager' => $page['pager']]) . '</section>';
+    }
+
+    /** @param array<string, mixed> $block */
+    public function recentlyPlayed(array $block): string
+    {
+        $songs = $this->insights->recentlyPlayed($block['limit']);
+        return !$songs ? '' : '<section class="card" aria-labelledby="recent-played">'
+            . $this->head(
+                'recent-played',
+                $this->text->t('modules.recent_played.title'),
+                $this->pill('recent/', 'history', 'nav_titles.recent'),
+                'recent_played'
+            ) . $this->partial('songs', ['songs' => $songs, 'kind' => 'ago']) . '</section>';
+    }
+
+    /**
+     * @param list<array<string, mixed>> $artists with a value
+     * @return list<array{0: string, 1: int}> rows of templates/partials/bars.php
+     */
+    public function artistBars(array $artists): array
+    {
+        return array_map(fn (array $a): array => [$this->artist($a), $a['value']], $artists);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $terms with a value
+     * @return list<array{0: string, 1: int}> rows of templates/partials/bars.php
+     */
+    public function termBars(array $terms): array
+    {
+        return array_map(fn (array $t): array => [$this->term($t), $t['value']], $terms);
+    }
+
+    /**
+     * @param array<string, mixed> $station
+     * @return list<array<string, mixed>>
+     */
+    public function stationGenres(array $station): array
+    {
+        return array_map(
+            fn (string $name): array => $this->catalog->termNamed('genre', $name),
+            Terms::values($station['genre'])
+        );
+    }
+
+    // Texts written by the owner
+
+    /** Title, tagline or other text of the settings, not escaped, in the language of the page when it is translated. */
+    public function custom(string $field): string
+    {
+        return $this->fillCustom($this->customText($field), false);
+    }
+
+    /** The same with HTML, for the texts that can have it. */
+    public function customHtml(string $field): string
+    {
+        $text = $this->customText($field);
+        return $this->fillCustom(str_contains($text, '<') ? $text : '<p>' . self::e($text) . '</p>', true);
+    }
+
+    private function customText(string $field): string
+    {
+        return (string) ($this->settings["site.translations.{$this->text->language}.$field"]
+            ?? $this->settings["site.$field"] ?? '');
+    }
+
+    private function fillCustom(string $text, bool $html): string
+    {
+        if (!str_contains($text, '{')) {
+            return $text;
+        }
+        $totals = $this->catalog->totals();
+        $updated = (int) ($this->settings['library.updated_at'] ?? 0);
+        $values = [
+            'updated' => $this->text->date($updated),
+            'year' => date('Y'),
+            'songs' => $this->text->number($totals['songs']),
+            'albums' => $this->text->number($totals['albums']),
+            'artists' => $this->text->number($totals['artists']),
+            'genres' => $this->text->number($totals['genres']),
+            'scrobbles' => $this->text->number($totals['plays']),
+            // Without their own variables, so that a text cannot contain itself.
+            'site_title' => strtr($this->customText('title'), ['{' => '', '}' => '']),
+            'tagline' => strtr($this->customText('tagline'), ['{' => '', '}' => '']),
+        ];
+        $marks = [];
+        foreach ($values as $name => $value) {
+            $marks["{{$name}}"] = $html ? self::e($value) : $value;
+        }
+        if ($html && $updated) {
+            $marks['{updated}'] = '<time datetime="' . gmdate('Y-m-d', $updated) . "\">{$marks['{updated}']}</time>";
+        }
+        return strtr($text, $marks);
+    }
+}
