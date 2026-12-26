@@ -10,6 +10,7 @@ use MusicLibrary\Render\PageCache;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Render\Response;
 use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Sync\Importer;
 
 $folder = sys_get_temp_dir() . '/music-library-' . bin2hex(random_bytes(6));
@@ -53,6 +54,17 @@ function visit(string $path, array $cookies = [], array $headers = [], array $qu
         $headers + ['host' => 'example.com']
     ));
 }
+
+// Bots that the owner does not want
+(new SettingsStore($library))->set('site.blocked_bots', ['GPTBot', 'ClaudeBot']);
+$agents = [
+    'Mozilla/5.0 (compatible; GPTBot/1.3)' => 403, 'claudebot/1.0' => 403,
+    'Mozilla/5.0 (compatible; Googlebot/2.1)' => 200, 'Claude-User/1.0' => 200, '' => 200,
+];
+foreach ($agents as $agent => $status) {
+    same("status for $agent", $status, visit('', headers: ['user-agent' => $agent])->status);
+}
+(new SettingsStore($library))->set('site.blocked_bots', null);
 
 // Every address answers in every language, with no text left out
 $reference = require "$root/languages/en.php";

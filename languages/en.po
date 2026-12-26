@@ -2411,6 +2411,27 @@ msgstr "Visits"
 msgid "panel.cards.visits.help"
 msgstr "From the log of the server, without cookies. Only visitors whose browser runs the script of the website count, and not your own visits from a browser where you have opened this panel. A visitor is an anonymous code that changes every day."
 
+msgid "panel.cards.blocked_bots.title"
+msgstr "Blocked bots"
+
+msgid "panel.cards.blocked_bots.help"
+msgstr "A blocked bot gets an error instead of the page. It can still try, so it stays in the figures. The bots that say they are a browser cannot be blocked here."
+
+msgid "panel.settings.site.blocked_bots"
+msgstr "Bots that cannot enter"
+
+msgid "panel.settings.site.blocked_bots_hint"
+msgstr "Do not block the ones of the search engines where you want to appear, such as Googlebot, bingbot or Applebot."
+
+msgid "panel.settings.site.other_bots"
+msgstr "Other bots"
+
+msgid "panel.settings.site.other_bots_hint"
+msgstr "Part of the name that the bot gives. Separate several with commas."
+
+msgid "panel.errors.bot"
+msgstr "“{name}” cannot be blocked: it is not the name of a bot, or it would leave out people."
+
 msgid "panel.cards.visit_settings.title"
 msgstr "Settings"
 

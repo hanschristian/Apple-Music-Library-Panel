@@ -8,8 +8,14 @@ use DateTimeZone;
 /** One setting that can be edited: its type, its limits and its default value. */
 final class Field
 {
+    /** What browsers say that they are. Who blocked a part of it would leave out people. */
+    private const BROWSERS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:150.0; Macintosh; Intel Mac OS X 10_15_7; iPhone; '
+        . 'iPad; CPU iPhone OS 18_0 like Mac OS X; X11; CrOS x86_64; Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) '
+        . 'Gecko/20100101 Firefox/150.0 FxiOS/150.0 Chrome/150.0.0.0 CriOS/150.0 Version/18.0 Mobile/15E148 Safari/537.36 '
+        . 'Edg/150.0 EdgA/150.0 EdgiOS/150.0 OPR/120.0 SamsungBrowser/28.0 Vivaldi/7.0';
+
     /**
-     * @param string $type text, html, zone, whole, decimal, switch, choice, choices, colour, length, stops or spots
+     * @param string $type text, html, zone, whole, decimal, switch, choice, choices, bots, colour, length, stops or spots
      * @param list<string> $options of choice and choices
      */
     public function __construct(
@@ -29,11 +35,12 @@ final class Field
      */
     public function read(mixed $input): mixed
     {
-        if (in_array($this->type, ['choices', 'stops', 'spots'], true)) {
+        if (in_array($this->type, ['choices', 'bots', 'stops', 'spots'], true)) {
             $input = is_array($input) ? $input : [];
             return match ($this->type) {
                 'choices' => array_values(array_intersect($this->options, $input))
                     ?: ($this->isRequired ? throw new InvalidValue('choose_one') : []),
+                'bots' => self::bots($input),
                 'stops' => $this->stops($input),
                 'spots' => $this->spots($input),
             };
@@ -107,6 +114,34 @@ final class Field
             }
         }
         return array_slice($spots, 0, (int) $this->most);
+    }
+
+    /**
+     * Names of bots. Each text can have several, separated by commas.
+     *
+     * @param array<mixed> $texts
+     * @return list<string>
+     */
+    private static function bots(array $texts): array
+    {
+        $names = [];
+        foreach (explode(',', implode(',', array_filter($texts, is_string(...)))) as $name) {
+            $name = trim($name);
+            if ($name === '') {
+                continue;
+            }
+            if (!self::isBot($name)) {
+                throw new InvalidValue('bot', ['name' => mb_substr(mb_scrub($name), 0, 40)]);
+            }
+            $names[strtolower($name)] ??= $name;
+        }
+        return array_slice(array_values($names), 0, 100);
+    }
+
+    /** Whether it can be blocked without leaving out people. */
+    public static function isBot(string $name): bool
+    {
+        return preg_match('/^[\w.-]{3,40}$/', $name) && stripos(self::BROWSERS, $name) === false;
     }
 
     private static function colour(string $text): string

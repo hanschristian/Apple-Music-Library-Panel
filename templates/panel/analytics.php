@@ -7,6 +7,7 @@
  * @var array<string, array{rows: list<array{name: string, total: int}>, total: int}> $lists
  * @var int|null $lastDay
  * @var int|null $lastReading
+ * @var list<string> $bots that can be blocked
  */
 use MusicLibrary\Analytics\Reports;
 use MusicLibrary\I18n\Languages;
@@ -68,6 +69,16 @@ $text = function (string $list, string $name) use ($form): string {
 <?php endforeach ?>
 </div>
 <?php endif ?>
+<section class="card" aria-labelledby="blocked_bots-h"><?= $form->head('blocked_bots') ?>
+<?= $form->open('settings', 'data-autosave data-refresh') ?><?= $form->checks(
+    's[site.blocked_bots]',
+    'settings.site.blocked_bots',
+    array_combine($bots, $bots),
+    $this->settings['site.blocked_bots'] ?? [],
+    $form->input('s[site.blocked_bots][]', 'settings.site.other_bots', '', ['maxlength' => 200])
+) ?><?= $form->save() ?>
+
+</section>
 <section class="card" aria-labelledby="visit_settings-h"><?= $form->head('visit_settings') ?>
 <?= $form->open('settings', 'data-autosave', 'fields') ?><?= $form->setting('analytics.retention_months') ?><?= $form->save() ?>
 

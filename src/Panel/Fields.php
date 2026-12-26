@@ -67,6 +67,7 @@ final class Fields
             'site.languages.enabled' => new Field('choices', $languages, options: $languages, isRequired: true),
             'site.languages.default' => new Field('choice', null, options: $languages),
             'site.languages.detect' => new Field('switch', true),
+            'site.blocked_bots' => new Field('bots', []),
             'nowplaying.pages' => new Field('choices', ['home'], options: Layout::PLAYING),
             'nowplaying.home_position' => new Field('choice', 'after_header', options: ['after_header', 'top', 'bottom']),
             'nowplaying.position' => new Field('choice', 'left_top', options: ['left_top', 'right_top', 'left_bottom']),

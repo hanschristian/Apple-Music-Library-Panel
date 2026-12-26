@@ -3174,6 +3174,34 @@ msgstr "訪問"
 msgid "panel.cards.visits.help"
 msgstr "サーバーの記録から集計し、Cookieは使いません。サイトのスクリプトを実行したブラウザの訪問者だけを数え、このパネルを開いたことのあるブラウザからの自分の訪問は数えません。訪問者は毎日変わる匿名の符号です。"
 
+#. Blocked bots
+msgid "panel.cards.blocked_bots.title"
+msgstr "ブロックするボット"
+
+#. A blocked bot gets an error instead of the page. It can still try, so it stays in the figures. The bots that say they are a browser cannot be blocked here.
+msgid "panel.cards.blocked_bots.help"
+msgstr "ブロックしたボットには、ページの代わりにエラーを返します。アクセスの試みは続くため、数字には残ります。ブラウザを名乗るボットはここではブロックできません。"
+
+#. Bots that cannot enter
+msgid "panel.settings.site.blocked_bots"
+msgstr "アクセスできないボット"
+
+#. Do not block the ones of the search engines where you want to appear, such as Googlebot, bingbot or Applebot.
+msgid "panel.settings.site.blocked_bots_hint"
+msgstr "Googlebot、bingbot、Applebotなど、表示されたい検索エンジンのボットはブロックしないでください。"
+
+#. Other bots
+msgid "panel.settings.site.other_bots"
+msgstr "その他のボット"
+
+#. Part of the name that the bot gives. Separate several with commas.
+msgid "panel.settings.site.other_bots_hint"
+msgstr "ボットが名乗る名前の一部。複数ある場合はコンマで区切ります。"
+
+#. “{name}” cannot be blocked: it is not the name of a bot, or it would leave out people.
+msgid "panel.errors.bot"
+msgstr "「{name}」はブロックできません。ボットの名前ではないか、人も閉め出してしまいます。"
+
 #. Settings
 msgid "panel.cards.visit_settings.title"
 msgstr "設定"

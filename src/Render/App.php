@@ -35,7 +35,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.7.0';
+    public const VERSION = '0.7.1';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -85,6 +85,17 @@ final class App
         return $this->base;
     }
 
+    /** Whether it is one of the bots that the owner does not want. */
+    private function isBlocked(string $agent): bool
+    {
+        foreach ($this->settings['site.blocked_bots'] ?? [] as $name) {
+            if (stripos($agent, $name) !== false) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public function handle(Request $request): Response
     {
         if ($redirect = $this->mainHost($request)) {
@@ -105,6 +116,10 @@ final class App
         if (str_starts_with($path, 'api/')) {
             return $this->api($request, substr($path, strlen('api/')));
         }
+        $this->open();
+        if ($this->isBlocked($request->header('user-agent'))) {
+            return new Response('', 403);
+        }
         if (!in_array($request->method, ['GET', 'HEAD'], true)) {
             return new Response('', 405, ['Allow' => 'GET, HEAD']);
         }
@@ -112,7 +127,6 @@ final class App
         if ($image !== null) {
             return $this->file($request, $image['file'], $image['type'], 'public, max-age=2592000');
         }
-        $this->open();
         return match ($path) {
             'favicon.svg' => $this->file($request, $this->asset($path), 'image/svg+xml', 'public, max-age=2592000'),
             'style.css' => $this->text($request, $this->stylesheet(), 'text/css'),

@@ -3194,6 +3194,34 @@ msgstr "Visitas"
 msgid "panel.cards.visits.help"
 msgstr "Del registro del servidor, sin cookies. Solo cuentan los visitantes cuyo navegador ejecuta el script de la web, y no tus visitas desde un navegador con el que hayas entrado en este panel. Un visitante es un código anónimo que cambia cada día."
 
+#. Blocked bots
+msgid "panel.cards.blocked_bots.title"
+msgstr "Robots bloqueados"
+
+#. A blocked bot gets an error instead of the page. It can still try, so it stays in the figures. The bots that say they are a browser cannot be blocked here.
+msgid "panel.cards.blocked_bots.help"
+msgstr "Un robot bloqueado recibe un error en lugar de la página. Puede seguir intentándolo, así que sigue en las cifras. Los robots que dicen ser un navegador no se pueden bloquear aquí."
+
+#. Bots that cannot enter
+msgid "panel.settings.site.blocked_bots"
+msgstr "Robots que no pueden entrar"
+
+#. Do not block the ones of the search engines where you want to appear, such as Googlebot, bingbot or Applebot.
+msgid "panel.settings.site.blocked_bots_hint"
+msgstr "No bloquees los de los buscadores en los que quieras aparecer, como Googlebot, bingbot o Applebot."
+
+#. Other bots
+msgid "panel.settings.site.other_bots"
+msgstr "Otros robots"
+
+#. Part of the name that the bot gives. Separate several with commas.
+msgid "panel.settings.site.other_bots_hint"
+msgstr "Parte del nombre que da el robot. Separa varios con comas."
+
+#. “{name}” cannot be blocked: it is not the name of a bot, or it would leave out people.
+msgid "panel.errors.bot"
+msgstr "No se puede bloquear «{name}»: no es el nombre de un robot, o dejaría fuera a personas."
+
 #. Settings
 msgid "panel.cards.visit_settings.title"
 msgstr "Ajustes"

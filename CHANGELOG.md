@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.7.1 · 26 Dec 2026
+
+### Added
+- Blocked bots, in the section Analytics of the control panel: the ones that are chosen get an error 403 instead of the page. The list has the bots of the access log and the best known ones, and others can be added.
+
 ## 0.7.0 · 26 Dec 2026
 
 ### Added

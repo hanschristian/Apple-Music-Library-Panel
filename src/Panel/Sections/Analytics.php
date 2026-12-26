@@ -6,14 +6,21 @@ namespace MusicLibrary\Panel\Sections;
 use DateTimeImmutable;
 use DateTimeZone;
 use MusicLibrary\Analytics\Reports;
+use MusicLibrary\Panel\Field;
 use MusicLibrary\Panel\Section;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\VisitStore;
 
 /** Visits to the website. */
 final class Analytics extends Section
 {
     private const ROWS = 15;
+
+    /** Bots that copy whole websites. They can be blocked before they come. */
+    private const KNOWN = [
+        'AhrefsBot', 'Amazonbot', 'Bytespider', 'CCBot', 'ClaudeBot', 'GPTBot', 'meta-externalagent', 'SemrushBot',
+    ];
 
     public function show(Request $request): array
     {
@@ -28,8 +35,28 @@ final class Analytics extends Section
             'template' => 'analytics', 'title' => $this->t('nav.analytics'), 'period' => $period, 'lists' => $lists,
             'totals' => $reports?->totals(), 'series' => $reports?->series() ?? [],
             'byMonth' => $reports?->isByMonth() ?? false, 'lastDay' => $reports?->lastDay(),
-            'lastReading' => $reports?->lastReading(),
+            'lastReading' => $reports?->lastReading(), 'bots' => $this->bots($lists['bots']['rows'] ?? []),
         ];
+    }
+
+    /**
+     * The bots that can be blocked: the ones blocked now, the ones of the period and the known ones.
+     *
+     * @param list<array{name: string, total: int}> $seen
+     * @return list<string>
+     */
+    private function bots(array $seen): array
+    {
+        $names = [];
+        foreach ([$this->desk->view->settings['site.blocked_bots'] ?? [], array_column($seen, 'name'), self::KNOWN] as $list) {
+            foreach ($list as $name) {
+                if ($name !== VisitStore::DISGUISED && Field::isBot((string) $name)) {
+                    $names[strtolower((string) $name)] ??= (string) $name;
+                }
+            }
+        }
+        ksort($names);
+        return array_values($names);
     }
 
     /** The figures of a period, separated by commas. */

@@ -148,8 +148,9 @@ final class Form
      *
      * @param array<string, string> $options texts by value
      * @param list<string> $chosen
+     * @param string $more HTML after the boxes
      */
-    public function checks(string $name, string $label, array $options, array $chosen): string
+    public function checks(string $name, string $label, array $options, array $chosen, string $more = ''): string
     {
         $html = '';
         foreach ($options as $value => $text) {
@@ -158,7 +159,7 @@ final class Form
         $hint = $this->hint($label);
         return '<fieldset class="checks" data-group><legend>' . $this->t($label) . '</legend>'
             . ($hint === '' ? '' : "<p class=\"hint\">$hint</p>")
-            . "<input type=\"hidden\" name=\"{$name}[]\" value=\"\">$html" . $this->error($name) . '</fieldset>';
+            . "<input type=\"hidden\" name=\"{$name}[]\" value=\"\">$html$more" . $this->error($name) . '</fieldset>';
     }
 
     /** @param iterable<string> $values */

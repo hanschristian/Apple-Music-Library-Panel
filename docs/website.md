@@ -10,6 +10,10 @@
 - **Colours and glass:** `theme.*`, with the names in `src/Render/Theme.php`.
 - **Languages:** `site.languages.enabled`, `site.languages.default` and `site.languages.detect`. When the last one is `false`, a visitor without a cookie sees the default language instead of that of the browser.
 
+## Bots
+
+The bots chosen in Analytics, in the control panel, do not get any page, only an error 403. They are in the setting `site.blocked_bots`. The name is looked for in the user agent, so it does not stop the ones that say that they are a browser. The control panel and `api/` always answer, so that a mistake can be undone. The attempts stay in the access log, and the analytics count them among the bots.
+
 ## Addresses
 
 A page has the same address in every language. An address that has existed always answers: with its page, with a redirect to the one that took its place, or with a page that says that it is no longer in the library.
