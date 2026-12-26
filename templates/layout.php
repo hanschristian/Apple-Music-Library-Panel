@@ -4,7 +4,7 @@
  *
  * @var array<string, mixed> $page title, description, path, canonical, index and pager
  * @var string $content
- * @var array<string, mixed> $site menu, theme, languages, stylesheet, script and icon
+ * @var array<string, mixed> $site menu, theme, languages, stylesheet, script, icon and footer
  * @var MusicLibrary\Panel\PageEditor|null $editor tools of the owner. Nobody else receives them
  */
 $title = $this->custom('title');
@@ -94,40 +94,7 @@ $item = fn (string $name, string $path, string $attributes): string => $this->li
 <?= $content ?>
 </main>
 <footer class="foot">
-<nav class="footnav" aria-label="<?= $this->t('footnav_label') ?>">
-<?php $sections = ['library' => array_filter($site['menu'], is_string(...))] + array_filter($site['menu'], is_array(...)) ?>
-<?php foreach ($sections as $name => $paths): ?>
-<section aria-labelledby="fn-<?= $name ?>"><h2 id="fn-<?= $name ?>"><?= $this->t("nav.$name") ?></h2><ul>
-<?php foreach ($paths as $child => $path): ?>
-<li><?= $item($child, $path, '') ?>
-
-<?php endforeach ?>
-</ul></section>
-<?php endforeach ?>
-</nav>
-<form class="prefs" method="post" action="<?= $this->url('preferences') ?>">
-<input type="hidden" name="page" value="<?= $this->url($page['return'] ?? $page['path']) ?>">
-<?php if (count($site['languages']) > 1): ?>
-<div class="seg" role="group" aria-label="<?= $this->t('preferences.language') ?>">
-<?php foreach ($site['languages'] as $code => $name): ?>
-<button name="lang" value="<?= $code ?>" lang="<?= $code ?>" title="<?= $this->t('preferences.language_title', ['name' => $name]) ?>"<?= $code === $this->text->language ? ' aria-pressed="true"' : '' ?>><?= $name ?></button>
-<?php endforeach ?>
-</div>
-<?php endif ?>
-<div class="seg" role="group" aria-label="<?= $this->t('preferences.theme') ?>">
-<?php foreach (['system', 'light', 'dark'] as $theme): ?>
-<button name="theme" value="<?= $theme ?>" title="<?= $this->t("preferences.{$theme}_title") ?>"<?= $theme === $site['theme'] ? ' aria-pressed="true"' : '' ?>><?= $this->t("preferences.$theme") ?></button>
-<?php endforeach ?>
-</div>
-</form>
-<div class="foot-line"><?= $this->link('credits/', $this->text->t('credits.title'), $this->text->t('credits.link_title')) ?>
-
-<?php if ($this->custom('footer') !== ''): ?>
-<div class="foot-text"><?= $this->customHtml('footer') ?></div>
-<?php else: ?>
-<p>© <?= self::e($title) ?></p>
-<?php endif ?>
-</div>
+<?= $this->editor?->footer($site['footer'], count($site['languages']) > 1) ?? $this->partial('footer', ['footer' => $site['footer'], 'page' => $page, 'site' => $site]) ?>
 </footer>
 <script src="<?= self::e($site['script']) ?>" data-base="<?= $this->url() ?>" defer></script>
 </body>

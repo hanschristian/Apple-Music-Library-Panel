@@ -4,7 +4,9 @@ declare(strict_types=1);
 namespace MusicLibrary\Sync;
 
 use GdImage;
+use MusicLibrary\Render\Images;
 use MusicLibrary\Storage\AgentStore;
+use MusicLibrary\Storage\OwnStore;
 
 /** Covers and photos that the agent sends, in the folder of the images, whose tree is that of the addresses. */
 final class ImageFiles
@@ -14,7 +16,7 @@ final class ImageFiles
 
     private readonly string $folder;
 
-    public function __construct(string $folder, private readonly AgentStore $store)
+    public function __construct(string $folder, private readonly AgentStore $store, private readonly OwnStore $own)
     {
         $this->folder = rtrim($folder, '/');
     }
@@ -68,6 +70,16 @@ final class ImageFiles
         return $this->save("{$path}photo-$size.webp", $size, $image, IMAGETYPE_WEBP);
     }
 
+    /** Deletes the images of an album or an artist, because the owner has chosen another one. */
+    public function forget(string $path): void
+    {
+        foreach ($this->folder === '' ? [] : self::NAMES as $name) {
+            if (is_file("$this->folder/$path$name")) {
+                unlink("$this->folder/$path$name");
+            }
+        }
+    }
+
     /** Deletes the covers of the albums whose files have none any more. */
     public function forgetLostCovers(): void
     {
@@ -81,9 +93,10 @@ final class ImageFiles
     /** Makes the images of the playlists and of the joint credits again, when what they show has changed. */
     public function makeMosaics(): void
     {
+        $chosen = $this->own->images();
         foreach ($this->folder === '' ? [] : $this->store->playlistMosaics(4) as $playlist) {
             if ($playlist['parts']) {
-                $this->mosaic('playlists', $playlist, 'cover.jpg', ['cover.jpg' => 300]);
+                $this->mosaic('playlists', $playlist, 'cover.jpg', ['cover.jpg' => 300], $chosen);
             }
         }
         if ($this->folder === '' || !function_exists('imagewebp')) {
@@ -91,7 +104,7 @@ final class ImageFiles
         }
         foreach ($this->store->artistMosaics(4) as $artist) {
             if (count($artist['parts']) > 1) {
-                $this->mosaic('artists', $artist, 'photo-600.webp', ['photo-300.webp' => 300, 'photo-600.webp' => 600]);
+                $this->mosaic('artists', $artist, 'photo-600.webp', ['photo-300.webp' => 300, 'photo-600.webp' => 600], $chosen);
             }
         }
     }
@@ -100,16 +113,23 @@ final class ImageFiles
      * @param array{id: int, path: string, mosaic: ?string, parts: list<string>} $item parts: path and version
      * @param string $source file of each part
      * @param array<string, int> $files size by name
+     * @param array<string, string> $chosen files of the images that the owner has chosen, by path
      */
-    private function mosaic(string $table, array $item, string $source, array $files): void
+    private function mosaic(string $table, array $item, string $source, array $files, array $chosen): void
     {
+        $sources = [];
+        foreach ($item['parts'] as $i => $part) {
+            $path = explode('|', $part)[0];
+            $sources[] = isset($chosen[$path]) ? Images::OWN . "$chosen[$path].jpg" : $path . $source;
+            $item['parts'][$i] .= isset($chosen[$path]) ? "|$chosen[$path]" : '';
+        }
         $key = sha1(implode("\n", $item['parts']));
         if ($key === $item['mosaic'] && is_file("$this->folder/{$item['path']}" . array_key_first($files))) {
             return;
         }
         $images = [];
-        foreach ($item['parts'] as $part) {
-            $file = "$this->folder/" . explode('|', $part)[0] . $source;
+        foreach ($sources as $name) {
+            $file = "$this->folder/$name";
             $image = is_file($file) ? @imagecreatefromstring((string) file_get_contents($file)) : false;
             if ($image !== false) {
                 $images[] = $image;

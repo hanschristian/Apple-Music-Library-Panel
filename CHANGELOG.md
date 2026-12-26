@@ -2,6 +2,17 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.13.0 · 26 Dec 2026
+
+### Added
+- Any picture of an artist, an album, a song, a playlist or a radio station is replaced on its own page, while it is being changed. The old one is deleted, and the synchronisation does not bring it back.
+- Pages of the owner, such as "About", with title and content in each language, drafts, their own address, and a place in the site map and in the search, which also finds the texts on the general pages. The new section **Pages** of the panel creates them and recovers the deleted ones.
+- The whole footer is changed on the website: columns, links, texts and order, and whether it has the choices of language and colours.
+
+### Changed
+- The field with the text of the footer is now next to its links.
+- The page of credits leaves out the photos that have been replaced.
+
 ## 0.12.1 · 26 Dec 2026
 
 ### Fixed

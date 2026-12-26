@@ -4,15 +4,20 @@ declare(strict_types=1);
 namespace MusicLibrary\Panel\Sections;
 
 use MusicLibrary\Panel\Field;
+use MusicLibrary\Panel\FooterEditor;
 use MusicLibrary\Panel\HtmlCleaner;
 use MusicLibrary\Panel\InvalidValue;
 use MusicLibrary\Panel\LayoutEditor;
 use MusicLibrary\Panel\Outcome;
 use MusicLibrary\Panel\PageEditor;
 use MusicLibrary\Panel\Section;
+use MusicLibrary\Render\App;
+use MusicLibrary\Render\Footer;
 use MusicLibrary\Render\Layout;
 use MusicLibrary\Render\Pages;
 use MusicLibrary\Render\Request;
+use MusicLibrary\Storage\PanelStore;
+use MusicLibrary\Sync\Text;
 
 /** What the owner changes on the pages of the website, with the forms of PageEditor. It has no page of its own. */
 final class Editing extends Section
@@ -37,9 +42,15 @@ final class Editing extends Section
             'blocks' => $this->changeBlocks($page, $request),
             'reset' => $this->reset(Layout::type($page['type'])),
             'text' => $this->writeText($page, $request),
+            'image' => $this->changeImage($page, $request->files['image'] ?? null),
+            'image-remove' => $this->changeImage($page, null, true),
+            'page', 'page-options', 'page-delete' => isset($page['own'])
+                ? $this->changeOwnPage($page['own'], $action, $request)
+                : Outcome::error('form'),
+            'footer', 'footer-add', 'footer-column', 'footer-reset' => $this->changeFooter($action, $request),
             default => parent::act($action, $request),
         };
-        if ($outcome->isError) {
+        if ($outcome->isError || $outcome->site !== null || $outcome->page !== null) {
             return $outcome;
         }
         [, $block] = explode(':', $request->field('do')) + ['', ''];
@@ -150,14 +161,118 @@ final class Editing extends Section
         return Outcome::done('reset');
     }
 
-    /** @param array<string, mixed> $page */
-    private function writeText(array $page, Request $request): Outcome
+    /**
+     * Replaces the image of a page, or brings back the original one.
+     *
+     * @param array<string, mixed> $page
+     * @param array<string, mixed>|null $file of $_FILES
+     */
+    private function changeImage(array $page, ?array $file, bool $isRemoved = false): Outcome
     {
-        $id = (int) $request->field('id');
-        if (!in_array($id, array_column($this->desk->own->texts($page['key']), 'id'), true)) {
-            return Outcome::error('form');
+        $done = Outcome::done($isRemoved ? 'image_back' : 'saved');
+        $pictures = $this->desk->pictures;
+        $item = $page['playlist'] ?? $page['station'] ?? null;
+        if ($item !== null) {
+            $image = $isRemoved ? null : $pictures->save($file, isset($page['station']) ? Radios::LOGO_SIZE : Playlists::IMAGE_SIZE);
+            if ($image === null && !$isRemoved) {
+                return Outcome::error('image');
+            }
+            $store = new PanelStore($this->desk->db);
+            isset($page['station'])
+                ? $store->updateStation($item['uid'], ['own_image' => $image])
+                : $store->updatePlaylist($item['uid'], ['own_image' => $image]);
+            if ($item['own_image'] !== null && !$store->usesImage($item['own_image'])) {
+                $pictures->delete($item['own_image']);
+            }
+            return $done;
         }
-        // The script sends only the field that changed.
+        // The image of a song is the cover of its album.
+        $path = $page['song']['album_path'] ?? $page['album']['path'] ?? $page['artist']['path'] ?? null;
+        $image = $isRemoved || $path === null ? null : $pictures->saveCover($file);
+        if ($path === null || ($image === null && !$isRemoved)) {
+            return Outcome::error($path === null ? 'form' : 'image');
+        }
+        foreach ($this->desk->own->setImage($this->desk->own->key($path), $image, $this->desk->now) as $old) {
+            $pictures->deleteCover($old);
+        }
+        $files = $this->desk->files();
+        if ($isRemoved) {
+            $this->desk->agent->askImage($path);
+        } else {
+            $files->forget($path);
+        }
+        $files->makeMosaics();
+        return $done;
+    }
+
+    /** @param array<string, mixed> $own */
+    private function changeOwnPage(array $own, string $action, Request $request): Outcome
+    {
+        $store = $this->desk->own;
+        if ($action === 'page-delete') {
+            $store->setPage($own['id'], ['deleted_at' => $this->desk->now]);
+            return Outcome::done('deleted', ['name' => $own['title']], 'pages/');
+        }
+        if ($action === 'page-options') {
+            $path = Text::slug($request->field('path', 100)) . '/';
+            if ($path === '/' || !OwnPages::isFree($path, $this->desk->view, $own['id'])) {
+                return Outcome::error('address_taken');
+            }
+            $store->setPage($own['id'], ['path' => $path, 'published' => (int) ($request->field('published') === '1')]);
+            return Outcome::done()->at("$path?edit");
+        }
+        $store->writePage($own['id'], $this->desk->view->text->language, self::written($request), $this->desk->now);
+        return Outcome::done();
+    }
+
+    private function changeFooter(string $action, Request $request): Outcome
+    {
+        $settings = $this->desk->settings;
+        if ($action === 'footer-reset') {
+            $settings->edit(Footer::SETTING, null);
+            return Outcome::done('reset');
+        }
+        $footer = new Footer($this->desk->view, App::MENU);
+        $editor = new FooterEditor($footer->data(), $this->desk->view->text->language);
+        if ($action === 'footer-column') {
+            $isDone = $editor->addColumn($request->field('title', 100));
+        } elseif ($action === 'footer-add') {
+            $chosen = $request->field('to');
+            $to = isset($footer->targets()[$chosen]) ? $chosen : $this->address($request->field('address', 500));
+            if ($to === null) {
+                return Outcome::error('address', field: 'address');
+            }
+            $isDone = $editor->addLink($request->field('list'), $to, $request->field('text', 100));
+        } else {
+            $editor->write($request->form);
+            $editor->apply($request->field('do'));
+            $isDone = true;
+        }
+        if (!$isDone) {
+            return Outcome::error('footer_full');
+        }
+        $settings->edit(Footer::SETTING, $editor->data);
+        return Outcome::done();
+    }
+
+    /** An address that can be linked. The ones of this website are kept without its domain. */
+    private function address(string $text): ?string
+    {
+        if (filter_var($text, FILTER_VALIDATE_EMAIL)) {
+            return "mailto:$text";
+        }
+        $text = preg_match('~^[\w-]+(\.[\w-]+)+(/|$)~u', $text) ? "https://$text" : $text;
+        if (preg_match('~^https?://[^\s/?#"<>]+[^\s"<>]*$~i', $text) || preg_match('~^mailto:[^\s"<>]+@[^\s"<>]+$~i', $text)) {
+            return $text;
+        }
+        $base = $this->desk->view->base;
+        $path = str_starts_with($text, $base) ? substr($text, strlen($base)) : null;
+        return $path !== null && (new Pages($this->desk->view))->find($path) !== null ? $path : null;
+    }
+
+    /** @return array{title?: string, html?: string} the fields that the form has: the script sends only the one that changed */
+    private static function written(Request $request): array
+    {
         $values = [];
         foreach (['title' => new Field('text', null, 0, 200), 'html' => new Field('html', null, 0, 50000)] as $name => $field) {
             if (isset($request->form[$name])) {
@@ -167,9 +282,17 @@ final class Editing extends Section
         if (isset($values['html'])) {
             $values['html'] = HtmlCleaner::paragraphs($values['html']);
         }
-        if ($values) {
-            $this->desk->own->writeText($id, $this->desk->view->text->language, $values, $this->desk->now);
+        return $values;
+    }
+
+    /** @param array<string, mixed> $page */
+    private function writeText(array $page, Request $request): Outcome
+    {
+        $id = (int) $request->field('id');
+        if (!in_array($id, array_column($this->desk->own->texts($page['key']), 'id'), true)) {
+            return Outcome::error('form');
         }
+        $this->desk->own->writeText($id, $this->desk->view->text->language, self::written($request), $this->desk->now);
         return Outcome::done();
     }
 }

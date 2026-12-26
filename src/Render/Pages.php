@@ -9,6 +9,7 @@ use MusicLibrary\Storage\Combination;
 use MusicLibrary\Storage\InsightStore;
 use MusicLibrary\Storage\Order;
 use MusicLibrary\Storage\Scope;
+use MusicLibrary\Storage\TextSource;
 use MusicLibrary\Sync\LibraryBuilder;
 
 /**
@@ -49,7 +50,7 @@ final class Pages
             [, $list, $number] = $match;
             $this->number = (int) $number;
         }
-        $page = $this->section($list) ?? $this->item($list);
+        $page = $this->section($list) ?? $this->item($list) ?? $this->ownPage($list);
         if (!$page || ($list !== $path && (!isset($page['pager']) || $this->number === 1))) {
             return null;
         }
@@ -68,7 +69,7 @@ final class Pages
         if ($this->number > 1) {
             $page['title'] = $this->text->t('pager.title_page', ['title' => $page['title'], 'n' => $this->number]);
         }
-        $page['key'] = $this->view->own->key($list);
+        $page['key'] ??= $this->view->own->key($list);
         return $page + ['path' => $path, 'template' => 'blocks', 'description' => '', 'index' => true, 'pager' => null];
     }
 
@@ -80,6 +81,7 @@ final class Pages
             'recent/', 'radio/', 'playlist/', 'credits/', 'search/', 'combine/',
         ];
         yield from array_merge($sections, array_values(self::TERMS));
+        yield from array_column($this->view->ownPages(), 'path');
         yield from $this->catalog->paths();
     }
 
@@ -132,6 +134,16 @@ final class Pages
             ],
             default => null,
         };
+    }
+
+    /** @return array<string, mixed>|null a page that the owner has written */
+    private function ownPage(string $path): ?array
+    {
+        $page = array_column($this->view->ownPages(), null, 'path')[$path] ?? null;
+        return $page === null ? null : [
+            'type' => 'own', 'name' => $page['title'], 'own' => $page, 'key' => "own:{$page['id']}", 'index' => $page['published'],
+            'description' => TextSource::plain($page['html']),
+        ];
     }
 
     /** @return array<string, mixed>|null pages of the things in the library */

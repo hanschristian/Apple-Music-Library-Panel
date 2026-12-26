@@ -12,6 +12,9 @@ final class Picture
     private const MAX_BYTES = 15 * 1024 * 1024;
     private const MAX_PIXELS = 40_000_000;
 
+    /** Longest side of a whole cover, in pixels. */
+    private const WHOLE = 1400;
+
     private readonly string $folder;
 
     public function __construct(string $images)
@@ -30,14 +33,54 @@ final class Picture
             return null;
         }
         $scale = min(1, $most / max(imagesx($image), imagesy($image)));
-        $width = max(1, (int) round(imagesx($image) * $scale));
-        $height = max(1, (int) round(imagesy($image) * $scale));
-        $copy = imagecreatetruecolor($width, $height);
+        [$width, $height] = [imagesx($image), imagesy($image)];
+        return $this->write(
+            self::copy($image, 0, 0, $width, $height, (int) round($width * $scale), (int) round($height * $scale)),
+            'jpg'
+        );
+    }
+
+    /**
+     * Cover of an album or photo of an artist: square, in 600 and 300 pixels, and whole, for the music files.
+     *
+     * @param array<string, mixed>|null $file of $_FILES
+     * @return string|null name shared by the files <name>.jpg, <name>-300.jpg and <name>-full.jpg
+     */
+    public function saveCover(?array $file): ?string
+    {
+        $image = self::read($file);
+        if ($image === null) {
+            return null;
+        }
+        [$width, $height] = [imagesx($image), imagesy($image)];
+        $side = min($width, $height);
+        $scale = min(1, self::WHOLE / max($width, $height));
+        $whole = self::copy($image, 0, 0, $width, $height, (int) round($width * $scale), (int) round($height * $scale));
+        $name = substr(sha1($whole), 0, 16);
+        $this->write($whole, 'jpg', "$name-full");
+        foreach (['' => 600, '-300' => 300] as $end => $size) {
+            $square = self::copy($image, intdiv($width - $side, 2), intdiv($height - $side, 2), $side, $side, $size, $size);
+            $this->write($square, 'jpg', $name . $end);
+        }
+        return $name;
+    }
+
+    public function deleteCover(string $name): void
+    {
+        foreach (['', '-300', '-full'] as $end) {
+            $this->delete("$name$end.jpg");
+        }
+    }
+
+    /** Part of an image in another size, as a JPEG on white. */
+    private static function copy(GdImage $image, int $x, int $y, int $width, int $height, int $newWidth, int $newHeight): string
+    {
+        $copy = imagecreatetruecolor(max(1, $newWidth), max(1, $newHeight));
         imagefill($copy, 0, 0, (int) imagecolorallocate($copy, 255, 255, 255));
-        imagecopyresampled($copy, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
+        imagecopyresampled($copy, $image, 0, 0, $x, $y, max(1, $newWidth), max(1, $newHeight), $width, $height);
         ob_start();
         imagejpeg($copy, null, 85);
-        return $this->write((string) ob_get_clean(), 'jpg');
+        return (string) ob_get_clean();
     }
 
     /**
@@ -93,7 +136,12 @@ final class Picture
         if (!$size || !$size[0] || !$size[1] || $size[0] * $size[1] > self::MAX_PIXELS) {
             return null;
         }
-        return @imagecreatefromstring((string) file_get_contents($path)) ?: null;
+        $image = @imagecreatefromstring((string) file_get_contents($path)) ?: null;
+        // Phones keep how the photo was taken apart from the photo.
+        $turn = $image !== null && $size[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')
+            ? [3 => 180, 6 => 270, 8 => 90][(@exif_read_data($path) ?: [])['Orientation'] ?? 1] ?? 0
+            : 0;
+        return $turn ? (imagerotate($image, $turn, 0) ?: $image) : $image;
     }
 
     private function write(string $content, string $type, ?string $name = null): string

@@ -153,3 +153,143 @@ $library->run("UPDATE urls SET state = 'merged', target = 'artist:new' WHERE key
 same('a text follows its page', 1, count($own->texts('artist:new')));
 $library->run("UPDATE urls SET state = 'current', target = NULL WHERE key = 'artist:the lanterns'");
 $library->run("DELETE FROM urls WHERE key = 'artist:new'");
+
+// Images
+$image = static function (int $width, int $height): array {
+    global $folder;
+    $picture = imagecreatetruecolor($width, $height);
+    imagefill($picture, 0, 0, random_int(0, 0xFFFFFF));
+    $file = "$folder/upload-" . bin2hex(random_bytes(4));
+    imagepng($picture, $file);
+    return ['image' => ['tmp_name' => $file, 'error' => UPLOAD_ERR_OK]];
+};
+$send = static function (string $page, string $action, array $files = []): int {
+    return panel('edit/', ['action' => $action, 'page' => $page, 'token' => token()], files: $files)->status;
+};
+$count = static fn (): int => count(glob("$folder/images/own/*"));
+$seen = static function (string $page): ?string {
+    preg_match('~src="/music/(own/\w+)\.jpg"~', visit($page)->body, $match);
+    return $match[1] ?? null;
+};
+$album = $library->rows("SELECT id, path FROM albums WHERE title = 'Harbour Lights'")[0];
+$library->run("UPDATE albums SET cover_hash = 'x' WHERE id = ?", [$album['id']]);
+$had = $count();
+@mkdir("$folder/images/{$album['path']}", recursive: true);
+file_put_contents("$folder/images/{$album['path']}cover.jpg", 'old');
+same('not an image', 422, $send($album['path'], 'image', ['image' => ['tmp_name' => __FILE__, 'error' => UPLOAD_ERR_OK]]));
+same('a cover is replaced', 303, $send($album['path'], 'image', $image(900, 500)));
+$name = $seen($album['path']);
+same('it is on the page', true, $name !== null);
+same('in three sizes', [[600, 600], [300, 300], [900, 500]], array_map(
+    static fn (string $end): array => array_slice(getimagesize("$folder/images/$name$end.jpg"), 0, 2),
+    ['', '-300', '-full']
+));
+same('the old one is deleted', false, is_file("$folder/images/{$album['path']}cover.jpg"));
+same('the agent does not send it again', 'x', $library->value('SELECT cover_hash FROM albums WHERE id = ?', [$album['id']]));
+$song = $library->value('SELECT path FROM songs WHERE album_id = ? AND path IS NOT NULL', [$album['id']]);
+same('its songs have it', $name, $seen($song));
+same('lists have it', true, str_contains(visit('albums/')->body, "$name-300.jpg"));
+same('it is replaced from a song', 303, $send($song, 'image', $image(500, 500)));
+same('only the last one is kept', [3, false], [$count() - $had, $seen($album['path']) === $name]);
+same('it is still there after an import', $seen($song), (static function () use ($library, $root, $seen, $song): ?string {
+    (new MusicLibrary\Sync\Importer($library))->import("$root/sample");
+    return $seen($song);
+})());
+same('the original one', 303, $send($album['path'], 'image-remove'));
+same('nothing is left', [$had, null, null], [$count(), $seen($album['path']), $library->value('SELECT cover_hash FROM albums WHERE id = ?', [$album['id']])]);
+same('photo of an artist', 303, $send($artist, 'image', $image(400, 700)));
+same('it is on its page', true, $seen($artist) !== null);
+$send($artist, 'image-remove');
+$station = $library->value('SELECT path FROM stations WHERE path IS NOT NULL');
+$playlist = $library->value("SELECT path FROM playlists WHERE kind <> 'folder' AND path IS NOT NULL");
+foreach ([$station, $playlist] as $page) {
+    $send($page, 'image', $image(300, 300));
+    same("image of $page", true, $seen($page) !== null);
+    $send($page, 'image-remove');
+    same("without image: $page", [null, $had], [$seen($page), $count()]);
+}
+same('a page without image', 422, $send('artists/', 'image', $image(10, 10)));
+
+// Pages of the owner
+$body = panel('pages/', ['action' => 'create', 'title' => 'About me', 'token' => token()]);
+same('a page is created', '/music/about-me/?edit', $body->headers['Location']);
+same('it is a draft', [404, 200], [visit('about-me/')->status, owner('about-me/')->status]);
+$page = static fn (string $path, string $action, array $form = [], string $language = 'en'): Response => panel(
+    'edit/',
+    ['action' => $action, 'page' => $path, 'token' => token()] + $form,
+    cookies: ['lang' => $language]
+);
+$page('about-me/', 'page', ['html' => "I like <b>lighthouses</b>.\n\nAll of them."]);
+$page('about-me/', 'page', ['title' => 'Sobre mí', 'html' => '<p>Me gustan los faros.</p>'], 'es');
+$finds = static fn (string $q): bool => str_contains(visit('search/', query: ['q' => $q])->body, '/music/about/"');
+same('nor in the search', false, str_contains(visit('search/', query: ['q' => 'lighthouses'])->body, 'about-me/'));
+same('address in use', 422, $page('about-me/', 'page-options', ['path' => 'artists', 'published' => '1'])->status);
+same('address of the library', 422, $page('about-me/', 'page-options', ['path' => 'Artist', 'published' => '1'])->status);
+same('reserved address', 422, $page('about-me/', 'page-options', ['path' => 'admin', 'published' => '1'])->status);
+same('it is published', '/music/about/?edit', $page('about-me/', 'page-options', ['path' => 'About', 'published' => '1'])->headers['Location']);
+same('visitors see it', true, str_contains(visit('about/')->body, '<p>I like <strong>lighthouses</strong>.</p><p>All of them.</p>'));
+same('in their language', true, str_contains(visit('about/', ['lang' => 'es'])->body, '<h1 id="page-h">Sobre mí</h1>'));
+same('or in the default one', true, str_contains(visit('about/', ['lang' => 'fr'])->body, 'lang="en">About me'));
+same('the earlier address', [301, '/music/about/'], [visit('about-me/')->status, visit('about-me/')->headers['Location']]);
+same('it is in the site map', true, str_contains((string) gzdecode(visit('sitemap.xml', headers: ['accept-encoding' => 'gzip'])->body), '/music/about/<'));
+same('it is in the search', [true, false], [$finds('lighthouses'), $finds('faros')]);
+same('another page with the same title', '/music/about-2/?edit', panel('pages/', ['action' => 'create', 'title' => 'About', 'token' => token()])->headers['Location']);
+$page('about-2/', 'page-delete');
+foreach (array_keys(Languages::ALL) as $language) {
+    same("texts of the tools: $language", 0, preg_match(
+        '/[>"\s]panel\.[a-z_.]+/',
+        preg_replace('/(href|src|value|name|for|id)="[^"]*"/', '', owner('about/', ['edit' => ''], ['lang' => $language])->body)
+            . panel('pages/', cookies: ['lang' => $language])->body
+    ));
+}
+
+// Footer
+$foot = static function (string $language = 'en'): string {
+    preg_match('~<footer.*</footer>~s', visit('songs/', ['lang' => $language])->body, $match);
+    return $match[0];
+};
+$links = static function (string $html): array {
+    preg_match_all('~<a href="/?(?:music/)?([^"]*)"~', $html, $match);
+    return $match[1];
+};
+$before = $foot();
+$footer = static fn (string $action, array $form = [], string $language = 'en'): int => $page('songs/', $action, $form, $language)->status;
+same('nothing to save', 303, $footer('footer', ['do' => 'save']));
+same('the footer is the same', $before, $foot());
+$footer('footer', ['do' => 'down:0.0']);
+same('a link goes down', ['albums/', 'artists/'], array_slice($links($foot()), 0, 2));
+$footer('footer', ['do' => 'remove:line.0']);
+same('the credits are not there', false, in_array('credits/', $links($foot()), true));
+$footer('footer', ['do' => 'drop:2']);
+$footer('footer-column', ['title' => 'Me']);
+$id = $library->value("SELECT id FROM own_pages WHERE path = 'about/'");
+$footer('footer-add', ['to' => "own:$id", 'list' => '2']);
+$footer('footer-add', ['to' => '', 'address' => 'example.com/x', 'text' => 'My other website', 'list' => '2']);
+same('an address that is not one', 422, $footer('footer-add', ['to' => '', 'address' => 'javascript:alert(1)', 'list' => '2']));
+same('column with links', true, str_contains($foot(), '>Me</h2>'));
+same('its links', ['about/', 'https://example.com/x'], array_slice($links($foot()), -2));
+same('a page has its title in each language', true, str_contains($foot('es'), '>Sobre mí</a>'));
+$footer('footer', ['do' => 'save', 'title' => [2 => 'Yo'], 'text' => [2 => [1 => 'Mi otra web']]], 'es');
+same('texts by language', [true, true], [str_contains($foot('es'), '>Mi otra web</a>'), str_contains($foot(), '>My other website</a>')]);
+$footer('footer', ['do' => 'place:2.1:line:0']);
+same('a link is placed in the last line', 1, preg_match('~foot-line"><a href="https://example.com/x"~', $foot()));
+$footer('settings', ['s' => ['site.footer_languages' => '0', 'site.footer_themes' => '0']]);
+same('without choices', false, str_contains($foot(), 'class="prefs"'));
+$footer('settings', ['s' => ['site.footer_languages' => '1', 'site.footer_themes' => '1']]);
+$page('about/', 'page-delete');
+same('a deleted page', [404, false], [visit('about/')->status, in_array('about/', $links($foot()), true)]);
+panel('pages/', ['action' => 'restore', 'id' => (string) $id, 'token' => token()]);
+same('it is restored', [200, true], [visit('about/')->status, in_array('about/', $links($foot()), true)]);
+$footer('footer-reset');
+same('original footer', $before, $foot());
+
+// Texts of the general pages, in the search
+foreach (['', 'stats/', 'combine/'] as $path) {
+    change($path, ['do' => 'add:text']);
+    $id = $library->value('SELECT MAX(id) FROM texts');
+    $page($path, 'text', ['id' => (string) $id, 'title' => 'Zeppelins over the sea']);
+    preg_match_all('~<li>.*?<a href="/music/([^"]*)"[^>]*>([^<]+)<~s', visit('search/', query: ['q' => 'zeppelins'])->body, $match);
+    same("text of a general page: $path", true, in_array($path, $match[1], true) && !in_array('', array_map(trim(...), $match[2]), true));
+    change($path, ['do' => "remove:text-$id"]);
+}
+same('without the texts', false, str_contains(visit('search/', query: ['q' => 'zeppelins'])->body, '<ol class="rows results">'));

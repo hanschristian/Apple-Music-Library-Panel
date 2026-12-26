@@ -4,8 +4,10 @@ declare(strict_types=1);
 namespace MusicLibrary\Panel;
 
 use MusicLibrary\I18n\Languages;
+use MusicLibrary\Render\Footer;
 use MusicLibrary\Render\Layout;
 use MusicLibrary\Render\View;
+use MusicLibrary\Storage\TextSource;
 
 /**
  * The tools of the owner on the pages of the website: a bar on every page and, while a page is being
@@ -21,12 +23,14 @@ final class PageEditor
     /**
      * @param array<string, mixed> $page from Pages::find(). Without a type, it has no blocks to change
      * @param array{text: string, error: bool}|null $message result of the last action
+     * @param string $defaultLanguage of the website
      */
     public function __construct(
         private readonly View $view,
         private readonly array $page,
         string $token,
         private readonly ?array $message,
+        private readonly string $defaultLanguage,
     ) {
         $this->form = new Form($view, $token);
     }
@@ -77,14 +81,54 @@ final class PageEditor
         ]);
     }
 
+    /** An image that can be replaced. It can be there twice: narrow and wide screens have it in different places. */
+    public function image(string $html, bool $isChosen): string
+    {
+        return $this->view->render('edit/image', [
+            'editor' => $this, 'form' => $this->form, 'html' => $html, 'isChosen' => $isChosen,
+        ]);
+    }
+
     /** The whole page. @param array{left: string, right: string} $columns HTML */
     public function page(array $columns): string
     {
         $type = Layout::type($this->page['type']);
         return $this->view->render('edit/page', [
             'editor' => $this, 'form' => $this->form, 'columns' => $columns, 'type' => $type,
-            'options' => Fields::PAGE_OPTIONS[$type] ?? [],
+            'options' => Fields::PAGE_OPTIONS[$type] ?? [], 'own' => $this->page['own'] ?? null,
             'isPlaying' => $this->view->layout->has($type, 'nowplaying'),
+        ]);
+    }
+
+    /** Heading of a page of the owner. @param array<string, mixed> $own */
+    public function ownTitle(array $own): string
+    {
+        return '<section class="card highlight own">' . $this->open('page', 'data-autosave')
+            . $this->form->input('title', 'own_page.name', $own['versions'][$this->view->text->language]['title'] ?? '', [
+                'maxlength' => 200, 'placeholder' => $own['title'],
+            ]) . $this->form->save() . '</section>';
+    }
+
+    /** Content of a page of the owner. @param array<string, mixed> $own */
+    public function ownContent(array $own): string
+    {
+        $others = array_diff_key(array_intersect_key(Languages::ALL, $own['versions']), [$this->view->text->language => '']);
+        return '<div class="card own">' . $this->open('page', 'data-autosave')
+            . $this->form->area('html', 'own_page.content', $own['versions'][$this->view->text->language]['html'] ?? '', [
+                'data-editor' => true, 'rows' => 20,
+            ])
+            . '<p class="hint">' . $this->form->t('own_page.language', ['name' => Languages::ALL[$this->view->text->language]])
+            . ($others ? ' ' . $this->form->t('edit.text_others', ['names' => implode(', ', $others)]) : '') . '</p>'
+            . $this->form->save() . '</div>';
+    }
+
+    public function footer(Footer $footer, bool $hasLanguages): string
+    {
+        $language = $this->view->text->language;
+        $own = "site.translations.$language.footer";
+        return $this->view->render('edit/footer', [
+            'editor' => $this, 'form' => $this->form, 'footer' => $footer, 'hasLanguages' => $hasLanguages,
+            'textSetting' => $language === $this->defaultLanguage && !isset($this->view->settings[$own]) ? 'site.footer' : $own,
         ]);
     }
 
@@ -111,7 +155,7 @@ final class PageEditor
     private function excerpt(array $text): array
     {
         $version = $text['versions'][$this->view->text->language] ?? reset($text['versions']);
-        $start = $version['title'] ?: html_entity_decode(strip_tags(str_replace('<', ' <', $version['html'])), ENT_QUOTES | ENT_HTML5);
+        $start = $version['title'] ?: TextSource::plain($version['html']);
         return ['id' => $text['id'], 'name' => mb_strimwidth(trim($start), 0, 60, '…')];
     }
 }

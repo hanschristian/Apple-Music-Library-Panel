@@ -20,7 +20,7 @@ final class Playlists extends Section
 {
     public const SORTS = ['title', 'artist', 'year', 'plays', 'added'];
 
-    private const IMAGE_SIZE = 1200;
+    public const IMAGE_SIZE = 1200;
 
     public function show(Request $request): array
     {

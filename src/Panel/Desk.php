@@ -56,11 +56,17 @@ final class Desk
         return $this->images !== '' && $this->cache->isOn();
     }
 
+    /** Covers and photos that the agent sends. */
+    public function files(): ImageFiles
+    {
+        return new ImageFiles($this->images, $this->agent, $this->own);
+    }
+
     /** Works out the library again after a change of names, countries, stations or playlists. */
     public function rebuild(): void
     {
         Api::allowLongWork();
-        $images = new ImageFiles($this->images, $this->agent);
+        $images = $this->files();
         $places = $images->places();
         (new Importer($this->db))->rebuild();
         $images->follow($places);

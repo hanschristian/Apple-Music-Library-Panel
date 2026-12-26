@@ -11,6 +11,7 @@ use MusicLibrary\Panel\Sections\Discogs;
 use MusicLibrary\Panel\Sections\Editing;
 use MusicLibrary\Panel\Sections\Help;
 use MusicLibrary\Panel\Sections\Names;
+use MusicLibrary\Panel\Sections\OwnPages;
 use MusicLibrary\Panel\Sections\Playlists;
 use MusicLibrary\Panel\Sections\Radios;
 use MusicLibrary\Panel\Sections\Site;
@@ -31,7 +32,7 @@ final class Panel
     public const MENU = [
         'library' => ['dashboard' => '', 'playlists' => 'playlists/', 'radios' => 'radios/', 'names' => 'names/',
             'discogs' => 'discogs/'],
-        'website' => ['site' => 'site/', 'theme' => 'theme/'],
+        'website' => ['own_pages' => 'pages/', 'site' => 'site/', 'theme' => 'theme/'],
         'mac' => ['agent' => 'agent/', 'help' => 'help/'],
         'activity' => ['analytics' => 'analytics/', 'account' => 'account/'],
     ];
@@ -57,6 +58,7 @@ final class Panel
     public function __construct(private readonly Desk $desk, private readonly array $frame)
     {
         $this->view = $desk->view;
+        $this->view->isOwner = true;
         $this->access = $desk->access;
     }
 
@@ -199,6 +201,7 @@ final class Panel
             'discogs/' => new Discogs($this->desk),
             'site/' => new Site($this->desk),
             'edit/' => new Editing($this->desk),
+            'pages/' => new OwnPages($this->desk),
             'theme/' => new Theme($this->desk),
             'agent/' => new Agent($this->desk, $this->frame['origin'] . $this->frame['base'], $this->frame['secret']),
             'help/' => new Help($this->desk),

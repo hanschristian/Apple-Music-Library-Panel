@@ -25,6 +25,7 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Section | What it is for |
 |---|---|
 | Dashboard | Figures of the library and lists of what needs attention |
+| Pages | New [pages of the owner](editing.md#pages), such as "About", and the deleted ones |
 | Playlists | Playlists made of rules, and the image and description of the ones of Music |
 | Radios | Order, data and logo of the radio stations, and new ones |
 | Names and countries | Spellings that become one name, joint credits and countries of the artists |
@@ -40,7 +41,7 @@ Each field is saved when it is changed, and stations can be dragged. Without Jav
 
 A change is seen on the website at once: saving clears the page cache.
 
-The blocks and the texts of each page are changed [on the page itself](editing.md).
+The blocks, the texts and the images of each page, and the footer, are changed [on the page itself](editing.md).
 
 ## The panel and the import
 

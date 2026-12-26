@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\AgentStore;
+use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Sync\Api;
 use MusicLibrary\Sync\ImageFiles;
@@ -23,7 +24,7 @@ function agent(string $address, array|string|null $body = null, ?string $token =
     global $agentDb, $agentStore, $agentToken, $agentImages, $agentTime, $folder;
     [$path, $query] = explode('?', $address, 2) + ['', ''];
     parse_str($query, $query);
-    $api = new Api($agentDb, $agentToken, new ImageFiles($agentImages, $agentStore), "$folder/agent-cache", $agentTime);
+    $api = new Api($agentDb, $agentToken, new ImageFiles($agentImages, $agentStore, new OwnStore($agentDb)), "$folder/agent-cache", $agentTime);
     // The errors that are expected are not written.
     $log = ini_set('error_log', '/dev/null');
     $response = $api->handle(new Request(

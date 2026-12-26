@@ -2,6 +2,9 @@
 /** Blocks of the page of a song. $page['song'] is CatalogStore::song(). */
 $cover = function (array $song, string $class = ''): string {
     $file = $this->images->largeCover($song['album_path']);
+    if ($file !== null && $this->editor !== null) {
+        return "<img class=\"cover$class\" src=\"{$this->url($file)}\" alt=\"\" width=\"600\" height=\"600\">";
+    }
     return $file === null ? "<span class=\"cover nocover$class\"></span>"
         : "<a href=\"{$this->url($song['album_path'])}\" title=\"" . self::e($song['album']) . "\"><img class=\"cover$class\""
             . " src=\"{$this->url($file)}\" alt=\"" . $this->t('alt.cover', ['title' => $song['album']])
@@ -10,7 +13,7 @@ $cover = function (array $song, string $class = ''): string {
 
 return [
     'cover' => function (array $page) use ($cover): void { ?>
-<section class="card art cvc" aria-label="<?= $this->t('alt.cover', ['title' => $page['song']['album']]) ?>"><?= $cover($page['song']) ?></section>
+<section class="card art cvc" aria-label="<?= $this->t('alt.cover', ['title' => $page['song']['album']]) ?>"><?= $this->replaceable($cover($page['song']), $this->images->isChosen($page['song']['album_path'])) ?></section>
 <?php },
 
     'listen' => function (array $page): void {
@@ -63,7 +66,7 @@ return [
         $terms = $song['terms']; ?>
 <section class="card highlight head" aria-labelledby="song-h" data-song>
 <?php if ($this->layout->has('song', 'cover')): ?>
-<div class="cvn"><?= $cover($song, ' small') ?></div>
+<div class="cvn"><?= $this->replaceable($cover($song, ' small'), $this->images->isChosen($song['album_path'])) ?></div>
 <?php endif ?>
 <div class="htext"><p class="kicker"><?= $this->t('kind.song') ?></p>
 <h1 id="song-h" class="cl2"><?= self::e($song['title']) ?><?= $song['loved'] ? $this->heart() : '' ?></h1>

@@ -20,10 +20,39 @@ A removed text waits in **Add**, and comes back from there. A text stays on its 
 
 Every change is saved at once and visitors see it immediately. Without JavaScript, everything works with the buttons and a Save button in each text.
 
+## Images
+
+While a page is being changed, the picture of an artist, an album, a song, a playlist or a radio station has a button to choose another one. The new picture takes the place of the old one everywhere on the website, and the file of the old one is deleted from the server. **Original image** asks the [agent](agent.md) for the one of the library, which comes back in its next synchronisation.
+
+- JPEG, PNG, WebP and GIF. The browser makes the large ones smaller before it sends them.
+- The picture of a song is that of its album.
+- The files of music are not touched, and a synchronisation does not bring the old picture back.
+- The page of credits leaves out the photos that have been replaced.
+
+## Pages
+
+**Pages**, in the control panel, creates a page of the owner, such as "About". It opens on the website, ready to write its title and its content with the same editor. Until **Published** is checked, only the owner sees it, and search engines and visitors get a page that does not exist.
+
+- Each language has its title and its content. A language in which the page is not written shows the one of the default language.
+- The address can be changed, and the earlier one leads to the new one. An address that the website already uses is refused.
+- It can also have texts and the blocks of the home page. Its blocks are shared by all these pages.
+- The published ones are in the site map and in the [search](search.md).
+- A deleted page can be recovered in **Pages**.
+
+A page is not in any menu until it has a link: the footer has all of them in its list.
+
+## Footer
+
+At the end of every page that is being changed there is the footer of the whole website: its columns, the links of each one and the last line. The links are dragged or moved with their arrows, and they can be renamed, removed and added, to a page of the website or to another address. An empty title or text is the usual one, and each language has its own. The text of the footer and the choices of language and colours are there too. **Back to original** gives the links that it had at first.
+
 ## Code
 
 - `src/Render/Layout.php` has the blocks of each kind of page and puts the texts among them. The setting is `blocks.<page>`. The settings before 0.11.0 (`home_layout`, `layouts.<page>.left`, `layouts.<page>.right` and `nowplaying.pages`) still count on the pages that have not been changed since.
 - `templates/blocks/` has the HTML of the blocks.
 - `src/Panel/PageEditor.php` and `templates/edit/` write the tools, and `src/Panel/Sections/Editing.php` gets their forms, at `admin/edit/`. They need the session and its token, like the ones of the panel.
 - `src/Storage/OwnStore.php` keeps the texts in the tables `texts` and `text_versions`. An import does not touch them, and the [backups](publishing.md) have them.
+- The images are in the table `own_images`, by page, and their files in `own/`, in the folder of images: `<file>.jpg`, `<file>-300.jpg` and `<file>-full.jpg`. `src/Render/Images.php` puts them before those of the library.
+- The pages are in `own_pages` and `own_page_versions`, and their earlier addresses in `own_page_moves`. They are of the kind `own` in `Layout`.
+- `src/Render/Footer.php` reads the footer from the setting `site.footer_links`. While it is empty, the footer is the original one. `src/Panel/FooterEditor.php` changes it.
+- The images, the pages and the footer are in the backups too.
 - The pages that the owner sees are made each time and are never in the page cache. What a visitor receives has nothing of this: no HTML, no styles and no script.

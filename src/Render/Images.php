@@ -15,25 +15,42 @@ final class Images
     /** Folder of the images uploaded in the panel. */
     public const OWN = 'own/';
 
-    public function __construct(private readonly string $folder)
+    /** @param array<string, string> $chosen by the owner, instead of the ones of the agent: OwnStore::images() */
+    public function __construct(private readonly string $folder, private readonly array $chosen = [])
     {
+    }
+
+    /** Whether the owner has chosen the image of an album or an artist. */
+    public function isChosen(string $path): bool
+    {
+        return isset($this->chosen[$path]);
+    }
+
+    /** Address of the image that the owner has chosen. @param string $size of the end of its name */
+    private function chosen(string $path, string $size): ?string
+    {
+        return $this->own(isset($this->chosen[$path]) ? $this->chosen[$path] . "$size.jpg" : null);
     }
 
     /** Address of the cover of an album or playlist, 300 pixels wide. */
     public function cover(string $path): ?string
     {
-        return $this->first([$path . 'cover.jpg']);
+        return $this->chosen($path, '-300') ?? $this->first([$path . 'cover.jpg']);
     }
 
     /** The same cover in the largest size there is. */
     public function largeCover(string $path): ?string
     {
-        return $this->first([$path . 'cover-600.jpg', $path . 'cover.jpg']);
+        return $this->chosen($path, '') ?? $this->first([$path . 'cover-600.jpg', $path . 'cover.jpg']);
     }
 
     /** @return array{small: string, large: string}|null photo of an artist */
     public function photo(string $path): ?array
     {
+        $chosen = $this->chosen($path, '');
+        if ($chosen !== null) {
+            return ['small' => $this->chosen($path, '-300') ?? $chosen, 'large' => $chosen];
+        }
         $small = $this->first([$path . 'photo-300.webp']);
         return $small === null ? null : [
             'small' => $small,

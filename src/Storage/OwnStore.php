@@ -20,6 +20,38 @@ final class OwnStore
         return $this->db->value("SELECT key FROM urls WHERE path = ? AND state = 'current'", [$path]) ?: "page:$path";
     }
 
+    // Images
+
+    /** @return array<string, string> files of the images of the owner by the path of their page, whatever its name was */
+    public function images(): array
+    {
+        return $this->db->pairs(
+            "WITH RECURSIVE at (key, file, step) AS (
+                 SELECT page, file, 0 FROM own_images
+                 UNION SELECT u.target, a.file, a.step + 1 FROM at a JOIN urls u ON u.key = a.key
+                 WHERE u.state = 'merged' AND a.step < 20)
+             SELECT u.path, a.file FROM at a JOIN urls u ON u.key = a.key AND u.state = 'current' ORDER BY a.step DESC"
+        );
+    }
+
+    /**
+     * @param string|null $file null: the original one comes back
+     * @return list<string> files that nothing uses any more
+     */
+    public function setImage(string $page, ?string $file, int $now): array
+    {
+        $same = self::SAME_PAGE . ' SELECT key FROM same';
+        $old = array_column($this->db->rows("SELECT DISTINCT file FROM own_images WHERE page IN ($same)", [$page]), 'file');
+        $this->db->run("DELETE FROM own_images WHERE page IN ($same)", [$page]);
+        if ($file !== null) {
+            $this->db->run('INSERT INTO own_images (page, file, created_at) VALUES (?, ?, ?)', [$page, $file, $now]);
+        }
+        return array_values(array_filter(
+            $old,
+            fn (string $name): bool => !$this->db->value('SELECT 1 FROM own_images WHERE file = ?', [$name])
+        ));
+    }
+
     // Texts
 
     /**
@@ -92,5 +124,80 @@ final class OwnStore
     private function index(): void
     {
         (new SearchIndex($this->db))->refresh('texts');
+        (new SearchIndex($this->db))->refresh('pages');
+    }
+
+    // Pages
+
+    /** @return array<int, array{id: int, path: string, published: bool, versions: array<string, array{title: string, html: string}>}> by ID */
+    public function pages(bool $isDeleted = false): array
+    {
+        $pages = [];
+        $rows = $this->db->rows(
+            'SELECT p.id, p.path, p.published, v.language, v.title, v.html
+             FROM own_pages p LEFT JOIN own_page_versions v ON v.page_id = p.id
+             WHERE p.deleted_at IS ' . ($isDeleted ? 'NOT NULL' : 'NULL') . ' ORDER BY p.id, v.language'
+        );
+        foreach ($rows as $row) {
+            $pages[$row['id']] ??= [
+                'id' => $row['id'], 'path' => $row['path'], 'published' => (bool) $row['published'], 'versions' => [],
+            ];
+            if ($row['language'] !== null) {
+                $pages[$row['id']]['versions'][$row['language']] = ['title' => $row['title'], 'html' => $row['html']];
+            }
+        }
+        return $pages;
+    }
+
+    public function addPage(string $path, int $now): int
+    {
+        $this->db->run('INSERT INTO own_pages (path, created_at) VALUES (?, ?)', [$path, $now]);
+        $id = (int) $this->db->value('SELECT last_insert_rowid()');
+        $this->db->run('DELETE FROM own_page_moves WHERE path = ?', [$path]);
+        return $id;
+    }
+
+    /** @param array<string, int|string|null> $values path, published or deleted_at. The earlier address leads to the new one */
+    public function setPage(int $id, array $values): void
+    {
+        $this->db->transaction(function () use ($id, $values): void {
+            $before = $this->db->value('SELECT path FROM own_pages WHERE id = ?', [$id]);
+            $columns = implode(', ', array_map(static fn (string $c): string => "$c = ?", array_keys($values)));
+            $this->db->run("UPDATE own_pages SET $columns WHERE id = ?", [...array_values($values), $id]);
+            $path = $values['path'] ?? $before;
+            $this->db->run('DELETE FROM own_page_moves WHERE path = ?', [$path]);
+            if ($path !== $before) {
+                $this->db->upsert('own_page_moves', ['path' => $before, 'page_id' => $id], ['path']);
+            }
+        });
+        $this->index();
+    }
+
+    /** @param array{title?: string, html?: string} $values */
+    public function writePage(int $id, string $language, array $values, int $now): void
+    {
+        $this->db->upsert(
+            'own_page_versions',
+            ['page_id' => $id, 'language' => $language] + $values + ['updated_at' => $now],
+            ['page_id', 'language']
+        );
+        $this->db->run("DELETE FROM own_page_versions WHERE page_id = ? AND title = '' AND html = ''", [$id]);
+        $this->index();
+    }
+
+    /** Address that a page of the owner has now, by one that it had before. */
+    public function movedPage(string $path): ?string
+    {
+        return $this->db->value(
+            'SELECT p.path FROM own_page_moves m JOIN own_pages p ON p.id = m.page_id
+             WHERE m.path = ? AND p.deleted_at IS NULL AND p.published = 1',
+            [$path]
+        ) ?: null;
+    }
+
+    /** Whether the pages of the library are inside an address. */
+    public function isLibraryFolder(string $path): bool
+    {
+        return (bool) $this->db->value('SELECT 1 FROM urls WHERE path >= ? AND path < ? LIMIT 1', [$path, "$path\u{10FFFF}"]);
     }
 }

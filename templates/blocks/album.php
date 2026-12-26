@@ -10,7 +10,7 @@ $cover = function (array $album, string $class = ''): string {
 
 return [
     'cover' => function (array $page) use ($cover): void { ?>
-<section class="card art cvc" aria-label="<?= $this->t('alt.cover', ['title' => $page['album']['title']]) ?>"><?= $cover($page['album']) ?></section>
+<section class="card art cvc" aria-label="<?= $this->t('alt.cover', ['title' => $page['album']['title']]) ?>"><?= $this->replaceable($cover($page['album']), $this->images->isChosen($page['album']['path'])) ?></section>
 <?php },
 
     'listen' => function (array $page): void {
@@ -51,7 +51,7 @@ return [
         $discs = count(array_unique(array_map(static fn (array $s): int => $s['disc'] ?: 1, $album['tracks']))); ?>
 <section class="card highlight head" aria-labelledby="album-h">
 <?php if ($this->layout->has('album', 'cover')): ?>
-<div class="cvn"><?= $cover($album, ' small') ?></div>
+<div class="cvn"><?= $this->replaceable($cover($album, ' small'), $this->images->isChosen($album['path'])) ?></div>
 <?php endif ?>
 <div class="htext"><p class="kicker"><?= $this->t($album['is_various'] ? 'kind.compilation' : 'kind.album') ?></p>
 <h1 id="album-h" class="cl2"><?= self::e($album['title']) ?></h1>

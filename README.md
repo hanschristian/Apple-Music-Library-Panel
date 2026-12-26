@@ -19,7 +19,7 @@ PHP 8 and one SQLite file. No framework, no database server, no cookies to track
 - **Find anything:** a genre, a decade, a country and a language [at the same time](docs/website.md#combinations), and a [search](docs/search.md) that reads names, lyrics, biographies and credits, also with typing mistakes.
 - **Always up to date:** the [Mac agent](docs/agent.md) reads Music and sends only what changes. It is downloaded from the panel, which also explains how to use it.
 - **A [control panel](docs/panel.md)** where each field is saved as it is edited: playlists made of rules, radio stations, colours, languages and texts. It has passkeys and a second step to enter.
-- **[Pages that are changed in place](docs/editing.md)**: blocks are dragged, added and removed on the website itself, and each page can have texts of the owner.
+- **[Pages that are changed in place](docs/editing.md)**: blocks are dragged, added and removed on the website itself, each page can have texts of the owner, any picture can be replaced, and there can be new pages, such as "About".
 - **Seven languages:** English, Spanish, French, German, European Portuguese, Italian and Japanese.
 - **[Analytics](docs/analytics.md) without tracking:** they are read from the access log of the server.
 

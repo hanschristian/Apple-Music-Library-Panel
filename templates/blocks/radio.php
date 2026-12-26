@@ -11,8 +11,10 @@ return [
             }
         } ?>
 <section class="card highlight head" aria-labelledby="page-h" data-station>
-<?php if ($avatar !== null): ?>
-<div class="cvn show"><img class="cover small" src="<?= $this->url($avatar) ?>" alt="<?= $this->t('alt.station_logo', ['name' => $station['name']]) ?>" width="300" height="300"></div>
+<?php if ($avatar !== null || $this->editor !== null): ?>
+<div class="cvn show"><?= $this->replaceable($avatar === null
+    ? '<span class="cover nocover small"></span>'
+    : "<img class=\"cover small\" src=\"{$this->url($avatar)}\" alt=\"{$this->t('alt.station_logo', ['name' => $station['name']])}\" width=\"300\" height=\"300\">", $station['own_image'] !== null) ?></div>
 <?php endif ?>
 <div class="htext"><p class="kicker"><?= $this->t('kind.radio_station') ?></p><h1 id="page-h" class="cl2 t"><?= self::e($station['name']) ?></h1>
 <?= $station['description'] ? '<p class="lead">' . self::e($station['description']) . '</p>' : '' ?>

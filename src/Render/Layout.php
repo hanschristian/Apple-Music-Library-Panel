@@ -96,6 +96,7 @@ final class Layout
         'playlists' => [[], ['header', 'tree']],
         'folder' => [[], ['header', 'playlists']],
         'credits' => [[], ['header', 'photos']],
+        'own' => [[], ['header', 'content']],
     ];
 
     public const HOME = [

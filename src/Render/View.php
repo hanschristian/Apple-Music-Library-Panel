@@ -29,6 +29,12 @@ final class View
     /** The tools of the owner, while the page is being changed. */
     public ?PageEditor $editor = null;
 
+    /** Whether the pages that are not published yet are shown. */
+    public bool $isOwner = false;
+
+    /** @var array<int, array<string, mixed>>|null */
+    private ?array $ownPages = null;
+
     /** @var array<string, array<string, \Closure>> */
     private array $functions = [];
 
@@ -119,6 +125,49 @@ final class View
     {
         $version = $text['versions'][$this->text->language] ?? null;
         return $version === null ? '' : $this->partial('text', ['id' => $text['id']] + $version);
+    }
+
+    /** @return array<int, array<string, mixed>> pages of the owner that the visitor can see, by ID, as in ownPage() */
+    public function ownPages(): array
+    {
+        return $this->ownPages ??= array_map($this->ownPage(...), array_filter(
+            $this->own->pages(),
+            fn (array $page): bool => $page['published'] || $this->isOwner
+        ));
+    }
+
+    /** Name of a general page, such as the one of the statistics. */
+    public function pageName(string $path): string
+    {
+        $entry = array_search($path, [...array_filter(App::MENU, is_string(...)), ...App::MENU['explore'], ...App::MENU['personal'],
+            'recent' => 'recent/'], true);
+        return match (true) {
+            $path === '' => $this->custom('title'),
+            $entry !== false => $this->text->t("nav.$entry"),
+            $path === 'credits/' => $this->text->t('credits.title'),
+            default => rtrim($path, '/'),
+        };
+    }
+
+    /**
+     * A page of the owner in the language of the visitor or, when it is not written in it, in the default one or any other.
+     *
+     * @param array<string, mixed> $page from OwnStore::pages()
+     * @return array<string, mixed> with title, html and lang, which is null when it is the language of the visitor
+     */
+    public function ownPage(array $page): array
+    {
+        $versions = $page['versions'];
+        $language = null;
+        foreach ([$this->text->language, $this->settings['site.languages.default'] ?? '', 'en', array_key_first($versions)] as $choice) {
+            if (isset($versions[$choice])) {
+                $language = $choice;
+                break;
+            }
+        }
+        $version = $versions[$language] ?? ['title' => '', 'html' => ''];
+        $version['title'] = $version['title'] ?: rtrim($page['path'], '/');
+        return $page + $version + ['lang' => $language === $this->text->language ? null : $language];
     }
 
     // Texts
@@ -351,6 +400,17 @@ final class View
         return in_array(null, $files, true) ? null : $files;
     }
 
+    /**
+     * The image of a page. While the page is being changed, it can be replaced.
+     *
+     * @param string $html of the image
+     * @param bool $isChosen the owner has already replaced it
+     */
+    public function replaceable(string $html, bool $isChosen): string
+    {
+        return $this->editor?->image($html, $isChosen) ?? $html;
+    }
+
     /** @param array<string, mixed> $station */
     public function stationLogo(array $station): ?string
     {
@@ -518,7 +578,8 @@ final class View
         return $this->fillCustom(str_contains($text, '<') ? $text : '<p>' . self::e($text) . '</p>', true);
     }
 
-    private function customText(string $field): string
+    /** The text of the owner as it was written. */
+    public function customText(string $field): string
     {
         return (string) ($this->settings["site.translations.{$this->text->language}.$field"]
             ?? $this->settings["site.$field"] ?? '');

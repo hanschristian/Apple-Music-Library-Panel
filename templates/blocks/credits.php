@@ -1,6 +1,7 @@
 <?php
 /** Blocks of the page of the credits of the photos. */
-$photos = array_filter($this->catalog->photos(), fn (array $p): bool => $this->images->photo($p['artist_path']) !== null);
+$photos = array_filter($this->catalog->photos(), fn (array $p): bool => !$this->images->isChosen($p['artist_path'])
+    && $this->images->photo($p['artist_path']) !== null);
 
 return [
     'header' => function (array $page) use ($photos): void {

@@ -25,7 +25,7 @@ $photo = function (array $artist, string $class = ''): string {
 
 return [
     'photo' => function (array $page) use ($photo): void { ?>
-<section class="card art cvc" aria-label="<?= $this->t('alt.artist_photo', ['name' => $page['artist']['name']]) ?>"><?= $photo($page['artist']) ?></section>
+<section class="card art cvc" aria-label="<?= $this->t('alt.artist_photo', ['name' => $page['artist']['name']]) ?>"><?= $this->replaceable($photo($page['artist']), $this->images->isChosen($page['artist']['path'])) ?></section>
 <?php },
 
     'listen' => function (array $page): void {
@@ -66,7 +66,7 @@ return [
         $artist = $page['artist']; ?>
 <section class="card highlight head" aria-labelledby="artist-h">
 <?php if ($this->layout->has('artist', 'photo')): ?>
-<div class="cvn"><?= $photo($artist, ' small') ?></div>
+<div class="cvn"><?= $this->replaceable($photo($artist, ' small'), $this->images->isChosen($artist['path'])) ?></div>
 <?php endif ?>
 <div class="htext"><p class="kicker"><?= $this->t('kind.artist') ?></p>
 <h1 id="artist-h" class="cl2"><?= self::e($artist['name']) ?></h1>

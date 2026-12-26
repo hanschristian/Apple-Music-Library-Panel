@@ -39,12 +39,12 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.12.1';
+    public const VERSION = '0.13.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
     /** Sections by name. A group has its own page first. */
-    private const MENU = [
+    public const MENU = [
         'artists' => 'artists/', 'albums' => 'albums/', 'songs' => 'songs/', 'genres' => 'genres/',
         'radios' => 'radio/',
         'explore' => [
@@ -206,7 +206,7 @@ final class App
         return (new Api(
             $db,
             new Token($store, $this->config->get('security', 'session_secret')),
-            new ImageFiles($this->config->get('storage', 'images'), $store),
+            new ImageFiles($this->config->get('storage', 'images'), $store, new OwnStore($this->db)),
             rtrim($this->config->get('storage', 'cache'), '/'),
             time()
         ))->handle($request, $path);
@@ -305,6 +305,7 @@ final class App
     private function ownerPage(Request $request, string $path, Access $access): Response
     {
         $view = $this->view($this->language($request));
+        $view->isOwner = true;
         $page = (new Pages($view, $request->query))->find($path);
         if ($better = $this->cleanCombination($request, $page)) {
             return $better;
@@ -322,7 +323,7 @@ final class App
         if ($isEditing && ($page['pager']['number'] ?? 1) > 1) {
             return Response::redirect("$this->base{$page['pager']['base']}?edit", 302);
         }
-        $editor = new PageEditor($view, $page, $access->token(), $access->takeMessage());
+        $editor = new PageEditor($view, $page, $access->token(), $access->takeMessage(), $this->languages()[0]);
         $view->editor = $isEditing ? $editor : null;
         $html = $this->render($view, $page, $this->theme($request), $editor);
         return new Response(
@@ -390,6 +391,10 @@ final class App
         $moved = self::MOVED[$path] ?? (string) preg_replace('~(^|/)index\.(html|php)$~', '$1', $path);
         if ($moved !== $path) {
             return Response::redirect($this->base . $moved);
+        }
+        $own = $view->own->movedPage($path);
+        if ($own !== null) {
+            return Response::redirect($this->base . $own);
         }
         $old = (new UrlStore($this->db))->find($path);
         if ($old !== null && $old['path'] !== $path) {
@@ -493,6 +498,7 @@ final class App
             'editor' => $editor,
             'site' => [
                 'menu' => self::MENU,
+                'footer' => new Footer($view, self::MENU),
                 'theme' => $theme,
                 'languages' => array_intersect_key(Languages::ALL, array_flip($this->languages())),
                 'stylesheet' => "{$this->base}style.css?" . self::version($this->stylesheet()),
@@ -675,9 +681,10 @@ final class App
         return implode('/', array_map(rawurlencode(...), explode('/', $path)));
     }
 
-    private function images(): Images
+    /** @param array<string, string> $chosen by the owner */
+    private function images(array $chosen = []): Images
     {
-        return new Images(rtrim($this->config->get('storage', 'images'), '/'));
+        return new Images(rtrim($this->config->get('storage', 'images'), '/'), $chosen);
     }
 
     private function view(string $language): View
@@ -690,6 +697,7 @@ final class App
                 $weights[substr($name, strlen('related.weights.'))] = (float) $value;
             }
         }
+        $own = new OwnStore($this->db);
         return new View(
             $this->base,
             new Translator($language, $zone),
@@ -698,8 +706,8 @@ final class App
             $catalog,
             new InsightStore($this->db, $catalog, new DateTimeImmutable('now', new DateTimeZone($zone))),
             new RelatedStore($this->db, $weights),
-            $this->images(),
-            new OwnStore($this->db)
+            $this->images($own->images()),
+            $own
         );
     }
 }

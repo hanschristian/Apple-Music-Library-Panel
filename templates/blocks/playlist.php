@@ -6,8 +6,10 @@ return [
         $kinds = ['smart' => 'kind.smart_playlist', 'web' => 'kind.web_playlist', 'manual' => 'kind.playlist'];
         $cover = $this->playlistImage($playlist); ?>
 <section class="card highlight head" aria-labelledby="playlist-h">
-<?php if ($cover !== null): ?>
-<div class="cvn show"><img class="cover small" src="<?= $this->url($cover) ?>" alt="<?= $this->t('alt.playlist', ['name' => $playlist['name']]) ?>" width="300" height="300"></div>
+<?php if ($cover !== null || $this->editor !== null): ?>
+<div class="cvn show"><?= $this->replaceable($cover === null
+    ? '<span class="cover nocover small"></span>'
+    : "<img class=\"cover small\" src=\"{$this->url($cover)}\" alt=\"{$this->t('alt.playlist', ['name' => $playlist['name']])}\" width=\"300\" height=\"300\">", $playlist['own_image'] !== null) ?></div>
 <?php endif ?>
 <div class="htext"><p class="kicker"><?= $this->t($kinds[$playlist['kind']]) ?></p>
 <h1 id="playlist-h" class="cl2"><?= self::e($playlist['name']) ?></h1>

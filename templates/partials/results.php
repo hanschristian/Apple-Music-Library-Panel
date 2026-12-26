@@ -19,6 +19,9 @@
         ],
         'playlist' => [$this->thumbnail($this->playlistImage($item)), $this->link($item['path'], $item['name'], $this->text->t('titles.playlist')), [$songs]],
         'radio' => [$this->thumbnail($this->stationLogo($item)), $this->link($item['path'], $item['name'], $this->text->t('titles.radio')), []],
+        'page' => [$this->thumbnail(null), $item['path'] === null
+            ? $this->link($this->ownPages()[$item['id']]['path'], $this->ownPages()[$item['id']]['title'])
+            : $this->link($item['path'], $this->pageName($item['path'])), []],
         'year' => [$this->thumbnail(null), $this->year($item['date']), [$songs]],
         'decade' => [$this->thumbnail(null), $this->decade("{$item['date']}s"), [$songs]],
         default => [$this->thumbnail(null), $this->term($item), [$songs]],

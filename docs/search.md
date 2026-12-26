@@ -12,7 +12,8 @@ There are two searches, and both work with the same words:
 | Names | Artists, albums, songs, playlists, genres, groupings, countries, languages, decades, years and radio stations |
 | Data | Album, composer, label, credits, genre, year, country and language of each song, among others |
 | Long texts | Lyrics, biographies of artists, notes of albums and descriptions of playlists and radio stations |
-| [Texts of the owner](editing.md#texts) | The ones on the pages of the library, in the language in which the website is being read. Not yet the ones on the general pages, such as the home page |
+| [Texts of the owner](editing.md#texts) | The ones on any page, in the language in which the website is being read. |
+| [Pages of the owner](editing.md#pages) | Title and content of the published ones |
 
 - Every word has to be somewhere on the page, in any order. The end of a word can be left out, and accents, capitals and signs do not matter.
 - Words between quotation marks have to be together.

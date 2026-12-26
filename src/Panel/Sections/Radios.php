@@ -15,7 +15,7 @@ use MusicLibrary\Sync\Text;
 /** Radio stations: order, data, logo, and the ones that are not in Music. */
 final class Radios extends Section
 {
-    private const LOGO_SIZE = 300;
+    public const LOGO_SIZE = 300;
 
     public function show(Request $request): array
     {

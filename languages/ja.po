@@ -722,6 +722,10 @@ msgstr "年"
 msgid "search.kinds.decade"
 msgstr "年代"
 
+#. Pages
+msgid "search.kinds.page"
+msgstr "ページ"
+
 #. Now playing
 msgid "nowplaying.label"
 msgstr "再生中"
@@ -817,6 +821,10 @@ msgstr "年代"
 #. Year
 msgid "kind.year"
 msgstr "年"
+
+#. Page
+msgid "kind.page"
+msgstr "ページ"
 
 #. song
 msgid "kind_lower.song"
@@ -3459,6 +3467,18 @@ msgstr "ページから外す：{name}"
 msgid "panel.block_buttons.add"
 msgstr "ページに追加：{name}"
 
+#. Move to the left: {name}
+msgid "panel.block_buttons.left"
+msgstr "左へ移動：{name}"
+
+#. Move to the right: {name}
+msgid "panel.block_buttons.right"
+msgstr "右へ移動：{name}"
+
+#. Remove the column: {name}
+msgid "panel.block_buttons.drop"
+msgstr "列を削除：{name}"
+
 #. Left column
 msgid "panel.columns.left"
 msgstr "左の列"
@@ -3573,6 +3593,10 @@ msgstr "プレイリストフォルダ"
 #. Credits
 msgid "panel.page_types.credits"
 msgstr "クレジット"
+
+#. Your pages
+msgid "panel.page_types.own"
+msgstr "自分のページ"
 
 #. Header
 msgid "panel.blocks.header"
@@ -3957,6 +3981,14 @@ msgstr "パーソナルページの紹介文"
 #. Text of the footer
 msgid "panel.settings.site.footer"
 msgstr "フッターの文章"
+
+#. Choice of language
+msgid "panel.settings.site.footer_languages"
+msgstr "言語の選択"
+
+#. Choice of light or dark
+msgid "panel.settings.site.footer_themes"
+msgstr "ライト／ダークの選択"
 
 #. When nothing plays
 msgid "panel.settings.nowplaying.idle_minutes"
@@ -4826,11 +4858,19 @@ msgstr "Macエージェント"
 msgid "panel.nav.help"
 msgstr "エージェントの使い方"
 
+#. Pages
+msgid "panel.nav.own_pages"
+msgstr "ページ"
+
 msgid "panel.nav_titles.agent"
 msgstr "エージェントの状態、ダウンロード、作業"
 
 msgid "panel.nav_titles.help"
 msgstr "エージェントのインストール、使用、削除の方法"
+
+#. Your own pages, such as About
+msgid "panel.nav_titles.own_pages"
+msgstr "「このサイトについて」などの自分のページ"
 
 msgid "panel.cards.agent_state.title"
 msgstr "状態"
@@ -5009,8 +5049,24 @@ msgstr "エージェントを再開しました"
 msgid "panel.done.new_token"
 msgstr "新しいトークンです。エージェントをもう一度ダウンロードしてください。"
 
+#. Your image has been deleted. If the original one is missing, the Mac sends it the next time it synchronises.
+msgid "panel.done.image_back"
+msgstr "画像を削除しました。元の画像がない場合は、次回の同期時にMacから送信されます。"
+
+#. Restored
+msgid "panel.done.restored"
+msgstr "元に戻しました"
+
 msgid "panel.errors.fanart_key"
 msgstr "キーは32文字の英数字です。"
+
+#. That address is empty or already in use. Choose another one.
+msgid "panel.errors.address_taken"
+msgstr "そのアドレスは空か、すでに使われています。別のものを選んでください。"
+
+#. There is no room for more in the footer.
+msgid "panel.errors.footer_full"
+msgstr "フッターにこれ以上追加できません。"
 
 msgid "panel.program.title"
 msgstr "Apple Music Library Panelのエージェント"
@@ -5478,8 +5534,152 @@ msgstr "{name}で入力中です。入力した言語でのみ表示されます
 msgid "panel.edit.text_others"
 msgstr "他に入力済みの言語：{names}。"
 
+#. Replace
+msgid "panel.edit.replace"
+msgstr "差し替え"
+
+#. Choose another image
+msgid "panel.edit.replace_title"
+msgstr "別の画像を選ぶ"
+
+#. Delete this image and go back to the original one
+msgid "panel.edit.original_title"
+msgstr "この画像を削除して元の画像に戻す"
+
 msgid "panel.blocks.breakdown"
 msgstr "内訳"
 
 msgid "panel.blocks.plays_year"
 msgstr "年ごとの再生回数"
+
+#. Content
+msgid "panel.blocks.content"
+msgstr "内容"
+
+#. Your pages
+msgid "panel.cards.own_pages.title"
+msgstr "自分のページ"
+
+#. Pages with a title and a text of yours, in each language. They are written on the website itself, and only you see them until they are published.
+msgid "panel.cards.own_pages.help"
+msgstr "自分のタイトルと本文を持つページです。言語ごとにサイト上で直接書き、公開するまでは自分にだけ表示されます。"
+
+#. Title of the new page
+msgid "panel.own_page.new"
+msgstr "新しいページのタイトル"
+
+#. Title of the page
+msgid "panel.own_page.name"
+msgstr "ページのタイトル"
+
+#. Content
+msgid "panel.own_page.content"
+msgstr "内容"
+
+#. You are writing in {name}. In the languages in which the page is not written, the one of the default language is shown.
+msgid "panel.own_page.language"
+msgstr "{name}で入力中です。未入力の言語では、既定の言語の内容が表示されます。"
+
+#. This page
+msgid "panel.own_page.title"
+msgstr "このページ"
+
+#. Address
+msgid "panel.own_page.path"
+msgstr "アドレス"
+
+#. The same in every language. The earlier address leads to the new one.
+msgid "panel.own_page.path_hint"
+msgstr "すべての言語で共通です。以前のアドレスは新しいアドレスに転送されます。"
+
+#. Published
+msgid "panel.own_page.published"
+msgstr "公開"
+
+#. Until then, only you see it.
+msgid "panel.own_page.published_hint"
+msgstr "公開するまでは自分にだけ表示されます。"
+
+#. Published
+msgid "panel.own_page.is_published"
+msgstr "公開中"
+
+#. Draft
+msgid "panel.own_page.is_draft"
+msgstr "下書き"
+
+#. A deleted page can be restored in the control panel.
+msgid "panel.own_page.delete_hint"
+msgstr "削除したページは管理パネルで元に戻せます。"
+
+#. Deleted pages
+msgid "panel.own_page.deleted"
+msgstr "削除したページ"
+
+#. Restore
+msgid "panel.own_page.restore"
+msgstr "元に戻す"
+
+#. Restore: {name}
+msgid "panel.own_page.restore_title"
+msgstr "元に戻す：{name}"
+
+#. Footer
+msgid "panel.footer.title"
+msgstr "フッター"
+
+#. It is the same on the whole website. An empty title or text is the usual one, and each language has its own.
+msgid "panel.footer.note"
+msgstr "サイト全体で共通です。空欄のタイトルやテキストは標準のものになり、言語ごとに設定できます。"
+
+#. Column
+msgid "panel.footer.column"
+msgstr "列"
+
+#. Title of the column
+msgid "panel.footer.column_title"
+msgstr "列のタイトル"
+
+#. Last line
+msgid "panel.footer.line"
+msgstr "最後の行"
+
+#. Text of the link: {name}
+msgid "panel.footer.link_text"
+msgstr "リンクのテキスト：{name}"
+
+#. Visitors do not see it: its page does not exist.
+msgid "panel.footer.no_page"
+msgstr "ページが存在しないため、訪問者には表示されません。"
+
+#. Visitors see it when its page is published.
+msgid "panel.footer.draft"
+msgstr "ページを公開すると訪問者に表示されます。"
+
+#. Add a link or a column
+msgid "panel.footer.add"
+msgstr "リンクまたは列を追加"
+
+#. Page
+msgid "panel.footer.to"
+msgstr "ページ"
+
+#. Another address
+msgid "panel.footer.address"
+msgstr "別のアドレス"
+
+#. Text (optional)
+msgid "panel.footer.text"
+msgstr "テキスト（任意）"
+
+#. Place
+msgid "panel.footer.place"
+msgstr "場所"
+
+#. Title of the new column
+msgid "panel.footer.new_column"
+msgstr "新しい列のタイトル"
+
+#. Put back the links that the footer had at first.
+msgid "panel.footer.reset_hint"
+msgstr "フッターのリンクを最初の状態に戻します。"

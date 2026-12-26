@@ -40,11 +40,12 @@
 .inline{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
 .inline .field+.btn{margin-top:24px}
 .inline .field{flex:1 1 220px;max-width:22rem}
+.inline .field+.field{margin-top:0}
 .save{margin:18px 0 0}
 @media (scripting:enabled){.save,.block .save{display:none}}
 .btn.danger{color:#fff;background:#a81d4c;text-shadow:none}
 .btn.danger::after{display:none}
-.own .editor{min-height:110px;border-radius:0 0 14px 14px;overflow:auto}
+.own div.editor{min-height:110px;border-radius:0 0 14px 14px;overflow:auto}
 .editor p{margin:0 0 8px}
 .editor a{text-decoration:underline}
 .tools{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border:1px solid color-mix(in srgb,var(--muted) 62%,transparent);border-bottom:0;border-radius:14px 14px 0 0}

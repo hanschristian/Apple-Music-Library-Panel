@@ -574,6 +574,9 @@ msgstr "Years"
 msgid "search.kinds.decade"
 msgstr "Decades"
 
+msgid "search.kinds.page"
+msgstr "Pages"
+
 msgid "nowplaying.label"
 msgstr "Now playing"
 
@@ -645,6 +648,9 @@ msgstr "Decade"
 
 msgid "kind.year"
 msgstr "Year"
+
+msgid "kind.page"
+msgstr "Page"
 
 msgid "kind_lower.song"
 msgstr "song"
@@ -2656,6 +2662,15 @@ msgstr "Remove from the page: {name}"
 msgid "panel.block_buttons.add"
 msgstr "Add to the page: {name}"
 
+msgid "panel.block_buttons.left"
+msgstr "Move to the left: {name}"
+
+msgid "panel.block_buttons.right"
+msgstr "Move to the right: {name}"
+
+msgid "panel.block_buttons.drop"
+msgstr "Remove the column: {name}"
+
 msgid "panel.columns.left"
 msgstr "Left column"
 
@@ -2742,6 +2757,9 @@ msgstr "Folder of playlists"
 
 msgid "panel.page_types.credits"
 msgstr "Credits"
+
+msgid "panel.page_types.own"
+msgstr "Your pages"
 
 msgid "panel.blocks.header"
 msgstr "Header"
@@ -3030,6 +3048,12 @@ msgstr "Introduction of the Personal page"
 
 msgid "panel.settings.site.footer"
 msgstr "Text of the footer"
+
+msgid "panel.settings.site.footer_languages"
+msgstr "Choice of language"
+
+msgid "panel.settings.site.footer_themes"
+msgstr "Choice of light or dark"
 
 msgid "panel.settings.nowplaying.idle_minutes"
 msgstr "When nothing plays"
@@ -3688,11 +3712,17 @@ msgstr "Mac agent"
 msgid "panel.nav.help"
 msgstr "Agent guide"
 
+msgid "panel.nav.own_pages"
+msgstr "Pages"
+
 msgid "panel.nav_titles.agent"
 msgstr "State, download and jobs of the agent"
 
 msgid "panel.nav_titles.help"
 msgstr "How to install, use and remove the agent"
+
+msgid "panel.nav_titles.own_pages"
+msgstr "Your own pages, such as About"
 
 msgid "panel.cards.agent_state.title"
 msgstr "State"
@@ -3871,8 +3901,20 @@ msgstr "The agent goes on"
 msgid "panel.done.new_token"
 msgstr "New token. Download the agent again."
 
+msgid "panel.done.image_back"
+msgstr "Your image has been deleted. If the original one is missing, the Mac sends it the next time it synchronises."
+
+msgid "panel.done.restored"
+msgstr "Restored"
+
 msgid "panel.errors.fanart_key"
 msgstr "The key has 32 letters and numbers."
+
+msgid "panel.errors.address_taken"
+msgstr "That address is empty or already in use. Choose another one."
+
+msgid "panel.errors.footer_full"
+msgstr "There is no room for more in the footer."
 
 msgid "panel.program.title"
 msgstr "Apple Music Library Panel Agent"
@@ -4319,8 +4361,116 @@ msgstr "You are writing in {name}. It is shown only in the languages in which it
 msgid "panel.edit.text_others"
 msgstr "Also written in: {names}."
 
+msgid "panel.edit.replace"
+msgstr "Replace"
+
+msgid "panel.edit.replace_title"
+msgstr "Choose another image"
+
+msgid "panel.edit.original_title"
+msgstr "Delete this image and go back to the original one"
+
 msgid "panel.blocks.breakdown"
 msgstr "Breakdown"
 
 msgid "panel.blocks.plays_year"
 msgstr "Plays by year"
+
+msgid "panel.blocks.content"
+msgstr "Content"
+
+msgid "panel.cards.own_pages.title"
+msgstr "Your pages"
+
+msgid "panel.cards.own_pages.help"
+msgstr "Pages with a title and a text of yours, in each language. They are written on the website itself, and only you see them until they are published."
+
+msgid "panel.own_page.new"
+msgstr "Title of the new page"
+
+msgid "panel.own_page.name"
+msgstr "Title of the page"
+
+msgid "panel.own_page.content"
+msgstr "Content"
+
+msgid "panel.own_page.language"
+msgstr "You are writing in {name}. In the languages in which the page is not written, the one of the default language is shown."
+
+msgid "panel.own_page.title"
+msgstr "This page"
+
+msgid "panel.own_page.path"
+msgstr "Address"
+
+msgid "panel.own_page.path_hint"
+msgstr "The same in every language. The earlier address leads to the new one."
+
+msgid "panel.own_page.published"
+msgstr "Published"
+
+msgid "panel.own_page.published_hint"
+msgstr "Until then, only you see it."
+
+msgid "panel.own_page.is_published"
+msgstr "Published"
+
+msgid "panel.own_page.is_draft"
+msgstr "Draft"
+
+msgid "panel.own_page.delete_hint"
+msgstr "A deleted page can be restored in the control panel."
+
+msgid "panel.own_page.deleted"
+msgstr "Deleted pages"
+
+msgid "panel.own_page.restore"
+msgstr "Restore"
+
+msgid "panel.own_page.restore_title"
+msgstr "Restore: {name}"
+
+msgid "panel.footer.title"
+msgstr "Footer"
+
+msgid "panel.footer.note"
+msgstr "It is the same on the whole website. An empty title or text is the usual one, and each language has its own."
+
+msgid "panel.footer.column"
+msgstr "Column"
+
+msgid "panel.footer.column_title"
+msgstr "Title of the column"
+
+msgid "panel.footer.line"
+msgstr "Last line"
+
+msgid "panel.footer.link_text"
+msgstr "Text of the link: {name}"
+
+msgid "panel.footer.no_page"
+msgstr "Visitors do not see it: its page does not exist."
+
+msgid "panel.footer.draft"
+msgstr "Visitors see it when its page is published."
+
+msgid "panel.footer.add"
+msgstr "Add a link or a column"
+
+msgid "panel.footer.to"
+msgstr "Page"
+
+msgid "panel.footer.address"
+msgstr "Another address"
+
+msgid "panel.footer.text"
+msgstr "Text (optional)"
+
+msgid "panel.footer.place"
+msgstr "Place"
+
+msgid "panel.footer.new_column"
+msgstr "Title of the new column"
+
+msgid "panel.footer.reset_hint"
+msgstr "Put back the links that the footer had at first."

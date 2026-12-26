@@ -742,6 +742,10 @@ msgstr "Jahre"
 msgid "search.kinds.decade"
 msgstr "Jahrzehnte"
 
+#. Pages
+msgid "search.kinds.page"
+msgstr "Seiten"
+
 #. Now playing
 msgid "nowplaying.label"
 msgstr "Läuft gerade"
@@ -837,6 +841,10 @@ msgstr "Jahrzehnt"
 #. Year
 msgid "kind.year"
 msgstr "Jahr"
+
+#. Page
+msgid "kind.page"
+msgstr "Seite"
 
 #. song
 msgid "kind_lower.song"
@@ -3479,6 +3487,18 @@ msgstr "Von der Seite entfernen: {name}"
 msgid "panel.block_buttons.add"
 msgstr "Zur Seite hinzufügen: {name}"
 
+#. Move to the left: {name}
+msgid "panel.block_buttons.left"
+msgstr "Nach links: {name}"
+
+#. Move to the right: {name}
+msgid "panel.block_buttons.right"
+msgstr "Nach rechts: {name}"
+
+#. Remove the column: {name}
+msgid "panel.block_buttons.drop"
+msgstr "Spalte entfernen: {name}"
+
 #. Left column
 msgid "panel.columns.left"
 msgstr "Linke Spalte"
@@ -3593,6 +3613,10 @@ msgstr "Playlist-Ordner"
 #. Credits
 msgid "panel.page_types.credits"
 msgstr "Mitwirkende"
+
+#. Your pages
+msgid "panel.page_types.own"
+msgstr "Deine Seiten"
 
 #. Header
 msgid "panel.blocks.header"
@@ -3977,6 +4001,14 @@ msgstr "Einleitung der Seite Persönlich"
 #. Text of the footer
 msgid "panel.settings.site.footer"
 msgstr "Text der Fußzeile"
+
+#. Choice of language
+msgid "panel.settings.site.footer_languages"
+msgstr "Sprachauswahl"
+
+#. Choice of light or dark
+msgid "panel.settings.site.footer_themes"
+msgstr "Auswahl von Hell oder Dunkel"
 
 #. When nothing plays
 msgid "panel.settings.nowplaying.idle_minutes"
@@ -4849,11 +4881,19 @@ msgstr "Mac-Agent"
 msgid "panel.nav.help"
 msgstr "Anleitung zum Agenten"
 
+#. Pages
+msgid "panel.nav.own_pages"
+msgstr "Seiten"
+
 msgid "panel.nav_titles.agent"
 msgstr "Status, Download und Aufgaben des Agenten"
 
 msgid "panel.nav_titles.help"
 msgstr "Den Agenten installieren, benutzen und entfernen"
+
+#. Your own pages, such as About
+msgid "panel.nav_titles.own_pages"
+msgstr "Eigene Seiten, etwa Über mich"
 
 msgid "panel.cards.agent_state.title"
 msgstr "Status"
@@ -5032,8 +5072,24 @@ msgstr "Der Agent macht weiter"
 msgid "panel.done.new_token"
 msgstr "Neues Token. Lade den Agenten noch einmal."
 
+#. Your image has been deleted. If the original one is missing, the Mac sends it the next time it synchronises.
+msgid "panel.done.image_back"
+msgstr "Dein Bild wurde gelöscht. Fehlt das Original, sendet der Mac es bei der nächsten Synchronisierung."
+
+#. Restored
+msgid "panel.done.restored"
+msgstr "Wiederhergestellt"
+
 msgid "panel.errors.fanart_key"
 msgstr "Der Schlüssel hat 32 Buchstaben und Ziffern."
+
+#. That address is empty or already in use. Choose another one.
+msgid "panel.errors.address_taken"
+msgstr "Diese Adresse ist leer oder schon vergeben. Wähle eine andere."
+
+#. There is no room for more in the footer.
+msgid "panel.errors.footer_full"
+msgstr "In der Fußzeile ist kein Platz mehr."
 
 msgid "panel.program.title"
 msgstr "Agent von Apple Music Library Panel"
@@ -5501,8 +5557,152 @@ msgstr "Du schreibst in: {name}. Der Text erscheint nur in den Sprachen, in dene
 msgid "panel.edit.text_others"
 msgstr "Auch geschrieben in: {names}."
 
+#. Replace
+msgid "panel.edit.replace"
+msgstr "Ersetzen"
+
+#. Choose another image
+msgid "panel.edit.replace_title"
+msgstr "Ein anderes Bild wählen"
+
+#. Delete this image and go back to the original one
+msgid "panel.edit.original_title"
+msgstr "Dieses Bild löschen und zum Original zurückkehren"
+
 msgid "panel.blocks.breakdown"
 msgstr "Aufteilung"
 
 msgid "panel.blocks.plays_year"
 msgstr "Wiedergaben nach Jahr"
+
+#. Content
+msgid "panel.blocks.content"
+msgstr "Inhalt"
+
+#. Your pages
+msgid "panel.cards.own_pages.title"
+msgstr "Deine Seiten"
+
+#. Pages with a title and a text of yours, in each language. They are written on the website itself, and only you see them until they are published.
+msgid "panel.cards.own_pages.help"
+msgstr "Seiten mit eigenem Titel und Text in jeder Sprache. Sie werden direkt auf der Website geschrieben und sind bis zur Veröffentlichung nur für dich sichtbar."
+
+#. Title of the new page
+msgid "panel.own_page.new"
+msgstr "Titel der neuen Seite"
+
+#. Title of the page
+msgid "panel.own_page.name"
+msgstr "Titel der Seite"
+
+#. Content
+msgid "panel.own_page.content"
+msgstr "Inhalt"
+
+#. You are writing in {name}. In the languages in which the page is not written, the one of the default language is shown.
+msgid "panel.own_page.language"
+msgstr "Du schreibst in: {name}. In Sprachen ohne eigene Fassung wird die der Standardsprache gezeigt."
+
+#. This page
+msgid "panel.own_page.title"
+msgstr "Diese Seite"
+
+#. Address
+msgid "panel.own_page.path"
+msgstr "Adresse"
+
+#. The same in every language. The earlier address leads to the new one.
+msgid "panel.own_page.path_hint"
+msgstr "In allen Sprachen gleich. Die alte Adresse führt zur neuen."
+
+#. Published
+msgid "panel.own_page.published"
+msgstr "Veröffentlicht"
+
+#. Until then, only you see it.
+msgid "panel.own_page.published_hint"
+msgstr "Bis dahin siehst nur du sie."
+
+#. Published
+msgid "panel.own_page.is_published"
+msgstr "Veröffentlicht"
+
+#. Draft
+msgid "panel.own_page.is_draft"
+msgstr "Entwurf"
+
+#. A deleted page can be restored in the control panel.
+msgid "panel.own_page.delete_hint"
+msgstr "Eine gelöschte Seite lässt sich im Kontrollzentrum wiederherstellen."
+
+#. Deleted pages
+msgid "panel.own_page.deleted"
+msgstr "Gelöschte Seiten"
+
+#. Restore
+msgid "panel.own_page.restore"
+msgstr "Wiederherstellen"
+
+#. Restore: {name}
+msgid "panel.own_page.restore_title"
+msgstr "Wiederherstellen: {name}"
+
+#. Footer
+msgid "panel.footer.title"
+msgstr "Fußzeile"
+
+#. It is the same on the whole website. An empty title or text is the usual one, and each language has its own.
+msgid "panel.footer.note"
+msgstr "Sie ist auf der ganzen Website gleich. Leere Titel und Texte bleiben wie üblich, und jede Sprache hat eigene."
+
+#. Column
+msgid "panel.footer.column"
+msgstr "Spalte"
+
+#. Title of the column
+msgid "panel.footer.column_title"
+msgstr "Titel der Spalte"
+
+#. Last line
+msgid "panel.footer.line"
+msgstr "Letzte Zeile"
+
+#. Text of the link: {name}
+msgid "panel.footer.link_text"
+msgstr "Text des Links: {name}"
+
+#. Visitors do not see it: its page does not exist.
+msgid "panel.footer.no_page"
+msgstr "Besucher sehen ihn nicht: Die Seite existiert nicht."
+
+#. Visitors see it when its page is published.
+msgid "panel.footer.draft"
+msgstr "Besucher sehen ihn, sobald die Seite veröffentlicht ist."
+
+#. Add a link or a column
+msgid "panel.footer.add"
+msgstr "Link oder Spalte hinzufügen"
+
+#. Page
+msgid "panel.footer.to"
+msgstr "Seite"
+
+#. Another address
+msgid "panel.footer.address"
+msgstr "Andere Adresse"
+
+#. Text (optional)
+msgid "panel.footer.text"
+msgstr "Text (optional)"
+
+#. Place
+msgid "panel.footer.place"
+msgstr "Platz"
+
+#. Title of the new column
+msgid "panel.footer.new_column"
+msgstr "Titel der neuen Spalte"
+
+#. Put back the links that the footer had at first.
+msgid "panel.footer.reset_hint"
+msgstr "Die ursprünglichen Links der Fußzeile wiederherstellen."

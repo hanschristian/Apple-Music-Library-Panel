@@ -257,6 +257,13 @@ final class AgentStore
         $this->db->run('UPDATE albums SET cover_hash = ? WHERE id = ?', [$hash, $album]);
     }
 
+    /** Makes the agent send the image of an album or an artist again. */
+    public function askImage(string $path): void
+    {
+        $this->db->run('UPDATE albums SET cover_hash = NULL WHERE path = ?', [$path]);
+        $this->db->run('UPDATE artists SET photo = NULL, photo_checked_at = NULL WHERE path = ?', [$path]);
+    }
+
     /** @return array<int, string> paths of the albums that had a cover and have none in their files now, by ID */
     public function lostCovers(): array
     {

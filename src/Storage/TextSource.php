@@ -6,8 +6,7 @@ namespace MusicLibrary\Storage;
 /**
  * What the owner writes on the pages of the library, in OwnStore. The search finds the page.
  *
- * The texts on the pages that are not of something in the library, such as the home page, are left out:
- * the results have no kind for them.
+ * The texts on the pages that are not of something in the library, such as the home page, are in OwnPageSource.
  */
 final class TextSource implements SearchSource
 {
@@ -32,13 +31,19 @@ final class TextSource implements SearchSource
              ORDER BY p.id, v.language"
         );
         foreach ($rows as $row) {
-            $text = html_entity_decode(strip_tags(str_replace('<', ' <', $row['html'])), ENT_QUOTES | ENT_HTML5);
             yield new SearchEntry(
                 $row['kind'],
                 $row['item'],
-                text: trim("{$row['title']}\n" . preg_replace('/\s+/u', ' ', trim($text))),
+                text: trim("{$row['title']}\n" . self::plain($row['html'])),
                 language: $row['language']
             );
         }
+    }
+
+    /** Words of a text with format. */
+    public static function plain(string $html): string
+    {
+        $text = html_entity_decode(strip_tags(str_replace('<', ' <', $html)), ENT_QUOTES | ENT_HTML5);
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 }
