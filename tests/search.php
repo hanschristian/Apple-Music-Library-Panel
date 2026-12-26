@@ -150,6 +150,14 @@ foreach (array_keys(MusicLibrary\I18n\Languages::ALL) as $language) {
     same("$language: texts of the search", 0, preg_match("/[>\"]((?:$sections)\.[a-z_.]+)[<\"]/", $page));
 }
 
+$file = "$folder/images/" . MusicLibrary\Render\Images::OWN . 'playlist-test.jpg';
+is_dir(dirname($file)) || mkdir(dirname($file), recursive: true);
+file_put_contents($file, 'image');
+$library->run("UPDATE playlists SET own_image = 'playlist-test.jpg' WHERE path = 'playlist/moods-2/'");
+same('the own image of a playlist', true, str_contains($body('search/', ['q' => 'same name as the folder']), 'playlist-test.jpg'));
+$library->run('UPDATE playlists SET own_image = NULL');
+unlink($file);
+
 // Texts of the owner
 $own = new MusicLibrary\Storage\OwnStore($library);
 $ids = [];

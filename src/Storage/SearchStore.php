@@ -146,7 +146,7 @@ final class SearchStore
                 match ($kind) {
                     'artist' => 'SELECT a.id, a.name AS artist, a.path AS artist_path, a.albums, c.kind, c.name, c.path
                          FROM artists a LEFT JOIN terms c ON c.id = a.country_id',
-                    'playlist' => 'SELECT a.id, a.name, a.path, a.kind, (
+                    'playlist' => 'SELECT a.id, a.name, a.path, a.kind, a.own_image, (
                              SELECT COUNT(*) FROM playlist_items i WHERE i.playlist_id = a.id) AS songs
                          FROM playlists a',
                     'radio' => 'SELECT a.* FROM stations a',

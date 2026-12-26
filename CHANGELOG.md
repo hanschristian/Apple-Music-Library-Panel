@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.12.1 · 26 Dec 2026
+
+### Fixed
+- The results of the search show the image that the owner gave to a playlist.
+
 ## 0.12.0 · 26 Dec 2026
 
 ### Added
