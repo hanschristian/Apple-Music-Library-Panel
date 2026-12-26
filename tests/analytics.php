@@ -12,6 +12,7 @@ use MusicLibrary\Storage\SearchStore;
 use MusicLibrary\Storage\VisitStore;
 
 const SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15';
+const FIREFOX = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0';
 const PHONE = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36';
 
 /** A small MaxMind DB file: 192.0.2.0/24 is in Spain and 2001:db8::/32 in Japan. */
@@ -103,11 +104,13 @@ $collector = new Collector(
     '/music/',
     'www.example.com',
     $zone,
-    $search->count(...)
+    $search->count(...),
+    ['203.0.113.9']
 );
 $none = ['pageviews' => 0, 'searches' => 0, 'notfound' => 0, 'bots' => 0];
 file_put_contents("$folder/access-Mar-2026.gz", gzencode(
     logLine($noon - 90000, '/music/albums/', referrer: 'https://www.example.org/list')
+    . logLine($noon - 89999, '/music/nowplaying.json', status: 404)
     . "not a line\n"
 ));
 file_put_contents($log, implode('', [
@@ -121,7 +124,17 @@ file_put_contents($log, implode('', [
     logLine($noon + 4000, '/music/songs/'),
     logLine($noon + 10, '/music/', PHONE, address: '2001:db8::5'),
     logLine($noon + 11, '/music/search/?q=no+such+thing', PHONE, address: '2001:db8::5'),
+    logLine($noon + 12, '/music/nowplaying', PHONE, address: '2001:db8::5'),
     logLine($noon + 12, '/music/nothing/', status: 404),
+    // A bot that says that it is a browser, and the owner
+    logLine($noon + 12, '/music/albums/', FIREFOX, address: '198.51.100.3'),
+    logLine($noon + 12, '/music/site.js?lang=de', FIREFOX, address: '198.51.100.3'),
+    logLine($noon + 13, '/music/search/?q=lan', FIREFOX, address: '198.51.100.3'),
+    logLine($noon + 14, '/music/radio/', FIREFOX),
+    logLine($noon + 15, '/music/nowplaying?own', FIREFOX),
+    logLine($noon + 16, '/music/charts/', FIREFOX),
+    logLine($noon + 17, '/music/charts/', FIREFOX, address: '203.0.113.9'),
+    logLine($noon + 18, '/music/nowplaying', FIREFOX, address: '203.0.113.9'),
     logLine($noon + 13, '/music/', 'Mozilla/5.0 (compatible; Googlebot/2.1)'),
     logLine($noon + 14, '/music/artists', status: 301),
     logLine($noon + 15, '/music/preferences', status: 303, method: 'POST'),
@@ -136,31 +149,42 @@ same('the last minute waits', [], $visits->rows("SELECT 1 FROM dict WHERE value 
 same('a line counts once', $none, $collector->run($now, 12));
 same('days', [
     ['day' => 20260309, 'pageviews' => 1, 'visitors' => 1, 'sessions' => 1, 'bot_hits' => 0, 'notfound' => 0],
-    ['day' => 20260310, 'pageviews' => 6, 'visitors' => 2, 'sessions' => 3, 'bot_hits' => 1, 'notfound' => 1],
+    ['day' => 20260310, 'pageviews' => 6, 'visitors' => 2, 'sessions' => 3, 'bot_hits' => 3, 'notfound' => 1],
 ], $visits->rows('SELECT * FROM daily'));
 same('no address is kept', [], array_filter(
     $visits->rows('SELECT value FROM dict UNION ALL SELECT query FROM search UNION ALL SELECT value FROM state'),
     static fn (array $row): bool => (bool) preg_match('/192\.0\.2|2001:db8/', $row['value'])
 ));
 
+// Who reads slowly counts when the script asks
+$late = [logLine($noon + 5031, '/music/date/', FIREFOX, address: '198.51.100.9'), logLine($noon + 5100, '/music/nowplaying', FIREFOX, address: '198.51.100.9')];
+file_put_contents($log, $late[0], FILE_APPEND);
+same('a page that waits', ['pageviews' => 1] + $none, $collector->run($noon + 5095, 12));
+same('it is among the bots', 3, $visits->value(
+    "SELECT hits FROM bot JOIN dict ON dict.id = bot.name WHERE day = 20260310 AND value = 'disguised'"
+));
+file_put_contents($log, $late[1], FILE_APPEND);
+same('it counts later', ['pageviews' => 1] + $none, $collector->run($noon + 5200, 12));
+
 // After the day is over, its random value is deleted, but only when all its lines have been read
 same('one salt', ['salt.20260310'], array_column($visits->rows("SELECT name FROM state WHERE name LIKE 'salt.%'"), 'name'));
 $salt = $store->salt(20260310);
-file_put_contents($log, logLine($noon + 5040, '/music/'), FILE_APPEND);
-same('second reading', ['pageviews' => 2] + $none, $collector->run($noon + 6000, 12));
-same('the same visitor and session', [2, 3], array_values($visits->rows('SELECT visitors, sessions FROM daily WHERE day = 20260310')[0]));
+file_put_contents($log, logLine($noon + 5240, '/music/'), FILE_APPEND);
+same('second reading', ['pageviews' => 1] + $none, $collector->run($noon + 6000, 12));
+same('the same visitor and session', [3, 4], array_values($visits->rows('SELECT visitors, sessions FROM daily WHERE day = 20260310')[0]));
 same('the same salt', $salt, $store->salt(20260310));
 $collector->run($noon + 86400, 12);
 same('no salt after the day', [], $visits->rows("SELECT name FROM state WHERE name = 'salt.20260310'"));
+same('nothing waits after the day', [[], []], [$visits->rows('SELECT * FROM waiting'), $visits->rows('SELECT * FROM known')]);
 
 // Reports
 $reports = new Reports($visits, 'all', new DateTimeImmutable('2026-03-11', $zone), 'en');
 $lists = [
-    'pages' => ['/music/' => 3, '/music/songs/' => 2, '/music/albums/' => 1, '/music/genres/' => 1, '/music/search/' => 2],
-    'entry' => ['/music/' => 2, '/music/albums/' => 1, '/music/songs/' => 1],
-    'referrers' => ['example.org' => 1], 'countries' => ['ES' => 2, 'JP' => 1], 'languages' => ['en' => 2, 'ja' => 1],
-    'devices' => ['desktop' => 7, 'mobile' => 2], 'searches' => ['lanterns' => 1, 'no such thing' => 1],
-    'searches_empty' => ['no such thing' => 1], 'notfound' => ['/music/nothing/' => 1], 'bots' => ['Googlebot' => 1],
+    'pages' => ['/music/' => 3, '/music/songs/' => 2, '/music/albums/' => 1, '/music/date/' => 1, '/music/genres/' => 1, '/music/search/' => 2],
+    'entry' => ['/music/' => 2, '/music/albums/' => 1, '/music/date/' => 1, '/music/songs/' => 1],
+    'referrers' => ['example.org' => 1], 'countries' => ['' => 1, 'ES' => 2, 'JP' => 1], 'languages' => ['en' => 3, 'ja' => 1],
+    'devices' => ['desktop' => 8, 'mobile' => 2], 'searches' => ['lanterns' => 1, 'no such thing' => 1],
+    'searches_empty' => ['no such thing' => 1], 'notfound' => ['/music/nothing/' => 1], 'bots' => ['Googlebot' => 1, 'disguised' => 2],
 ];
 foreach ($lists as $list => $expected) {
     $rows = array_column($reports->top($list, 15)['rows'], 'total', 'name');

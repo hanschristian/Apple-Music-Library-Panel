@@ -3,7 +3,9 @@
  * Adds the new lines of the access log to the visits that the control panel shows. For a cron job of
  * the server (docs/analytics.md). It writes nothing when everything goes well, unless --verbose is given.
  *
- *   php tools/analytics_update.php [--verbose]
+ *   php tools/analytics_update.php [--verbose] [--own=ADDRESS]
+ *
+ * --own leaves out the visits from an IP address, and can be repeated. The address is not kept.
  */
 declare(strict_types=1);
 
@@ -53,6 +55,7 @@ if ($isOld && (int) $visits->get('countries_at') < $now - 86400) {
     }
 }
 
+$options = getopt('', ['verbose', 'own:']);
 try {
     $added = (new Collector(
         $visits,
@@ -65,13 +68,14 @@ try {
         $config->get('site', 'base_path', '/music/'),
         (string) parse_url($config->get('site', 'base_url'), PHP_URL_HOST),
         new DateTimeZone($settings['site.timezone'] ?? 'UTC'),
-        $search->count(...)
+        $search->count(...),
+        (array) ($options['own'] ?? [])
     ))->run($now, (int) ($settings['analytics.retention_months'] ?? 12));
 } catch (RuntimeException $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);
     exit(1);
 }
-if (isset(getopt('', ['verbose'])['verbose'])) {
+if (isset($options['verbose'])) {
     foreach ($added as $name => $total) {
         printf("%-10s %d\n", $name, $total);
     }

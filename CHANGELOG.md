@@ -2,6 +2,16 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.7.0 · 26 Dec 2026
+
+### Added
+- The analytics only count people: the visitors whose browser runs the script of the website. The bots that say that they are a browser are counted apart, among the bots.
+- The visits of the owner do not count, from any browser where the panel has been opened.
+- Option `--own` of `tools/analytics_update.php`, to leave out the visits from an address.
+
+### Changed
+- The script of the website asks for the song that plays on every page, which is what shows that the visitor is a person.
+
 ## 0.6.1 · 26 Dec 2026
 
 ### Added

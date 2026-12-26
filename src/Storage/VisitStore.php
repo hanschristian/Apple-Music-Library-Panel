@@ -14,6 +14,13 @@ final class VisitStore
     public const BOT = 5;
     public const DEVICE = 6;
 
+    // Kinds of known visitors.
+    public const PERSON = 1;
+    public const OWNER = 2;
+
+    /** Name, among the bots, of the ones that say that they are the browser of a person. */
+    public const DISGUISED = 'disguised';
+
     /** @var array<int, array<string, int>> */
     private array $texts = [];
 
@@ -30,10 +37,15 @@ final class VisitStore
         return $this->db->transaction($work);
     }
 
-    /** @param array{path: string, referrer: ?string, country: ?string, device: string, browser: string, system: string} $page */
-    public function addPage(int $time, int $day, int $visitor, int $session, array $page): void
+    /**
+     * The pages of a visitor who is not known to be a person yet wait apart.
+     *
+     * @param array{path: string, referrer: ?string, country: ?string, device: string, browser: string, system: string} $page
+     */
+    public function addPage(int $time, int $day, int $visitor, int $session, array $page, bool $isPerson): void
     {
-        $this->db->run('INSERT INTO pageview VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+        $table = $isPerson ? 'pageview' : 'waiting';
+        $this->db->run("INSERT INTO $table VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
             $time, $day, $visitor, $session,
             $this->text(self::PATH, $page['path']),
             $page['referrer'] === null ? null : $this->text(self::REFERRER, $page['referrer']),
@@ -74,13 +86,49 @@ final class VisitStore
     /** @return array{int, int}|null time and session of the last page of a visitor */
     public function lastPage(int $visitor): ?array
     {
-        $row = $this->db->rows('SELECT ts, session FROM pageview WHERE visitor = ? ORDER BY ts DESC LIMIT 1', [$visitor]);
+        $row = $this->db->rows('SELECT ts, session FROM pageview WHERE visitor = ? UNION ALL
+            SELECT ts, session FROM waiting WHERE visitor = ? ORDER BY ts DESC LIMIT 1', [$visitor, $visitor]);
         return $row ? [$row[0]['ts'], $row[0]['session']] : null;
     }
 
-    /** Works out the totals of a day again. */
+    /** @return int|null PERSON, OWNER, or null when it is not known */
+    public function kind(int $visitor): ?int
+    {
+        return ((int) $this->db->value('SELECT kind FROM known WHERE visitor = ?', [$visitor])) ?: null;
+    }
+
+    /** @return int how many pages that were waiting count now */
+    public function setPerson(int $day, int $visitor): int
+    {
+        if ($this->kind($visitor) !== null) {
+            return 0;
+        }
+        $this->db->run('INSERT INTO known VALUES (?, ?, ?)', [$visitor, $day, self::PERSON]);
+        $moved = $this->db->run('INSERT INTO pageview SELECT * FROM waiting WHERE visitor = ?', [$visitor])->rowCount();
+        $this->db->run('DELETE FROM waiting WHERE visitor = ?', [$visitor]);
+        return $moved;
+    }
+
+    /** The owner of the website does not count. */
+    public function setOwner(int $day, int $visitor): void
+    {
+        if ($this->kind($visitor) !== self::OWNER) {
+            $this->db->upsert('known', ['visitor' => $visitor, 'day' => $day, 'kind' => self::OWNER], ['visitor']);
+            $this->db->run('DELETE FROM waiting WHERE visitor = ?', [$visitor]);
+            $this->db->run('DELETE FROM pageview WHERE visitor = ?', [$visitor]);
+        }
+    }
+
+    /** Works out the totals of a day again, while it is not over. */
     public function addUp(int $day): void
     {
+        $this->db->run(
+            'DELETE FROM visitor_lang WHERE day = ? AND visitor NOT IN (SELECT visitor FROM known WHERE kind = ?)',
+            [$day, self::PERSON]
+        );
+        $bot = $this->text(self::BOT, self::DISGUISED);
+        $this->db->run('DELETE FROM bot WHERE day = ? AND name = ?', [$day, $bot]);
+        $this->db->run('INSERT INTO bot SELECT day, ?, COUNT(*) FROM waiting WHERE day = ? GROUP BY day', [$bot, $day]);
         $this->db->run('INSERT OR REPLACE INTO daily
             SELECT ?, COUNT(*), COUNT(DISTINCT visitor), COUNT(DISTINCT session),
                 (SELECT COALESCE(SUM(hits), 0) FROM bot WHERE day = ?),
@@ -96,12 +144,30 @@ final class VisitStore
             $deleted += $this->db->run("DELETE FROM $table WHERE day < ?", [$day])->rowCount();
         }
         if ($deleted > 0) {
-            $this->db->run('DELETE FROM dict WHERE id NOT IN (
-                SELECT path FROM pageview UNION SELECT device FROM pageview UNION SELECT browser FROM pageview
-                UNION SELECT os FROM pageview UNION SELECT path FROM notfound UNION SELECT name FROM bot
-                UNION SELECT referrer FROM pageview WHERE referrer IS NOT NULL)');
-            $this->texts = [];
+            $this->forgetTexts();
         }
+    }
+
+    /** Deletes what is only needed until a day is over: who is who, and the pages of the bots. */
+    public function closeBefore(int $day): void
+    {
+        $this->db->run("DELETE FROM state WHERE name LIKE 'salt.%' AND CAST(SUBSTR(name, 6) AS INTEGER) < ?", [$day]);
+        $this->db->run('DELETE FROM known WHERE day < ?', [$day]);
+        if ($this->db->run('DELETE FROM waiting WHERE day < ?', [$day])->rowCount() > 0) {
+            $this->forgetTexts();
+        }
+    }
+
+    private function forgetTexts(): void
+    {
+        $used = ['SELECT path FROM notfound', 'SELECT name FROM bot'];
+        foreach (['pageview', 'waiting'] as $table) {
+            foreach (['path', 'referrer', 'device', 'browser', 'os'] as $column) {
+                $used[] = "SELECT $column FROM $table WHERE $column IS NOT NULL";
+            }
+        }
+        $this->db->run('DELETE FROM dict WHERE id NOT IN (' . implode(' UNION ', $used) . ')');
+        $this->texts = [];
     }
 
     // State
@@ -126,11 +192,6 @@ final class VisitStore
             $this->set("salt.$day", $salt);
         }
         return $salt;
-    }
-
-    public function forgetSaltsBefore(int $day): void
-    {
-        $this->db->run("DELETE FROM state WHERE name LIKE 'salt.%' AND CAST(SUBSTR(name, 6) AS INTEGER) < ?", [$day]);
     }
 
     private function text(int $kind, string $value): int

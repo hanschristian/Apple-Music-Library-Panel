@@ -14,6 +14,9 @@ use MusicLibrary\Storage\VisitStore;
  * No IP address is kept. A visitor is a hash of the address, the browser and a random value that
  * changes every day and is deleted when the day is over, so nobody can be followed from one day to
  * the next, or found again from the hash.
+ *
+ * Many bots say that they are a browser. The pages of a visitor only count when the script of the
+ * website, which bots hardly ever run, has also asked for the song that plays.
  */
 final class Collector
 {
@@ -32,12 +35,16 @@ final class Collector
     /** Sections that are not for visitors. */
     private const PRIVATE = '~^(admin|api)(/|$)~';
 
+    /** What the script asks for on every page. The first one is that of the static website that came before. */
+    private const SIGNS = ['nowplaying.json', 'nowplaying'];
+
     private const LONGEST = 300;
 
     /**
      * @param string $base path of the website, with both slashes
      * @param string $host of the website: a visit that comes from it has no referrer
      * @param (callable(string): int) $results how many results a search has
+     * @param list<string> $own IP addresses whose visits do not count
      */
     public function __construct(
         private readonly VisitStore $visits,
@@ -47,6 +54,7 @@ final class Collector
         private readonly string $host,
         private readonly DateTimeZone $zone,
         private $results,
+        private readonly array $own = [],
     ) {
     }
 
@@ -63,7 +71,7 @@ final class Collector
             $today = (new DateTimeImmutable("@$now"))->setTimezone($this->zone);
             $this->visits->forgetBefore((int) $today->modify("-$months months")->format('Ymd'));
             // The day of the last line read is not over yet: its visitors may come back in the next reading.
-            $this->visits->forgetSaltsBefore($this->day($until));
+            $this->visits->closeBefore($this->day($until));
             $this->visits->set('read_until', $until);
             $this->visits->set('read_at', $now);
             return $added;
@@ -82,7 +90,7 @@ final class Collector
             }
             $page = substr($path, strlen($this->base));
             ['status' => $status, 'time' => $time] = $request;
-            if ($status !== 404 && preg_match(self::PRIVATE, $page)) {
+            if (($status !== 404 && preg_match(self::PRIVATE, $page)) || $this->isOwn($request['address'])) {
                 continue;
             }
             $day = $this->day($time);
@@ -97,6 +105,17 @@ final class Collector
             if (!in_array($request['method'], ['GET', 'HEAD'], true)) {
                 continue;
             }
+            parse_str($query, $values);
+            $visitor = self::number($this->visits->salt($day) . "{$request['address']}\0{$request['agent']}");
+            if (in_array($page, self::SIGNS, true)) {
+                if (isset($values['own'])) {
+                    $this->visits->setOwner($day, $visitor);
+                } else {
+                    $added['pageviews'] += $this->visits->setPerson($day, $visitor);
+                }
+                $days[$day] = true;
+                continue;
+            }
             if ($status === 404) {
                 $this->visits->addNotFound($day, mb_substr($path, 0, self::LONGEST));
                 $added['notfound']++;
@@ -106,9 +125,11 @@ final class Collector
             if (!in_array($status, [200, 304], true)) {
                 continue;
             }
-            parse_str($query, $values);
+            $kind = $this->visits->kind($visitor);
+            if ($kind === VisitStore::OWNER) {
+                continue;
+            }
             $values = array_filter($values, is_string(...));
-            $visitor = self::number($this->visits->salt($day) . "{$request['address']}\0{$request['agent']}");
             $language = self::language($page, $values);
             if ($language !== null) {
                 $this->visits->setLanguage($day, $visitor, $language);
@@ -133,8 +154,8 @@ final class Collector
                 'referrer' => $this->referrer($request['referrer']),
                 'country' => $this->countries?->find($request['address']),
                 'device' => $agent->device(), 'browser' => $agent->browser(), 'system' => $agent->system(),
-            ]);
-            $added['pageviews']++;
+            ], $kind === VisitStore::PERSON);
+            $added['pageviews'] += $kind === VisitStore::PERSON ? 1 : 0;
             $days[$day] = true;
         }
         $added['searches'] = $this->addSearches($searches);
@@ -148,6 +169,9 @@ final class Collector
         usort($searches, static fn (array $a, array $b): int => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
         $added = 0;
         foreach ($searches as $i => [$visitor, $time, $day, $words, $language, $isSuggestion]) {
+            if ($this->visits->kind($visitor) !== VisitStore::PERSON) {
+                continue;
+            }
             $next = $searches[$i + 1] ?? null;
             if ($isSuggestion && $next !== null && $next[0] === $visitor && $next[1] - $time <= self::BURST) {
                 continue;
@@ -173,6 +197,16 @@ final class Collector
             default => '',
         };
         return isset(Languages::ALL[$language]) ? $language : null;
+    }
+
+    /** The last half of an IPv6 address changes with each device, and often. */
+    private function isOwn(string $address): bool
+    {
+        $network = static function (string $address): string {
+            $bytes = (string) @inet_pton($address);
+            return strlen($bytes) === 16 ? substr($bytes, 0, 8) : $bytes;
+        };
+        return $this->own !== [] && in_array($network($address), array_map($network, $this->own), true);
     }
 
     private function referrer(string $address): ?string

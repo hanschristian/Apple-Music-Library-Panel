@@ -2655,6 +2655,9 @@ msgstr "国のデータ：DB-IP.com"
 msgid "panel.visits_countries_title"
 msgstr "DB-IP：各訪問の国を示す無料リスト"
 
+msgid "panel.bots.disguised"
+msgstr "ブラウザを名乗るボット"
+
 #. Add country
 msgid "panel.add_country"
 msgstr "国を追加"
@@ -3169,7 +3172,7 @@ msgstr "訪問"
 
 #. From the log of the server, without cookies. A visitor is an anonymous code that changes every day.
 msgid "panel.cards.visits.help"
-msgstr "サーバーの記録から集計し、Cookieは使いません。訪問者は毎日変わる匿名の符号です。"
+msgstr "サーバーの記録から集計し、Cookieは使いません。サイトのスクリプトを実行したブラウザの訪問者だけを数え、このパネルを開いたことのあるブラウザからの自分の訪問は数えません。訪問者は毎日変わる匿名の符号です。"
 
 #. Settings
 msgid "panel.cards.visit_settings.title"

@@ -13,6 +13,11 @@
   // One thing at a time, in order.
   let queue = Promise.resolve();
 
+  // Inside the panel there is only the owner, whose visits to the website do not count (docs/analytics.md).
+  if (document.querySelector('form[action$="admin/logout"]')) {
+    try { localStorage.setItem('own', '1'); } catch { /* No storage */ }
+  }
+
   function element(tag, properties = {}, ...children) {
     const node = Object.assign(document.createElement(tag), properties);
     node.append(...children);

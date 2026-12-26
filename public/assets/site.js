@@ -238,10 +238,15 @@
     }
   }
 
+  const isOwner = () => {
+    try { return localStorage.getItem('own') !== null; } catch { return false; }
+  };
+
   async function refresh() {
     if (document.hidden) return;
     try {
-      const answer = await fetch(`${BASE}nowplaying`);
+      // The analytics only count the visitors who ask for this, and not the owner (docs/analytics.md).
+      const answer = await fetch(`${BASE}nowplaying${isOwner() ? '?own' : ''}`);
       if (!answer.ok) return;
       const now = new DOMParser().parseFromString(await answer.text(), 'text/html').querySelector('[data-nowplaying]');
       document.querySelector('[data-nowplaying]')?.replaceWith(now);
@@ -251,11 +256,9 @@
   }
   times();
   setInterval(times, 60000);
-  if (document.querySelector('[data-nowplaying], [data-song], a[href*="/song/"]')) {
-    refresh();
-    setInterval(refresh, 60000);
-    document.addEventListener('visibilitychange', refresh);
-  }
+  refresh();
+  document.addEventListener('visibilitychange', refresh);
+  if (document.querySelector('[data-nowplaying], [data-song], a[href*="/song/"]')) setInterval(refresh, 60000);
 
   const players = all('[data-station] audio');
   players.forEach((player) => {

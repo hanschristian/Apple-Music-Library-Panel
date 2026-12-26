@@ -2675,6 +2675,9 @@ msgstr "Données des pays de DB-IP.com"
 msgid "panel.visits_countries_title"
 msgstr "DB-IP, la liste gratuite qui donne le pays de chaque visite"
 
+msgid "panel.bots.disguised"
+msgstr "Robots qui se présentent comme un navigateur"
+
 #. Add country
 msgid "panel.add_country"
 msgstr "Ajouter le pays"
@@ -3189,7 +3192,7 @@ msgstr "Visites"
 
 #. From the log of the server, without cookies. A visitor is an anonymous code that changes every day.
 msgid "panel.cards.visits.help"
-msgstr "D’après le journal du serveur, sans cookies. Un visiteur est un code anonyme qui change chaque jour."
+msgstr "D’après le journal du serveur, sans cookies. Seuls comptent les visiteurs dont le navigateur exécute le script du site, et non vos visites depuis un navigateur où vous avez ouvert ce panneau. Un visiteur est un code anonyme qui change chaque jour."
 
 #. Settings
 msgid "panel.cards.visit_settings.title"

@@ -2021,6 +2021,9 @@ msgstr "Data of countries from DB-IP.com"
 msgid "panel.visits_countries_title"
 msgstr "DB-IP, the free list that gives the country of each visit"
 
+msgid "panel.bots.disguised"
+msgstr "Bots that say they are a browser"
+
 msgid "panel.add_country"
 msgstr "Add country"
 
@@ -2406,7 +2409,7 @@ msgid "panel.cards.visits.title"
 msgstr "Visits"
 
 msgid "panel.cards.visits.help"
-msgstr "From the log of the server, without cookies. A visitor is an anonymous code that changes every day."
+msgstr "From the log of the server, without cookies. Only visitors whose browser runs the script of the website count, and not your own visits from a browser where you have opened this panel. A visitor is an anonymous code that changes every day."
 
 msgid "panel.cards.visit_settings.title"
 msgstr "Settings"

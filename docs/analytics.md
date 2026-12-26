@@ -23,6 +23,15 @@ It only writes something when there is a problem, so the server can send it by e
 
 The first time, it reads up to 60 days back, if the server still has them. Then it goes on from the last line that it read. If the log cannot be read, or the server is moving it at that moment, nothing changes and the next run reads everything that is pending.
 
+## Who is counted
+
+Most visits to a website are of bots, and many say that they are Chrome or Firefox. What they hardly ever do is to run the script of the page. That script asks for `nowplaying` on every page, to show the song that plays, and that request in the log is what shows that a visitor is a person.
+
+- Until it arrives, the pages of a visitor wait apart. When the day is over, the ones that still wait are deleted and only their number is kept, in the list of bots.
+- **People who are missing:** the ones who browse without JavaScript, or who block that request. The website works the same for them.
+- **Bots that are left:** the few that use a complete browser and do not say what they are.
+- **The owner does not count.** A browser where the panel has been opened with the account sends `nowplaying?own`, and its pages of that day are deleted. A phone or another computer counts until the panel is opened once on it. For old visits, `--own=ADDRESS` leaves out those from an address, which is not kept.
+
 ## What is counted
 
 | Figure | What it is |
@@ -31,8 +40,8 @@ The first time, it reads up to 60 days back, if the server still has them. Then 
 | Visitors | Different visitors of each day, added up |
 | Sessions | Pages of one visitor with less than 30 minutes between them |
 | Not found | Requests for addresses that do not exist |
-| Bots | Requests of programs that say what they are. One that pretends to be a browser counts as a person |
-| Languages | The one in which each visitor sees the website. It is known from the address of `site.js`, which the browser asks for once a day. Without JavaScript, it counts as the default one |
+| Bots | Requests of programs that say what they are, and pages opened by the ones that say that they are a browser |
+| Languages | The one in which each visitor sees the website. It is known from the address of `site.js`, which the browser asks for once a day. When it is not in the log, it counts as the default one |
 | Searches | The suggestions ask while the visitor types, so only the last search of each 15 seconds counts |
 
 ## Privacy

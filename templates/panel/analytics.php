@@ -20,6 +20,7 @@ $text = function (string $list, string $name) use ($form): string {
             : (Locale::getDisplayRegion("und-$name", $this->text->locale) ?: $name),
         $list === 'languages' => Languages::ALL[$name] ?? $name,
         $list === 'devices' && $this->text->has("panel.devices.$name") => $this->text->t("panel.devices.$name"),
+        $list === 'bots' && $this->text->has("panel.bots.$name") => $this->text->t("panel.bots.$name"),
         default => $name,
     };
     return in_array($list, ['pages', 'entry', 'exit'], true) && str_starts_with($name, '/')
