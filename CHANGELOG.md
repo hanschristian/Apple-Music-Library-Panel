@@ -2,6 +2,17 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.9.0 · 26 Dec 2026
+
+### Added
+- The analytics say how many sessions are direct, organic (from a search engine) or referral.
+- The list of where visits come from has the page with the link, when the other website gives it, and opens it.
+- `utm_source` in the address of a link says where it is, for the websites and apps that do not give it.
+
+### Changed
+- A visit from another page of the same domain, outside the website, has that page as its source.
+- The source is the one of the first page of each session.
+
 ## 0.8.1 · 26 Dec 2026
 
 ### Fixed

@@ -35,7 +35,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.8.1';
+    public const VERSION = '0.9.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 

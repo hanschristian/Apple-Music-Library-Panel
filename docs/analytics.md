@@ -44,11 +44,30 @@ Most visits to a website are of bots, and many say that they are Chrome or Firef
 | Languages | The one in which each visitor sees the website. It is known from the address of `site.js`, which the browser asks for once a day. When it is not in the log, it counts as the default one |
 | Searches | The suggestions ask while the visitor types, so only the last search of each 15 seconds counts |
 
+## Where visits come from
+
+Each session has the source of its first page:
+
+| Channel | What it is |
+|---|---|
+| Direct or unknown | The address was typed or saved, or the link was in an app or a website that does not say where it is |
+| Organic | A link in the results of a search engine. The list of them is in `Reports.php` |
+| Referral | A link in any other website, or in another page of the same domain |
+
+The browser gives the source, and the website with the link decides how much of it. Many only give the domain, and then the page is not known. For the links that you write yourself, add `utm_source` to the address with the page where the link is, and the list shows that page:
+
+```
+https://example.com/music/?utm_source=soundcloud.com/your-name
+```
+
+A plain name, such as `utm_source=newsletter`, also works.
+
 ## Privacy
 
 - No IP address is kept. A visitor is a hash of the address, the browser and a random value.
 - That value changes every day and is deleted when the day is over. Nobody can be followed from one day to the next.
 - The country is looked up on the server, in the free list [DB-IP Lite](https://db-ip.com), which is downloaded once a month beside the database.
+- The source of a visit is kept without its query, which can have personal data.
 - Visits are deleted after 6 months, 1 year or 2 years, as chosen in the panel.
 
 ## Code

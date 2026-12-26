@@ -2874,6 +2874,26 @@ msgstr "Einstiegsseiten"
 msgid "panel.visit_lists.exit"
 msgstr "Ausstiegsseiten"
 
+#. Traffic channels
+msgid "panel.visit_lists.channels"
+msgstr "Zugriffskanäle"
+
+#. Direct or unknown
+msgid "panel.channels.direct"
+msgstr "Direkt oder unbekannt"
+
+#. Organic (search engines)
+msgid "panel.channels.organic"
+msgstr "Organisch (Suchmaschinen)"
+
+#. Referral (other pages)
+msgid "panel.channels.referral"
+msgstr "Verweis (andere Seiten)"
+
+#. Open the page where the link is
+msgid "panel.view_source"
+msgstr "Seite mit dem Link öffnen"
+
 #. Where they come from
 msgid "panel.visit_lists.referrers"
 msgstr "Herkunft"

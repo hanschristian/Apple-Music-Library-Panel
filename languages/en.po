@@ -2171,6 +2171,21 @@ msgstr "Entry pages"
 msgid "panel.visit_lists.exit"
 msgstr "Exit pages"
 
+msgid "panel.visit_lists.channels"
+msgstr "Traffic channels"
+
+msgid "panel.channels.direct"
+msgstr "Direct or unknown"
+
+msgid "panel.channels.organic"
+msgstr "Organic (search engines)"
+
+msgid "panel.channels.referral"
+msgstr "Referral (other pages)"
+
+msgid "panel.view_source"
+msgstr "Open the page where the link is"
+
 msgid "panel.visit_lists.referrers"
 msgstr "Where they come from"
 

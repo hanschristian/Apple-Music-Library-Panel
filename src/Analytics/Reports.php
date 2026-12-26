@@ -22,8 +22,13 @@ final class Reports
         'exit' => 'SELECT d.value AS name, COUNT(*) AS total FROM (
                  SELECT path, MAX(ts) FROM pageview WHERE day >= :start GROUP BY session) v
              JOIN dict d ON d.id = v.path GROUP BY v.path',
-        'referrers' => 'SELECT d.value AS name, COUNT(*) AS total FROM pageview v
-             JOIN dict d ON d.id = v.referrer WHERE v.day >= :start GROUP BY v.referrer',
+        // Of the first page of each session. top() joins them in direct, organic and referral.
+        'channels' => "SELECT COALESCE(d.value, '') AS name, COUNT(*) AS total FROM (
+                 SELECT referrer, MIN(ts) FROM pageview WHERE day >= :start GROUP BY session) v
+             LEFT JOIN dict d ON d.id = v.referrer GROUP BY v.referrer",
+        'referrers' => 'SELECT d.value AS name, COUNT(*) AS total FROM (
+                 SELECT referrer, MIN(ts) FROM pageview WHERE day >= :start GROUP BY session) v
+             JOIN dict d ON d.id = v.referrer GROUP BY v.referrer',
         'countries' => "SELECT COALESCE(country, '') AS name, COUNT(DISTINCT visitor || ':' || day) AS total
              FROM pageview WHERE day >= :start GROUP BY country",
         // Only a browser that runs the script says its language. The other ones see the default one.
@@ -47,6 +52,11 @@ final class Reports
         'bots' => 'SELECT d.value AS name, SUM(b.hits) AS total FROM bot b JOIN dict d ON d.id = b.name
              WHERE b.day >= :start GROUP BY b.name',
     ];
+
+    private const SEARCH_ENGINES = '~^(android-app://com\.google\.android\.googlequicksearchbox$|((m|html|lens|images|[a-z]{2})\.)?'
+        . '(google(\.[a-z]{2,3}){1,2}|bing\.com|duckduckgo\.com|ecosia\.org|qwant\.com|startpage\.com|kagi\.com|ask\.com|'
+        . 'yandex(\.[a-z]{2,3}){1,2}|baidu\.com|sogou\.com|mojeek\.com|swisscows\.com|'
+        . 'search\.(yahoo\.com|yahoo\.co\.jp|brave\.com|naver\.com|seznam\.cz|aol\.com))(/|$))~';
 
     private readonly int $start;
 
@@ -116,10 +126,33 @@ final class Reports
     {
         $sql = self::LISTS[$list];
         $values = ['start' => $this->start] + ($list === 'languages' ? ['language' => $this->language] : []);
+        if ($list === 'channels') {
+            $totals = [];
+            foreach ($this->db->rows($sql, $values) as $row) {
+                $channel = self::channel($row['name']);
+                $totals[$channel] = ($totals[$channel] ?? 0) + $row['total'];
+            }
+            arsort($totals);
+            return [
+                'rows' => array_map(static fn (string $name, int $total): array => ['name' => $name, 'total' => $total],
+                    array_keys($totals), $totals),
+                'total' => array_sum($totals),
+            ];
+        }
         return [
             'rows' => $this->db->rows("$sql ORDER BY total DESC, name LIMIT :limit", $values + ['limit' => $limit]),
             'total' => (int) $this->db->value("SELECT SUM(total) FROM ($sql)", $values),
         ];
+    }
+
+    /** @param string $source as VisitStore keeps it. Empty: not known */
+    private static function channel(string $source): string
+    {
+        return match (true) {
+            $source === '' => 'direct',
+            preg_match(self::SEARCH_ENGINES, $source) === 1 => 'organic',
+            default => 'referral',
+        };
     }
 
     /** @return int|null last day with data */

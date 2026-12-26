@@ -2854,6 +2854,26 @@ msgstr "最初に見られたページ"
 msgid "panel.visit_lists.exit"
 msgstr "最後に見られたページ"
 
+#. Traffic channels
+msgid "panel.visit_lists.channels"
+msgstr "流入経路"
+
+#. Direct or unknown
+msgid "panel.channels.direct"
+msgstr "直接または不明"
+
+#. Organic (search engines)
+msgid "panel.channels.organic"
+msgstr "自然検索（検索エンジン）"
+
+#. Referral (other pages)
+msgid "panel.channels.referral"
+msgstr "参照元（ほかのページ）"
+
+#. Open the page where the link is
+msgid "panel.view_source"
+msgstr "リンクのあるページを開く"
+
 #. Where they come from
 msgid "panel.visit_lists.referrers"
 msgstr "参照元"

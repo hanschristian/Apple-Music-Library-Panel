@@ -182,7 +182,7 @@ $reports = new Reports($visits, 'all', new DateTimeImmutable('2026-03-11', $zone
 $lists = [
     'pages' => ['/music/' => 3, '/music/songs/' => 2, '/music/albums/' => 1, '/music/date/' => 1, '/music/genres/' => 1, '/music/search/' => 2],
     'entry' => ['/music/' => 2, '/music/albums/' => 1, '/music/date/' => 1, '/music/songs/' => 1],
-    'referrers' => ['example.org' => 1], 'countries' => ['' => 1, 'ES' => 2, 'JP' => 1], 'languages' => ['en' => 3, 'ja' => 1],
+    'referrers' => ['example.org/list' => 1], 'channels' => ['direct' => 4, 'referral' => 1], 'countries' => ['' => 1, 'ES' => 2, 'JP' => 1], 'languages' => ['en' => 3, 'ja' => 1],
     'devices' => ['desktop' => 8, 'mobile' => 2], 'searches' => ['lanterns' => 1, 'no such thing' => 1],
     'searches_empty' => ['no such thing' => 1], 'notfound' => ['/music/nothing/' => 1], 'bots' => ['Googlebot' => 1, 'disguised' => 2],
 ];
@@ -197,7 +197,40 @@ same('last reading', $noon + 86400, $reports->lastReading());
 // Old visits are deleted, with their texts
 $collector->run((new DateTimeImmutable('2026-09-10 12:00', $zone))->getTimestamp(), 6);
 same('old visits', [20260310], array_column($visits->rows('SELECT day FROM daily'), 'day'));
-same('old texts', [], $visits->rows("SELECT 1 FROM dict WHERE value IN ('example.org', '/music/albums/')"));
+same('old texts', [], $visits->rows("SELECT 1 FROM dict WHERE value IN ('example.org/list', '/music/albums/')"));
+
+// Where visits come from: referrer, address, source that is kept and channel
+$sources = [
+    ['-', '', '', 'direct'],
+    ['https://www.example.com/music/albums/', '', '', 'direct'],
+    ['https://example.com/cv/', '', 'example.com/cv', 'referral'],
+    ['https://example.com/musicians/', '', 'example.com/musicians', 'referral'],
+    ['https://soundcloud.com/', '', 'soundcloud.com', 'referral'],
+    ['https://soundcloud.com/', '?utm_source=SoundCloud.com/Some-One/', 'soundcloud.com/Some-One', 'referral'],
+    ['-', '?utm_source=newsletter', 'newsletter', 'referral'],
+    ['-', '?utm_source=%3Cb%3E', '', 'direct'],
+    ['https://forum.example.org/topic/5?user=secret#last', '', 'forum.example.org/topic/5', 'referral'],
+    ['https://www.google.co.uk/', '', 'google.co.uk', 'organic'],
+    ['https://duckduckgo.com/', '', 'duckduckgo.com', 'organic'],
+    ['https://uk.search.yahoo.com/search', '', 'uk.search.yahoo.com/search', 'organic'],
+    ['https://mail.google.com/mail/u/0/', '', 'mail.google.com/mail/u/0', 'referral'],
+    ['https://google.example.org/', '', 'google.example.org', 'referral'],
+    ['android-app://com.google.android.googlequicksearchbox/', '', 'android-app://com.google.android.googlequicksearchbox', 'organic'],
+    ['android-app://org.telegram.messenger/', '', 'android-app://org.telegram.messenger', 'referral'],
+];
+foreach ($sources as $i => [$referrer, $query, $source, $channel]) {
+    $db = new Db(':memory:');
+    $db->migrate("$root/sql/analytics");
+    file_put_contents("$folder/source.log", logLine($noon, "/music/$query", referrer: $referrer)
+        . logLine($noon + 1, '/music/nowplaying') . logLine($noon + 2, '/music/songs/', referrer: 'https://example.com/music/'));
+    (new Collector(new VisitStore($db), new AccessLog("$folder/source.log"), null, '/music/', 'www.example.com', $zone, $search->count(...)))
+        ->run($noon + 100, 12);
+    $reports = new Reports($db, 'all', new DateTimeImmutable('2026-03-10', $zone), 'en');
+    same("source $i: $referrer$query", [$source === '' ? [] : [$source], [$channel => 1]], [
+        array_column($reports->top('referrers', 5)['rows'], 'name'),
+        array_column($reports->top('channels', 5)['rows'], 'total', 'name'),
+    ]);
+}
 
 // The server moves the lines: to the file that waits, and from there to the one of the month
 $times = static fn (): array => array_column(iterator_to_array(

@@ -21,9 +21,15 @@ $text = function (string $list, string $name) use ($form): string {
             : (Locale::getDisplayRegion("und-$name", $this->text->locale) ?: $name),
         $list === 'languages' => Languages::ALL[$name] ?? $name,
         $list === 'devices' && $this->text->has("panel.devices.$name") => $this->text->t("panel.devices.$name"),
+        $list === 'channels' => $this->text->t("panel.channels.$name"),
         $list === 'bots' && $this->text->has("panel.bots.$name") => $this->text->t("panel.bots.$name"),
         default => $name,
     };
+    // The address of the panel is not sent to the other website.
+    if ($list === 'referrers' && preg_match('~^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(/|$)~u', $name)) {
+        return '<a href="https://' . self::e($name) . '" rel="noopener noreferrer" title="' . $form->t('view_source') . '">'
+            . self::e(rawurldecode($name)) . '</a>';
+    }
     return in_array($list, ['pages', 'entry', 'exit'], true) && str_starts_with($name, '/')
         ? '<a href="' . self::e($name) . '" title="' . $form->t('view_page') . '">' . self::e(rawurldecode($name)) . '</a>'
         : self::e($plain);

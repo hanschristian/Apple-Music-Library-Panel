@@ -151,7 +151,7 @@ final class Collector
             $last[$visitor] = [$time, $session];
             $this->visits->addPage($time, $day, $visitor, $session, [
                 'path' => mb_substr($path, 0, self::LONGEST),
-                'referrer' => $this->referrer($request['referrer']),
+                'referrer' => $this->source($request['referrer'], $values['utm_source'] ?? ''),
                 'country' => $this->countries?->find($request['address']),
                 'device' => $agent->device(), 'browser' => $agent->browser(), 'system' => $agent->system(),
             ], $kind === VisitStore::PERSON);
@@ -209,11 +209,25 @@ final class Collector
         return $this->own !== [] && in_array($network($address), array_map($network, $this->own), true);
     }
 
-    private function referrer(string $address): ?string
+    /**
+     * Where a visit comes from: the page with the link, without its query, or what the link says in utm_source,
+     * which goes first. Null for a link of this website, or when it is not known.
+     */
+    private function source(string $referrer, string $label): ?string
     {
-        $host = parse_url($address, PHP_URL_HOST);
-        $host = is_string($host) ? preg_replace('~^www\.~', '', strtolower($host)) : '';
-        return $host === '' || $host === preg_replace('~^www\.~', '', $this->host) ? null : $host;
+        $label = trim((string) preg_replace('~^https?://~i', '', mb_scrub($label)));
+        if (preg_match('~^[\w.-]+(/[^\s?#]*)?$~u', $label)) {
+            return mb_substr(rtrim(strtolower(strtok($label, '/')) . strstr($label, '/'), '/'), 0, self::LONGEST);
+        }
+        $parts = parse_url(mb_scrub($referrer));
+        $host = preg_replace('~^www\.~', '', strtolower($parts['host'] ?? ''));
+        $path = $parts['path'] ?? '/';
+        if ($host === '' || ($host === preg_replace('~^www\.~', '', $this->host) && str_starts_with("$path/", $this->base))) {
+            return null;
+        }
+        // Apps give their name instead of an address.
+        $scheme = in_array($parts['scheme'] ?? '', ['http', 'https'], true) ? '' : ($parts['scheme'] ?? '') . '://';
+        return mb_substr($scheme . $host . rtrim($path, '/'), 0, self::LONGEST);
     }
 
     private function day(int $time): int
