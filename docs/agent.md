@@ -1,0 +1,77 @@
+# The Mac agent
+
+A program that runs on the Mac where the Music library is. It loads the library in the website the first time, and then sends only what changes, the plays and the song that is playing. The panel has it as a download in **Mac agent**, and explains in **Agent guide** how to install, use and remove it, in every language of the interface. This page is for development.
+
+It is not signed or notarised by Apple, so the first time it has to be allowed in System Settings > Privacy & Security.
+
+## The download
+
+`src/Sync/Download.php` makes the file in the moment: the folder `agent/`, the address of the website, the token, and the texts of the menu in the language of the panel. The token is worked out from a random key of the database and `session_secret`, so it is not written anywhere on the server. "Replace the token" makes another key.
+
+`Apple Music Library Panel Agent.command` opens a menu: start it in the window, install it as a login item, stop it, write the [song IDs](song-ids.md), load a Last.fm export and remove everything.
+
+## On the Mac
+
+| Where | What |
+|---|---|
+| `~/Library/Application Support/Apple Music Library Panel/` | Everything the agent has |
+| `program/`, `venv/` | Its code, and the Python libraries of `requirements.txt` |
+| `config.json` | Address and token, only readable by the user |
+| `state/` | What it knows of the files, the website and the plays. Without it, it starts again with the IDs of the website |
+| `agent.log`, `errors.log` | What it does, and what stopped it |
+| `~/Library/LaunchAgents/apple-music-library-panel-agent.plist` | Its only login item, if it is installed |
+
+macOS asks for two permissions: Media & Apple Music, and Automation > Music.
+
+## What it does
+
+| Every | It looks at |
+|---|---|
+| 15 seconds | The song that plays |
+| 1 minute | The library, and what the panel asks for |
+| 5 minutes | The size and date of the files |
+| 1 day | Countries, photos and links that are missing |
+
+After 5 minutes without changes, or 15 at most, it reads the library and the tags of the files that changed, and compares a hash of each record with the ones that the website has. When songs were only played, it waits for one hour since the last time. Synchronisations and jobs run apart, with low priority.
+
+If more than 20 songs and more than one in ten are missing, nothing is sent until the panel accepts it: a disk is probably not connected.
+
+The files of Discogs are read in the Mac, only when the panel asks for it, and deleted afterwards.
+
+## Code
+
+| File | What it has |
+|---|---|
+| `agent.py` | The main process and its commands: `run`, `sync`, `job`, `ids`, `lastfm` |
+| `music.py` | Everything that is asked to Music |
+| `tags.py`, `pictures.py` | Tags and covers of the files |
+| `library.py` | The records, their IDs and the differences |
+| `plays.py`, `lastfm.py` | What was played: on the Mac, and in an export of Last.fm |
+| `lookups.py`, `discogs.py` | Countries, photos, links, and the files of Discogs |
+| `song_ids.py` | IDs in the tags, in bulk |
+| `website.py`, `settings.py` | The API, and the folder on the Mac |
+
+## The API
+
+It is at `api/`, inside the address of the website. Every request has the token in the header `X-Agent-Token`, and every answer is JSON. The agent only sends the token with HTTPS, or to the same Mac.
+
+| Request | What it does |
+|---|---|
+| `GET state` | `revision` of the library, jobs that the panel asks for, and whether it is paused |
+| `GET manifest` | Hash of each song, playlist and station that the website has |
+| `GET work?task=` | What is missing: `covers`, `countries`, `photos`, `links`, `album-links`, `discogs` |
+| `POST batch?sync=&part=&kind=` | Records of the [import format](import-format.md), one per line, compressed with gzip. They wait until the commit |
+| `POST commit` | `sync`, number of `parts`, and IDs `removed`. Applies everything in one transaction |
+| `POST image` | One size of a cover or of a photo |
+| `POST now-playing` | The song that plays, or nothing |
+| `POST report` | How a job goes, for the panel |
+
+| Error | Reason |
+|---|---|
+| 401 | The token is not the one of now |
+| 409 | Parts are missing, or `storage.cache` is not set |
+| 422 | The data is wrong. Nothing has changed |
+
+The panel goes before the agent: what is changed there stays.
+
+The commit works out the whole library again. With 8,700 songs and 219,000 plays it took under 5 seconds and 110 MB of memory in tests.

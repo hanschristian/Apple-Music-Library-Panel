@@ -14,6 +14,7 @@ use MusicLibrary\Panel\Panel;
 use MusicLibrary\Panel\Passkey;
 use MusicLibrary\Panel\Picture;
 use MusicLibrary\Storage\AccountStore;
+use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\CatalogStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\InsightStore;
@@ -21,6 +22,9 @@ use MusicLibrary\Storage\RelatedStore;
 use MusicLibrary\Storage\SearchStore;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Storage\UrlStore;
+use MusicLibrary\Sync\Api;
+use MusicLibrary\Sync\ImageFiles;
+use MusicLibrary\Sync\Token;
 
 /**
  * The website: an answer for each request.
@@ -31,7 +35,7 @@ use MusicLibrary\Storage\UrlStore;
  */
 final class App
 {
-    public const VERSION = '0.4.0';
+    public const VERSION = '0.5.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -98,6 +102,9 @@ final class App
         if ($path === 'admin' || str_starts_with($path, 'admin/')) {
             return $this->panel($request, substr($path, strlen('admin/')));
         }
+        if (str_starts_with($path, 'api/')) {
+            return $this->api($request, substr($path, strlen('api/')));
+        }
         if (!in_array($request->method, ['GET', 'HEAD'], true)) {
             return new Response('', 405, ['Allow' => 'GET, HEAD']);
         }
@@ -137,6 +144,21 @@ final class App
         date_default_timezone_set($this->settings['site.timezone'] ?? 'UTC');
     }
 
+    /** @param string $path after api/ */
+    private function api(Request $request, string $path): Response
+    {
+        $db = $this->db = new Db($this->config->get('storage', 'database'));
+        $db->migrate(dirname(__DIR__, 2) . '/sql/sqlite');
+        $store = new AgentStore($db);
+        return (new Api(
+            $db,
+            new Token($store, $this->config->get('security', 'session_secret')),
+            new ImageFiles($this->config->get('storage', 'images'), $store),
+            rtrim($this->config->get('storage', 'cache'), '/'),
+            time()
+        ))->handle($request, $path);
+    }
+
     /** @param string $path after admin/ */
     private function panel(Request $request, string $path): Response
     {
@@ -170,6 +192,7 @@ final class App
             $view,
             new PageCache($this->config->get('storage', 'cache')),
             new Picture($this->config->get('storage', 'images')),
+            $this->config->get('storage', 'images'),
             new Access(new AccountStore($this->db), $secret, new Passkey($origin), $request, $now),
             $this->config->get('storage', 'analytics'),
             $now

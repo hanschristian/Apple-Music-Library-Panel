@@ -4932,3 +4932,434 @@ msgid "panel.codes_left"
 msgid_plural "panel.codes_left"
 msgstr[0] "Noch {n} Wiederherstellungscode"
 msgstr[1] "Noch {n} Wiederherstellungscodes"
+
+# The agent of the Mac
+
+msgid "panel.nav_groups.mac"
+msgstr "Mac"
+
+msgid "panel.nav.agent"
+msgstr "Mac-Agent"
+
+msgid "panel.nav.help"
+msgstr "Anleitung zum Agenten"
+
+msgid "panel.nav_titles.agent"
+msgstr "Status, Download und Aufgaben des Agenten"
+
+msgid "panel.nav_titles.help"
+msgstr "Den Agenten installieren, benutzen und entfernen"
+
+msgid "panel.cards.agent_state.title"
+msgstr "Status"
+
+msgid "panel.cards.agent_state.help"
+msgstr "Der Agent ist ein Programm, das auf dem Mac mit der App Musik läuft. Er sendet die Änderungen der Mediathek an diese Website und fragt sie jede Minute, ob es etwas zu tun gibt."
+
+msgid "panel.cards.agent_download.title"
+msgstr "Download"
+
+msgid "panel.cards.agent_download.help"
+msgstr "Die Datei enthält die Adresse dieser Website und ein Token, das Passwort des Agenten. Alle Downloads haben dasselbe Token, bis es ersetzt wird."
+
+msgid "panel.cards.agent_jobs.title"
+msgstr "Aufgaben"
+
+msgid "panel.cards.agent_jobs.help"
+msgstr "Der Agent sucht einmal am Tag nach dem, was fehlt. Eine Taste startet eine Aufgabe sofort und sucht erneut, was nicht gefunden wurde. Die Dateien von Discogs werden nur von hier aus gelesen."
+
+msgid "panel.agent.never"
+msgstr "Der Agent hat sich noch nicht verbunden. Lade ihn und folge der Anleitung."
+
+msgid "panel.agent.never_done"
+msgstr "Noch nicht gemacht"
+
+msgid "panel.agent.connected"
+msgstr "Verbunden"
+
+msgid "panel.agent.away"
+msgstr "Nicht verbunden seit {date}"
+
+msgid "panel.agent.paused"
+msgstr "Pausiert"
+
+msgid "panel.agent.version"
+msgstr "Version {version}"
+
+msgid "panel.agent.old"
+msgstr "Es gibt eine neuere Version. Lade sie und wähle noch einmal dieselbe Option."
+
+msgid "panel.agent.waiting"
+msgstr "Beginnt innerhalb einer Minute, wenn der Agent verbunden ist."
+
+msgid "panel.agent.running"
+msgstr "Läuft."
+
+msgid "panel.agent.sync"
+msgstr "Titel: {songs}. Geändert: {changed}. Entfernt: {removed}."
+
+msgid "panel.agent.left_out"
+msgstr "Ausgelassene Titel aus Musik: {n}. Sie haben keine Datei auf diesem Mac, oder Titel, Interpret oder Album fehlt."
+
+msgid "panel.agent.looked"
+msgstr "Nachgeschlagen: {checked}. Gefunden: {found}."
+
+msgid "panel.agent.download"
+msgstr "{file} wird geladen: {percent} %."
+
+msgid "panel.agent.read"
+msgstr "{file} wird gelesen: {percent} %."
+
+msgid "panel.agent.matched"
+msgstr "Dateien vom {date}. Alben: {albums}. Zu prüfen: {review}. Nicht gefunden: {none}. Interpreten: {artists}."
+
+msgid "panel.agent.not_https"
+msgstr "Diese Website hat kein HTTPS. Der Agent sendet das Token nur mit HTTPS oder an eine Website auf demselben Mac."
+
+msgid "panel.agent.no_folders"
+msgstr "Trage die Ordner images und cache im Abschnitt storage der config.ini ein. Ohne sie werden Cover und der laufende Titel nicht gespeichert."
+
+msgid "panel.agent.download_button"
+msgstr "Agenten laden"
+
+msgid "panel.agent.download_title"
+msgstr "ZIP-Datei mit dem Agenten für diese Website"
+
+msgid "panel.agent.secret"
+msgstr "Gib die Datei nicht weiter: Wer sie hat, kann die Mediathek dieser Website ändern."
+
+msgid "panel.agent.replace"
+msgstr "Token ersetzen"
+
+msgid "panel.agent.replace_help"
+msgstr "Der jetzt installierte Agent funktioniert nicht mehr, bis er neu geladen und installiert wird."
+
+msgid "panel.agent.fanart"
+msgstr "Schlüssel für Fanart.tv"
+
+msgid "panel.agent.fanart_hint"
+msgstr "Optional. Mit einem persönlichen Schlüssel, der kostenlos ist, werden Fotos zuerst bei Fanart.tv gesucht."
+
+msgid "panel.agent.jobs.countries"
+msgstr "Länder der Interpreten"
+
+msgid "panel.agent.jobs.photos"
+msgstr "Fotos der Interpreten"
+
+msgid "panel.agent.jobs.links"
+msgstr "Links zu Apple Music, YouTube Music und Spotify"
+
+msgid "panel.agent.jobs.discogs"
+msgstr "Discogs: Genres, Jahre und Interpreten (1,1 GB)"
+
+msgid "panel.agent.jobs.discogs-full"
+msgstr "Discogs: auch Labels, Formate, Notizen und Mitwirkende (10,6 GB)"
+
+msgid "panel.agent.problems.music_access"
+msgstr "macOS lässt den Agenten die Mediathek nicht lesen. Erlaube es unter Systemeinstellungen > Datenschutz & Sicherheit > Medien & Apple Music."
+
+msgid "panel.agent.problems.not_installed"
+msgstr "Dem Agenten fehlt eine Programmbibliothek. Öffne sein Menü und wähle noch einmal dieselbe Option."
+
+msgid "panel.agent.problems.no_songs"
+msgstr "Musik hat keine Titel mit Datei auf diesem Mac. Es wurde nichts geändert."
+
+msgid "panel.agent.problems.many_missing"
+msgstr "{n} von {total} Titeln fehlen, vielleicht weil eine Festplatte nicht verbunden ist. Es wurde nichts gelöscht."
+
+msgid "panel.agent.problems.website_error"
+msgstr "Die Website hat das Gesendete nicht angenommen (Fehler {status}). Der Agent versucht es von selbst noch einmal."
+
+msgid "panel.agent.problems.discogs_files"
+msgstr "Die Dateien von Discogs konnten nicht geladen werden. Starte noch einmal: Es geht dort weiter, wo es war."
+
+msgid "panel.agent.problems.disk_space"
+msgstr "Auf dem Mac ist nicht genug Platz: {need} GB werden gebraucht, {free} GB sind frei."
+
+msgid "panel.agent.problems.unexpected"
+msgstr "Wegen eines Fehlers beendet: {message}"
+
+msgid "panel.buttons.sync"
+msgstr "Jetzt synchronisieren"
+
+msgid "panel.buttons.sync_title"
+msgstr "Die Mediathek jetzt mit der Website vergleichen"
+
+msgid "panel.buttons.pause"
+msgstr "Pausieren"
+
+msgid "panel.buttons.pause_title"
+msgstr "Der Agent sendet nichts, bis er fortgesetzt wird"
+
+msgid "panel.buttons.resume"
+msgstr "Fortsetzen"
+
+msgid "panel.buttons.resume_title"
+msgstr "Den Agenten wieder Änderungen senden lassen"
+
+msgid "panel.buttons.accept"
+msgstr "Fehlende Titel löschen"
+
+msgid "panel.buttons.accept_title"
+msgstr "Die Titel sind nicht mehr in Musik und verlassen die Website"
+
+msgid "panel.buttons.new_token"
+msgstr "Token ersetzen"
+
+msgid "panel.buttons.new_token_title"
+msgstr "Ein anderes Token erstellen und das jetzige vergessen"
+
+msgid "panel.buttons.run_job"
+msgstr "Starten"
+
+msgid "panel.buttons.run_job_title"
+msgstr "Den Agenten bitten, diese Aufgabe jetzt zu erledigen"
+
+msgid "panel.done.asked"
+msgstr "Angefragt. Der Agent beginnt innerhalb einer Minute."
+
+msgid "panel.done.paused"
+msgstr "Der Agent ist pausiert"
+
+msgid "panel.done.resumed"
+msgstr "Der Agent macht weiter"
+
+msgid "panel.done.new_token"
+msgstr "Neues Token. Lade den Agenten noch einmal."
+
+msgid "panel.errors.fanart_key"
+msgstr "Der Schlüssel hat 32 Buchstaben und Ziffern."
+
+msgid "panel.program.title"
+msgstr "Agent von Apple Music Library Panel"
+
+msgid "panel.program.state_on"
+msgstr "läuft, startet mit dem Mac"
+
+msgid "panel.program.state_off"
+msgstr "nicht installiert oder beendet"
+
+msgid "panel.program.start"
+msgstr "Hier starten, bis dieses Fenster geschlossen wird"
+
+msgid "panel.program.install"
+msgstr "Installieren, damit er mit dem Mac startet"
+
+msgid "panel.program.stop"
+msgstr "Beenden"
+
+msgid "panel.program.ids"
+msgstr "Titel-ID in den Dateien"
+
+msgid "panel.program.lastfm"
+msgstr "Einen Export von Last.fm laden"
+
+msgid "panel.program.remove"
+msgstr "Von diesem Mac entfernen"
+
+msgid "panel.program.close"
+msgstr "Dieses Menü schließen"
+
+msgid "panel.program.choose"
+msgstr "Nummer und Eingabetaste:"
+
+msgid "panel.program.installing"
+msgstr "Der Agent wird vorbereitet. Das dauert ein bis zwei Minuten."
+
+msgid "panel.program.no_python"
+msgstr "Python 3 fehlt. macOS bietet jetzt an, es mit den Befehlszeilenwerkzeugen zu installieren. Wähle danach noch einmal dieselbe Option."
+
+msgid "panel.program.not_installed"
+msgstr "Die Installation ist fehlgeschlagen. Prüfe die Internetverbindung und wähle noch einmal dieselbe Option."
+
+msgid "panel.program.running"
+msgstr "Er läuft schon."
+
+msgid "panel.program.started_here"
+msgstr "Der Agent läuft. Control und C beenden ihn."
+
+msgid "panel.program.installed"
+msgstr "Installiert. Er läuft und startet künftig mit dem Mac."
+
+msgid "panel.program.stopped"
+msgstr "Beendet."
+
+msgid "panel.program.checking"
+msgstr "Die Dateien werden angesehen. Noch wird nichts geändert."
+
+msgid "panel.program.ids_question"
+msgstr "1: eine ID in die Dateien schreiben, die keine haben. 2: die IDs entfernen. Nur Eingabetaste: zurück."
+
+msgid "panel.program.backup"
+msgstr "Die Dateien werden geändert. Gibt es ein Backup der Musik? 1: ja, weiter. Nur Eingabetaste: zurück."
+
+msgid "panel.program.remove_question"
+msgstr "Der Agent und seine Einstellungen werden von diesem Mac gelöscht. Musik und Website bleiben. 1: weiter. Nur Eingabetaste: zurück."
+
+msgid "panel.program.removed"
+msgstr "Entfernt. Dieser Ordner kann in den Papierkorb."
+
+msgid "panel.guide.intro"
+msgstr "Der Agent ist ein kleines Programm für den Mac mit der Mediathek der App Musik. Beim ersten Mal lädt er die ganze Mediathek in diese Website, danach sendet er nur, was sich ändert. Ohne ihn ändert sich die Website nicht."
+
+msgid "panel.guide_titles.needs"
+msgstr "Was nötig ist"
+
+msgid "panel.guide_titles.install"
+msgstr "Installieren"
+
+msgid "panel.guide_titles.permissions"
+msgstr "Berechtigungen von macOS"
+
+msgid "panel.guide_titles.use"
+msgstr "Starten, beenden, aktualisieren und entfernen"
+
+msgid "panel.guide_titles.how"
+msgstr "So funktioniert es"
+
+msgid "panel.guide_titles.ids"
+msgstr "Titel-ID in den Dateien"
+
+msgid "panel.guide_titles.lastfm"
+msgstr "Verlauf von Last.fm"
+
+msgid "panel.guide_titles.sent"
+msgstr "Was gesendet wird"
+
+msgid "panel.guide_titles.problems"
+msgstr "Wenn etwas nicht klappt"
+
+msgid "panel.guide.needs.1"
+msgstr "Ein Mac mit der App Musik und den Titeln als Dateien auf diesem Mac: MP3, AAC, ALAC oder AIFF. Titel, die nur in der Cloud sind, werden ausgelassen. Erprobt mit macOS 15 Sequoia."
+
+msgid "panel.guide.needs.2"
+msgstr "HTTPS auf dieser Website, oder die Website auf demselben Mac."
+
+msgid "panel.guide.needs.3"
+msgstr "Python 3.9 oder neuer. Wenn es fehlt, bietet macOS an, die Befehlszeilenwerkzeuge zu installieren, die es enthalten."
+
+msgid "panel.guide.needs.4"
+msgstr "Etwa 200 MB freier Platz. Die Dateien von Discogs brauchen 4 GB, oder 13 GB mit allem, solange sie gelesen werden."
+
+msgid "panel.guide.needs.5"
+msgstr "Optional: ein Konto bei Last.fm, für das, was vor dem Agenten gehört wurde."
+
+msgid "panel.guide.install.1"
+msgstr "Lade den Agenten unter „Mac-Agent“. Wenn der Browser die Datei nicht öffnet, doppelklicke sie."
+
+msgid "panel.guide.install.2"
+msgstr "Doppelklicke im Ordner „Apple Music Library Panel Agent“ die Datei mit demselben Namen."
+
+msgid "panel.guide.install.3"
+msgstr "Beim ersten Mal öffnet macOS sie nicht, weil Apple das Programm nicht geprüft hat. Gehe zu Systemeinstellungen > Datenschutz & Sicherheit, scrolle nach unten und klicke auf Dennoch öffnen."
+
+msgid "panel.guide.install.4"
+msgstr "Im Terminal öffnet sich ein Menü. Wähle 1, um den Agenten auszuprobieren, oder 2, um ihn zu installieren. Beim ersten Mal lädt er ein bis zwei Minuten lang, was er braucht."
+
+msgid "panel.guide.install.5"
+msgstr "Erlaube, was macOS abfragt."
+
+msgid "panel.guide.install.6"
+msgstr "Das erste Laden beginnt von selbst. Eine Mediathek mit Tausenden von Titeln braucht einige Minuten. Länder, Fotos und Links brauchen mehrere Stunden und lassen sich jederzeit anhalten. „Mac-Agent“ zeigt den Fortschritt."
+
+msgid "panel.guide.permissions.1"
+msgstr "Medien & Apple Music: um die Mediathek zu lesen."
+
+msgid "panel.guide.permissions.2"
+msgstr "Automation > Musik: für Lieblingstitel, Beschreibungen der Playlists und den laufenden Titel."
+
+msgid "panel.guide.permissions.3"
+msgstr "Dateien: nur wenn die Musik auf einer anderen Festplatte oder in einem geschützten Ordner wie Dokumente liegt."
+
+msgid "panel.guide.permissions.4"
+msgstr "Um eine Antwort zu ändern, gehe zu Systemeinstellungen > Datenschutz & Sicherheit und starte den Agenten neu."
+
+msgid "panel.guide.use.1"
+msgstr "Option 1 läuft, bis das Fenster geschlossen wird oder Control und C gedrückt werden."
+
+msgid "panel.guide.use.2"
+msgstr "Option 2 fügt ein einziges Anmeldeobjekt hinzu, apple-music-library-panel-agent, unter Systemeinstellungen > Allgemein > Anmeldeobjekte & Erweiterungen."
+
+msgid "panel.guide.use.3"
+msgstr "Option 3 beendet den Agenten. Wenn er installiert ist, startet er bei der nächsten Anmeldung wieder."
+
+msgid "panel.guide.use.4"
+msgstr "Die Taste Pausieren unter „Mac-Agent“ hält ihn vom Panel aus an, ohne an den Mac zu gehen."
+
+msgid "panel.guide.use.5"
+msgstr "Zum Aktualisieren lade ihn neu und wähle dieselbe Option. Er macht dort weiter, wo er war."
+
+msgid "panel.guide.use.6"
+msgstr "Option 6 löscht das Anmeldeobjekt und alles, was der Agent speichert. Musik und Website bleiben, wie sie sind."
+
+msgid "panel.guide.use.7"
+msgstr "Alles liegt im Ordner Library/Application Support/Apple Music Library Panel des Benutzers. Die Datei agent.log sagt, was der Agent macht."
+
+msgid "panel.guide.how.1"
+msgstr "Er prüft alle 15 Sekunden den laufenden Titel, jede Minute die Mediathek und alle 5 Minuten die Dateien."
+
+msgid "panel.guide.how.2"
+msgstr "Nach 5 Minuten ohne Änderungen vergleicht er die Mediathek mit der Website und sendet nur die Unterschiede. Wurden Titel nur gehört, macht er das einmal pro Stunde."
+
+msgid "panel.guide.how.3"
+msgstr "Er ändert nie die App Musik oder die Dateien. Nur Option 4 des Menüs schreibt in die Dateien, nach einer Rückfrage."
+
+msgid "panel.guide.how.4"
+msgstr "Fehlt mehr als jeder zehnte Titel, löscht er nichts, bis das unter „Mac-Agent“ bestätigt wird."
+
+msgid "panel.guide.how.5"
+msgstr "Einmal am Tag sucht er fehlende Länder, Fotos und Links."
+
+msgid "panel.guide.ids.1"
+msgstr "Jeder Titel hat eine eigene ID. Steht sie in der Datei, erkennt die Website den Titel auch dann, wenn er umbenannt, verschoben oder neu zu Musik hinzugefügt wird. Das ist optional."
+
+msgid "panel.guide.ids.2"
+msgstr "Mache zuerst ein Backup des Musikordners."
+
+msgid "panel.guide.ids.3"
+msgstr "Option 4 des Menüs zählt die Dateien ohne ID und ändert nichts. Danach fragt sie, ob sie geschrieben werden sollen."
+
+msgid "panel.guide.ids.4"
+msgstr "Nach jeder Datei wird geprüft, ob der Ton und die anderen Tags gleich sind. Wenn nicht, kommt das Original zurück."
+
+msgid "panel.guide.ids.5"
+msgstr "Man kann anhalten und neu starten. Dieselbe Option entfernt die IDs."
+
+msgid "panel.guide.ids.6"
+msgstr "Das Datum jeder Datei ändert sich, deshalb kopieren Backup-Programme sie noch einmal."
+
+msgid "panel.guide.lastfm.1"
+msgstr "Last.fm gibt den Verlauf nicht als Datei heraus. Eine Seite wie mainstream.ghan.nl/export.html erstellt sie mit dem Namen des Kontos. Wähle das Format JSON."
+
+msgid "panel.guide.lastfm.2"
+msgstr "Wähle Option 5 des Menüs und dann die Datei. Exporte der Lieblingstitel gehen auch."
+
+msgid "panel.guide.lastfm.3"
+msgstr "Mit einer neueren Datei kommt nur Neues hinzu. Was auch in Musik auf dem Mac lief, wird nicht doppelt gezählt."
+
+msgid "panel.guide.sent.1"
+msgstr "An diese Website: Tags, Liedtexte, Cover, Wiedergabezahlen, Lieblingstitel, Playlists, Radiosender und der laufende Titel. Nie der Ton und nie die Namen von Dateien und Ordnern."
+
+msgid "panel.guide.sent.2"
+msgstr "An MusicBrainz, Deezer, TheAudioDB, Wikimedia, Fanart.tv, Apple Music und YouTube Music: Namen von Interpreten, Titeln und Alben, um sie zu suchen. Nie das Token oder die Adresse dieser Website."
+
+msgid "panel.guide.sent.3"
+msgstr "An Discogs nichts: Seine öffentlichen Dateien werden geladen und auf dem Mac gelesen."
+
+msgid "panel.guide.sent.4"
+msgstr "Wenn jemand anderes das Token bekommt, ersetze es unter „Mac-Agent“ und lade und installiere den Agenten neu."
+
+msgid "panel.guide.problems.1"
+msgstr "Er ist nicht verbunden: Öffne das Menü, das oben sagt, ob der Agent läuft, und prüfe, ob sich diese Website auf dem Mac öffnet."
+
+msgid "panel.guide.problems.2"
+msgstr "Das Token wurde ersetzt: Lade den Agenten und wähle noch einmal dieselbe Option."
+
+msgid "panel.guide.problems.3"
+msgstr "Titel fehlen: Jeder braucht eine Datei auf dem Mac, einen Titel, einen Interpreten und ein Album. Die Datei agent.log nennt die ausgelassenen."
+
+msgid "panel.guide.problems.4"
+msgstr "Lieblingstitel oder der laufende Titel fehlen: Prüfe die Berechtigung Automation > Musik."
+
+msgid "panel.guide.problems.5"
+msgstr "Es ist etwas anderes: Das Ende der Datei agent.log sagt, was passiert ist."

@@ -2,20 +2,20 @@
 
 Fast, accessible website and control panel for a personal Apple Music library. PHP 8 + SQLite, works without JavaScript.
 
-**Status:** early development. Version 0.4.0 has the database, the import, the website and the control panel. The synchronisation with the Mac comes next.
+**Status:** early development. Version 0.5.0 has the database, the website, the control panel and the Mac agent. A guide to install it on a server comes next.
 
 ## What it will do
 
 - Publish a personal library as a website: artists, albums, songs, genres, playlists, radio stations and listening history.
 - Update the website when the library changes in Music, through an agent on the Mac.
 - Offer a [control panel](docs/panel.md) at `/music/admin/` where each field is saved as it is edited.
-- Offer the Mac agent as a download in the panel, with a page that explains how to use it and how it works.
+- Offer the [Mac agent](docs/agent.md) as a download in the panel, with a page that explains how to use it and how it works.
 - Show the interface in English, Spanish, French, German, European Portuguese, Italian and Japanese.
 
 ## Requirements
 
-- A Mac with macOS and a library in the Music app. An Apple Music subscription is not needed for songs stored as files on the Mac.
-- Web hosting with PHP 8.1 or later, with the extensions `curl`, `gd`, `intl`, `mbstring`, `openssl` and `pdo_sqlite`, and SQLite 3.34 or later with FTS5.
+- A Mac with macOS, Python 3.9 or later, and a library in the Music app. macOS offers to install Python when it is missing. An Apple Music subscription is not needed for songs stored as files on the Mac.
+- Web hosting with PHP 8.1 or later, with the extensions `curl`, `gd`, `intl`, `mbstring`, `openssl` and `pdo_sqlite`, and SQLite 3.34 or later with FTS5. HTTPS, unless the website is on the same Mac.
 - Optional: a Last.fm account, to add its listening history from an export file.
 
 The minimum versions will be listed with the first version that can be installed.
@@ -25,7 +25,7 @@ The minimum versions will be listed with the first version that can be installed
 - **Server:** PHP 8 and one SQLite file. There is no framework and no database server.
 - **Page cache:** each page is written to disk on its first visit, in each language and theme, and all of them are removed when the data changes.
 - **Languages:** each page has one address. The visitor chooses the language in the footer, and a cookie remembers it. Until then, the page is in the language of the browser. Search engines see the default language.
-- **Mac agent:** it reads the Music library and the tags of the audio files, then sends only the differences to an authenticated API.
+- **Mac agent:** it reads the Music library and the tags of the audio files, then sends only the differences to an authenticated API. [How it works](docs/agent.md).
 - **JavaScript:** optional wherever possible. Without it, the panel shows a Save button.
 
 ## Folders
@@ -37,7 +37,7 @@ The minimum versions will be listed with the first version that can be installed
 | `templates/` | Plain PHP templates |
 | `languages/` | Interface texts: one `.po` per language, and the `.php` that `tools/i18n.php` writes from it. `en.po` has all the texts |
 | `sql/` | Schema of the library, in `sqlite/`, and of the visits, in `analytics/`. Applied in order |
-| `agent/` | macOS agent and library importer, in Python |
+| `agent/` | Mac agent, in Python. It is not served, but the panel needs it to make the download |
 | `sample/` | Invented library, for development and tests |
 | `tests/` | Tests, which use only the invented library |
 | `tools/` | Command line tools: translations, database installation, import and reset of the account of the panel |

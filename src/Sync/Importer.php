@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace MusicLibrary\Sync;
 
 use InvalidArgumentException;
+use MusicLibrary\I18n\Names;
+use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\HistoryStore;
 use MusicLibrary\Storage\LibraryStore;
@@ -12,8 +14,8 @@ use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Storage\UrlStore;
 
 /**
- * Loads an import package (docs/import-format.md) into the database.
- * Everything happens in one transaction: a package with an error changes nothing.
+ * Loads an import package (docs/import-format.md), or the changes that the agent sends, into the database.
+ * Everything happens in one transaction: with an error, nothing changes.
  */
 final class Importer
 {
@@ -25,6 +27,11 @@ final class Importer
     public const STATION_ORDER = 'radios.order';
     public const DELETED_STATIONS = 'radios.deleted';
     public const DELETED_PLAYLISTS = 'playlists.deleted';
+
+    /** Secondary data of the artists, as it goes in the database. */
+    private const ARTIST_FIELDS = [
+        'country', 'country_source', 'musicbrainz_id', 'country_checked_at', 'photo_checked_at',
+    ];
 
     private readonly LibraryStore $library;
     private readonly HistoryStore $history;
@@ -63,24 +70,45 @@ final class Importer
             $this->stations($package);
             $this->playlists($package);
             $this->addresses($package);
-            foreach ($package->records('plays') as $r) {
-                $this->history->addPlay(
-                    $r['at'],
-                    $r['artist'],
-                    $r['title'],
-                    $r['album'] ?? '',
-                    $r['source'],
-                    $r['song'] ?? ''
-                );
-            }
-            foreach ($package->records('loved') as $r) {
-                $key = Text::albumKey($r['artist'], $r['title']);
-                $this->history->addLoved($key, $r['artist'], $r['title'], $r['at'] ?? null);
-            }
+            $this->plays($package);
             $this->rebuild();
             $this->settings->set('library.updated_at', time());
+            (new AgentStore($this->db))->newRevision();
         });
         return $this->library->totals();
+    }
+
+    /**
+     * Loads only what has changed: a record that is not in the source stays as it was.
+     *
+     * @param array<string, list<string>> $removed IDs of what left the library: songs, playlists and stations
+     * @param bool $rebuild false when nothing that the pages work with has changed, such as links of songs
+     */
+    public function update(Source $changes, array $removed = [], bool $rebuild = true): void
+    {
+        $this->db->transaction(function () use ($changes, $removed, $rebuild): void {
+            foreach ($this->songRows($changes) as $song) {
+                $this->library->saveSong($song);
+            }
+            $this->library->removeSongs($removed['songs'] ?? [], time());
+            if ($this->library->isEmpty()) {
+                throw new InvalidArgumentException('The library would be left without songs.');
+            }
+            $this->artists($changes);
+            $this->albums($changes);
+            foreach ($changes->records('stations') as $record) {
+                $this->library->updateStation($record['id'], self::stationRow($record), $record['sent'] ?? null);
+            }
+            $this->library->removeStations($removed['stations'] ?? []);
+            [$playlists, $items] = $this->playlistRows($changes);
+            $this->library->updatePlaylists($playlists, $items);
+            $this->library->removePlaylists($removed['playlists'] ?? []);
+            $this->plays($changes);
+            if ($rebuild) {
+                $this->rebuild();
+            }
+            $this->settings->set('library.updated_at', time());
+        });
     }
 
     /** Works everything out again from the songs that are already in the database. */
@@ -124,7 +152,25 @@ final class Importer
         });
     }
 
-    private function aliases(Package $package): void
+    private function plays(Source $package): void
+    {
+        foreach ($package->records('plays') as $r) {
+            $this->history->addPlay(
+                $r['at'],
+                $r['artist'],
+                $r['title'],
+                $r['album'] ?? '',
+                $r['source'],
+                $r['song'] ?? ''
+            );
+        }
+        foreach ($package->records('loved') as $r) {
+            $key = Text::albumKey($r['artist'], $r['title']);
+            $this->history->addLoved($key, $r['artist'], $r['title'], $r['at'] ?? null);
+        }
+    }
+
+    private function aliases(Source $package): void
     {
         if (!$package->has('aliases') || $this->settings->get(self::OWN_ALIASES)) {
             return;
@@ -143,7 +189,7 @@ final class Importer
         $this->library->replaceAliases($aliases);
     }
 
-    private function songs(Package $package): void
+    private function songs(Source $package): void
     {
         if (!$package->has('songs')) {
             return;
@@ -155,7 +201,7 @@ final class Importer
     }
 
     /** @return iterable<array<string, scalar|null>> */
-    private function songRows(Package $package): iterable
+    private function songRows(Source $package): iterable
     {
         $names = [
             'id' => 'uid', 'artist' => 'artist_tag', 'album_artist' => 'album_artist_tag', 'album' => 'album_tag',
@@ -184,14 +230,17 @@ final class Importer
         }
     }
 
-    private function artists(Package $package): void
+    private function artists(Source $package): void
     {
         foreach ($package->records('artists') as $record) {
             $row = $this->artistRow($record['name']);
-            foreach (['country', 'country_source', 'musicbrainz_id'] as $field) {
+            foreach (self::ARTIST_FIELDS as $field) {
                 if (array_key_exists($field, $record)) {
                     $row[$field] = $record[$field];
                 }
+            }
+            if (isset($record['country_code'])) {
+                $row['country'] = Names::country($record['country_code']);
             }
             $this->library->saveArtist($row + self::json($record, ['discogs', 'photo']));
         }
@@ -213,7 +262,7 @@ final class Importer
         return ['key' => Text::artistKey($name), 'name' => $name, 'sort' => Text::sortKey($name)];
     }
 
-    private function albums(Package $package): void
+    private function albums(Source $package): void
     {
         $names = new Terms($this->library->aliases());
         foreach ($package->records('albums') as $record) {
@@ -223,50 +272,67 @@ final class Importer
             if (array_key_exists('discogs_status', $record)) {
                 $row['found_status'] = $record['discogs_status'];
             }
-            $found = self::json($record, ['discogs']);
-            $this->library->saveAlbum($row + ($found ? ['found' => $found['discogs']] : []));
+            if (isset($record['discogs'])) {
+                $record['discogs'] = $this->library->completeDiscogs($key, $record['discogs']);
+            }
+            $found = self::json($record, ['discogs', 'chosen']);
+            if (isset($found['chosen'])) {
+                $this->library->completeChoice($key, $found['chosen']);
+            }
+            $this->library->saveAlbum($row + (array_key_exists('discogs', $found) ? ['found' => $found['discogs']] : []));
             foreach ($record['links'] ?? [] as $service => $link) {
                 $this->library->saveAlbumLink($key, $service, self::link($link));
             }
         }
-        $this->library->applyDiscogs();
         foreach ($package->records('discogs-masters') as $record) {
             $this->library->saveDiscogsMaster([
                 'id' => $record['id'], 'title' => $record['title'], 'artist' => $record['artist'],
                 'year' => $record['year'] ?? null,
             ] + self::json($record + ['genres' => [], 'styles' => []], ['genres', 'styles']));
         }
+        $this->library->applyDiscogs();
         foreach ($package->records('song-links') as $record) {
             $this->library->saveSongLink($record['song'], $record['service'], self::link($record));
         }
     }
 
-    private function stations(Package $package): void
+    private function stations(Source $package): void
     {
         if (!$package->has('stations')) {
             return;
         }
-        $fields = ['name', 'stream', 'website', 'genre', 'city', 'country', 'language', 'description', 'image'];
         $stations = [];
         $deleted = $this->settings->get(self::DELETED_STATIONS, []);
         foreach ($package->records('stations') as $record) {
             if (in_array($record['id'], $deleted, true)) {
                 continue;
             }
-            $station = ['uid' => $record['id'], 'enabled' => (int) ($record['enabled'] ?? true)];
-            foreach ($fields as $field) {
-                $station[$field] = $record[$field] ?? null;
-            }
-            $stations[] = $station;
+            $stations[] = ['uid' => $record['id']] + self::stationRow($record)
+                + array_fill_keys([...LibraryStore::STATION_FIELDS, 'image'], null) + ['enabled' => 1];
         }
         $this->library->replaceStations($stations, $this->settings->get(self::STATION_ORDER, []));
     }
 
-    private function playlists(Package $package): void
+    /**
+     * @param array<string, mixed> $record
+     * @return array<string, scalar|null> only the fields that the record has
+     */
+    private static function stationRow(array $record): array
     {
-        if (!$package->has('playlists')) {
-            return;
+        $row = array_intersect_key($record, array_flip([...LibraryStore::STATION_FIELDS, 'image', 'enabled']));
+        return isset($row['enabled']) ? ['enabled' => (int) $row['enabled']] + $row : $row;
+    }
+
+    private function playlists(Source $package): void
+    {
+        if ($package->has('playlists')) {
+            $this->library->replacePlaylists(...$this->playlistRows($package));
         }
+    }
+
+    /** @return array{list<array<string, scalar|null>>, array<string, list<string>>} playlists, and their items by ID */
+    private function playlistRows(Source $package): array
+    {
         $playlists = $items = [];
         $deleted = $this->settings->get(self::DELETED_PLAYLISTS, []);
         foreach ($package->records('playlists') as $record) {
@@ -280,14 +346,15 @@ final class Importer
                 'name' => $record['name'],
                 'sort' => Text::sortKey($record['name']),
                 'description' => $record['description'] ?? null,
+                'sent' => $record['sent'] ?? null,
             ] + self::json($record + ['rules' => null], ['rules']);
             $items[$record['id']] = $record['items'] ?? [];
         }
-        $this->library->replacePlaylists($playlists, $items);
+        return [$playlists, $items];
     }
 
     /** Addresses from an earlier website, so that all of them keep working. */
-    private function addresses(Package $package): void
+    private function addresses(Source $package): void
     {
         if (!$package->has('urls')) {
             return;

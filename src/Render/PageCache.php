@@ -17,6 +17,11 @@ final class PageCache
         $this->folder = $folder === '' ? '' : rtrim($folder, '/') . '/pages';
     }
 
+    public function isOn(): bool
+    {
+        return $this->folder !== '';
+    }
+
     /** @param string $key everything the page depends on, besides the data */
     public function get(string $key): ?string
     {

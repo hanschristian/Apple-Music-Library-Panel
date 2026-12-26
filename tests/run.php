@@ -60,11 +60,11 @@ function package(callable $change): string
     return $folder;
 }
 
-/** @return array<string, list<array<string, mixed>>> everything but the search index and the time of the import */
+/** @return array<string, list<array<string, mixed>>> everything but the search index, the revision and the time of the import */
 function contents(Db $db): array
 {
     $tables = array_column($db->rows(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'search%'"
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'search%' AND name <> 'agent'"
     ), 'name');
     $contents = [];
     foreach ($tables as $table) {
@@ -180,6 +180,7 @@ foreach (['no artist' => [['id' => 'x', 'title' => 'x']], 'no songs' => []] as $
 
 require __DIR__ . '/website.php';
 require __DIR__ . '/panel.php';
+require __DIR__ . '/agent.php';
 
 printf("%d checks, %d failed\n", $checks, $failures);
 exit($failures ? 1 : 0);

@@ -1,0 +1,366 @@
+"""Tests of the agent with an invented library and the real website, on this computer.
+
+    python3 -m unittest discover tests
+
+They need PHP and the libraries of agent/requirements.txt.
+"""
+import gzip
+import io
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "agent"))
+sys.path.insert(0, os.path.join(ROOT, "tests"))
+
+import agent  # noqa: E402
+import discogs  # noqa: E402
+import lastfm  # noqa: E402
+import library  # noqa: E402
+import lookups  # noqa: E402
+import music  # noqa: E402
+import pictures  # noqa: E402
+import plays  # noqa: E402
+import settings  # noqa: E402
+import tags  # noqa: E402
+from mutagen.id3 import APIC, ID3, TALB, TIT2, TPE1, TXXX  # noqa: E402
+from PIL import Image  # noqa: E402
+from test_song_ids import make_mp3  # noqa: E402
+from website import Website  # noqa: E402
+
+TOKEN = """require '%s/src/autoload.php';
+$db = new MusicLibrary\\Storage\\Db(getenv('MUSIC_STORAGE_DATABASE'));
+$db->migrate('%s/sql/sqlite');
+echo (new MusicLibrary\\Sync\\Token(new MusicLibrary\\Storage\\AgentStore($db), getenv('MUSIC_SECURITY_SESSION_SECRET')))->value();
+""" % (ROOT, ROOT)
+
+
+def picture(colour, size=640):
+    out = io.BytesIO()
+    Image.new("RGB", (size, size), colour).save(out, "PNG")
+    return out.getvalue()
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.folder)
+        for patch in (mock.patch.object(settings, "FOLDER", os.path.join(self.folder, "agent")),
+                      mock.patch.object(settings, "log", lambda text: None),
+                      mock.patch.object(agent, "log", lambda text: None),
+                      mock.patch.object(lookups, "log", lambda text: None)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def song(self, pid, title="Paper Boats", album="Harbour Lights", colour="red", **more):
+        path = os.path.join(self.folder, "%s.mp3" % title)
+        if not os.path.exists(path):
+            make_mp3(path)
+            file = ID3(path)
+            file.add(TIT2(encoding=3, text=[title]))
+            file.add(TPE1(encoding=3, text=["The Lanterns"]))
+            file.add(TALB(encoding=3, text=[album]))
+            file.delall("APIC")
+            if colour:
+                file.add(APIC(encoding=0, mime="image/png", type=3, desc="", data=picture(colour)))
+            file.save(path)
+        return dict({"pid": pid, "path": path, "play_count": 1, "skip_count": 0, "last_played_at": None,
+                     "added_at": 1700000000, "rating": None, "loved": False, "album_loved": False, "music": {}}, **more)
+
+
+class Library(Case):
+    def test_tags(self):
+        read = tags.read(self.song("A")["path"])
+        self.assertEqual(("Paper Boats", "The Lanterns", "Dream Pop/ Electronic", "MP3", 40),
+                         tuple(read[k] for k in ("title", "artist", "genre", "codec", "cover_hash"))[:4] + (len(read["cover_hash"]),))
+        self.assertEqual("Paper boats\non the water", read["lyrics"])
+        self.assertEqual((3, 12), tags._pair("3/12"))
+        self.assertEqual((3, None), tags._pair([(3, 0)]))
+        self.assertEqual("one\n\ntwo", tags._lyrics("[00:01.10]one\n\n\n\n[ar: x][00:02]two"))
+        self.assertIn("error", tags.read(__file__))
+
+    def test_same_file_twice(self):
+        one, two = self.song("A", play_count=2), self.song("B", play_count=3, added_at=1600000000, loved=True)
+        songs, merged = library.merge([one, two])
+        self.assertEqual((["B"], {"A": "B"}, 5, True), ([s["pid"] for s in songs], merged, songs[0]["play_count"], songs[0]["loved"]))
+        lists = [{"id": "P", "kind": "manual", "name": "x", "items": ["A", "B", "S"]},
+                 {"id": "Q", "kind": "manual", "name": "stations", "items": ["S"]},
+                 {"id": "F", "kind": "folder", "name": "y", "items": ["A"]}]
+        records = library.playlist_records(lists, {"B": "uid"}, merged, {"S"})
+        self.assertEqual([["uid", "S"], ["A"]], [r["items"] for r in records])
+
+    def test_ids(self):
+        songs = [self.song(p, title=t) for p, t in (("A", "One"), ("B", "One copy"), ("C", "Two"), ("D", "Four"))]
+        files = {s["path"]: {} for s in songs}
+        files[songs[0]["path"]]["uid"] = files[songs[1]["path"]]["uid"] = "tag"
+        ids = library.assign_ids(songs, files, {"server": ["x", "C"]})
+        self.assertEqual(("tag", "server"), (ids["A"], ids["C"]))
+        self.assertEqual(4, len(set(ids.values())))
+        # Another persistent ID for the same file, as when it is added again to Music.
+        songs[3] = dict(songs[3], pid="E")
+        again = library.assign_ids(songs, files, {})
+        self.assertEqual((ids["B"], ids["D"]), (again["B"], again["E"]))
+
+    def test_missing_disk(self):
+        server = {"songs": {str(i): ["x", None] for i in range(100)}, "playlists": {}, "stations": {}}
+        records = {"songs": [{"id": "1", "sent": "x"}], "playlists": [], "stations": []}
+        with self.assertRaises(settings.Problem) as caught:
+            library.differences(records, server)
+        self.assertEqual(("many_missing", 99), (caught.exception.code, caught.exception.values["n"]))
+        self.assertEqual(99, len(library.differences(records, server, accept=True)[1]["songs"]))
+
+
+class Plays(Case):
+    def listen(self, *events):
+        now = 1000
+        for pid, seconds in events:
+            for _ in range(0, seconds, 15):
+                plays.note(pid and {"pid": pid, "title": pid, "artist": "X", "album": "", "length": 100}, now)
+                now += 15
+        plays.note(None, now)
+        return [r["pid"] for r in plays.waiting()]
+
+    def test_half_of_the_song(self):
+        self.assertEqual(["A"], self.listen(("A", 60), ("B", 30), (None, 60)))
+
+    def test_pause(self):
+        self.assertEqual(["A"], self.listen(("A", 30), (None, 600), ("A", 45)))
+
+    def test_long_pause_is_another_play(self):
+        self.assertEqual([], self.listen(("A", 30), (None, 2000), ("A", 30)))
+
+    def test_song_that_repeats(self):
+        self.assertEqual(["A", "A"], self.listen(("A", 180)))
+
+    def test_what_was_sent_is_not_sent_again(self):
+        self.listen(("A", 60))
+        plays.mark_sent(plays.waiting())
+        self.assertEqual([], plays.waiting())
+
+
+class Lookups(Case):
+    song = {"title": "Slow Tide (Remastered 2011)", "artist": "The Lanterns feat. X", "length": 200, "song": "u"}
+
+    def test_score(self):
+        self.assertEqual(1.0, lookups.score(self.song, "Slow Tide", ["The Lanterns"], 201))
+        self.assertLess(lookups.score(self.song, "Slow Tide", ["The Lanterns"], 300), lookups.SURE_SCORE)
+        self.assertLess(lookups.score(self.song, "Other", ["Nobody"], 200), lookups.LEAST_SCORE)
+
+    def test_photo(self):
+        images = pictures.photo(picture("blue", 700))
+        self.assertEqual([600, 300], [Image.open(io.BytesIO(images[s])).width for s in (600, 300)])
+        self.assertIsNone(pictures.photo(picture("blue", 100)))
+        self.assertEqual(b"", pictures.cover(picture("blue", 400))[600])
+
+    def test_services_do_not_get_the_token(self):
+        internet = lookups.Internet()
+        self.assertNotIn("X-Agent-Token", internet.session.headers)
+
+
+class Discogs(Case):
+    MASTERS = """<masters>
+<master id="1"><main_release>11</main_release><artists><artist><id>5</id><name>Lanterns, The</name></artist></artists>
+<genres><genre>Rock</genre></genres><styles><style>Dream Pop</style></styles><year>1997</year><title>Harbour Lights</title></master>
+<master id="2"><artists><artist><id>6</id><name>Nobody</name></artist></artists><year>1990</year><title>Harbour Lights</title></master>
+<master id="3"><artists><artist><id>5</id><name>Lanterns, The</name></artist></artists><year>1999</year><title>Twice</title></master>
+<master id="4"><artists><artist><id>5</id><name>Lanterns, The</name></artist></artists><year>2001</year><title>Twice</title></master>
+</masters>"""
+    RELEASES = """<releases><release id="11"><title>Harbour Lights</title><labels><label name="Pier (2)" catno="P1"/></labels>
+<extraartists><artist><name>Ann (3)</name><role>Producer [All]</role></artist></extraartists>
+<formats><format name="Vinyl" qty="2"><descriptions><description>LP</description></descriptions></format></formats>
+<country>UK</country><notes>By [a=Ann (3)]. [b]Loud[/b]</notes><master_id>1</master_id></release></releases>"""
+    ARTISTS = """<artists><artist><id>5</id><name>Lanterns, The</name><profile>A band.</profile>
+<members><id>7</id><name id="7">Ann (3)</name></members><urls><url>https://example.com/</url></urls></artist></artists>"""
+
+    def test_run(self):
+        sent, website = {}, mock.Mock()
+        album = {"artist": "The Lanterns", "title": "Harbour Lights", "various": 0, "discogs_master": None,
+                 "discogs_release": None, "chosen_master": None, "chosen_release": None}
+        website.work.return_value = [album, dict(album, title="Twice"), dict(album, title="Unknown"),
+                                     dict(album, title="Mine", chosen_master=2)]
+        website.send.side_effect = sent.update
+        contents = {"masters": self.MASTERS, "releases": self.RELEASES, "artists": self.ARTISTS}
+
+        def download(url, file, *_):
+            with gzip.open(file, "wb") as fh:
+                fh.write(contents[url].encode())
+        with mock.patch.multiple(discogs, newest=lambda kinds: ("20261201", {k: k for k in kinds}), download=download,
+                                 ask=lambda *_, **__: mock.Mock(headers={})):
+            discogs.run(website, full=True)
+        one, twice, unknown, mine = sent["albums"]
+        self.assertEqual(("auto", 1, 11, "2× Vinyl, LP", "Pier", "By Ann. Loud", [["Producer", ["Ann"]]]),
+                         (one["discogs_status"],) + tuple(one["discogs"][k] for k in (
+                             "master_id", "release_id", "format", "label", "notes", "credits")))
+        self.assertEqual(("review", {"candidates": [3, 4]}), (twice["discogs_status"], twice["discogs"]))
+        self.assertEqual(("none", None), (unknown["discogs_status"], unknown["discogs"]))
+        self.assertEqual((2, 1990), (mine["chosen"]["master_id"], mine["chosen"]["original_year"]))
+        self.assertEqual([3, 4], [m["id"] for m in sent["discogs-masters"]])
+        self.assertEqual(("The Lanterns", ["Ann"]), (sent["artists"][0]["name"], sent["artists"][0]["discogs"]["members"]))
+        self.assertEqual([], os.listdir(settings.path("discogs")))
+
+
+class LastFm(Case):
+    def test_exports(self):
+        file = os.path.join(self.folder, "x.json")
+        track = {"artist": {"#text": "Us3"}, "name": "Cantaloop", "album": {"#text": "Y"}, "date": {"uts": "5"}}
+        love = {"artist": {"name": "Molotov"}, "name": "Z", "date": {"uts": "7"}}
+        with open(file, "w", encoding="utf-8") as fh:
+            json.dump([{"track": [track, dict(track, date=None)]}, [love]], fh)
+        self.assertEqual({
+            "plays": [{"at": 5, "artist": "Us3", "title": "Cantaloop", "album": "Y", "source": "lastfm"}],
+            "loved": [{"at": 7, "artist": "Molotov", "title": "Z"}],
+        }, lastfm.read(file))
+
+
+class Settings(Case):
+    def test_token_needs_https(self):
+        os.makedirs(settings.FOLDER)
+        for address, code in (("http://example.com/music/", "not_https"), ("https://example.com/music", None),
+                              ("http://localhost:8010/music/", None)):
+            with open(settings.path("config.json"), "w", encoding="utf-8") as fh:
+                json.dump({"address": address, "token": "x"}, fh)
+            try:
+                self.assertTrue(settings.config()["address"].endswith("/music/"))
+                self.assertIsNone(code)
+            except settings.Problem as problem:
+                self.assertEqual(code, problem.code)
+
+
+@unittest.skipUnless(shutil.which("php"), "PHP is not installed")
+class WithTheWebsite(Case):
+    def setUp(self):
+        super().setUp()
+        with socket.socket() as free:
+            free.bind(("127.0.0.1", 0))
+            port = free.getsockname()[1]
+        address = "http://localhost:%d" % port
+        self.images = os.path.join(self.folder, "images")
+        environment = dict(
+            os.environ, MUSIC_SITE_ENVIRONMENT="production", MUSIC_SITE_BASE_URL=address, MUSIC_SITE_BASE_PATH="/music/",
+            MUSIC_STORAGE_DATABASE=os.path.join(self.folder, "library.db"), MUSIC_STORAGE_IMAGES=self.images,
+            MUSIC_STORAGE_CACHE=os.path.join(self.folder, "cache"), MUSIC_SECURITY_SESSION_SECRET="s" * 32)
+        token = subprocess.run(["php", "-r", TOKEN], env=environment, capture_output=True, text=True, check=True).stdout
+        server = subprocess.Popen(["php", "-S", "localhost:%d" % port, os.path.join(ROOT, "public/index.php")],
+                                  env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(server.wait)
+        self.addCleanup(server.terminate)
+        self.website = Website({"address": address + "/music/", "token": token})
+        for _ in range(50):
+            try:
+                self.website.state()
+                break
+            except settings.Problem:
+                time.sleep(0.1)
+        self.library = {"stations": [], "playlists": [], "songs": [
+            self.song("A"), self.song("B", "Slow Tide"), self.song("C", "Night Swim", "Other Album", "green")]}
+        patch = mock.patch.object(music, "load", lambda: json.loads(json.dumps(self.library)))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def manifest(self):
+        return self.website.call("manifest")
+
+    def page(self, path):
+        return self.website.session.get(self.website.address + path, timeout=10)
+
+    def test_first_load_and_changes(self):
+        self.library["stations"] = [{"id": "S", "name": "Radio", "stream": "https://example.com/x", "genre": None}]
+        self.library["playlists"] = [{"id": "P", "parent": None, "kind": "smart", "name": "Mine", "description": "Text",
+                                      "items": ["A", "S", "C"]}]
+        self.assertTrue(agent.synchronise(self.website))
+        there = self.manifest()
+        self.assertEqual((3, ["P"], ["S"]), (len(there["songs"]), list(there["playlists"]), list(there["stations"])))
+        self.assertEqual(200, self.page("album/the-lanterns/harbour-lights/").status_code)
+        cover = os.path.join(self.images, "album/the-lanterns/harbour-lights")
+        self.assertEqual(["cover-600.jpg", "cover.jpg"], sorted(os.listdir(cover)))
+        self.assertTrue(os.path.exists(os.path.join(self.images, "playlist/mine/cover.jpg")))
+        self.assertEqual([], self.website.work("covers"))
+
+        # Nothing has changed: nothing is sent.
+        with mock.patch.object(self.website, "send") as send:
+            self.assertTrue(agent.synchronise(self.website))
+            send.assert_not_called()
+
+        # One more play can wait, unless it is asked for.
+        self.library["songs"][0]["play_count"] = 9
+        self.assertFalse(agent.synchronise(self.website))
+        self.assertTrue(agent.synchronise(self.website, force=True))
+
+        # Only the song that changed is sent.
+        file = ID3(self.library["songs"][1]["path"])
+        file.add(TIT2(encoding=3, text=["Fast Tide"]))
+        file.save()
+        real = self.website.send
+        with mock.patch.object(self.website, "send", side_effect=real) as send:
+            self.assertTrue(agent.synchronise(self.website))
+            (order, removed), _ = send.call_args
+            self.assertEqual((["Fast Tide"], ["songs"], {}), ([s["title"] for s in order["songs"]], list(order), removed))
+        self.assertEqual(200, self.page("song/the-lanterns/fast-tide/").status_code)
+
+        # A song leaves.
+        del self.library["songs"][2]
+        agent.synchronise(self.website)
+        self.assertEqual(2, len(self.manifest()["songs"]))
+
+        # An agent that starts from nothing recognises the songs of the website.
+        shutil.rmtree(settings.FOLDER)
+        with mock.patch.object(self.website, "send") as send:
+            agent.synchronise(self.website)
+            send.assert_not_called()
+
+    def test_id_of_the_file(self):
+        uid = "a0000000-0000-4000-8000-000000000001"
+        file = ID3(self.library["songs"][0]["path"])
+        file.add(TXXX(encoding=0, desc="MUSIC_LIBRARY_ID", text=[uid]))
+        file.save()
+        agent.synchronise(self.website)
+        self.assertEqual("A", self.manifest()["songs"][uid][1])
+
+    def test_plays_and_wrong_token(self):
+        for now in range(1000, 1300, 15):
+            plays.note({"pid": "A", "title": "Paper Boats", "artist": "The Lanterns", "album": "", "length": 400}, now)
+        agent.synchronise(self.website)
+        self.assertEqual([], plays.waiting())
+        self.website.now_playing({"pid": "A", "title": "Paper Boats", "artist": "The Lanterns", "album": "Harbour Lights"})
+        self.assertRegex(self.page("nowplaying").text, "Paper Boats")
+        self.website.session.headers["X-Agent-Token"] = "x"
+        with self.assertRaises(settings.Problem) as caught:
+            self.website.state()
+        self.assertEqual("wrong_token", caught.exception.code)
+
+    def test_lookups(self):
+        agent.synchronise(self.website)
+        answers = {
+            "musicbrainz.org": {"artists": [{"id": "m1", "name": "The Lanterns", "score": 100, "country": "GB"}]},
+            "itunes.apple.com": {"results": [{"trackViewUrl": "https://music.apple.com/x&uo=4", "trackName": "Paper Boats",
+                                              "artistName": "The Lanterns", "trackTimeMillis": 500}]},
+            "api.deezer.com": {"data": [{"id": 1, "name": "The Lanterns", "picture_xl": "https://img.example.com/x"}]},
+        }
+
+        def get(_, url, **query):
+            host = url.split("/")[2]
+            return mock.Mock(content=picture("blue"), json=lambda: answers.get(host, {}))
+        with mock.patch.object(lookups.Internet, "get", get), mock.patch.object(music, "region", lambda: "PT"), \
+                mock.patch.object(lookups.Songs, "youtube", side_effect=lookups.Busy("x")):
+            self.assertEqual((1, 1), lookups.run(self.website, "countries"))
+            self.assertEqual((1, 1), lookups.run(self.website, "photos"))
+            with mock.patch.object(lookups.Songs, "youtube", lambda *_: []):
+                self.assertEqual(3 + 2, lookups.run(self.website, "links")[0])
+        self.assertEqual(200, self.page("country/united-kingdom/").status_code)
+        self.assertTrue(os.path.exists(os.path.join(self.images, "artist/the-lanterns/photo-600.webp")))
+        self.assertRegex(self.page("song/the-lanterns/paper-boats/").text, re.escape("https://music.apple.com/x"))
+        for task in ("countries", "photos", "links", "album-links"):
+            self.assertEqual([], self.website.work(task), task)
+
+
+if __name__ == "__main__":
+    unittest.main()

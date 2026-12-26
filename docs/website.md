@@ -1,6 +1,6 @@
 # The website
 
-`public/index.php` answers every request. `src/Render/App.php` decides what to do with the address, `Pages.php` finds the data of the page and `View.php` renders the files in `templates/`.
+`public/index.php` answers every request. `src/Render/App.php` decides what to do with the address, `Pages.php` finds the data of the page and `View.php` renders the files in `templates/`. The addresses in `api/` are for the [Mac agent](agent.md), and `src/Sync/Api.php` answers them.
 
 ## Settings
 
@@ -18,6 +18,8 @@ A page has the same address in every language. An address that has existed alway
 
 The folder of the setting `storage.images` has the same tree as the addresses:
 
+The agent sends covers and photos, and the server makes the images of the playlists from the covers. An image follows its page when the address changes.
+
 | File | Image |
 |---|---|
 | `album/<artist>/<album>/cover.jpg` and `cover-600.jpg` | Cover, 300 and 600 pixels wide |
@@ -28,7 +30,7 @@ The folder of the setting `storage.images` has the same tree as the addresses:
 
 ## Cache
 
-Pages are kept in `storage.cache`, except in development. `tools/db_import.php` and every change in the control panel delete them. The song that plays now is added on each visit, from the file `nowplaying.json` in that same folder.
+Pages are kept in `storage.cache`, except in development. `tools/db_import.php`, the agent and every change in the control panel delete them. The song that plays now is added on each visit, from the file `nowplaying.json` that the agent writes in that same folder.
 
 ## Texts
 

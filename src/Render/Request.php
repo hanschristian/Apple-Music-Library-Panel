@@ -13,6 +13,7 @@ final class Request
      * @param array<string, string> $headers names in lower case
      * @param array<string, array<string, mixed>> $files uploaded, as in $_FILES
      * @param string $address of the visitor
+     * @param string|null $body null: that of this request
      */
     public function __construct(
         public readonly string $path,
@@ -23,6 +24,7 @@ final class Request
         public readonly array $headers = [],
         public readonly array $files = [],
         public readonly string $address = '',
+        private readonly ?string $body = null,
     ) {
     }
 
@@ -32,6 +34,8 @@ final class Request
         foreach ($_SERVER as $name => $value) {
             if (str_starts_with($name, 'HTTP_')) {
                 $headers[strtolower(strtr(substr($name, 5), '_', '-'))] = (string) $value;
+            } elseif ($name === 'CONTENT_LENGTH') {
+                $headers['content-length'] = (string) $value;
             }
         }
         $path = rawurldecode(explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0]);
@@ -63,6 +67,12 @@ final class Request
     {
         $value = is_string($value) ? (string) preg_replace('/[\x00-\x1F\x7F]/u', '', $value) : '';
         return trim(mb_substr($value, 0, $most));
+    }
+
+    /** What was sent, when it is not a form. */
+    public function body(): string
+    {
+        return $this->body ?? (string) file_get_contents('php://input');
     }
 
     public function header(string $name): string

@@ -1,1 +1,7 @@
 mutagen>=1.47,<2
+Pillow>=11
+pyobjc-framework-iTunesLibrary>=11; sys_platform == "darwin"
+requests>=2.32
+# The Python of Apple has an old SSL library, and later versions complain about it
+urllib3<2; python_version < "3.10"
+ytmusicapi>=1.8

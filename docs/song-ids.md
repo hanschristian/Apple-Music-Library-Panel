@@ -13,14 +13,15 @@ The value is a random <abbr title="Universally Unique Identifier">UUID</abbr>. I
 
 ## Writing the IDs in the whole library
 
-`agent/song_ids.py` does it for all the files at once. It will be part of the Mac agent that is downloaded from the panel. Until then it runs in Terminal, with full paths:
+The [Mac agent](agent.md) does it for all the files of Music at once. This is optional: without the IDs in the files, the agent remembers them on the Mac, and the website by the Persistent ID.
 
 1. Make a backup of the music folder.
-2. Install the library that reads the tags: `python3 -m pip install -r agent/requirements.txt`
-3. See what is missing. This changes nothing: `python3 agent/song_ids.py check "/path/to/Music"`
-4. Write the IDs: `python3 agent/song_ids.py write "/path/to/Music"`
+2. Open the menu of the agent and choose "Song IDs in the files". It says what is missing and changes nothing.
+3. Choose 1 to write the IDs. Songs that are already in the website keep the ID that they have there.
 
-It can be stopped and run again: files that already have an ID are left as they are. After each write the file is read again, and if its sound or any other tag has changed, the original is put back. `remove` takes the IDs out again.
+It can be stopped and run again: files that already have an ID are left as they are. After each write the file is read again, and if its sound or any other tag has changed, the original is put back. The same option of the menu takes the IDs out again.
+
+Without the panel, `python3 agent/song_ids.py check`, `write` or `remove` does the same with the folder that follows.
 
 ## Rules
 

@@ -31,9 +31,10 @@ final class Analytics extends Section
         ];
     }
 
-    /** @return string|null the figures of a period as a file of values separated by commas */
-    public function file(string $period): ?string
+    /** The figures of a period, separated by commas. */
+    public function file(Request $request): ?array
     {
+        $period = $request->text('period');
         $reports = array_key_exists($period, Reports::PERIODS) ? $this->reports($period) : null;
         if ($reports === null) {
             return null;
@@ -59,7 +60,10 @@ final class Analytics extends Section
             fputcsv($file, $row, ',', '"', '');
         }
         rewind($file);
-        return (string) stream_get_contents($file);
+        return [
+            'name' => "analytics-$period.csv", 'type' => 'text/csv; charset=utf-8',
+            'content' => (string) stream_get_contents($file),
+        ];
     }
 
     private function reports(string $period): ?Reports

@@ -2,6 +2,21 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.5.0 · 26 Dec 2026
+
+### Added
+- Mac agent: it loads the library in the website the first time, and then sends only the differences, the plays and the song that is playing. Described in `docs/agent.md`.
+- API at `api/` for the agent, with a token that can be replaced. Each synchronisation is applied whole or not at all.
+- Section "Mac agent" in the panel: state, pause, download of the agent with the address and the token inside, and jobs to look for countries, photos, links and Discogs data.
+- Section "Agent guide" in the panel, in seven languages: requirements, installation, permissions, use, removal and what is sent.
+- Menu of the agent, in the language of the panel, to start it, install it as a login item, stop it, write the song IDs in bulk, load a Last.fm export and remove it.
+- When more than one in ten songs is missing, nothing is deleted until the panel accepts it.
+- Covers and photos follow their page when its address changes, and playlists without an image get one made of covers.
+
+### Changed
+- `agent/song_ids.py` works with the files of Music and keeps the IDs that the website already has.
+- The setting `api_token` of `config.ini` is no longer needed.
+
 ## 0.4.0 · 26 Dec 2026
 
 ### Added

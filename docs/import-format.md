@@ -24,6 +24,8 @@ A record that is not in the file leaves the library. Its address then shows an a
 | `stations` | **`id`**, **`name`**, **`stream`**, `website`, `genre`, `city`, `country`, `language`, `description`, `image`, `enabled` |
 | `playlists` | **`id`**, **`kind`** (`folder`, `manual`, `smart`, `web`), **`name`**, `parent`, `description`, `items` (IDs of songs and stations), `rules` (only for `web`) |
 
+The [Mac agent](agent.md) sends these same records, but only the ones that change, and says which ones left. It adds `sent`, a hash of the record, and `cover_hash`, of the image inside the file.
+
 Tags go as they are in the file. Aliases, languages, artists, albums and addresses are worked out by the import.
 
 ## Files that add or update
@@ -31,8 +33,8 @@ Tags go as they are in the file. Aliases, languages, artists, albums and address
 | File | Fields |
 |---|---|
 | `settings` | **`name`**, **`value`** |
-| `artists` | **`name`**, `country`, `country_source` (`manual`, `musicbrainz`), `musicbrainz_id`, `discogs`, `photo` |
-| `albums` | **`artist`**, **`title`**, `discogs_status`, `discogs`, `links` (by service: `url`, `score`, `checked_at`) |
+| `artists` | **`name`**, `country`, or `country_code` with two letters, `country_source` (`manual`, `musicbrainz`), `musicbrainz_id`, `country_checked_at`, `photo_checked_at`, `discogs`, `photo` |
+| `albums` | **`artist`**, **`title`**, `discogs_status`, `discogs`, `chosen` (data of the Discogs record that was chosen in the panel), `links` (by service: `url`, `score`, `checked_at`) |
 | `discogs-masters` | **`id`**, **`title`**, **`artist`**, `year`, `genres`, `styles`: records that are candidates of an album, to show them in the panel |
 | `song-links` | **`song`**, **`service`**, `url`, `score`, `checked_at` |
 | `plays` | **`at`**, **`artist`**, **`title`**, **`source`** (`lastfm`, `music`), `album`, `song` |

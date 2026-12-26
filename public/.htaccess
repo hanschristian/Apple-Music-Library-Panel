@@ -4,6 +4,6 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
 RewriteEngine On
 # assets/ holds the sources of the styles and scripts, which index.php completes.
-RewriteRule ^(index\.php$|api/) - [L]
+RewriteRule ^index\.php$ - [L]
 RewriteRule ^ index.php [L]
 </IfModule>

@@ -30,6 +30,8 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Site settings | Title, tagline, time zone, icon, languages and texts, with their translations |
 | Home layout, Page layouts | Blocks of each page, their order and how many items they show |
 | Theme | Colours, gradients, lights, glass, sizes and lists |
+| Mac agent | State of the [agent](agent.md), its download, its token and its jobs |
+| Agent guide | How to install, use and remove the agent, and what it sends |
 | Analytics | Visits, from the database of the setting `storage.analytics` |
 | Account | Email, password, passkeys, second step and open sessions |
 
@@ -39,7 +41,7 @@ A change is seen on the website at once: saving clears the page cache.
 
 ## The panel and the import
 
-What is changed in the panel goes before what the import brings, and stays after each import. An emptied field, or the button "Back to original", gives the value of the import or the default one again. `php tools/db_import.php --replace` forgets what was changed in the panel and takes everything from the package.
+What is changed in the panel goes before what the agent or an import brings, and stays after each one. An emptied field, or the button "Back to original", gives the value of the import or the default one again. `php tools/db_import.php --replace` forgets what was changed in the panel and takes everything from the package.
 
 ## Code
 

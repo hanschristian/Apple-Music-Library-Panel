@@ -13,7 +13,7 @@ final class LibraryStore
         'composer', 'lyricist', 'conductor', 'remixer', 'work', 'label', 'catalog_number', 'release_country',
         'copyright', 'isrc', 'bpm', 'musical_key', 'media', 'comments', 'lyrics', 'discogs_master',
         'discogs_release', 'length', 'bitrate', 'sample_rate', 'codec', 'size', 'has_cover', 'play_count',
-        'skip_count', 'last_played_at', 'added_at', 'rating', 'loved', 'album_loved',
+        'skip_count', 'last_played_at', 'added_at', 'rating', 'loved', 'album_loved', 'cover_hash', 'sent',
     ];
 
     /** Columns of stations that can be written in the panel, besides enabled. */
@@ -63,6 +63,34 @@ final class LibraryStore
             $count++;
         }
         return $count;
+    }
+
+    /** @param array<string, scalar|null> $song */
+    public function saveSong(array $song): void
+    {
+        // Music can give the ID of one entry to another file.
+        $this->db->run(
+            'UPDATE songs SET persistent_id = NULL, sent = NULL WHERE persistent_id = ? AND uid <> ?',
+            [$song['persistent_id'], $song['uid']]
+        );
+        $this->db->upsert('songs', $song + ['removed_at' => null], ['uid']);
+    }
+
+    /** @param list<string> $uids */
+    public function removeSongs(array $uids, int $now): void
+    {
+        foreach ($uids as $uid) {
+            $this->db->run(
+                'UPDATE songs SET persistent_id = NULL, sent = NULL, removed_at = COALESCE(removed_at, ?) WHERE uid = ?',
+                [$now, $uid]
+            );
+            $this->db->run('DELETE FROM playlist_items WHERE song_id = (SELECT id FROM songs WHERE uid = ?)', [$uid]);
+        }
+    }
+
+    public function isEmpty(): bool
+    {
+        return !$this->db->value('SELECT 1 FROM songs WHERE removed_at IS NULL LIMIT 1');
     }
 
     /** @return iterable<array<string, mixed>> songs in the library now, with what LibraryBuilder needs */
@@ -126,6 +154,34 @@ final class LibraryStore
         );
     }
 
+    /**
+     * What Discogs has of an album. Without the large file of Discogs less is read, and what was already
+     * known of the same record stays.
+     *
+     * @param array<string, mixed>|null $found
+     * @return array<string, mixed>|null
+     */
+    public function completeDiscogs(string $key, ?array $found): ?array
+    {
+        $json = isset($found['master_id'])
+            ? $this->db->value('SELECT found FROM albums WHERE key = ?', [$key]) : null;
+        $old = $json ? json_decode($json, true, 16, JSON_THROW_ON_ERROR) : [];
+        return ($old['master_id'] ?? null) === ($found['master_id'] ?? null)
+            ? array_filter($found ?? [], static fn (mixed $v): bool => $v !== null) + $old ?: null
+            : $found;
+    }
+
+    /** Completes a record chosen in the panel, of which only the number was known. */
+    public function completeChoice(string $key, string $discogs): void
+    {
+        $this->db->run(
+            "UPDATE albums SET discogs = json_patch(discogs, ?1) WHERE key = ?2 AND chosen = 1 AND discogs IS NOT NULL
+                 AND (json_extract(discogs, '$.master_id') = json_extract(?1, '$.master_id')
+                      OR json_extract(discogs, '$.release_id') = json_extract(?1, '$.release_id'))",
+            [$discogs, $key]
+        );
+    }
+
     /** Shows what the import found, except on the albums with a choice of the panel. */
     public function applyDiscogs(): void
     {
@@ -183,6 +239,7 @@ final class LibraryStore
             $own = $this->db->value('SELECT own FROM stations WHERE uid = ?', [$uid]);
             $this->saveStation($uid, $station, $own ? json_decode($own, true, 8, JSON_THROW_ON_ERROR) : [], $position);
         }
+        $this->db->run('UPDATE stations SET sent = NULL');
         $this->orderStations($order);
     }
 
@@ -198,6 +255,41 @@ final class LibraryStore
             'uid' => $uid, 'imported' => $imported === null ? null : $json($imported),
             'own' => $own ? $json($own) : null, 'position' => $position,
         ] + $filled + ($imported ?? []) + array_fill_keys(self::STATION_FIELDS, null), ['uid']);
+    }
+
+    /**
+     * Saves what the agent knows of a station: the fields that it does not send stay.
+     *
+     * @param array<string, scalar|null> $values
+     */
+    public function updateStation(string $uid, array $values, ?string $sent): void
+    {
+        $old = $this->db->rows('SELECT imported, own, position, sent FROM stations WHERE uid = ?', [$uid])[0] ?? null;
+        $decode = static fn (?string $json): array => json_decode($json ?? '[]', true, 8, JSON_THROW_ON_ERROR);
+        $imported = $decode($old['imported'] ?? null);
+        $own = $decode($old['own'] ?? null);
+        if ($old !== null && $old['sent'] === null) {
+            // What a package said goes before Music, as if it had been written in the panel.
+            $own += array_filter(
+                array_diff_assoc(array_intersect_key($imported, $values), $values),
+                static fn (mixed $value): bool => $value !== null && $value !== ''
+            );
+        }
+        $this->saveStation(
+            $uid,
+            $values + $imported + ['enabled' => 1],
+            $own,
+            $old['position'] ?? 1 + (int) $this->db->value('SELECT MAX(position) FROM stations')
+        );
+        $this->db->run('UPDATE stations SET sent = ? WHERE uid = ?', [$sent, $uid]);
+    }
+
+    /** @param list<string> $uids */
+    public function removeStations(array $uids): void
+    {
+        foreach ($uids as $uid) {
+            $this->db->run('DELETE FROM stations WHERE uid = ? AND imported IS NOT NULL', [$uid]);
+        }
     }
 
     /** @param list<string> $order IDs. The stations that are not in it go last */
@@ -234,10 +326,51 @@ final class LibraryStore
                 $this->db->upsert('playlists', $playlist, ['uid']);
             }
         }
+        $this->db->run('DELETE FROM playlist_items');
+        $this->addPlaylistItems($items);
+    }
+
+    /**
+     * Saves only these playlists.
+     *
+     * @param list<array<string, scalar|null>> $playlists
+     * @param array<string, list<string>> $items IDs of songs and stations by playlist ID
+     */
+    public function updatePlaylists(array $playlists, array $items): void
+    {
+        foreach ($playlists as $playlist) {
+            // A description of a package that is not in Music stays, as if it had been written in the panel.
+            $this->db->run(
+                "UPDATE playlists SET own_description = description WHERE uid = ? AND sent IS NULL
+                     AND own_description IS NULL AND description > '' AND ? = ''",
+                [$playlist['uid'], $playlist['description'] ?? '']
+            );
+            $this->db->upsert('playlists', $playlist, ['uid']);
+            $this->db->run(
+                'DELETE FROM playlist_items WHERE playlist_id = (SELECT id FROM playlists WHERE uid = ?)',
+                [$playlist['uid']]
+            );
+        }
+        $this->addPlaylistItems($items);
+    }
+
+    /** @param list<string> $uids */
+    public function removePlaylists(array $uids): void
+    {
+        foreach ($uids as $uid) {
+            $this->db->run("DELETE FROM playlists WHERE uid = ? AND kind <> 'web'", [$uid]);
+        }
+    }
+
+    /** @param array<string, list<string>> $items IDs of songs and stations by playlist ID */
+    private function addPlaylistItems(array $items): void
+    {
+        if (!$items) {
+            return;
+        }
         $songs = $this->db->pairs('SELECT uid, id FROM songs WHERE removed_at IS NULL');
         $stations = $this->db->pairs('SELECT uid, id FROM stations');
         $ids = $this->db->pairs('SELECT uid, id FROM playlists');
-        $this->db->run('DELETE FROM playlist_items');
         foreach ($items as $uid => $list) {
             foreach ($list as $position => $item) {
                 if (isset($songs[$item]) || isset($stations[$item])) {

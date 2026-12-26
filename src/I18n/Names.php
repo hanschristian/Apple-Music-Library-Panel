@@ -8,6 +8,17 @@ use Locale;
 /** Names of countries and languages, from CLDR. The library keeps them in English. */
 final class Names
 {
+    /** Countries whose code has several names, or an older code in the list. */
+    private const COUNTRIES = [
+        'AG' => 'Antigua and Barbuda', 'BA' => 'Bosnia and Herzegovina', 'CD' => 'DR Congo', 'CG' => 'Congo',
+        'CI' => "Côte d'Ivoire", 'GB' => 'United Kingdom', 'HK' => 'Hong Kong', 'LC' => 'Saint Lucia',
+        'MM' => 'Myanmar (Burma)', 'TR' => 'Turkey', 'TT' => 'Trinidad and Tobago', 'US' => 'United States',
+        'VU' => 'Vanuatu', 'YE' => 'Yemen',
+    ];
+
+    /** Codes of MusicBrainz that are not a country. */
+    private const NO_COUNTRIES = ['XE', 'XW'];
+
     /** @var array<string, array<string, string>> */
     private static array $codes = [];
 
@@ -29,6 +40,15 @@ final class Names
     public static function codes(string $kind): array
     {
         return self::$codes[$kind] ??= require __DIR__ . "/$kind-codes.php";
+    }
+
+    /** English name of a country by its ISO 3166-1 code. */
+    public static function country(string $code): ?string
+    {
+        if (in_array($code, self::NO_COUNTRIES, true)) {
+            return null;
+        }
+        return self::COUNTRIES[$code] ?? (array_search($code, self::codes('country'), true) ?: null);
     }
 
     /** @return list<string> the different names in all the languages of the interface */

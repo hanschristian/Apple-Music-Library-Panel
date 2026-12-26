@@ -50,13 +50,15 @@ def open_audio(path):
 
 
 def get_id(audio):
-    if audio.tags is None:
-        return None
-    if isinstance(audio, MP4):
-        atom = audio.tags.get(ATOM)
+    return id_of(audio.tags) if audio.tags is not None else None
+
+
+def id_of(tags):
+    if not hasattr(tags, "getall"):
+        atom = tags.get(ATOM)
         value = bytes(atom[0]).decode("ascii", "replace") if atom else ""
     else:
-        frame = audio.tags.get(FRAME)
+        frame = tags.get(FRAME)
         value = str(frame.text[0]) if frame and frame.text else ""
     try:
         return str(uuid.UUID(value.strip()))
@@ -171,13 +173,14 @@ def known_ids(path):
         return {unicodedata.normalize("NFC", v["path"]): str(uuid.UUID(k)) for k, v in json.load(fh).items()}
 
 
-def run(action, paths, ids=None, report=print):
+def run(action, paths, ids=None, report=print, progress=lambda done: None):
     counts = collections.Counter()
     known = known_ids(ids)
     reserved = {uid: path for path, uid in known.items()}
     seen = {}
     for path in audio_files(paths):
         counts["files"] += 1
+        progress(counts["files"])
         name = unicodedata.normalize("NFC", path)
         try:
             uid = get_id(open_audio(path))

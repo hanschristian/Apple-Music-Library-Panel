@@ -150,6 +150,17 @@ meter::-moz-meter-bar{border-radius:999px;background:var(--meter)}
 .albums .field{margin-top:8px}
 .albums .name{line-height:1.8}
 
+/* Agent and its guide */
+.jobs{list-style:none;margin:0 0 18px;padding:0}
+.jobs li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--muted) 25%,transparent)}
+.jobs p{margin:0;font-size:.9375rem}
+.jobs .btn{white-space:nowrap}
+.panel .inline form{margin:0}
+.guide :is(p,li){max-width:75ch}
+.card>.hint+details{margin-top:14px}
+.guide li{margin:0 0 8px;line-height:1.5}
+.guide :is(ul,ol){margin:12px 0 0;padding-left:22px}
+
 /* Visits */
 .lists{columns:2 340px;column-gap:20px}
 .lists .card{break-inside:avoid;margin:0 0 20px}

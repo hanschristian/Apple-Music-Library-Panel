@@ -11,6 +11,7 @@ use MusicLibrary\Panel\Totp;
 use MusicLibrary\Render\App;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Render\Response;
+use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Sync\Importer;
@@ -132,7 +133,7 @@ foreach (
 $wrong = [];
 $pages = ['', 'playlists/', 'playlists/?id=new', 'radios/', 'radios/?id=new', 'names/', 'names/?tab=credits',
     'names/?tab=countries', 'discogs/', 'discogs/?list=none', 'discogs/?list=chosen', 'site/', 'home/', 'theme/', 'analytics/',
-    'account/', 'nothing/'];
+    'account/', 'agent/', 'help/', 'nothing/'];
 foreach (array_keys(MusicLibrary\Render\Layout::DEFAULTS) as $page) {
     $pages[] = "pages/?page=$page";
 }
@@ -160,6 +161,50 @@ foreach (array_keys(Languages::ALL) as $language) {
     }
 }
 same('pages of the panel', [], $wrong);
+
+// Agent
+$store = new AgentStore($library);
+$zip = static function (): array {
+    $file = panel('agent/?file=agent');
+    $names = [];
+    for ($at = 0; substr($file->body, $at, 4) === "PK\x03\x04"; $at += 30 + $h['name'] + $h['size']) {
+        $h = unpack('Vsum/Vsize/Vfull/vname', $file->body, $at + 14);
+        $name = substr($file->body, $at + 30, $h['name']);
+        $names[basename($name)] = gzinflate(substr($file->body, $at + 30 + $h['name'], $h['size']));
+    }
+    return [$file->headers['Content-Type'], $names];
+};
+[$type, $files] = $zip();
+$config = json_decode($files['config.json'], true);
+same('download of the agent', ['application/zip', 'https://example.com/music/', true], [$type, $config['address'], isset($files['agent.py'], $files['song_ids.py'], $files['texts.sh'])]);
+same('texts of its menu', true, str_contains($files['texts.sh'], "T_close='" . $reference['panel.program.close'] . "'"));
+$state = static fn (string $token): int => visit('api/state', headers: ['x-agent-token' => $token])->status;
+same('the token of the file works', 200, $state($config['token']));
+same('the agent is connected', true, str_contains(panel('agent/')->body, $reference['panel.agent.connected']));
+edit('agent/', ['action' => 'token']);
+same('the token is replaced', [401, 200], [$state($config['token']), $state(json_decode($zip()[1]['config.json'], true)['token'])]);
+edit('agent/', ['action' => 'job', 'kind' => 'discogs']);
+same('a job is asked for', 'waiting', $store->jobs()['discogs']['state']);
+same('an unknown job', false, edit('agent/', ['action' => 'job', 'kind' => 'x'])['ok']);
+edit('agent/', ['action' => 'pause']);
+same('pause', true, $store->get('paused'));
+edit('agent/', ['action' => 'resume']);
+same('wrong key', 'key', edit('agent/', ['action' => 'fanart', 'key' => 'x'])['field']);
+foreach (
+    [
+        ['sync', 'failed', ['code' => 'many_missing', 'n' => 5, 'total' => 9], 'value="accept"'],
+        ['sync', 'done', ['songs' => 1234, 'changed' => 2, 'removed' => 0, 'left_out' => 3], '1,234'],
+        ['photos', 'running', ['checked' => 5, 'found' => 1], $reference['panel.agent.running']],
+        ['discogs', 'running', ['step' => 'read', 'file' => 'masters', 'percent' => 7], 'masters: 7'],
+        ['discogs', 'done', ['date' => '2026-12-01', 'albums' => 1, 'review' => 2, 'none' => 3, 'artists' => 4], '2026'],
+        ['discogs-full', 'failed', ['code' => 'disk_space', 'need' => 13.5, 'free' => 2], '13.5'],
+        ['links', 'failed', ['code' => 'unexpected', 'message' => '<b>'], '&lt;b&gt;'],
+    ] as [$kind, $how, $detail, $text]
+) {
+    $store->report($kind, $how, $detail, time());
+    $body = panel('agent/')->body;
+    same("state of $kind: $how", [true, false], [str_contains($body, $text), (bool) preg_match('/\{\w+\}/', $body)]);
+}
 
 // Texts that no page of the tests shows
 $needed = [];

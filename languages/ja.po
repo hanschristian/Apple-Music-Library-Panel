@@ -4909,3 +4909,434 @@ msgstr[0] "自動で一致したアルバム：{n}枚"
 msgid "panel.codes_left"
 msgid_plural "panel.codes_left"
 msgstr[0] "残りの復旧コード：{n}個"
+
+# The agent of the Mac
+
+msgid "panel.nav_groups.mac"
+msgstr "Mac"
+
+msgid "panel.nav.agent"
+msgstr "Macエージェント"
+
+msgid "panel.nav.help"
+msgstr "エージェントの使い方"
+
+msgid "panel.nav_titles.agent"
+msgstr "エージェントの状態、ダウンロード、作業"
+
+msgid "panel.nav_titles.help"
+msgstr "エージェントのインストール、使用、削除の方法"
+
+msgid "panel.cards.agent_state.title"
+msgstr "状態"
+
+msgid "panel.cards.agent_state.help"
+msgstr "エージェントは、ミュージックのあるMacで動くプログラムです。ライブラリの変更をこのサイトに送り、するべき作業があるかを1分ごとに確認します。"
+
+msgid "panel.cards.agent_download.title"
+msgstr "ダウンロード"
+
+msgid "panel.cards.agent_download.help"
+msgstr "ファイルには、このサイトのアドレスと、エージェントのパスワードにあたるトークンが入っています。交換するまで、どのダウンロードも同じトークンです。"
+
+msgid "panel.cards.agent_jobs.title"
+msgstr "作業"
+
+msgid "panel.cards.agent_jobs.help"
+msgstr "エージェントは足りないものを1日に1回探します。ボタンを押すとすぐに作業を始め、見つからなかったものも探し直します。Discogsのファイルはここからだけ読み込みます。"
+
+msgid "panel.agent.never"
+msgstr "エージェントはまだ接続していません。ダウンロードして、使い方に従ってください。"
+
+msgid "panel.agent.never_done"
+msgstr "まだ実行していません"
+
+msgid "panel.agent.connected"
+msgstr "接続中"
+
+msgid "panel.agent.away"
+msgstr "{date}から接続していません"
+
+msgid "panel.agent.paused"
+msgstr "一時停止中"
+
+msgid "panel.agent.version"
+msgstr "バージョン{version}"
+
+msgid "panel.agent.old"
+msgstr "新しいバージョンがあります。ダウンロードして、同じ項目をもう一度選んでください。"
+
+msgid "panel.agent.waiting"
+msgstr "エージェントが接続していれば、1分以内に始まります。"
+
+msgid "panel.agent.running"
+msgstr "実行中。"
+
+msgid "panel.agent.sync"
+msgstr "曲：{songs}。変更：{changed}。削除：{removed}。"
+
+msgid "panel.agent.left_out"
+msgstr "対象外になったミュージックの曲：{n}。このMacにファイルがないか、タイトル、アーティスト、アルバムのどれかがありません。"
+
+msgid "panel.agent.looked"
+msgstr "確認：{checked}。発見：{found}。"
+
+msgid "panel.agent.download"
+msgstr "{file}をダウンロード中：{percent} %。"
+
+msgid "panel.agent.read"
+msgstr "{file}を読み込み中：{percent} %。"
+
+msgid "panel.agent.matched"
+msgstr "{date}のファイル。アルバム：{albums}。要確認：{review}。未発見：{none}。アーティスト：{artists}。"
+
+msgid "panel.agent.not_https"
+msgstr "このサイトはHTTPSに対応していません。エージェントがトークンを送るのは、HTTPSのサイトか、同じMacにあるサイトだけです。"
+
+msgid "panel.agent.no_folders"
+msgstr "config.iniのstorageに、imagesとcacheのフォルダを書いてください。ないと、カバーと再生中の曲が保存されません。"
+
+msgid "panel.agent.download_button"
+msgstr "エージェントをダウンロード"
+
+msgid "panel.agent.download_title"
+msgstr "このサイト用のエージェントが入ったZIPファイル"
+
+msgid "panel.agent.secret"
+msgstr "このファイルは共有しないでください。持っている人は、このサイトのライブラリを変更できます。"
+
+msgid "panel.agent.replace"
+msgstr "トークンを交換する"
+
+msgid "panel.agent.replace_help"
+msgstr "今インストールされているエージェントは、もう一度ダウンロードしてインストールするまで動かなくなります。"
+
+msgid "panel.agent.fanart"
+msgstr "Fanart.tvのキー"
+
+msgid "panel.agent.fanart_hint"
+msgstr "任意。無料の個人キーがあると、写真をまずFanart.tvで探します。"
+
+msgid "panel.agent.jobs.countries"
+msgstr "アーティストの国"
+
+msgid "panel.agent.jobs.photos"
+msgstr "アーティストの写真"
+
+msgid "panel.agent.jobs.links"
+msgstr "Apple Music、YouTube Music、Spotifyへのリンク"
+
+msgid "panel.agent.jobs.discogs"
+msgstr "Discogs：ジャンル、年、アーティスト（1.1 GB）"
+
+msgid "panel.agent.jobs.discogs-full"
+msgstr "Discogs：レーベル、形式、メモ、クレジットも含む（10.6 GB）"
+
+msgid "panel.agent.problems.music_access"
+msgstr "macOSがエージェントにライブラリの読み込みを許可していません。「システム設定」>「プライバシーとセキュリティ」>「メディアとApple Music」で許可してください。"
+
+msgid "panel.agent.problems.not_installed"
+msgstr "エージェントに必要な部品がありません。メニューを開いて、同じ項目をもう一度選んでください。"
+
+msgid "panel.agent.problems.no_songs"
+msgstr "このMacには、ファイルのある曲がミュージックにありません。何も変更していません。"
+
+msgid "panel.agent.problems.many_missing"
+msgstr "{total}曲のうち{n}曲が見つかりません。ディスクが接続されていない可能性があります。何も削除していません。"
+
+msgid "panel.agent.problems.website_error"
+msgstr "サイトが送信内容を受け付けませんでした（エラー{status}）。エージェントが自動でやり直します。"
+
+msgid "panel.agent.problems.discogs_files"
+msgstr "Discogsのファイルをダウンロードできませんでした。もう一度始めると、途中から続きます。"
+
+msgid "panel.agent.problems.disk_space"
+msgstr "Macの空き容量が足りません。{need} GB必要ですが、空きは{free} GBです。"
+
+msgid "panel.agent.problems.unexpected"
+msgstr "エラーで停止しました：{message}"
+
+msgid "panel.buttons.sync"
+msgstr "今すぐ同期"
+
+msgid "panel.buttons.sync_title"
+msgstr "ライブラリとサイトを今すぐ比べます"
+
+msgid "panel.buttons.pause"
+msgstr "一時停止"
+
+msgid "panel.buttons.pause_title"
+msgstr "再開するまで、エージェントは何も送りません"
+
+msgid "panel.buttons.resume"
+msgstr "再開"
+
+msgid "panel.buttons.resume_title"
+msgstr "エージェントが変更をまた送るようにします"
+
+msgid "panel.buttons.accept"
+msgstr "見つからない曲を削除"
+
+msgid "panel.buttons.accept_title"
+msgstr "ミュージックにない曲を、サイトからも外します"
+
+msgid "panel.buttons.new_token"
+msgstr "トークンを交換"
+
+msgid "panel.buttons.new_token_title"
+msgstr "新しいトークンを作り、今のものを無効にします"
+
+msgid "panel.buttons.run_job"
+msgstr "開始"
+
+msgid "panel.buttons.run_job_title"
+msgstr "この作業を今すぐするようにエージェントに頼みます"
+
+msgid "panel.done.asked"
+msgstr "依頼しました。エージェントは1分以内に始めます。"
+
+msgid "panel.done.paused"
+msgstr "エージェントを一時停止しました"
+
+msgid "panel.done.resumed"
+msgstr "エージェントを再開しました"
+
+msgid "panel.done.new_token"
+msgstr "新しいトークンです。エージェントをもう一度ダウンロードしてください。"
+
+msgid "panel.errors.fanart_key"
+msgstr "キーは32文字の英数字です。"
+
+msgid "panel.program.title"
+msgstr "Apple Music Library Panelのエージェント"
+
+msgid "panel.program.state_on"
+msgstr "動作中、Macと一緒に起動"
+
+msgid "panel.program.state_off"
+msgstr "未インストールまたは停止中"
+
+msgid "panel.program.start"
+msgstr "ここで起動する（このウインドウを閉じるまで）"
+
+msgid "panel.program.install"
+msgstr "インストールして、Macと一緒に起動する"
+
+msgid "panel.program.stop"
+msgstr "停止する"
+
+msgid "panel.program.ids"
+msgstr "ファイル内の曲ID"
+
+msgid "panel.program.lastfm"
+msgstr "Last.fmの書き出しを読み込む"
+
+msgid "panel.program.remove"
+msgstr "このMacから削除する"
+
+msgid "panel.program.close"
+msgstr "メニューを閉じる"
+
+msgid "panel.program.choose"
+msgstr "番号とReturn："
+
+msgid "panel.program.installing"
+msgstr "エージェントを準備しています。1、2分かかります。"
+
+msgid "panel.program.no_python"
+msgstr "Python 3がありません。macOSがコマンドラインツールと一緒にインストールするか尋ねます。終わったら、同じ項目をもう一度選んでください。"
+
+msgid "panel.program.not_installed"
+msgstr "インストールできませんでした。インターネット接続を確認して、同じ項目をもう一度選んでください。"
+
+msgid "panel.program.running"
+msgstr "すでに動いています。"
+
+msgid "panel.program.started_here"
+msgstr "エージェントが動いています。ControlとCで停止します。"
+
+msgid "panel.program.installed"
+msgstr "インストールしました。動作中で、次からMacと一緒に起動します。"
+
+msgid "panel.program.stopped"
+msgstr "停止しました。"
+
+msgid "panel.program.checking"
+msgstr "ファイルを確認しています。まだ何も変更しません。"
+
+msgid "panel.program.ids_question"
+msgstr "1：IDのないファイルに書き込む。2：IDを取り除く。Returnだけ：戻る。"
+
+msgid "panel.program.backup"
+msgstr "ファイルを変更します。音楽のバックアップはありますか？ 1：はい、続ける。Returnだけ：戻る。"
+
+msgid "panel.program.remove_question"
+msgstr "エージェントとその設定をこのMacから削除します。音楽とサイトは残ります。1：続ける。Returnだけ：戻る。"
+
+msgid "panel.program.removed"
+msgstr "削除しました。このフォルダはゴミ箱に入れてかまいません。"
+
+msgid "panel.guide.intro"
+msgstr "エージェントは、ミュージックのライブラリがあるMacのための小さなプログラムです。最初にライブラリ全体をこのサイトに読み込み、その後は変わったものだけを送ります。これがないと、サイトは更新されません。"
+
+msgid "panel.guide_titles.needs"
+msgstr "必要なもの"
+
+msgid "panel.guide_titles.install"
+msgstr "インストール"
+
+msgid "panel.guide_titles.permissions"
+msgstr "macOSの許可"
+
+msgid "panel.guide_titles.use"
+msgstr "起動、停止、更新、削除"
+
+msgid "panel.guide_titles.how"
+msgstr "しくみ"
+
+msgid "panel.guide_titles.ids"
+msgstr "ファイル内の曲ID"
+
+msgid "panel.guide_titles.lastfm"
+msgstr "Last.fmの履歴"
+
+msgid "panel.guide_titles.sent"
+msgstr "送信されるもの"
+
+msgid "panel.guide_titles.problems"
+msgstr "うまくいかないとき"
+
+msgid "panel.guide.needs.1"
+msgstr "ミュージックのあるMacと、そのMacにファイルとして保存された曲：MP3、AAC、ALAC、AIFF。クラウドだけにある曲は対象外です。macOS 15 Sequoiaで試しています。"
+
+msgid "panel.guide.needs.2"
+msgstr "このサイトがHTTPSに対応していること、または同じMacにあること。"
+
+msgid "panel.guide.needs.3"
+msgstr "Python 3.9以降。ない場合は、それを含むコマンドラインツールのインストールをmacOSが提案します。"
+
+msgid "panel.guide.needs.4"
+msgstr "約200 MBの空き容量。Discogsのファイルを読む間は4 GB、すべて読む場合は13 GB必要です。"
+
+msgid "panel.guide.needs.5"
+msgstr "任意：Last.fmのアカウント。エージェントを使う前に聴いた曲のためです。"
+
+msgid "panel.guide.install.1"
+msgstr "「Macエージェント」でエージェントをダウンロードします。ブラウザがファイルを開かない場合は、ダブルクリックします。"
+
+msgid "panel.guide.install.2"
+msgstr "「Apple Music Library Panel Agent」フォルダの中の、同じ名前のファイルをダブルクリックします。"
+
+msgid "panel.guide.install.3"
+msgstr "Appleが確認していないプログラムなので、最初はmacOSが開きません。「システム設定」>「プライバシーとセキュリティ」を開き、下にスクロールして「このまま開く」をクリックします。"
+
+msgid "panel.guide.install.4"
+msgstr "ターミナルにメニューが開きます。試すなら1、インストールするなら2を選びます。最初は、必要なものを1、2分かけてダウンロードします。"
+
+msgid "panel.guide.install.5"
+msgstr "macOSが求める許可を承認します。"
+
+msgid "panel.guide.install.6"
+msgstr "最初の読み込みは自動で始まります。数千曲のライブラリなら数分です。国、写真、リンクには数時間かかり、いつでも止められます。進み具合は「Macエージェント」に表示されます。"
+
+msgid "panel.guide.permissions.1"
+msgstr "メディアとApple Music：ライブラリを読むため。"
+
+msgid "panel.guide.permissions.2"
+msgstr "オートメーション > ミュージック：好きな曲、プレイリストの説明、再生中の曲を知るため。"
+
+msgid "panel.guide.permissions.3"
+msgstr "ファイル：音楽が別のディスクや、「書類」のような保護されたフォルダにある場合だけ。"
+
+msgid "panel.guide.permissions.4"
+msgstr "答えを変えるには、「システム設定」>「プライバシーとセキュリティ」で変更し、エージェントを起動し直します。"
+
+msgid "panel.guide.use.1"
+msgstr "項目1は、ウインドウを閉じるか、ControlとCを押すまで動きます。"
+
+msgid "panel.guide.use.2"
+msgstr "項目2は、「システム設定」>「一般」>「ログイン項目と機能拡張」に、apple-music-library-panel-agentという項目を1つだけ追加します。"
+
+msgid "panel.guide.use.3"
+msgstr "項目3はエージェントを停止します。インストールしてある場合は、次のログインでまた起動します。"
+
+msgid "panel.guide.use.4"
+msgstr "「Macエージェント」の「一時停止」ボタンを使うと、Macに触らずにパネルから止められます。"
+
+msgid "panel.guide.use.5"
+msgstr "更新するには、もう一度ダウンロードして同じ項目を選びます。続きから動きます。"
+
+msgid "panel.guide.use.6"
+msgstr "項目6は、ログイン項目とエージェントが保存したものをすべて削除します。音楽とサイトはそのままです。"
+
+msgid "panel.guide.use.7"
+msgstr "すべてユーザのLibrary/Application Support/Apple Music Library Panelフォルダにあります。agent.logファイルに、エージェントのしたことが書かれています。"
+
+msgid "panel.guide.how.1"
+msgstr "再生中の曲は15秒ごと、ライブラリは1分ごと、ファイルは5分ごとに確認します。"
+
+msgid "panel.guide.how.2"
+msgstr "変更が5分間なければ、ライブラリとサイトを比べ、違いだけを送ります。曲を聴いただけの場合は、1時間に1回です。"
+
+msgid "panel.guide.how.3"
+msgstr "ミュージックやファイルを変更することはありません。ファイルに書き込むのは、確認のあとのメニューの項目4だけです。"
+
+msgid "panel.guide.how.4"
+msgstr "10曲に1曲より多く見つからない場合は、「Macエージェント」で承認するまで何も削除しません。"
+
+msgid "panel.guide.how.5"
+msgstr "1日に1回、足りない国、写真、リンクを探します。"
+
+msgid "panel.guide.ids.1"
+msgstr "どの曲にも固有のIDがあります。ファイルに書いておくと、名前や場所が変わっても、ミュージックに追加し直しても、サイトは同じ曲だとわかります。任意です。"
+
+msgid "panel.guide.ids.2"
+msgstr "まず、音楽フォルダのバックアップを取ります。"
+
+msgid "panel.guide.ids.3"
+msgstr "メニューの項目4は、IDのないファイルを数えるだけで、何も変更しません。そのあと、書き込むかどうかを尋ねます。"
+
+msgid "panel.guide.ids.4"
+msgstr "ファイルごとに、音とほかのタグが同じかを確認します。違っていれば、元のファイルに戻します。"
+
+msgid "panel.guide.ids.5"
+msgstr "途中で止めて、また始められます。同じ項目でIDを取り除けます。"
+
+msgid "panel.guide.ids.6"
+msgstr "ファイルの日付が変わるので、バックアッププログラムはもう一度コピーします。"
+
+msgid "panel.guide.lastfm.1"
+msgstr "Last.fmは履歴をファイルで提供していません。mainstream.ghan.nl/export.htmlのようなページが、アカウント名からファイルを作ります。JSON形式を選びます。"
+
+msgid "panel.guide.lastfm.2"
+msgstr "メニューの項目5を選び、次にファイルを選びます。お気に入りの曲の書き出しも使えます。"
+
+msgid "panel.guide.lastfm.3"
+msgstr "新しいファイルを読み込むと、新しい分だけが追加されます。Macのミュージックでも再生した曲は、二重に数えません。"
+
+msgid "panel.guide.sent.1"
+msgstr "このサイトへ：タグ、歌詞、カバー、再生回数、好きな曲、プレイリスト、ラジオ局、再生中の曲。音声やファイル名、フォルダ名は送りません。"
+
+msgid "panel.guide.sent.2"
+msgstr "MusicBrainz、Deezer、TheAudioDB、Wikimedia、Fanart.tv、Apple Music、YouTube Musicへ：探すための、アーティスト、曲、アルバムの名前。トークンやこのサイトのアドレスは送りません。"
+
+msgid "panel.guide.sent.3"
+msgstr "Discogsへ：何も送りません。公開ファイルをダウンロードし、Macで読みます。"
+
+msgid "panel.guide.sent.4"
+msgstr "ほかの人がトークンを手に入れた場合は、「Macエージェント」で交換し、エージェントをもう一度ダウンロードしてインストールします。"
+
+msgid "panel.guide.problems.1"
+msgstr "接続していない：メニューの一番上でエージェントが動いているかを確かめ、このサイトがMacで開くかを確認します。"
+
+msgid "panel.guide.problems.2"
+msgstr "トークンを交換した：エージェントをダウンロードして、同じ項目をもう一度選びます。"
+
+msgid "panel.guide.problems.3"
+msgstr "曲が足りない：どの曲にも、Mac上のファイル、タイトル、アーティスト、アルバムが必要です。対象外の曲はagent.logファイルに書かれています。"
+
+msgid "panel.guide.problems.4"
+msgstr "好きな曲や再生中の曲が出ない：オートメーション > ミュージックの許可を確認します。"
+
+msgid "panel.guide.problems.5"
+msgstr "そのほか：agent.logファイルの最後に、何が起きたかが書かれています。"

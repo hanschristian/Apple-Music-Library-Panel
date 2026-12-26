@@ -4,10 +4,12 @@ declare(strict_types=1);
 namespace MusicLibrary\Panel;
 
 use MusicLibrary\Panel\Sections\Account;
+use MusicLibrary\Panel\Sections\Agent;
 use MusicLibrary\Panel\Sections\Analytics;
 use MusicLibrary\Panel\Sections\Blocks;
 use MusicLibrary\Panel\Sections\Dashboard;
 use MusicLibrary\Panel\Sections\Discogs;
+use MusicLibrary\Panel\Sections\Help;
 use MusicLibrary\Panel\Sections\Names;
 use MusicLibrary\Panel\Sections\Playlists;
 use MusicLibrary\Panel\Sections\Radios;
@@ -30,6 +32,7 @@ final class Panel
         'library' => ['dashboard' => '', 'playlists' => 'playlists/', 'radios' => 'radios/', 'names' => 'names/',
             'discogs' => 'discogs/'],
         'website' => ['site' => 'site/', 'home' => 'home/', 'pages' => 'pages/', 'theme' => 'theme/'],
+        'mac' => ['agent' => 'agent/', 'help' => 'help/'],
         'activity' => ['analytics' => 'analytics/', 'account' => 'account/'],
     ];
 
@@ -79,8 +82,10 @@ final class Panel
             return $this->page($request, $path, ['template' => 'missing', 'title' => $this->desk->t('missing')], 404);
         }
         if (!$isPost) {
-            if ($section instanceof Analytics && $request->text('file') !== '') {
-                return $this->file($section, $request->text('period'));
+            if ($request->text('file') !== '' && $file = $section->file($request)) {
+                return new Response($file['content'], 200, [
+                    'Content-Type' => $file['type'], 'Content-Disposition' => "attachment; filename=\"{$file['name']}\"",
+                ] + self::HEADERS);
             }
             $page = $section->show($request);
             return $this->page($request, $path, $page, $page['template'] === 'missing' ? 404 : 200);
@@ -194,19 +199,12 @@ final class Panel
             'home/' => new Blocks($this->desk, true),
             'pages/' => new Blocks($this->desk, false),
             'theme/' => new Theme($this->desk),
+            'agent/' => new Agent($this->desk, $this->frame['origin'] . $this->frame['base'], $this->frame['secret']),
+            'help/' => new Help($this->desk),
             'analytics/' => new Analytics($this->desk),
             'account/' => new Account($this->desk),
             default => null,
         };
-    }
-
-    private function file(Analytics $section, string $period): Response
-    {
-        $file = $section->file($period);
-        return $file === null ? $this->redirect('analytics/') : new Response($file, 200, [
-            'Content-Type' => 'text/csv; charset=utf-8',
-            'Content-Disposition' => "attachment; filename=\"analytics-$period.csv\"",
-        ] + self::HEADERS);
     }
 
     // Answers

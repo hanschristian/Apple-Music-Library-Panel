@@ -7,7 +7,7 @@ use JsonException;
 use UnexpectedValueException;
 
 /** Folder with one .jsonl file per kind of record: one JSON object per line. */
-final class Package
+final class Package implements Source
 {
     public function __construct(private readonly string $folder)
     {
@@ -18,7 +18,6 @@ final class Package
         return is_file($this->file($kind));
     }
 
-    /** @return iterable<array<string, mixed>> nothing when the package does not have the file */
     public function records(string $kind): iterable
     {
         if (!$this->has($kind)) {

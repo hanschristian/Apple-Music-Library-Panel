@@ -5,9 +5,12 @@ namespace MusicLibrary\Panel;
 
 use MusicLibrary\Render\PageCache;
 use MusicLibrary\Render\View;
+use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\LibraryStore;
 use MusicLibrary\Storage\SettingsStore;
+use MusicLibrary\Sync\Api;
+use MusicLibrary\Sync\ImageFiles;
 use MusicLibrary\Sync\Importer;
 
 /** What the sections of the panel work with. */
@@ -15,19 +18,25 @@ final class Desk
 {
     public readonly SettingsStore $settings;
     public readonly LibraryStore $library;
+    public readonly AgentStore $agent;
 
-    /** @param string $analytics file of the database of visits */
+    /**
+     * @param string $images folder of the images
+     * @param string $analytics file of the database of visits
+     */
     public function __construct(
         public readonly Db $db,
         public readonly View $view,
         public readonly PageCache $cache,
         public readonly Picture $pictures,
+        private readonly string $images,
         public readonly Access $access,
         public readonly string $analytics,
         public readonly int $now,
     ) {
         $this->settings = new SettingsStore($db);
         $this->library = new LibraryStore($db);
+        $this->agent = new AgentStore($db);
     }
 
     /** @param array<string, string|int|float> $values */
@@ -36,15 +45,21 @@ final class Desk
         return $this->view->text->t("panel.$key", $values);
     }
 
+    /** Whether config.ini has the folders where what the agent sends is kept. */
+    public function hasFolders(): bool
+    {
+        return $this->images !== '' && $this->cache->isOn();
+    }
+
     /** Works out the library again after a change of names, countries, stations or playlists. */
     public function rebuild(): void
     {
-        // About 80 MB and two seconds for 9,000 songs.
-        if (function_exists('ini_set')) {
-            ini_set('memory_limit', '512M');
-            ini_set('max_execution_time', '120');
-        }
+        Api::allowLongWork();
+        $images = new ImageFiles($this->images, $this->agent);
+        $places = $images->places();
         (new Importer($this->db))->rebuild();
+        $images->follow($places);
+        $images->makeMosaics();
     }
 
     /**

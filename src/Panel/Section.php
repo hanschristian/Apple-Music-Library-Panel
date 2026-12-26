@@ -23,6 +23,12 @@ abstract class Section
         return $action === 'settings' ? $this->desk->saveSettings($request->form) : Outcome::error('form');
     }
 
+    /** @return array{name: string, type: string, content: string}|null what ?file= in the address downloads */
+    public function file(Request $request): ?array
+    {
+        return null;
+    }
+
     protected function t(string $key): string
     {
         return $this->desk->t($key);
