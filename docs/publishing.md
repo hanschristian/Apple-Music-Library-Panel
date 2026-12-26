@@ -37,7 +37,9 @@ The passkeys have to be made again in the panel of the server, as each one is on
 
 ## Backups
 
-A cron job makes one every night with `tools/backup.php`, and the last 14 are kept in the server. Each publication also brings the newest one to `var/backups`, and `tools/publish.sh --backup` brings it at any moment.
+A cron job makes one every night with `tools/backup.php`, and the last 14 are kept in the server. Each publication also brings the newest one to `var/backups` on this computer, and `tools/publish.sh --backup` brings it at any moment.
+
+Only that one stays in `var/backups`: the older ones are deleted there once the new one is the same file as in the server and, if `var/backup-key` has the key, opens and reads whole. If not, all of them stay and the command says so. To keep an older one for longer, copy it to another folder.
 
 A backup has both databases, `config.ini`, the images uploaded in the panel, the logos of the stations and the images of the playlists. The agent sends the covers and the photos again.
 

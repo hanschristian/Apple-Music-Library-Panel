@@ -3,7 +3,7 @@
 #
 #   tools/publish.sh              the program: tests, backup, change, and back again if it does not work
 #   tools/publish.sh --rollback   the program that there was before the last publication
-#   tools/publish.sh --backup     brings the newest encrypted backup to var/backups
+#   tools/publish.sh --backup     brings the newest encrypted backup to var/backups, and deletes the older ones there
 #
 # The first time, in this order:
 #   tools/publish.sh --install    program, settings, database and images, outside the public folder
@@ -209,15 +209,31 @@ crontab -l | grep '# apple-music-library-panel$'
 REMOTE
 }
 
+# The same file as in the server and, where the key is, one that opens and reads whole. Nothing decrypted is written.
+is_good_backup() {
+    [ -s "$1" ] && [ "$(php -r 'echo hash_file("sha256", $argv[1]);' "$1")" = "$2" ] || return 1
+    [ -f var/backup-key/backup-key.pem ] || return 0
+    openssl cms -decrypt -binary -inform DER -in "$1" -inkey var/backup-key/backup-key.pem | tar -tzf - > /dev/null
+}
+
+# Only the newest backup stays on this computer. The server keeps its own ones.
 bring_backup() {
-    local newest
-    newest="$(remote <<'REMOTE'
-ls "$F/data/backups" | grep '\.cms$' | tail -1
+    local answer newest sum old
+    answer="$(remote <<'REMOTE'
+newest="$(ls "$F/data/backups" | grep -E '^music-library-[0-9]{8}-[0-9]{6}\.tar\.gz\.cms$' | tail -1)"
+echo "$newest $("$PHP" -r 'echo hash_file("sha256", $argv[1]);' "$F/data/backups/$newest")"
 REMOTE
-)"
-    [ -n "$newest" ] || stop "there are no backups."
+)" || stop "there are no backups on the server, or it does not answer. The ones in var/backups have not been changed."
+    newest="${answer% *}"; sum="${answer##* }"
+    [[ "$newest" =~ ^music-library-[0-9]{8}-[0-9]{6}\.tar\.gz\.cms$ ]] || stop "the server did not give the name of a backup."
     mkdir -p var/backups
-    rsync -t -e "${SSH[*]}" "$SSH_HOST:$REMOTE_FOLDER/data/backups/$newest" "var/backups/$newest"
+    rsync -tc -e "${SSH[*]}" "$SSH_HOST:$REMOTE_FOLDER/data/backups/$newest" "var/backups/$newest" \
+        || stop "the backup could not be brought. The older ones are still in var/backups."
+    is_good_backup "var/backups/$newest" "$sum" \
+        || stop "var/backups/$newest is not a good copy. The older ones are still in var/backups."
+    for old in var/backups/music-library-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9].tar.gz.cms; do
+        if [ -f "$old" ] && [[ "${old##*/}" < "$newest" ]]; then rm -f "$old"; fi
+    done
     echo "var/backups/$newest"
 }
 

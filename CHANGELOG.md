@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.10.2 · 26 Dec 2026
+
+### Changed
+- `tools/publish.sh` leaves only the newest backup in `var/backups`. It deletes the older ones there after checking the new one, and keeps all of them if the check fails. The server still keeps the last 14.
+
 ## 0.10.1 · 26 Dec 2026
 
 ### Changed
