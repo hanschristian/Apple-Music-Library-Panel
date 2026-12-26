@@ -74,11 +74,18 @@ def set_id(audio, uid):
         audio.tags.pop(ATOM, None)
         if uid:
             audio.tags[ATOM] = [MP4FreeForm(uid.encode("ascii"))]
+    else:
+        audio.tags.delall(FRAME)
+        if uid:
+            audio.tags.add(TXXX(encoding=0, desc=FIELD, text=[uid]))
+    save(audio)
+
+
+def save(audio):
+    """Frames stay in the version of the file."""
+    if isinstance(audio, MP4):
         audio.save()
         return
-    audio.tags.delall(FRAME)
-    if uid:
-        audio.tags.add(TXXX(encoding=0, desc=FIELD, text=[uid]))
     version = 4 if audio.tags.version >= (2, 4, 0) else 3
     if isinstance(audio, AIFF):
         audio.tags.save(audio.filename, v2_version=version, v23_sep=None)
@@ -135,24 +142,32 @@ def audio_hash(path):
     return digest.hexdigest()
 
 
-def change(path, uid):
-    """Writes the ID and checks the result. The original comes back if anything else changed."""
+def rewrite(path, edit, is_right):
+    """Changes the tags of a file and checks the result. The original comes back if it is not right.
+
+    edit(audio) saves the change, and is_right(audio) looks at the file again. The sound can never change.
+    """
     before = open_audio(path)
-    tags, sound = other_tags(before), audio_hash(path)
+    sound = audio_hash(path)
     handle, copy = tempfile.mkstemp(suffix=os.path.splitext(path)[1])
     os.close(handle)
     try:
         shutil.copyfile(path, copy)
         try:
-            set_id(before, uid)
-            after = open_audio(path)
-            if get_id(after) != uid or other_tags(after) != tags or audio_hash(path) != sound:
+            edit(before)
+            if not is_right(open_audio(path)) or audio_hash(path) != sound:
                 raise NotTheSame("the result was not the same file, so the original was put back")
         except BaseException:
             shutil.copyfile(copy, path)
             raise
     finally:
         os.remove(copy)
+
+
+def change(path, uid):
+    """Writes the ID and checks the result. The original comes back if anything else changed."""
+    tags = other_tags(open_audio(path))
+    rewrite(path, lambda audio: set_id(audio, uid), lambda audio: get_id(audio) == uid and other_tags(audio) == tags)
 
 
 def audio_files(paths):

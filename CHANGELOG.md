@@ -2,6 +2,21 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.14.0 · 26 Dec 2026
+
+### Added
+- **Correct songs** in the panel: the tags of one song or of many at once. The website changes at once, and the Mac agent writes the changes in the audio files and in Music, with the favourites and the ratings.
+- The bar of the owner has a link to correct the songs of the page.
+- Playlists in Music with the songs of any list.
+- **Changes**, with the value before and after of everything that was asked to the Mac. Each change can be undone.
+- The agent keeps a copy of the tags of all the songs before the first change. `agent.py tags` makes another one and puts one back.
+- Agent 0.6.0. It has to be downloaded again from the panel: the one before does not take corrections.
+
+### Changed
+- An album or an artist that has another name in all its songs is the same one, with its images and data, and its old address leads to the new one.
+- The plays of a song stay with it when its title, artist or album changes.
+- The agent also reads the lyricist, conductor, remixer, release country and key of M4A files.
+
 ## 0.13.0 · 26 Dec 2026
 
 ### Added

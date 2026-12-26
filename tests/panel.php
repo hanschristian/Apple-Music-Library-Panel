@@ -302,6 +302,8 @@ same('one rule', ['year_from' => 1900, 'sort' => 'year', 'limit' => 2], json_dec
 edit('playlists/?id=web:everything', ['action' => 'delete']);
 same('playlist deleted', 'archived', $library->value('SELECT state FROM urls WHERE path = ?', [$playlist['path']]));
 
+require __DIR__ . '/songs.php';
+
 // Images
 $picture = imagecreatetruecolor(700, 500);
 imagepng($picture, "$folder/picture.png");

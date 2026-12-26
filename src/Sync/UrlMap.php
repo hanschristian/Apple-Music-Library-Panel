@@ -87,6 +87,14 @@ final class UrlMap
         }
     }
 
+    /** The same, when only the addresses are known. */
+    public function mergePath(string $path, string $target): void
+    {
+        if (isset($this->owners[$path], $this->owners[$target])) {
+            $this->merge($this->owners[$path], $this->owners[$target]);
+        }
+    }
+
     /** @return array<string, array<string, mixed>> every page; the ones not seen in this run are archived */
     public function pages(): array
     {

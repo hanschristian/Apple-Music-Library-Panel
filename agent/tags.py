@@ -38,7 +38,9 @@ ATOMS = {
 }
 FREE_ATOMS = {
     "language": ("LANGUAGE", "TLAN"), "label": ("LABEL", "publisher"), "catalog_number": ("CATALOGNUMBER",),
-    "isrc": ("ISRC",), "original_year": ("ORIGINALYEAR", "ORIGINALDATE"),
+    "isrc": ("ISRC",), "original_year": ("ORIGINALYEAR", "ORIGINALDATE"), "lyricist": ("LYRICIST",),
+    "conductor": ("CONDUCTOR",), "remixer": ("REMIXER",), "release_country": ("RELEASECOUNTRY",),
+    "musical_key": ("initialkey",),
     "discogs_release": ("DISCOGS_RELEASE_ID",), "discogs_master": ("DISCOGS_MASTER_RELEASE_ID", "DISCOGS_MASTER_ID"),
 }
 
@@ -104,6 +106,20 @@ def _picture(tags):
     return bytes(covers[0]) if covers else None
 
 
+def is_comment(frame):
+    """Programs keep data of their own as comments."""
+    return not (frame.desc or "").lower().startswith(("itun", "id3v1", "musicmatch"))
+
+
+def in_order(frames):
+    """Comments or lyrics of a file, the one that counts first.
+
+    Files can have several, and Music puts them in another order when it writes: it uses the one in English,
+    whatever the language of the text is.
+    """
+    return sorted(frames, key=lambda f: (_text(f) is None, bool(f.desc), (f.lang or "").lower() != "eng", f.HashKey))
+
+
 def _frames(tags):
     fields = {}
     for name, frames in FRAMES.items():
@@ -112,12 +128,9 @@ def _frames(tags):
         fields["work"] = None
     fields["year"] = next(filter(None, (_year(_text(tags.get(f))) for f in ("TDRC", "TYER", "TDRL"))), None)
     fields["original_year"] = _text(tags.get("TDOR")) or _text(tags.get("TORY"))
-    comments = [c for c in tags.getall("COMM")
-                if not (c.desc or "").lower().startswith(("itun", "id3v1", "musicmatch"))]
-    comments.sort(key=lambda c: c.desc != "")
+    comments = in_order(c for c in tags.getall("COMM") if is_comment(c))
     fields["comments"] = _text(comments[0]) if comments else None
-    # A file can have an old empty frame before the good one.
-    fields["lyrics"] = next((f.text for f in tags.getall("USLT") if (f.text or "").strip()), None)
+    fields["lyrics"] = next((f.text for f in in_order(tags.getall("USLT"))), None)
     described = {}
     for frame in tags.getall("TXXX"):
         described.setdefault((frame.desc or "").upper(), _text(frame))

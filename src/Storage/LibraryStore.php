@@ -73,7 +73,86 @@ final class LibraryStore
             'UPDATE songs SET persistent_id = NULL, sent = NULL WHERE persistent_id = ? AND uid <> ?',
             [$song['persistent_id'], $song['uid']]
         );
+        $this->keepHistory($song['uid'], $song);
         $this->db->upsert('songs', $song + ['removed_at' => null], ['uid']);
+    }
+
+    /**
+     * Changes some columns of a song, before the agent sends it again.
+     *
+     * @param array<string, scalar|null> $values by column
+     */
+    public function changeSong(string $uid, array $values): void
+    {
+        $this->keepHistory($uid, $values);
+        $columns = implode(', ', array_map(static fn (string $c): string => "$c = ?", array_keys($values)));
+        $this->db->run("UPDATE songs SET $columns WHERE uid = ?", [...array_values($values), $uid]);
+    }
+
+    /**
+     * The plays of a song are found by its name. When the name changes, the ones that it has stay with it.
+     *
+     * @param array<string, scalar|null> $new values by column
+     */
+    private function keepHistory(string $uid, array $new): void
+    {
+        $old = $this->db->rows('SELECT id, title, artist_tag, album_artist_tag, album_tag FROM songs WHERE uid = ?', [$uid])[0]
+            ?? null;
+        if ($old !== null && array_diff_assoc(array_intersect_key($new, $old), $old)) {
+            foreach (['heard', 'lastfm_loved'] as $table) {
+                $this->db->run("UPDATE $table SET pinned = ? WHERE song_id = ?", [$uid, $old['id']]);
+            }
+        }
+    }
+
+    /**
+     * Albums and artists that have another name now, with all their songs: they stay the same row, with
+     * their images and their data. Called before saveBuild().
+     *
+     * @param array<int, array<string, mixed>> $songs of LibraryBuilder, by ID
+     * @return array<string, array<string, string>> new key by old key, for albums and artists
+     */
+    public function followNames(array $songs): array
+    {
+        $rows = $this->db->rows(
+            'SELECT s.id, b.key AS album_key, o.key AS album_artist_key, a.key AS artist_key FROM songs s
+             JOIN albums b ON b.id = s.album_id JOIN artists o ON o.id = b.artist_id JOIN artists a ON a.id = s.artist_id
+             WHERE s.path IS NOT NULL'
+        );
+        $renamed = [];
+        foreach (['albums' => ['album_key'], 'artists' => ['album_artist_key', 'artist_key']] as $table => $roles) {
+            $now = $next = [];
+            foreach ($songs as $song) {
+                foreach ($roles as $role) {
+                    $now[$song[$role]] = true;
+                }
+            }
+            foreach ($rows as $row) {
+                foreach ($roles as $role) {
+                    if (!isset($now[$row[$role]])) {
+                        $next[$row[$role]][$songs[$row['id']][$role] ?? ''] = true;
+                    }
+                }
+            }
+            $renamed[$table] = [];
+            foreach ($next as $old => $keys) {
+                $new = (string) array_key_first($keys);
+                if (count($keys) > 1 || $new === '') {
+                    continue;
+                }
+                $renamed[$table][(string) $old] = $new;
+                // A row that nothing uses can have that name since before: they change places.
+                $other = $this->db->rows("SELECT id, path FROM $table WHERE key = ?", [$new])[0] ?? null;
+                if ($other !== null && $other['path'] === null) {
+                    $this->db->run("UPDATE $table SET key = ? WHERE id = ?", ["\0", $other['id']]);
+                    $this->db->run("UPDATE $table SET key = ? WHERE key = ?", [$new, (string) $old]);
+                    $this->db->run("UPDATE $table SET key = ? WHERE id = ?", [(string) $old, $other['id']]);
+                } elseif ($other === null) {
+                    $this->db->run("UPDATE $table SET key = ? WHERE key = ?", [$new, (string) $old]);
+                }
+            }
+        }
+        return $renamed;
     }
 
     /** @param list<string> $uids */
@@ -144,6 +223,12 @@ final class LibraryStore
             $credits[$row['joint']][$row['key']] = $row['name'];
         }
         return $credits;
+    }
+
+    /** @return array<string, string> address by artist key */
+    public function artistPaths(): array
+    {
+        return $this->db->pairs('SELECT key, path FROM artists WHERE path IS NOT NULL');
     }
 
     /** @return array<string, string> country by artist key */
@@ -418,6 +503,7 @@ final class LibraryStore
                 'DELETE FROM stations WHERE imported IS NULL',
                 'UPDATE stations SET own = NULL, own_image = NULL',
                 'UPDATE playlists SET own_description = NULL, own_image = NULL, edited = 0',
+                "UPDATE orders SET state = 'cancelled' WHERE state IN ('waiting', 'failed')",
             ] as $sql
         ) {
             $this->db->run($sql);

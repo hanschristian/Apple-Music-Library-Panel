@@ -5227,7 +5227,7 @@ msgid "panel.guide.permissions.1"
 msgstr "Media e Apple Music: per leggere la libreria."
 
 msgid "panel.guide.permissions.2"
-msgstr "Automazione > Musica: per conoscere i brani preferiti, le descrizioni delle playlist e il brano in riproduzione."
+msgstr "Automazione > Musica: per conoscere i brani preferiti, le descrizioni delle playlist e il brano in riproduzione, e per fare le modifiche chieste dal pannello."
 
 msgid "panel.guide.permissions.3"
 msgstr "File: solo se la musica è su un altro disco o in una cartella protetta, come Documenti."
@@ -5263,7 +5263,7 @@ msgid "panel.guide.how.2"
 msgstr "Dopo 5 minuti senza modifiche, confronta la libreria con il sito e invia solo le differenze. Se i brani sono stati solo ascoltati, lo fa una volta all’ora."
 
 msgid "panel.guide.how.3"
-msgstr "Non modifica mai Musica né i file. Solo l’opzione 4 del menu scrive nei file, dopo averlo chiesto."
+msgstr "Modifica i file e Musica solo su richiesta: una correzione o una playlist di «Correggere i brani», oppure l’opzione 4 del menu. Prima della prima correzione conserva una copia di tutti i tag, e controlla ogni file dopo averlo scritto."
 
 msgid "panel.guide.how.4"
 msgstr "Se manca più di un brano su dieci, non elimina nulla finché non viene accettato in «Agente del Mac»."
@@ -5706,3 +5706,252 @@ msgstr "Titolo della nuova colonna"
 #. Put back the links that the footer had at first.
 msgid "panel.footer.reset_hint"
 msgstr "Ripristina i link che il piè di pagina aveva all’inizio."
+
+msgid "panel.nav.songs"
+msgstr "Correggere i brani"
+
+msgid "panel.nav_titles.songs"
+msgstr "Correggere i dati di uno o più brani, sul sito e in Musica"
+
+msgid "panel.cards.song_filter.title"
+msgstr "Trovare brani"
+
+msgid "panel.cards.song_filter.help"
+msgstr "Cerca le parole nel titolo, nell’artista, nell’album, nel genere e nell’anno, così come sono nei file. Il secondo campo lascia solo i brani in cui è vuoto."
+
+msgid "panel.cards.song_rows.title"
+msgstr "Uno per uno"
+
+msgid "panel.cards.song_rows.help"
+msgstr "Quello che si scrive qui ha la precedenza su quello scritto sopra per tutti."
+
+msgid "panel.cards.song_playlist.title"
+msgstr "Playlist in Musica"
+
+msgid "panel.cards.song_playlist.help"
+msgstr "Il Mac crea in Musica una playlist con questi brani, in questo ordine. Poi appare sul sito, come le altre playlist di Musica. Se i brani di questo elenco cambiano, la playlist resta com’è stata creata."
+
+msgid "panel.songs.changes"
+msgstr "Modifiche"
+
+msgid "panel.songs.changes_title"
+msgstr "Che cosa è stato corretto, a che punto è il Mac e come annullarlo"
+
+msgid "panel.songs.old_agent"
+msgstr "L’agente del Mac non può ancora scrivere in Musica. Quello che si corregge qui aspetta che sia installata la nuova versione."
+
+msgid "panel.songs.words"
+msgstr "Parole"
+
+msgid "panel.songs.missing"
+msgstr "Senza"
+
+msgid "panel.songs.any"
+msgstr "Tutti i brani"
+
+msgid "panel.songs.all"
+msgstr "Tutti i brani"
+
+msgid "panel.songs.all_title"
+msgstr "Tornare all’elenco di tutti i brani"
+
+msgid "panel.songs.edit_all"
+msgstr "Modificare tutto: {songs}"
+
+msgid "panel.songs.edit_all_title"
+msgstr "Correggere insieme tutti i brani di questo elenco, o farne una playlist"
+
+msgid "panel.songs.choose"
+msgstr "Scegliere"
+
+msgid "panel.songs.choose_song"
+msgstr "Scegliere {title}"
+
+msgid "panel.songs.correct_these"
+msgstr "Correggere questi brani"
+
+msgid "panel.songs.title"
+msgstr "Titolo"
+
+msgid "panel.songs.track_total"
+msgstr "Tracce del disco"
+
+msgid "panel.songs.disc"
+msgstr "Disco"
+
+msgid "panel.songs.disc_total"
+msgstr "Dischi dell’album"
+
+msgid "panel.songs.lyrics"
+msgstr "Testo"
+
+msgid "panel.songs.album_loved"
+msgstr "Album preferito"
+
+msgid "panel.songs.no"
+msgstr "No"
+
+msgid "panel.songs.no_rating"
+msgstr "Senza valutazione"
+
+msgid "panel.songs.several"
+msgstr "Più valori"
+
+msgid "panel.songs.empty"
+msgstr "Lasciarlo vuoto in tutti"
+
+msgid "panel.songs.help_one"
+msgstr "Questi sono i tag del file. Quando si salva, il sito cambia subito e il Mac scrive le modifiche nel file e in Musica."
+
+msgid "panel.songs.help_many"
+msgstr "Quello che scrivi in un campo vale per tutti questi brani. Un campo lasciato com’è non cambia nulla, anche quando indica più valori."
+
+msgid "panel.songs.groups.names"
+msgstr "Nomi"
+
+msgid "panel.songs.groups.kinds"
+msgstr "Classificazione"
+
+msgid "panel.songs.groups.numbers"
+msgstr "Traccia e disco"
+
+msgid "panel.songs.groups.people"
+msgstr "Persone"
+
+msgid "panel.songs.groups.release"
+msgstr "Edizione"
+
+msgid "panel.songs.groups.music"
+msgstr "In Musica"
+
+msgid "panel.songs.groups.texts"
+msgstr "Testi"
+
+msgid "panel.songs.field_of"
+msgstr "{field} di {title}"
+
+msgid "panel.songs.playlist_name"
+msgstr "Nome della playlist"
+
+msgid "panel.songs.corrected"
+msgstr "Corretto: {songs}"
+
+msgid "panel.songs.playlist"
+msgstr "Nuova playlist in Musica: {name}"
+
+msgid "panel.songs.playlist_removal"
+msgstr "Playlist tolta da Musica: {name}"
+
+msgid "panel.songs.states.waiting"
+msgstr "In attesa del Mac"
+
+msgid "panel.songs.states.done"
+msgstr "Scritto sul Mac"
+
+msgid "panel.songs.states.failed"
+msgstr "Non scritto sul Mac"
+
+msgid "panel.songs.states.cancelled"
+msgstr "Annullato"
+
+msgid "panel.songs.undone"
+msgstr "Annullato in seguito."
+
+msgid "panel.songs.no_changes"
+msgstr "Non è ancora stato corretto nulla."
+
+msgid "panel.songs.see"
+msgstr "Vedere le modifiche"
+
+msgid "panel.songs.see_title"
+msgstr "Mostrare i valori prima e dopo di ogni brano"
+
+msgid "panel.songs.first_ones"
+msgstr "Mostrati {n} di {total}."
+
+msgid "panel.songs.field"
+msgstr "Campo"
+
+msgid "panel.songs.before"
+msgstr "Prima"
+
+msgid "panel.songs.after"
+msgstr "Dopo"
+
+msgid "panel.songs.nothing"
+msgstr "vuoto"
+
+msgid "panel.songs.problems.no_song"
+msgstr "Il Mac non ha più questo brano."
+
+msgid "panel.songs.problems.no_file"
+msgstr "Il file non è al suo posto. Probabilmente il suo disco non è collegato."
+
+msgid "panel.songs.problems.read_only"
+msgstr "Il file non si può scrivere: è bloccato o appartiene a un altro utente."
+
+msgid "panel.songs.problems.format_field"
+msgstr "Questo formato di file non ha il campo: {message}."
+
+msgid "panel.songs.problems.not_the_same"
+msgstr "Il risultato non era quello previsto, quindi è stato ripristinato il file originale."
+
+msgid "panel.songs.problems.music"
+msgstr "Il file è corretto, ma Musica non ha accettato la modifica: {message}"
+
+msgid "panel.songs.problems.no_music"
+msgstr "L’agente non può controllare Musica. Consentilo in Impostazioni di Sistema > Privacy e sicurezza > Automazione. {message}"
+
+msgid "panel.songs.problems.unexpected"
+msgstr "Non è stato possibile: {message}"
+
+msgid "panel.buttons.filter"
+msgstr "Cerca"
+
+msgid "panel.buttons.filter_title"
+msgstr "Mostrare i brani con queste parole"
+
+msgid "panel.buttons.edit_chosen"
+msgstr "Modifica quelli scelti"
+
+msgid "panel.buttons.edit_chosen_title"
+msgstr "Correggere i brani selezionati, o farne una playlist"
+
+msgid "panel.buttons.correct"
+msgstr "Correggi"
+
+msgid "panel.buttons.correct_title"
+msgstr "Salvarlo sul sito e chiedere al Mac di scriverlo nei file e in Musica"
+
+msgid "panel.buttons.make_playlist"
+msgstr "Crea la playlist"
+
+msgid "panel.buttons.make_playlist_title"
+msgstr "Chiedere al Mac di creare in Musica una playlist con questi brani"
+
+msgid "panel.buttons.retry"
+msgstr "Riprova"
+
+msgid "panel.buttons.retry_title"
+msgstr "Chiedere di nuovo al Mac quello che non ha potuto scrivere"
+
+msgid "panel.buttons.undo_order"
+msgstr "Annulla"
+
+msgid "panel.buttons.undo_order_title"
+msgstr "Ripristinare quello che c’era prima, sul sito e sul Mac"
+
+msgid "panel.done.corrected"
+msgstr "Corretti: {n}. Il Mac lo scrive in circa un minuto, se è acceso."
+
+msgid "panel.done.nothing_changed"
+msgstr "Non c’era nulla da cambiare"
+
+msgid "panel.done.playlist_asked"
+msgstr "Richiesta: {name}. Il Mac la crea in circa un minuto, se è acceso."
+
+msgid "panel.done.order_undone"
+msgstr "Annullato. Se il Mac l’aveva già scritto, rimette i valori di prima."
+
+msgid "panel.errors.songs_changed"
+msgstr "Questi brani sono cambiati da quando la pagina è stata aperta. Ricaricala e ripeti la modifica."

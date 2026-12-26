@@ -1,4 +1,6 @@
-"""The library of the Music app, read with Apple's iTunesLibrary framework. Nothing is changed in it.
+"""The library of the Music app, read with Apple's iTunesLibrary framework.
+
+It is only changed by the functions at the end, for the orders of the panel (orders.py).
 
 The framework has no favourites and no descriptions of playlists. Music itself is asked for them, only
 when it is open: the last answer is kept for when it is not.
@@ -8,6 +10,7 @@ macOS asks for two permissions: Media & Apple Music, and Automation > Music.
 import json
 import os
 import subprocess
+import time
 import unicodedata
 
 import settings
@@ -43,10 +46,11 @@ if (!music.running() || music.playerState() !== "playing") { "null"; } else {
 """
 
 
-def script(text, seconds):
+def script(text, seconds, data=None):
+    """Runs a script of JavaScript for Automation. It gets data as JSON in the standard input."""
     try:
-        done = subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", text],
-                              capture_output=True, text=True, timeout=seconds)
+        done = subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", text], capture_output=True, text=True,
+                              timeout=seconds, input=None if data is None else json.dumps(data))
     except (OSError, subprocess.SubprocessError) as error:
         return None, str(error)
     return (done.stdout.strip(), "") if done.returncode == 0 else (None, done.stderr.strip())
@@ -157,3 +161,135 @@ def region():
     done = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleLocale"], capture_output=True, text=True)
     code = done.stdout.strip().split("@")[0].rpartition("_")[2].upper()
     return code if len(code) == 2 and code.isalpha() else "US"
+
+
+# Changes that the panel asks for
+
+INPUT = r"""
+ObjC.import("Foundation");
+var input = JSON.parse(ObjC.unwrap($.NSString.alloc.initWithDataEncoding(
+    $.NSFileHandle.fileHandleWithStandardInput.readDataToEndOfFile, $.NSUTF8StringEncoding)));
+var music = Application("Music");
+function song(pid) {
+    return music.libraryPlaylists[0].fileTracks.whose({persistentID: pid})()[0] || null;
+}
+"""
+
+# Music reads the file again, and is told what it did not take from it: a genre that is not in the file any
+# more stays in Music, for example.
+CHANGE = INPUT + r"""
+var NAMES = {title: "name", artist: "artist", album_artist: "albumArtist", album: "album", genre: "genre",
+    grouping: "grouping", composer: "composer", comments: "comment", lyrics: "lyrics", work: "work", year: "year",
+    track: "trackNumber", track_total: "trackCount", disc: "discNumber", disc_total: "discCount", bpm: "bpm",
+    loved: "favorited", album_loved: "albumFavorited", rating: "rating"};
+var OWN = ["loved", "album_loved", "rating"];
+JSON.stringify(input.map(function (item) {
+    var old = {};
+    try {
+        var track = song(item.pid);
+        if (!track) return {error: "missing"};
+        if (!Object.keys(item.values).length ||
+                Object.keys(item.values).some(function (field) { return OWN.indexOf(field) < 0; })) {
+            music.refresh(track);
+        }
+        Object.keys(item.values).forEach(function (field) {
+            var name = NAMES[field], value = item.values[field];
+            if (!name) return;
+            var now = track[name]();
+            if (field === "rating" && track.ratingKind() === "computed") now = 0;
+            if (OWN.indexOf(field) >= 0) old[field] = field === "rating" ? now || null : now;
+            if (value === null) value = typeof now === "number" ? 0 : "";
+            var plain = function (v) { return typeof v === "string" ? v.replace(/\r\n?/g, "\n").trim() : v; };
+            if (plain(now) !== plain(value)) track[name] = value;
+        });
+        return {old: old};
+    } catch (error) { return {old: old, error: String(error.message || error)}; }
+}));
+"""
+
+STATE = 'var music = Application("Music"); music.running() ? music.playerState() : "closed";'
+
+MAKE = INPUT + r"""
+var list = music.make({new: "userPlaylist", withProperties: {name: input.name}});
+list.persistentID();
+"""
+
+FIND = r"""
+function playlist(pid) {
+    return music.userPlaylists.whose({persistentID: pid})()[0] || null;
+}
+"""
+
+# What is already in the playlist stays, so that it can go on after a stop.
+FILL = INPUT + FIND + r"""
+var list = playlist(input.playlist), left = [];
+input.songs.forEach(function (pid) {
+    var track = song(pid);
+    if (track) music.duplicate(track, {to: list}); else left.push(pid);
+});
+JSON.stringify(left);
+"""
+
+COUNT = INPUT + FIND + r"""
+var list = playlist(input.playlist);
+JSON.stringify(list ? list.tracks.length : null);
+"""
+
+DELETE = INPUT + FIND + r"""
+var list = playlist(input.playlist);
+if (list) music.delete(list);
+"true";
+"""
+
+SONGS_AT_ONCE = 50
+
+
+def _ask(text, seconds, data=None):
+    answer, error = script(text, seconds, data)
+    if answer is None:
+        raise Problem("no_music", message=error[:300])
+    return answer
+
+
+def open_hidden():
+    """Opens Music behind the other apps. Returns whether it was open already."""
+    if _ask(STATE, 30) != "closed":
+        return True
+    subprocess.run(["/usr/bin/open", "-gj", "-a", "Music"], capture_output=True)
+    for _ in range(30):
+        time.sleep(1)
+        if script("Application('Music').libraryPlaylists[0].name()", 30)[0]:
+            return False
+    raise Problem("no_music", message="")
+
+
+def close_hidden():
+    """Closes Music, unless somebody has started to listen to it."""
+    if script(STATE, 30)[0] in ("stopped", "paused"):
+        script('Application("Music").quit()', 60)
+
+
+def change(items):
+    """items: pid and values by field. Returns, for each one, what only Music had before, or the error."""
+    return json.loads(_ask(CHANGE, 60 + 10 * len(items), items))
+
+
+def make_playlist(name):
+    """Returns its persistent ID."""
+    return _ask(MAKE, 60, {"name": name})
+
+
+def has_playlist(pid):
+    return json.loads(_ask(COUNT, 60, {"playlist": pid})) is not None
+
+
+def fill_playlist(pid, songs):
+    """Adds the songs that are not there yet, in order."""
+    start = json.loads(_ask(COUNT, 60, {"playlist": pid})) or 0
+    for at in range(start, len(songs), SONGS_AT_ONCE):
+        part = songs[at:at + SONGS_AT_ONCE]
+        _ask(FILL, 60 + 5 * len(part), {"playlist": pid, "songs": part})
+
+
+def delete_playlist(pid):
+    _ask(DELETE, 60, {"playlist": pid})

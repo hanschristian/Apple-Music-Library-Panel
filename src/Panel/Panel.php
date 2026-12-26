@@ -15,6 +15,7 @@ use MusicLibrary\Panel\Sections\OwnPages;
 use MusicLibrary\Panel\Sections\Playlists;
 use MusicLibrary\Panel\Sections\Radios;
 use MusicLibrary\Panel\Sections\Site;
+use MusicLibrary\Panel\Sections\Songs;
 use MusicLibrary\Panel\Sections\Theme;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Render\Response;
@@ -30,7 +31,7 @@ final class Panel
 {
     /** Sections by address, in the groups of the menu. */
     public const MENU = [
-        'library' => ['dashboard' => '', 'playlists' => 'playlists/', 'radios' => 'radios/', 'names' => 'names/',
+        'library' => ['dashboard' => '', 'songs' => 'songs/', 'playlists' => 'playlists/', 'radios' => 'radios/', 'names' => 'names/',
             'discogs' => 'discogs/'],
         'website' => ['own_pages' => 'pages/', 'site' => 'site/', 'theme' => 'theme/'],
         'mac' => ['agent' => 'agent/', 'help' => 'help/'],
@@ -195,6 +196,7 @@ final class Panel
     {
         return match ($path) {
             '' => new Dashboard($this->desk),
+            'songs/' => new Songs($this->desk),
             'playlists/' => new Playlists($this->desk),
             'radios/' => new Radios($this->desk),
             'names/' => new Names($this->desk),
@@ -285,8 +287,9 @@ final class Panel
     private function address(string $path, Request $request): string
     {
         $query = array_filter(array_intersect_key($request->query, array_flip([
-            'page', 'id', 'tab', 'list', 'period', 'artist',
-        ])), is_string(...));
+            'page', 'id', 'tab', 'list', 'period', 'artist', 'of', 'q', 'missing', 'edit', 'songs',
+        ])), static fn (mixed $value): bool => is_string($value)
+            || (is_array($value) && array_filter($value, is_string(...)) === $value));
         return $path . ($query ? '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) : '');
     }
 }

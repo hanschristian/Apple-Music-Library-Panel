@@ -1,0 +1,159 @@
+<?php
+/** Tests of the corrections of songs. panel.php loads this file, with its session open. */
+declare(strict_types=1);
+
+use MusicLibrary\Storage\OrderStore;
+
+$orders = new OrderStore($library);
+/** @return array<string, mixed> the song as it is on the website */
+$song = static fn (string $uid): array => $library->rows('SELECT * FROM songs WHERE uid = ?', [$uid])[0];
+$uid = static fn (int $n): string => sprintf('a0000000-0000-4000-8000-%012x', $n);
+/** Fills in the form of a page, as a browser without JavaScript does. */
+$correct = static function (string $path, array $form): MusicLibrary\Render\Response {
+    preg_match('/name="seen" value="(\w+)"/', panel($path)->body, $match);
+    return panel($path, ['action' => 'correct', 'token' => token(), 'seen' => $match[1] ?? ''] + $form);
+};
+$lastBatch = static fn (): int => $library->value('SELECT MAX(batch) FROM orders');
+$edit = static fn (int ...$n): string => 'songs/?edit=chosen&' . http_build_query([
+    'songs' => array_map(static fn (int $n): int => $song($uid($n))['id'], $n),
+]);
+$answer = static function (?array $old = null) use ($orders): void {
+    foreach ($orders->waiting(100) as $order) {
+        $orders->answer($order['id'], $old, null, 9);
+    }
+};
+
+// List
+same('songs of an album', 3, substr_count(panel('songs/?of=album/the-lanterns/harbour-lights/')->body, 'name="songs[]"'));
+same('words in any order', 2, substr_count(panel('songs/?q=tide+LANTERNS')->body, 'name="songs[]"'));
+same('songs without a year', 1, substr_count(panel('songs/?missing=year')->body, 'name="songs[]"'));
+same('songs of a combination', 1, substr_count(panel('songs/?of=' . rawurlencode('combine/?genre=ambient&decade=1990s'))->body, 'name="songs[]"'));
+same('a page that is not there', 404, panel('songs/?of=album/nobody/nothing/')->status);
+
+// The bar of the owner leads to the songs of the page
+$link = static function (string $path, array $query = []): ?int {
+    preg_match('~href="/music/admin/(songs/\?of=[^"]+)"~', owner($path, $query)->body, $match);
+    return $match ? substr_count(panel(html_entity_decode($match[1]))->body, 'name="songs[]"') : null;
+};
+same('links to the songs of a page', [3, 1, 1, null], [
+    $link('album/the-lanterns/harbour-lights/'), $link('combine/', ['genre' => 'ambient', 'decade' => '1990s']),
+    $link('genre/ambient/'), $link('stats/'),
+]);
+
+// One song
+$one = 'songs/?of=song/the-lanterns/paper-boats/';
+same('the same title in another album is another page', $song($uid(1))['path'], 'song/the-lanterns/paper-boats/');
+$history = static fn (int $n): array => $library->rows('SELECT id FROM heard WHERE song_id = (SELECT id FROM songs WHERE uid = ?) ORDER BY id', [$uid($n)]);
+$heard = $history(2);
+same('it has plays', true, $heard !== []);
+$before = $song($uid(2));
+$response = $correct($edit(2), ['all' => ['title' => 'Fast Tide', 'genre' => 'Bossa Nova', 'year' => '1999', 'loved' => '1']]);
+same('one song is corrected', 303, $response->status);
+same('the website has it', ['Fast Tide', 'Bossa Nova', 1999], [$song($uid(2))['title'], $song($uid(2))['genre_tag'], $song($uid(2))['year']]);
+same('its page', 200, visit((string) $song($uid(2))['path'])->status);
+same('the old page leads to it', [301, true], [
+    visit($before['path'])->status, str_ends_with(visit($before['path'])->headers['Location'], $song($uid(2))['path']),
+]);
+same('its plays stay', $heard, $history(2));
+same('one order', ['waiting' => 1, 'failed' => 0], $orders->counts());
+$import();
+same('after an import of the old tags', 'Fast Tide', $song($uid(2))['title']);
+same('its plays stay after it', $heard, $history(2));
+$waiting = $orders->waiting(9)[0];
+$changed = (array) $waiting['values'];
+ksort($changed);
+same('only what changes is asked', ['genre' => 'Bossa Nova', 'title' => 'Fast Tide', 'year' => 1999], array_diff_key($changed, ['loved' => 0]));
+same('wrong year', [422, true], [$correct($edit(2), ['all' => ['year' => '99']])->status, $song($uid(2))['year'] === 1999]);
+same('a song needs a title', 422, $correct($edit(2), ['all' => ['title' => ' ']])->status);
+same('nothing new', 303, $correct($edit(2), ['all' => ['title' => 'Fast Tide']])->status);
+same('no order without changes', 1, $orders->counts()['waiting']);
+same('an old page', false, edit($edit(2), ['action' => 'correct', 'seen' => 'x', 'all' => ['title' => 'x']])['ok']);
+
+// Undo, before and after the Mac does it
+edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $lastBatch()]);
+same('undone before the Mac', [$before['title'], $before['path'], 0], [$song($uid(2))['title'], $song($uid(2))['path'], $orders->counts()['waiting']]);
+same('its first page again', 200, visit($before['path'])->status);
+$correct($edit(2), ['all' => ['title' => 'Fast Tide']]);
+$orders->answer($orders->waiting(1)[0]['id'], null, ['code' => 'no_file', 'message' => ''], 8);
+same('a failure', ['waiting' => 0, 'failed' => 1], $orders->counts());
+$import();
+same('it stays on the website', 'Fast Tide', $song($uid(2))['title']);
+edit('songs/?tab=changes', ['action' => 'retry', 'batch' => (string) $lastBatch()]);
+$answer(['title' => 'SLOW TIDE']);
+same('done', ['waiting' => 0, 'failed' => 0], $orders->counts());
+$import();
+same('then the file has the last word', 'Slow Tide', $song($uid(2))['title']);
+same('its plays stay at the end', $heard, $history(2));
+
+// It failed after writing in the file: to undo it, the Mac has to write the old values
+$correct($edit(2), ['all' => ['title' => 'Fast Tide']]);
+$orders->answer($orders->waiting(1)[0]['id'], ['title' => 'Slow Tide'], ['code' => 'music', 'message' => ''], 8);
+edit('songs/?tab=changes', ['action' => 'retry', 'batch' => (string) $lastBatch()]);
+edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $lastBatch()]);
+same('what failed in the middle is undone', ['Slow Tide', ['title' => 'Slow Tide'], 0], [
+    $song($uid(2))['title'], (array) $orders->waiting(1)[0]['values'], $orders->counts()['failed'],
+]);
+$answer();
+
+// A song that is renamed twice, and only the first is undone
+$correct($edit(2), ['all' => ['title' => 'One', 'year' => '1990']]);
+$first_batch = $lastBatch();
+$answer();
+$correct($edit(2), ['all' => ['title' => 'Two']]);
+edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $first_batch]);
+same('the later correction stays', ['Two', $before['year']], [$song($uid(2))['title'], $song($uid(2))['year']]);
+$correct($edit(2), ['all' => ['title' => $before['title']]]);
+$answer();
+$import();
+
+// Many songs: a whole album has another name
+$album = static fn (string $path): ?array => $library->rows('SELECT * FROM albums WHERE path = ?', [$path])[0] ?? null;
+$was = $album('album/the-lanterns/harbour-lights/');
+$path = 'songs/?edit=all&of=album/the-lanterns/harbour-lights/';
+same('the form of many songs', 200, panel($path)->status);
+$response = $correct($path, ['all' => ['album' => 'Harbor Lights', 'genre' => ''], 'row' => [
+    $song($uid(1))['id'] => ['title' => 'Paper Ships', 'track' => '9'],
+]]);
+same('many songs', [303, 3], [$response->status, $orders->counts()['waiting']]);
+$now = $album('album/the-lanterns/harbor-lights/');
+same('the album is the same one', $was['id'], $now['id'] ?? null);
+same('one of them has more changes', ['Paper Ships', 9], [$song($uid(1))['title'], $song($uid(1))['track']]);
+same('the old address of the album', 301, visit('album/the-lanterns/harbour-lights/')->status);
+same('the old address in the panel', 200, panel('songs/?of=album/the-lanterns/harbour-lights/')->status);
+$import();
+same('the album after an import', $was['id'], $album('album/the-lanterns/harbor-lights/')['id'] ?? null);
+edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $lastBatch()]);
+same('the album has its name back', $was['id'], $album('album/the-lanterns/harbour-lights/')['id'] ?? null);
+same('and its address', 200, visit('album/the-lanterns/harbour-lights/')->status);
+
+// Texts of strangers
+$correct($edit(2), ['all' => ['comments' => '<script>alert(1)</script>']]);
+same('texts are written as texts', false, str_contains(panel($edit(2))->body . panel('songs/?tab=changes')->body, '<script>alert'));
+edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $lastBatch()]);
+
+// Playlists
+$response = panel('songs/?edit=all&of=artist/the-lanterns/', ['action' => 'playlist', 'name' => 'Lanterns', 'token' => token()]);
+same('playlist', [303, 'playlist'], [$response->status, $orders->waiting(9)[0]['kind']]);
+same('its songs', 5, count(((array) $orders->waiting(9)[0]['values'])['songs']));
+$answer(['pid' => 'P1']);
+edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $lastBatch()]);
+same('its removal', ['playlist-removal', 'P1'], [$orders->waiting(9)[0]['kind'], ((array) $orders->waiting(9)[0]['values'])['pid']]);
+
+// Every page in every language, with orders of every kind and state
+$correct($edit(1, 3), ['all' => ['genre' => 'Jazz']]);
+$orders->answer($orders->waiting(9)[1]['id'], null, ['code' => 'read_only', 'message' => ''], 8);
+$wrong = [];
+foreach (array_keys(MusicLibrary\I18n\Languages::ALL) as $language) {
+    foreach (['songs/', 'songs/?tab=changes', 'songs/?missing=genre', $edit(1), $edit(1, 2), $path, $one] as $page) {
+        $response = panel($page, cookies: ['lang' => $language]);
+        $text = preg_replace('/(href|src|value|name|for|id)="[^"]*"/', '', $response->body);
+        if ($response->status !== 200 || preg_match('/[>"\s]panel\.(?!css)[a-z_.-]+/', $text)) {
+            $wrong[] = "$language $page: $response->status";
+        }
+    }
+}
+same('pages of the corrections', [], $wrong);
+foreach ($library->rows("SELECT DISTINCT batch FROM orders WHERE state IN ('waiting', 'failed') ORDER BY batch DESC") as $row) {
+    edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $row['batch']]);
+}
+$import();

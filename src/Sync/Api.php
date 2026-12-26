@@ -10,6 +10,7 @@ use MusicLibrary\Render\Request;
 use MusicLibrary\Render\Response;
 use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\OrderStore;
 use TypeError;
 use UnexpectedValueException;
 
@@ -31,6 +32,9 @@ final class Api
     private const LARGEST_BATCH = 16 * 1024 * 1024;
 
     private const TASKS = ['covers', 'countries', 'photos', 'links', 'album-links', 'discogs'];
+
+    /** Orders that the agent gets at a time. */
+    private const ORDERS = 100;
 
     private readonly AgentStore $store;
 
@@ -60,6 +64,8 @@ final class Api
                         + array_map(static fn (array $items): object => (object) $items, $this->store->manifest())
                 ),
                 $path === 'work' && !$isPost => $this->work($request),
+                $path === 'orders' && !$isPost => self::json(['items' => (new OrderStore($this->db))->waiting(self::ORDERS)]),
+                $path === 'orders' && $isPost => $this->answers(self::body($request)),
                 $path === 'batch' && $isPost => $this->batch($request),
                 $path === 'commit' && $isPost => $this->commit($request),
                 $path === 'image' && $isPost => $this->image($request),
@@ -82,6 +88,7 @@ final class Api
             'paused' => (bool) $this->store->get('paused', false),
             'accept_removals' => (bool) $this->store->get('accept_removals', false),
             'jobs' => array_keys($waiting),
+            'orders' => (new OrderStore($this->db))->counts()['waiting'],
             'fanart_key' => $this->store->get('fanart_key'),
         ]);
     }
@@ -100,6 +107,28 @@ final class Api
             'album-links' => $this->store->missingAlbumLinks($limit, $this->now),
             'discogs' => $this->store->albumsForDiscogs(),
         }]);
+    }
+
+    /**
+     * What the agent has done of the orders of the panel.
+     *
+     * @param array<string, mixed> $order items: id, and old, or code and message when it could not be done
+     */
+    private function answers(array $order): Response
+    {
+        $store = new OrderStore($this->db);
+        $this->db->transaction(function () use ($store, $order): void {
+            foreach ((array) ($order['items'] ?? []) as $item) {
+                $problem = isset($item['code']) ? [
+                    'code' => mb_substr((string) $item['code'], 0, 40),
+                    'message' => mb_substr((string) ($item['message'] ?? ''), 0, 300),
+                ] : null;
+                $old = is_array($item['old'] ?? null)
+                    ? array_filter($item['old'], static fn (mixed $v): bool => $v === null || is_scalar($v)) : null;
+                $store->answer((int) $item['id'], $old, $problem, $this->now);
+            }
+        });
+        return self::json([]);
     }
 
     private function batch(Request $request): Response
@@ -195,7 +224,7 @@ final class Api
     {
         $detail = array_filter((array) ($order['detail'] ?? []), is_scalar(...));
         $state = (string) ($order['state'] ?? '');
-        if (!in_array($order['kind'] ?? '', AgentStore::JOBS, true) || !in_array($state, ['running', 'done', 'failed'], true)) {
+        if (!in_array($order['kind'] ?? '', [...AgentStore::JOBS, 'orders'], true) || !in_array($state, ['running', 'done', 'failed'], true)) {
             throw new InvalidArgumentException('Unknown report.');
         }
         $this->store->report($order['kind'], $state, $detail, $this->now);

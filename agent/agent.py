@@ -3,6 +3,9 @@
     agent.py run                    until it is stopped: what the login item and "Start Agent" do
     agent.py sync                   one synchronisation now
     agent.py job KIND               countries, photos, links, discogs or discogs-full
+    agent.py orders                 what the panel asks to change in Music
+    agent.py tags copy              a copy of the tags of every song, without pictures
+    agent.py tags restore FILE      puts back the tags of a copy
     agent.py ids check|write|remove own IDs in the tags of every song of Music
     agent.py lastfm FILE            sends an export of Last.fm
 """
@@ -134,6 +137,22 @@ def song_ids(action):
     return 1 if counts["errors"] else 0
 
 
+def orders(website):
+    import orders as tool
+    count = tool.run(website)
+    website.report("orders", "done", changed=count)
+    log("Changed in Music: %d" % count)
+
+
+def tag_copies(action, file):
+    import orders as tool
+    if action == "copy":
+        print(tool.back_up(force=True))
+    else:
+        tool.back_up(force=True)
+        print("%d" % tool.restore(file))
+
+
 def job(website, kind):
     if kind in LOOKUPS:
         import lookups
@@ -160,6 +179,9 @@ class Agent:
         self.usage_at = None                     # when songs that were only listened to are sent
         self.looked_up = settings.load("looked-up", 0)
         self.problems = {}
+        self.has_orders = False
+        self.orders_after = 0                    # not before, when the last time failed
+        self.order_failures = 0
 
     def run(self):
         log("Started, version %s, for %s" % (settings.VERSION, self.website.address))
@@ -193,6 +215,7 @@ class Agent:
         if self.is_paused:
             self.stop()
             return
+        self.has_orders = bool(state.get("orders"))
         for kind in state["jobs"]:
             if kind not in self.waiting and self.children.get("sync" if kind == "sync" else "job", ("",))[0] != kind:
                 self.waiting.insert(0, kind)
@@ -227,7 +250,11 @@ class Agent:
 
     def start(self, now):
         """Starts what has to be done, as other processes that let the rest of the Mac go first."""
-        if "sync" not in self.children:
+        # Orders go before the rest, and never at the same time as a synchronisation: both look at the files.
+        if self.has_orders and now >= self.orders_after and not {"orders", "sync"} & set(self.children):
+            self.has_orders = False
+            self.launch("orders", "orders", "orders")
+        if not {"orders", "sync"} & set(self.children):
             is_asked = "sync" in self.waiting
             is_due = self.first_change and now >= self.not_before and (
                 now - self.last_change >= QUIET or now - self.first_change >= LONGEST_WAIT)
@@ -252,6 +279,15 @@ class Agent:
             if code is None:
                 continue
             del self.children[place]
+            if place == "orders":
+                if code == 0:
+                    self.order_failures = 0
+                    if "sync" not in self.waiting:
+                        self.waiting.append("sync")          # the website gets what the files have now
+                else:
+                    self.orders_after = now + RETRY[min(self.order_failures, len(RETRY) - 1)]
+                    self.order_failures += 1
+                continue
             if place == "job":
                 if kind == LOOKUPS[-1] and code == 0:
                     self.looked_up = now
@@ -298,10 +334,16 @@ def main(argv=None):
     commands.add_parser("run")
     commands.add_parser("sync").add_argument("--now", action="store_true", help="also when it could wait")
     commands.add_parser("job").add_argument("kind", choices=(*LOOKUPS, "discogs", "discogs-full"))
+    commands.add_parser("orders")
+    copies = commands.add_parser("tags")
+    copies.add_argument("action", choices=("copy", "restore"))
+    copies.add_argument("file", nargs="?")
     commands.add_parser("ids").add_argument("action", choices=("check", "write", "remove"))
     commands.add_parser("lastfm").add_argument("file")
     args = parser.parse_args(argv)
-    kind = {"sync": "sync", "job": getattr(args, "kind", None)}.get(args.command)
+    if args.command == "tags" and args.action == "restore" and not args.file:
+        parser.error("restore needs the file of a copy")
+    kind = {"sync": "sync", "orders": "orders", "job": getattr(args, "kind", None)}.get(args.command)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0 if args.command == "run" else 1))
     try:
         if args.command == "run":
@@ -315,6 +357,10 @@ def main(argv=None):
             return 0 if synchronise(Website(settings.config()), args.now) else POSTPONED
         elif args.command == "job":
             job(Website(settings.config()), args.kind)
+        elif args.command == "orders":
+            orders(Website(settings.config()))
+        elif args.command == "tags":
+            tag_copies(args.action, args.file)
         elif args.command == "ids":
             return song_ids(args.action)
         elif args.command == "lastfm":

@@ -17,6 +17,7 @@ PHP 8 and one SQLite file. No framework, no database server, no cookies to track
 - **Your library as a website:** artists, albums, songs, genres, languages, countries, decades, playlists and radio stations, each one with its own page.
 - **Your listening history, in your hands:** charts, statistics, what is playing now and what you played on this day in other years. It keeps recording what you play in Music, and the history of Last.fm can be added from an export.
 - **Find anything:** a genre, a decade, a country and a language [at the same time](docs/website.md#combinations), and a [search](docs/search.md) that reads names, lyrics, biographies and credits, also with typing mistakes.
+- **Tags corrected once:** what is corrected in the panel, in one song or in hundreds, is written [in the audio files and in Music](docs/corrections.md), and can be undone.
 - **Always up to date:** the [Mac agent](docs/agent.md) reads Music and sends only what changes. It is downloaded from the panel, which also explains how to use it.
 - **A [control panel](docs/panel.md)** where each field is saved as it is edited: playlists made of rules, radio stations, colours, languages and texts. It has passkeys and a second step to enter.
 - **[Pages that are changed in place](docs/editing.md)**: blocks are dragged, added and removed on the website itself, each page can have texts of the owner, any picture can be replaced, and there can be new pages, such as "About".
@@ -38,7 +39,7 @@ The [installation guide](docs/install.md) has the details and what it has been t
 - **Server:** PHP 8 and one SQLite file. There is no framework and no database server.
 - **Page cache:** each page is written to disk on its first visit, in each language and theme, and all of them are removed when the data changes.
 - **Languages:** each page has one address. The visitor chooses the language in the footer, and a cookie remembers it. Until then, the page is in the language of the browser. Search engines see the default language.
-- **Mac agent:** it reads the Music library and the tags of the audio files, then sends only the differences to an authenticated API. [How it works](docs/agent.md).
+- **Mac agent:** it reads the Music library and the tags of the audio files, then sends only the differences to an authenticated API, and writes back what is corrected in the panel. [How it works](docs/agent.md).
 - **Analytics:** a cron job reads the access log of the server. There are no cookies, and no <abbr title="Internet Protocol">IP</abbr> address is kept. [How it works](docs/analytics.md).
 - **JavaScript:** optional wherever possible. Without it, the panel shows a Save button.
 

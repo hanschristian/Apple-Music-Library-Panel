@@ -7,6 +7,9 @@
  */
 ?>
 <div class="card"><p><?= $form->t("attention.{$list}_help") ?></p>
+<?php if ($items && in_array($list, ['songs_language', 'songs_genre', 'songs_year'], true)): ?>
+<p><a class="btn" href="<?= $this->url('admin/songs/?missing=' . substr($list, 6)) ?>" title="<?= $form->t('nav_titles.songs') ?>"><?= $form->t('songs.correct_these') ?></a></p>
+<?php endif ?>
 <?php if ($items): ?>
 <div class="scroll"><table>
 <thead><tr><th scope="col"><?= $form->t('name_column') ?></th><th scope="col"><?= $form->t('detail_column') ?></th><?= $list === 'artists_country' ? '<th scope="col">' . $this->t('table.country') . '</th>' : '' ?></tr></thead>

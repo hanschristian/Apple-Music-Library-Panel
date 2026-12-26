@@ -237,6 +237,8 @@ class Settings(Case):
 
 @unittest.skipUnless(shutil.which("php"), "PHP is not installed")
 class WithTheWebsite(Case):
+    """An agent and a website that has nothing yet."""
+
     def setUp(self):
         super().setUp()
         with socket.socket() as free:
@@ -272,6 +274,8 @@ class WithTheWebsite(Case):
     def page(self, path):
         return self.website.session.get(self.website.address + path, timeout=10)
 
+
+class Synchronisation(WithTheWebsite):
     def test_first_load_and_changes(self):
         self.library["stations"] = [{"id": "S", "name": "Radio", "stream": "https://example.com/x", "genre": None}]
         self.library["playlists"] = [{"id": "P", "parent": None, "kind": "smart", "name": "Mine", "description": "Text",

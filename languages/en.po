@@ -4052,7 +4052,7 @@ msgid "panel.guide.permissions.1"
 msgstr "Media & Apple Music: to read the library."
 
 msgid "panel.guide.permissions.2"
-msgstr "Automation > Music: to know the loved songs, the descriptions of the playlists and what plays now."
+msgstr "Automation > Music: to know the loved songs, the descriptions of the playlists and what plays now, and to make the changes that the panel asks for."
 
 msgid "panel.guide.permissions.3"
 msgstr "Files: only if the music is on another disk or in a protected folder, such as Documents."
@@ -4088,7 +4088,7 @@ msgid "panel.guide.how.2"
 msgstr "After 5 minutes without changes, it compares the library with the website and sends only the differences. If songs were only played, it does so once an hour."
 
 msgid "panel.guide.how.3"
-msgstr "It never changes Music or the files. Only option 4 of the menu writes in the files, after asking."
+msgstr "It only changes the files and Music when it is asked to: a correction or a playlist of “Correct songs”, or option 4 of the menu. Before the first correction it keeps a copy of all the tags, and it checks each file after writing it."
 
 msgid "panel.guide.how.4"
 msgstr "If more than one in ten songs is missing, it deletes nothing until this is accepted in “Mac agent”."
@@ -4474,3 +4474,252 @@ msgstr "Title of the new column"
 
 msgid "panel.footer.reset_hint"
 msgstr "Put back the links that the footer had at first."
+
+msgid "panel.nav.songs"
+msgstr "Correct songs"
+
+msgid "panel.nav_titles.songs"
+msgstr "Correct the data of one or many songs, on the website and in Music"
+
+msgid "panel.cards.song_filter.title"
+msgstr "Find songs"
+
+msgid "panel.cards.song_filter.help"
+msgstr "Looks for the words in the title, the artist, the album, the genre and the year, as they are in the files. The second field leaves only the songs that have nothing in it."
+
+msgid "panel.cards.song_rows.title"
+msgstr "One by one"
+
+msgid "panel.cards.song_rows.help"
+msgstr "What is written here goes before what is written above for all of them."
+
+msgid "panel.cards.song_playlist.title"
+msgstr "Playlist in Music"
+
+msgid "panel.cards.song_playlist.help"
+msgstr "The Mac makes a playlist in Music with these songs, in this order. It appears later on the website, like the other ones of Music. If the songs of this list change, the playlist stays as it was made."
+
+msgid "panel.songs.changes"
+msgstr "Changes"
+
+msgid "panel.songs.changes_title"
+msgstr "What has been corrected, how it is going on the Mac, and how to undo it"
+
+msgid "panel.songs.old_agent"
+msgstr "The agent of the Mac cannot write in Music yet. What is corrected here waits until its new version is installed."
+
+msgid "panel.songs.words"
+msgstr "Words"
+
+msgid "panel.songs.missing"
+msgstr "Without"
+
+msgid "panel.songs.any"
+msgstr "Any song"
+
+msgid "panel.songs.all"
+msgstr "All the songs"
+
+msgid "panel.songs.all_title"
+msgstr "Go back to the list of all the songs"
+
+msgid "panel.songs.edit_all"
+msgstr "Edit all: {songs}"
+
+msgid "panel.songs.edit_all_title"
+msgstr "Correct all the songs of this list at once, or make a playlist with them"
+
+msgid "panel.songs.choose"
+msgstr "Choose"
+
+msgid "panel.songs.choose_song"
+msgstr "Choose {title}"
+
+msgid "panel.songs.correct_these"
+msgstr "Correct these songs"
+
+msgid "panel.songs.title"
+msgstr "Title"
+
+msgid "panel.songs.track_total"
+msgstr "Tracks of the disc"
+
+msgid "panel.songs.disc"
+msgstr "Disc"
+
+msgid "panel.songs.disc_total"
+msgstr "Discs of the album"
+
+msgid "panel.songs.lyrics"
+msgstr "Lyrics"
+
+msgid "panel.songs.album_loved"
+msgstr "Favourite album"
+
+msgid "panel.songs.no"
+msgstr "No"
+
+msgid "panel.songs.no_rating"
+msgstr "No rating"
+
+msgid "panel.songs.several"
+msgstr "Several values"
+
+msgid "panel.songs.empty"
+msgstr "Leave it empty in all of them"
+
+msgid "panel.songs.help_one"
+msgstr "These are the tags of the file. When you save, the website changes at once, and the Mac writes the changes in the file and in Music."
+
+msgid "panel.songs.help_many"
+msgstr "What you write in a field goes to all these songs. A field that you leave as it is changes nothing, also when it says that there are several values."
+
+msgid "panel.songs.groups.names"
+msgstr "Names"
+
+msgid "panel.songs.groups.kinds"
+msgstr "Classification"
+
+msgid "panel.songs.groups.numbers"
+msgstr "Track and disc"
+
+msgid "panel.songs.groups.people"
+msgstr "People"
+
+msgid "panel.songs.groups.release"
+msgstr "Release"
+
+msgid "panel.songs.groups.music"
+msgstr "In Music"
+
+msgid "panel.songs.groups.texts"
+msgstr "Texts"
+
+msgid "panel.songs.field_of"
+msgstr "{field} of {title}"
+
+msgid "panel.songs.playlist_name"
+msgstr "Name of the playlist"
+
+msgid "panel.songs.corrected"
+msgstr "Corrected: {songs}"
+
+msgid "panel.songs.playlist"
+msgstr "New playlist in Music: {name}"
+
+msgid "panel.songs.playlist_removal"
+msgstr "Playlist removed from Music: {name}"
+
+msgid "panel.songs.states.waiting"
+msgstr "Waiting for the Mac"
+
+msgid "panel.songs.states.done"
+msgstr "Written on the Mac"
+
+msgid "panel.songs.states.failed"
+msgstr "Not written on the Mac"
+
+msgid "panel.songs.states.cancelled"
+msgstr "Cancelled"
+
+msgid "panel.songs.undone"
+msgstr "Undone later."
+
+msgid "panel.songs.no_changes"
+msgstr "Nothing has been corrected yet."
+
+msgid "panel.songs.see"
+msgstr "See the changes"
+
+msgid "panel.songs.see_title"
+msgstr "Show the values before and after of each song"
+
+msgid "panel.songs.first_ones"
+msgstr "Showing {n} of {total}."
+
+msgid "panel.songs.field"
+msgstr "Field"
+
+msgid "panel.songs.before"
+msgstr "Before"
+
+msgid "panel.songs.after"
+msgstr "After"
+
+msgid "panel.songs.nothing"
+msgstr "empty"
+
+msgid "panel.songs.problems.no_song"
+msgstr "The Mac does not have this song now."
+
+msgid "panel.songs.problems.no_file"
+msgstr "The file is not in its place. Its disk is probably not connected."
+
+msgid "panel.songs.problems.read_only"
+msgstr "The file cannot be written: it is locked, or it belongs to another user."
+
+msgid "panel.songs.problems.format_field"
+msgstr "This format of file does not have the field: {message}."
+
+msgid "panel.songs.problems.not_the_same"
+msgstr "The result was not the expected one, so the original file was put back."
+
+msgid "panel.songs.problems.music"
+msgstr "The file is corrected, but Music did not take the change: {message}"
+
+msgid "panel.songs.problems.no_music"
+msgstr "The agent cannot control Music. Allow it in System Settings > Privacy & Security > Automation. {message}"
+
+msgid "panel.songs.problems.unexpected"
+msgstr "It could not be done: {message}"
+
+msgid "panel.buttons.filter"
+msgstr "Find"
+
+msgid "panel.buttons.filter_title"
+msgstr "Show the songs with these words"
+
+msgid "panel.buttons.edit_chosen"
+msgstr "Edit the chosen ones"
+
+msgid "panel.buttons.edit_chosen_title"
+msgstr "Correct the songs with a mark, or make a playlist with them"
+
+msgid "panel.buttons.correct"
+msgstr "Correct"
+
+msgid "panel.buttons.correct_title"
+msgstr "Save it on the website, and ask the Mac to write it in the files and in Music"
+
+msgid "panel.buttons.make_playlist"
+msgstr "Make the playlist"
+
+msgid "panel.buttons.make_playlist_title"
+msgstr "Ask the Mac to make a playlist in Music with these songs"
+
+msgid "panel.buttons.retry"
+msgstr "Try again"
+
+msgid "panel.buttons.retry_title"
+msgstr "Ask the Mac again for what it could not write"
+
+msgid "panel.buttons.undo_order"
+msgstr "Undo"
+
+msgid "panel.buttons.undo_order_title"
+msgstr "Put back what there was before, on the website and on the Mac"
+
+msgid "panel.done.corrected"
+msgstr "Corrected: {n}. The Mac writes it in about a minute, if it is on."
+
+msgid "panel.done.nothing_changed"
+msgstr "There was nothing to change"
+
+msgid "panel.done.playlist_asked"
+msgstr "Asked for: {name}. The Mac makes it in about a minute, if it is on."
+
+msgid "panel.done.order_undone"
+msgstr "Undone. If the Mac had already written it, it puts the old values back."
+
+msgid "panel.errors.songs_changed"
+msgstr "These songs have changed since the page was opened. Load it again and repeat the change."

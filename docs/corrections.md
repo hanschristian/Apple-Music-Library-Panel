@@ -1,0 +1,59 @@
+# Corrections from the panel to Music
+
+The tags of the songs are corrected once, in **Correct songs** of the [panel](panel.md). The website shows them at once, and the [Mac agent](agent.md) writes them in the audio file and in the Music app. The same way makes a playlist in Music with the songs of any list.
+
+## In the panel
+
+- **Find songs** by words of the title, artist, album, genre or year, or the ones without a genre, a language, a year or other fields.
+- **Edit one song**, the chosen ones or all of the list, up to 2,000. With several songs, a field that is left as it is changes nothing, also when it says that there are several values.
+- **Playlist in Music:** a new playlist with those songs. Later changes of the website do not change it.
+- **Changes** has everything that was asked for, with the value before and after, and what the Mac could not do. Each change can be undone there, before or after the Mac does it. A field that was corrected again since then stays.
+
+`admin/songs/?of=` and the address of a page of the website, such as `album/the-lanterns/harbour-lights/` or a combination, opens its songs.
+
+## What is written, and where
+
+| Fields | Audio file | Music |
+|---|---|---|
+| Title, artist, album artist, album, genre, grouping, work, year, track, disc, composer, BPM, comments, lyrics | Yes | Yes |
+| Language, original year, lyricist, conductor, remixer, label, catalogue number, release country, copyright, ISRC, key | Yes | It has no such field |
+| Loved, favourite album, rating | No | Yes |
+
+A file can have several comments or lyrics. The one in English counts, as in Music, and the others stay.
+
+Each field goes to the frames where the agent reads it, in the version of ID3 that the file has, so nothing else changes in it. A program that keeps the same field in several frames gets the new value in all of them.
+
+## An order, step by step
+
+1. The panel writes the correction in the table `orders` and in the song, and works out the library again. If a whole album or artist has another name, it is the same one with a new address: its images, texts and data stay, and the old address leads to the new one.
+2. The agent sees that there are orders, within one minute, and takes them from the oldest.
+3. Before the first change of all, it keeps a copy of the tags of every song, without pictures.
+4. It keeps the old values, writes the file and reads it again. The new values have to be there, and the sound, the picture and every other tag have to be the same as before. If they are not, the original file is put back.
+5. Music reads the file again, and is told what it did not take from it. If Music was closed, it is opened hidden and closed afterwards.
+6. The website gets the values that were there before. The next synchronisation brings the tags of the file, which have the last word again.
+
+Until step 6, the correction goes before what the agent sends, so no synchronisation brings the old tags back. What failed stays on the website too, until it is asked for again or undone. If it failed after something was written, undoing it also asks the Mac for the old values.
+
+The plays of Last.fm are matched by name. When a song has another name, the plays that it had stay with it.
+
+## Copies of the tags
+
+They are ZIP files in `~/Library/Application Support/Apple Music Library Panel/backups/`, with one file per song and an index. The agent makes the first one by itself, and deletes none.
+
+```
+cd ~/Library/Application\ Support/Apple\ Music\ Library\ Panel/program
+../venv/bin/python agent.py tags copy
+../venv/bin/python agent.py tags restore FILE
+```
+
+The second one puts back all the tags of the copy, after making another copy. The pictures and the [song IDs](song-ids.md) that the files have now stay.
+
+## Code
+
+| File | What it has |
+|---|---|
+| `src/Panel/Sections/Songs.php` | The list, the forms and the changes |
+| `src/Storage/OrderStore.php` | Orders, how they are undone, and what goes before the agent |
+| `agent/orders.py` | Does the orders and keeps the old values |
+| `agent/tag_writer.py` | Writes, checks, copies and restores tags |
+| `agent/music.py` | What is asked to Music |

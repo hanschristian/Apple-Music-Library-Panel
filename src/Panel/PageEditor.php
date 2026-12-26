@@ -35,6 +35,11 @@ final class PageEditor
         $this->form = new Form($view, $token);
     }
 
+    /** Pages whose songs can be corrected, by their type. */
+    private const WITH_SONGS = [
+        'song', 'album', 'artist', 'playlist', 'genre', 'grouping', 'language', 'country', 'decade', 'year', 'combine',
+    ];
+
     /** Address of the page of the website, where its first part is when it is a list. */
     public static function path(array $page): string
     {
@@ -47,10 +52,20 @@ final class PageEditor
         $isEditing = $this->view->editor !== null;
         return $this->view->render('edit/bar', [
             'editor' => $this, 'form' => $this->form, 'path' => self::path($this->page), 'message' => $this->message,
-            'canEdit' => $type !== null, 'isEditing' => $isEditing,
+            'canEdit' => $type !== null, 'isEditing' => $isEditing, 'songs' => $this->songs(),
             'available' => $isEditing ? $this->available($type) : [],
             'deleted' => $isEditing ? array_map($this->excerpt(...), $this->view->own->texts($this->page['key'], true)) : [],
         ]);
+    }
+
+    /** Address of the songs of this page in the panel (Sections\Songs), or null. */
+    private function songs(): ?string
+    {
+        $combination = $this->page['combination'] ?? null;
+        if (!in_array($this->page['type'] ?? null, self::WITH_SONGS, true) || $combination?->scope() === null && $combination) {
+            return null;
+        }
+        return 'admin/songs/?of=' . rawurlencode(self::path($this->page) . ($combination ? '?' . $combination->query() : ''));
     }
 
     /** Start of a form that Sections\Editing gets. */

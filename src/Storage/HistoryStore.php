@@ -50,7 +50,7 @@ final class HistoryStore
         $songs = $this->db->pairs('SELECT uid, id FROM songs WHERE removed_at IS NULL');
         $this->heard = $changes = [];
         foreach ($this->db->each('SELECT * FROM heard') as $row) {
-            $id = $songs[$row['song_uid']] ?? $find($row['artist'], $row['title'], $row['album']);
+            $id = $songs[$row['song_uid']] ?? $songs[$row['pinned'] ?? ''] ?? $find($row['artist'], $row['title'], $row['album']);
             if ($id !== $row['song_id']) {
                 $changes[$row['id']] = $id;
             }
@@ -58,10 +58,10 @@ final class HistoryStore
         foreach ($changes as $heard => $id) {
             $this->db->run('UPDATE heard SET song_id = ? WHERE id = ?', [$id, $heard]);
         }
-        foreach ($this->db->rows('SELECT id, artist, title FROM lastfm_loved') as $row) {
+        foreach ($this->db->rows('SELECT id, artist, title, pinned FROM lastfm_loved') as $row) {
             $this->db->run(
                 'UPDATE lastfm_loved SET song_id = ? WHERE id = ?',
-                [$find($row['artist'], $row['title'], ''), $row['id']]
+                [$songs[$row['pinned'] ?? ''] ?? $find($row['artist'], $row['title'], ''), $row['id']]
             );
         }
         $this->markDuplicates();

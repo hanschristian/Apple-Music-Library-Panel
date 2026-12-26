@@ -202,7 +202,8 @@ final class Form
         return $this->view->text->has("panel.{$label}_hint") ? $this->t("{$label}_hint") : '';
     }
 
-    private function error(string $name): string
+    /** The error of the form that was sent, when it is in this field. */
+    public function error(string $name): string
     {
         return $this->outcome?->isError && $this->outcome->field === $name
             ? '<p class="error" id="form-error">' . $this->t($this->outcome->key, array_map(

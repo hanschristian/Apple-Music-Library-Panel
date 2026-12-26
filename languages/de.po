@@ -5227,7 +5227,7 @@ msgid "panel.guide.permissions.1"
 msgstr "Medien & Apple Music: um die Mediathek zu lesen."
 
 msgid "panel.guide.permissions.2"
-msgstr "Automation > Musik: für Lieblingstitel, Beschreibungen der Playlists und den laufenden Titel."
+msgstr "Automation > Musik: für Lieblingstitel, Beschreibungen der Playlists und den laufenden Titel sowie für die Änderungen aus der Verwaltung."
 
 msgid "panel.guide.permissions.3"
 msgstr "Dateien: nur wenn die Musik auf einer anderen Festplatte oder in einem geschützten Ordner wie Dokumente liegt."
@@ -5263,7 +5263,7 @@ msgid "panel.guide.how.2"
 msgstr "Nach 5 Minuten ohne Änderungen vergleicht er die Mediathek mit der Website und sendet nur die Unterschiede. Wurden Titel nur gehört, macht er das einmal pro Stunde."
 
 msgid "panel.guide.how.3"
-msgstr "Er ändert nie die App Musik oder die Dateien. Nur Option 4 des Menüs schreibt in die Dateien, nach einer Rückfrage."
+msgstr "Er ändert die Dateien und Musik nur auf Anforderung: eine Korrektur oder Playlist aus „Titel korrigieren“ oder Option 4 des Menüs. Vor der ersten Korrektur sichert er alle Tags, und er prüft jede Datei nach dem Schreiben."
 
 msgid "panel.guide.how.4"
 msgstr "Fehlt mehr als jeder zehnte Titel, löscht er nichts, bis das unter „Mac-Agent“ bestätigt wird."
@@ -5706,3 +5706,252 @@ msgstr "Titel der neuen Spalte"
 #. Put back the links that the footer had at first.
 msgid "panel.footer.reset_hint"
 msgstr "Die ursprünglichen Links der Fußzeile wiederherstellen."
+
+msgid "panel.nav.songs"
+msgstr "Titel korrigieren"
+
+msgid "panel.nav_titles.songs"
+msgstr "Die Daten eines oder mehrerer Titel korrigieren, auf der Website und in Musik"
+
+msgid "panel.cards.song_filter.title"
+msgstr "Titel suchen"
+
+msgid "panel.cards.song_filter.help"
+msgstr "Sucht die Wörter in Titel, Interpret, Album, Genre und Jahr, so wie sie in den Dateien stehen. Das zweite Feld lässt nur die Titel übrig, bei denen es leer ist."
+
+msgid "panel.cards.song_rows.title"
+msgstr "Einzeln"
+
+msgid "panel.cards.song_rows.help"
+msgstr "Was hier steht, geht vor dem, was oben für alle steht."
+
+msgid "panel.cards.song_playlist.title"
+msgstr "Playlist in Musik"
+
+msgid "panel.cards.song_playlist.help"
+msgstr "Der Mac erstellt in Musik eine Playlist mit diesen Titeln in dieser Reihenfolge. Danach erscheint sie auf der Website wie die anderen Playlists aus Musik. Ändern sich die Titel dieser Liste, bleibt die Playlist, wie sie ist."
+
+msgid "panel.songs.changes"
+msgstr "Änderungen"
+
+msgid "panel.songs.changes_title"
+msgstr "Was korrigiert wurde, wie weit der Mac ist und wie man es rückgängig macht"
+
+msgid "panel.songs.old_agent"
+msgstr "Der Agent auf dem Mac kann noch nicht in Musik schreiben. Was hier korrigiert wird, wartet, bis seine neue Version installiert ist."
+
+msgid "panel.songs.words"
+msgstr "Wörter"
+
+msgid "panel.songs.missing"
+msgstr "Ohne"
+
+msgid "panel.songs.any"
+msgstr "Alle Titel"
+
+msgid "panel.songs.all"
+msgstr "Alle Titel"
+
+msgid "panel.songs.all_title"
+msgstr "Zurück zur Liste aller Titel"
+
+msgid "panel.songs.edit_all"
+msgstr "Alles bearbeiten: {songs}"
+
+msgid "panel.songs.edit_all_title"
+msgstr "Alle Titel dieser Liste auf einmal korrigieren oder eine Playlist daraus machen"
+
+msgid "panel.songs.choose"
+msgstr "Auswählen"
+
+msgid "panel.songs.choose_song"
+msgstr "{title} auswählen"
+
+msgid "panel.songs.correct_these"
+msgstr "Diese Titel korrigieren"
+
+msgid "panel.songs.title"
+msgstr "Titel"
+
+msgid "panel.songs.track_total"
+msgstr "Titel der CD"
+
+msgid "panel.songs.disc"
+msgstr "CD"
+
+msgid "panel.songs.disc_total"
+msgstr "CDs des Albums"
+
+msgid "panel.songs.lyrics"
+msgstr "Liedtext"
+
+msgid "panel.songs.album_loved"
+msgstr "Lieblingsalbum"
+
+msgid "panel.songs.no"
+msgstr "Nein"
+
+msgid "panel.songs.no_rating"
+msgstr "Ohne Bewertung"
+
+msgid "panel.songs.several"
+msgstr "Mehrere Werte"
+
+msgid "panel.songs.empty"
+msgstr "Bei allen leeren"
+
+msgid "panel.songs.help_one"
+msgstr "Das sind die Tags der Datei. Beim Speichern ändert sich die Website sofort, und der Mac schreibt die Änderungen in die Datei und in Musik."
+
+msgid "panel.songs.help_many"
+msgstr "Was du in ein Feld schreibst, gilt für alle diese Titel. Ein unverändertes Feld ändert nichts, auch wenn dort mehrere Werte angegeben sind."
+
+msgid "panel.songs.groups.names"
+msgstr "Namen"
+
+msgid "panel.songs.groups.kinds"
+msgstr "Einordnung"
+
+msgid "panel.songs.groups.numbers"
+msgstr "Titelnummer und CD"
+
+msgid "panel.songs.groups.people"
+msgstr "Personen"
+
+msgid "panel.songs.groups.release"
+msgstr "Veröffentlichung"
+
+msgid "panel.songs.groups.music"
+msgstr "In Musik"
+
+msgid "panel.songs.groups.texts"
+msgstr "Texte"
+
+msgid "panel.songs.field_of"
+msgstr "{field} von {title}"
+
+msgid "panel.songs.playlist_name"
+msgstr "Name der Playlist"
+
+msgid "panel.songs.corrected"
+msgstr "Korrigiert: {songs}"
+
+msgid "panel.songs.playlist"
+msgstr "Neue Playlist in Musik: {name}"
+
+msgid "panel.songs.playlist_removal"
+msgstr "Playlist aus Musik entfernt: {name}"
+
+msgid "panel.songs.states.waiting"
+msgstr "Wartet auf den Mac"
+
+msgid "panel.songs.states.done"
+msgstr "Auf dem Mac geschrieben"
+
+msgid "panel.songs.states.failed"
+msgstr "Auf dem Mac nicht geschrieben"
+
+msgid "panel.songs.states.cancelled"
+msgstr "Abgebrochen"
+
+msgid "panel.songs.undone"
+msgstr "Später rückgängig gemacht."
+
+msgid "panel.songs.no_changes"
+msgstr "Es wurde noch nichts korrigiert."
+
+msgid "panel.songs.see"
+msgstr "Änderungen ansehen"
+
+msgid "panel.songs.see_title"
+msgstr "Die Werte vorher und nachher für jeden Titel anzeigen"
+
+msgid "panel.songs.first_ones"
+msgstr "{n} von {total} angezeigt."
+
+msgid "panel.songs.field"
+msgstr "Feld"
+
+msgid "panel.songs.before"
+msgstr "Vorher"
+
+msgid "panel.songs.after"
+msgstr "Nachher"
+
+msgid "panel.songs.nothing"
+msgstr "leer"
+
+msgid "panel.songs.problems.no_song"
+msgstr "Der Mac hat diesen Titel nicht mehr."
+
+msgid "panel.songs.problems.no_file"
+msgstr "Die Datei ist nicht an ihrem Platz. Wahrscheinlich ist ihr Laufwerk nicht verbunden."
+
+msgid "panel.songs.problems.read_only"
+msgstr "Die Datei kann nicht geschrieben werden: Sie ist geschützt oder gehört einem anderen Benutzer."
+
+msgid "panel.songs.problems.format_field"
+msgstr "Dieses Dateiformat hat dieses Feld nicht: {message}."
+
+msgid "panel.songs.problems.not_the_same"
+msgstr "Das Ergebnis war nicht wie erwartet, daher wurde die Originaldatei wiederhergestellt."
+
+msgid "panel.songs.problems.music"
+msgstr "Die Datei ist korrigiert, aber Musik hat die Änderung nicht übernommen: {message}"
+
+msgid "panel.songs.problems.no_music"
+msgstr "Der Agent kann Musik nicht steuern. Erlaube es in Systemeinstellungen > Datenschutz & Sicherheit > Automation. {message}"
+
+msgid "panel.songs.problems.unexpected"
+msgstr "Es ist nicht gelungen: {message}"
+
+msgid "panel.buttons.filter"
+msgstr "Suchen"
+
+msgid "panel.buttons.filter_title"
+msgstr "Die Titel mit diesen Wörtern anzeigen"
+
+msgid "panel.buttons.edit_chosen"
+msgstr "Auswahl bearbeiten"
+
+msgid "panel.buttons.edit_chosen_title"
+msgstr "Die markierten Titel korrigieren oder eine Playlist daraus machen"
+
+msgid "panel.buttons.correct"
+msgstr "Korrigieren"
+
+msgid "panel.buttons.correct_title"
+msgstr "Auf der Website speichern und den Mac bitten, es in die Dateien und in Musik zu schreiben"
+
+msgid "panel.buttons.make_playlist"
+msgstr "Playlist erstellen"
+
+msgid "panel.buttons.make_playlist_title"
+msgstr "Den Mac bitten, in Musik eine Playlist mit diesen Titeln zu erstellen"
+
+msgid "panel.buttons.retry"
+msgstr "Erneut versuchen"
+
+msgid "panel.buttons.retry_title"
+msgstr "Den Mac erneut um das bitten, was er nicht schreiben konnte"
+
+msgid "panel.buttons.undo_order"
+msgstr "Rückgängig machen"
+
+msgid "panel.buttons.undo_order_title"
+msgstr "Den vorherigen Stand wiederherstellen, auf der Website und auf dem Mac"
+
+msgid "panel.done.corrected"
+msgstr "Korrigiert: {n}. Der Mac schreibt es in etwa einer Minute, wenn er an ist."
+
+msgid "panel.done.nothing_changed"
+msgstr "Es gab nichts zu ändern"
+
+msgid "panel.done.playlist_asked"
+msgstr "Angefordert: {name}. Der Mac erstellt sie in etwa einer Minute, wenn er an ist."
+
+msgid "panel.done.order_undone"
+msgstr "Rückgängig gemacht. Hatte der Mac es schon geschrieben, stellt er die alten Werte wieder her."
+
+msgid "panel.errors.songs_changed"
+msgstr "Diese Titel haben sich geändert, seit die Seite geöffnet wurde. Lade sie neu und wiederhole die Änderung."

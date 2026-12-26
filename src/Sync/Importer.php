@@ -9,6 +9,7 @@ use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\HistoryStore;
 use MusicLibrary\Storage\LibraryStore;
+use MusicLibrary\Storage\OrderStore;
 use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\SearchStore;
 use MusicLibrary\Storage\SettingsStore;
@@ -115,6 +116,7 @@ final class Importer
     {
         $this->db->transaction(function (): void {
             $urls = new UrlMap($this->urls->load());
+            $paths = $this->library->artistPaths();
             $build = new LibraryBuilder(
                 $this->library->songs(),
                 new Terms($this->library->aliases()),
@@ -123,6 +125,13 @@ final class Importer
                 $this->library->credits(),
                 $this->library->discogsYears(),
             );
+            $renamed = $this->library->followNames($build->songs);
+            foreach ($renamed['albums'] as $old => $new) {
+                $urls->merge("album:$old", "album:$new");
+            }
+            foreach ($renamed['artists'] as $old => $new) {
+                $urls->mergePath($paths[$old] ?? '', $build->artists[$new]['path']);
+            }
             $build->addStations($this->library->stations());
             $build->addPlaylists($this->library->playlists());
             $this->library->saveBuild(
@@ -207,6 +216,7 @@ final class Importer
             'id' => 'uid', 'artist' => 'artist_tag', 'album_artist' => 'album_artist_tag', 'album' => 'album_tag',
             'genre' => 'genre_tag', 'grouping' => 'grouping_tag', 'language' => 'language_tag',
         ];
+        $corrected = (new OrderStore($this->db))->pending();
         foreach ($package->records('songs') as $record) {
             foreach (['id', 'title', 'artist', 'album_artist', 'album'] as $field) {
                 if (($record[$field] ?? '') === '') {
@@ -226,7 +236,8 @@ final class Importer
             foreach (['has_cover', 'play_count', 'skip_count', 'loved', 'album_loved'] as $field) {
                 $defaults[$field] = 0;
             }
-            yield array_merge($defaults, $row);
+            // What was corrected in the panel stays until the file has it.
+            yield array_merge($defaults, $row, $corrected[$row['uid']] ?? []);
         }
     }
 

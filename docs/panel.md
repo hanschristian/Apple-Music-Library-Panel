@@ -25,6 +25,7 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Section | What it is for |
 |---|---|
 | Dashboard | Figures of the library and lists of what needs attention |
+| Correct songs | Tags of one or many songs, [written also in Music](corrections.md), and playlists in Music |
 | Pages | New [pages of the owner](editing.md#pages), such as "About", and the deleted ones |
 | Playlists | Playlists made of rules, and the image and description of the ones of Music |
 | Radios | Order, data and logo of the radio stations, and new ones |
