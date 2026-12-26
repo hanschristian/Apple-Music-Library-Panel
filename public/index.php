@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 use MusicLibrary\Config;
+use MusicLibrary\Install\Installer;
 use MusicLibrary\Render\App;
 use MusicLibrary\Render\Request;
 
@@ -14,7 +15,8 @@ require dirname(__DIR__) . '/src/autoload.php';
 
 ini_set('display_errors', '0');
 ini_set('zlib.output_compression', '0');
-$app = new App(new Config());
+$config = new Config();
+$app = $config->isInstalled() ? new App($config) : new Installer(dirname(__DIR__));
 $request = Request::current();
 try {
     $response = $app->handle($request);

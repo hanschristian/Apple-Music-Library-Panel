@@ -5403,3 +5403,103 @@ msgstr "好きな曲や再生中の曲が出ない：オートメーション > 
 
 msgid "panel.guide.problems.5"
 msgstr "そのほか：agent.logファイルの最後に、何が起きたかが書かれています。"
+
+# The installer
+msgid "install.title"
+msgstr "サイトをインストール"
+
+msgid "install.title_error"
+msgstr "エラー · サイトをインストール"
+
+msgid "install.server"
+msgstr "サーバー"
+
+msgid "install.states.ok"
+msgstr "準備完了："
+
+msgid "install.states.missing"
+msgstr "不足："
+
+msgid "install.states.advised"
+msgstr "推奨："
+
+msgid "install.checks.php.ok"
+msgstr "PHP {value}。"
+
+msgid "install.checks.php.missing"
+msgstr "PHP 8.1以降が必要です。このサーバーは{value}です。"
+
+msgid "install.checks.extensions.ok"
+msgstr "PHPの拡張機能：{value}。"
+
+msgid "install.checks.extensions.missing"
+msgstr "次のPHP拡張機能を有効にしてください：{value}。"
+
+msgid "install.checks.sqlite.ok"
+msgstr "SQLite {value}（全文検索付き）。"
+
+msgid "install.checks.sqlite.missing"
+msgstr "全文検索（FTS5）付きのSQLite 3.34以降が必要です。"
+
+msgid "install.checks.folder.ok"
+msgstr "設定とデータはフォルダ {value} に入ります。"
+
+msgid "install.checks.folder.missing"
+msgstr "PHPがフォルダ {value} に書き込めません。アクセス権を変更してください。"
+
+msgid "install.checks.private.ok"
+msgstr "このフォルダはインターネットから開けません。"
+
+msgid "install.checks.private.missing"
+msgstr "フォルダ {value} が公開フォルダの中にあります。外へ移してください。"
+
+msgid "install.checks.https.ok"
+msgstr "このページはHTTPSを使用しています。"
+
+msgid "install.checks.https.missing"
+msgstr "このページはHTTPで開かれています。MacのエージェントはHTTPSでのみ動作します。サイトがHTTPSに対応している場合は、インストールの前に https:// で開き直してください。"
+
+msgid "install.fix"
+msgstr "解決したら、このページを読み込み直してください。"
+
+msgid "install.website"
+msgstr "サイト"
+
+msgid "install.address"
+msgstr "アドレスは {address} になります。別のアドレスを使うには、そのアドレスからこのページを開いてください。"
+
+msgid "install.code"
+msgstr "インストールコード"
+
+msgid "install.code_hint"
+msgstr "サーバーのファイル {file} にあります。サイトの所有者であることを確認するためのものです。"
+
+msgid "install.wrong_code"
+msgstr "ファイルのコードと一致しません。コードは16文字の英数字です。"
+
+msgid "install.language"
+msgstr "言語"
+
+msgid "install.language_hint"
+msgstr "サイトが訪問者の言語に対応していないときに表示する言語です。"
+
+msgid "install.email_hint"
+msgstr "コントロールパネルに入るための名前としてのみ使います。メッセージは送信されません。"
+
+msgid "install.button"
+msgstr "インストール"
+
+msgid "install.button_title"
+msgstr "設定、データベース、アカウントを作成"
+
+msgid "install.language_title"
+msgstr "このページを{name}で表示"
+
+msgid "install.problems.has_data"
+msgstr "フォルダ {folder} にはすでにデータがありますが、config.ini がありません。何も変更していません。config.ini を元に戻すか、最初からやり直す場合は data フォルダを取り除いてください。"
+
+msgid "install.problems.busy"
+msgstr "別のインストールが進行中です。このページを読み込み直してください。"
+
+msgid "install.problems.unexpected"
+msgstr "サイトをインストールできませんでした。何も保存されていません。理由はサーバーのエラーログにあります。"

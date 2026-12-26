@@ -13,15 +13,25 @@ final class Config
     /** @var array<string, array<string, array<string, string>>> */
     private array $files = [];
 
+    /** Whether there is a config.ini, also one that cannot be read. */
+    private bool $exists = false;
+
     public function __construct(?string $root = null)
     {
         $root ??= dirname(__DIR__);
         $outside = getenv('MUSIC_CONFIG') ?: dirname($root) . '/config.ini';
         foreach ([$outside, $root . '/config.ini'] as $file) {
+            $this->exists = $this->exists || file_exists($file);
             if (is_readable($file)) {
                 $this->files[$file] = parse_ini_file($file, true, INI_SCANNER_RAW) ?: [];
             }
         }
+    }
+
+    /** Whether the website is set up. If not, the installer answers. */
+    public function isInstalled(): bool
+    {
+        return $this->exists || $this->get('storage', 'database') !== '';
     }
 
     /** @return list<string> files that were read */

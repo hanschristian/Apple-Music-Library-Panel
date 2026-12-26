@@ -183,6 +183,7 @@ require __DIR__ . '/panel.php';
 require __DIR__ . '/agent.php';
 require __DIR__ . '/analytics.php';
 require __DIR__ . '/backup.php';
+require __DIR__ . '/install.php';
 
 printf("%d checks, %d failed\n", $checks, $failures);
 exit($failures ? 1 : 0);

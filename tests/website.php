@@ -21,7 +21,7 @@ register_shutdown_function(static function () use ($folder): void {
         RecursiveIteratorIterator::CHILD_FIRST
     );
     foreach ($items as $item) {
-        $item->isDir() ? rmdir((string) $item) : unlink((string) $item);
+        $item->isDir() && !$item->isLink() ? rmdir((string) $item) : unlink((string) $item);
     }
     rmdir($folder);
 });

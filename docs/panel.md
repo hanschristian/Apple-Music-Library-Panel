@@ -4,6 +4,8 @@ It is at `admin/`, inside the address of the website: `http://localhost:8000/mus
 
 ## The first visit
 
+The [installer](install.md) creates the account. Without it:
+
 1. In `config.ini`, write a random value of 32 characters or more in `session_secret`. Until then the panel is closed, and it shows a new value that can be copied.
 2. Open the panel and choose the email and the password. There is only one account. On a server, the panel also asks for `session_secret`, so that nobody else can create it first.
 

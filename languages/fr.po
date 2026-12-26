@@ -5426,3 +5426,103 @@ msgstr "Il manque les morceaux aimés ou le morceau en cours : vérifiez l’aut
 
 msgid "panel.guide.problems.5"
 msgstr "C’est autre chose : la fin du fichier agent.log dit ce qui s’est passé."
+
+# The installer
+msgid "install.title"
+msgstr "Installer le site"
+
+msgid "install.title_error"
+msgstr "Erreur · Installer le site"
+
+msgid "install.server"
+msgstr "Le serveur"
+
+msgid "install.states.ok"
+msgstr "Prêt :"
+
+msgid "install.states.missing"
+msgstr "Manquant :"
+
+msgid "install.states.advised"
+msgstr "Conseillé :"
+
+msgid "install.checks.php.ok"
+msgstr "PHP {value}."
+
+msgid "install.checks.php.missing"
+msgstr "Il faut PHP 8.1 ou une version plus récente. Ce serveur a {value}."
+
+msgid "install.checks.extensions.ok"
+msgstr "Extensions PHP {value}."
+
+msgid "install.checks.extensions.missing"
+msgstr "Il faut activer ces extensions PHP : {value}."
+
+msgid "install.checks.sqlite.ok"
+msgstr "SQLite {value}, avec la recherche de texte."
+
+msgid "install.checks.sqlite.missing"
+msgstr "Il faut SQLite 3.34 ou une version plus récente, avec la recherche de texte (FTS5)."
+
+msgid "install.checks.folder.ok"
+msgstr "Les réglages et les données vont dans le dossier {value}."
+
+msgid "install.checks.folder.missing"
+msgstr "PHP ne peut pas écrire dans le dossier {value}. Changez ses autorisations."
+
+msgid "install.checks.private.ok"
+msgstr "Ce dossier ne peut pas être ouvert depuis Internet."
+
+msgid "install.checks.private.missing"
+msgstr "Le dossier {value} est dans le dossier public. Déplacez-le ailleurs."
+
+msgid "install.checks.https.ok"
+msgstr "Cette page utilise HTTPS."
+
+msgid "install.checks.https.missing"
+msgstr "Cette page a été ouverte avec HTTP, et l’agent du Mac ne fonctionne qu’avec HTTPS. Si le site en dispose, rouvrez cette page avec https:// avant d’installer."
+
+msgid "install.fix"
+msgstr "Rechargez cette page une fois le problème résolu."
+
+msgid "install.website"
+msgstr "Le site"
+
+msgid "install.address"
+msgstr "Il sera à l’adresse {address}. Pour une autre adresse, ouvrez cette page depuis celle-ci."
+
+msgid "install.code"
+msgstr "Code d’installation"
+
+msgid "install.code_hint"
+msgstr "Il est dans le fichier {file} du serveur. Il prouve que le site est à vous."
+
+msgid "install.wrong_code"
+msgstr "Ce n’est pas le code du fichier. Il a 16 lettres et chiffres."
+
+msgid "install.language"
+msgstr "Langue"
+
+msgid "install.language_hint"
+msgstr "Celle que voient les visiteurs quand le site n’est pas dans la leur."
+
+msgid "install.email_hint"
+msgstr "C’est seulement le nom pour entrer dans le panneau de contrôle. Aucun message n’y est envoyé."
+
+msgid "install.button"
+msgstr "Installer"
+
+msgid "install.button_title"
+msgstr "Créer les réglages, la base de données et le compte"
+
+msgid "install.language_title"
+msgstr "Afficher cette page en {name}"
+
+msgid "install.problems.has_data"
+msgstr "Il y a déjà des données dans le dossier {folder}, mais son config.ini manque. Rien n’a été modifié. Remettez config.ini ou, pour recommencer, retirez le dossier data."
+
+msgid "install.problems.busy"
+msgstr "Une autre installation est en cours. Rechargez cette page."
+
+msgid "install.problems.unexpected"
+msgstr "Le site n’a pas pu être installé, et rien n’a été conservé. Le journal d’erreurs du serveur dit pourquoi."

@@ -1,5 +1,7 @@
 # Publishing on a server
 
+This is for development, from a clone of the repository. To install the website without a terminal, see the [installation guide](install.md).
+
 `tools/publish.sh` publishes the last commit from the Mac, over SSH. Nothing is edited on the server: what is changed there is lost with the next publication.
 
 ## Settings
@@ -58,3 +60,11 @@ openssl cms -decrypt -binary -inform DER -in <file> -inkey backup-key.pem -out b
 The address `health` answers 200 when everything works, and 503 when something does not, with a yes or no for each part: database, images, cache, panel, and the cron jobs of the analytics and the backups.
 
 `.github/workflows/health.yml` asks for it twice an hour, and GitHub sends an email when it fails. To turn it on, write the address, such as `https://example.com/music/health`, in the variable `HEALTH_URL` of the repository, in Settings > Secrets and variables > Actions > Variables.
+
+## The download of each version
+
+`tools/package.sh` makes `var/package/apple-music-library-panel-<version>.zip` from the last commit: the program, and the public folder with an `index.php` that finds it. It is the file of the [installation guide](install.md). To offer it, make a release with it:
+
+```
+gh release create v<version> var/package/apple-music-library-panel-<version>.zip --title <version>
+```

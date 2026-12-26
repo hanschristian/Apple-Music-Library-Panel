@@ -2,6 +2,8 @@
 
 `public/index.php` answers every request. `src/Render/App.php` decides what to do with the address, `Pages.php` finds the data of the page and `View.php` renders the files in `templates/`. The addresses in `api/` are for the [Mac agent](agent.md), and `src/Sync/Api.php` answers them.
 
+While there is no `config.ini`, `src/Install/Installer.php` answers instead, and every address goes to `install/`. It needs a code that it writes in a file of the server, so only the owner can use it. It never writes over a file, and it does nothing if there is a database. [How to install](install.md).
+
 ## Settings
 
 `config.ini` has what depends on the server: addresses, paths and secrets. The rest is in the database, in the table `settings`, and the [control panel](panel.md) edits it.

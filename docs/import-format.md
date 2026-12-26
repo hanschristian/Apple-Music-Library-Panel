@@ -1,5 +1,24 @@
 # Import format
 
+Everything that enters the library does it in this format, wherever it comes from. The [Mac agent](agent.md) sends it, and `tools/db_import.php` reads it from a package or makes it from other files:
+
+| Importer | What it reads |
+|---|---|
+| `Package.php` | A folder with a package, described below |
+| `CsvFile.php` | A <abbr title="Comma-Separated Values">CSV</abbr> file with songs. The first line has the names of the fields of `songs`, and `title`, `artist` and `album` are needed. Separated by commas, semicolons or tabs. Dates can be `2026-12-31`. Without a column `id`, each song gets one from its album, position, artist and title |
+| `LastfmFile.php` | A JSON export of Last.fm: plays and loved songs. The library stays as it is |
+
+```
+php tools/db_import.php library.csv
+php tools/db_import.php lastfm.json
+```
+
+To add another one, write a class in `src/Sync/` that implements `Source.php`, which has two methods: whether there are records of a kind, and the records. Then add its extension to the list in `Sources.php`. Nothing else has to change.
+
+A CSV file is the whole library: a song that is not in it leaves the website. If the Mac agent is used too, it does the same with what the file brought.
+
+## The package
+
 A package is a folder with one `.jsonl` file per kind of record: UTF-8, one JSON object per line. Every file is optional. The [sample library](../sample/) is a complete example.
 
 ```

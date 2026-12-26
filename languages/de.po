@@ -5426,3 +5426,103 @@ msgstr "Lieblingstitel oder der laufende Titel fehlen: Prüfe die Berechtigung A
 
 msgid "panel.guide.problems.5"
 msgstr "Es ist etwas anderes: Das Ende der Datei agent.log sagt, was passiert ist."
+
+# The installer
+msgid "install.title"
+msgstr "Website installieren"
+
+msgid "install.title_error"
+msgstr "Fehler · Website installieren"
+
+msgid "install.server"
+msgstr "Der Server"
+
+msgid "install.states.ok"
+msgstr "Bereit:"
+
+msgid "install.states.missing"
+msgstr "Fehlt:"
+
+msgid "install.states.advised"
+msgstr "Empfohlen:"
+
+msgid "install.checks.php.ok"
+msgstr "PHP {value}."
+
+msgid "install.checks.php.missing"
+msgstr "PHP 8.1 oder neuer ist nötig. Dieser Server hat {value}."
+
+msgid "install.checks.extensions.ok"
+msgstr "PHP-Erweiterungen {value}."
+
+msgid "install.checks.extensions.missing"
+msgstr "Diese PHP-Erweiterungen müssen aktiviert werden: {value}."
+
+msgid "install.checks.sqlite.ok"
+msgstr "SQLite {value}, mit Volltextsuche."
+
+msgid "install.checks.sqlite.missing"
+msgstr "SQLite 3.34 oder neuer mit Volltextsuche (FTS5) ist nötig."
+
+msgid "install.checks.folder.ok"
+msgstr "Die Einstellungen und die Daten kommen in den Ordner {value}."
+
+msgid "install.checks.folder.missing"
+msgstr "PHP kann nicht in den Ordner {value} schreiben. Ändere seine Zugriffsrechte."
+
+msgid "install.checks.private.ok"
+msgstr "Dieser Ordner ist aus dem Internet nicht erreichbar."
+
+msgid "install.checks.private.missing"
+msgstr "Der Ordner {value} liegt im öffentlichen Ordner. Verschiebe ihn nach außerhalb."
+
+msgid "install.checks.https.ok"
+msgstr "Diese Seite nutzt HTTPS."
+
+msgid "install.checks.https.missing"
+msgstr "Diese Seite wurde mit HTTP geöffnet, und der Mac-Agent funktioniert nur mit HTTPS. Wenn die Website es hat, öffne diese Seite vor dem Installieren erneut mit https://."
+
+msgid "install.fix"
+msgstr "Lade diese Seite neu, wenn das behoben ist."
+
+msgid "install.website"
+msgstr "Die Website"
+
+msgid "install.address"
+msgstr "Sie wird unter {address} erreichbar sein. Für eine andere Adresse öffne diese Seite von dort aus."
+
+msgid "install.code"
+msgstr "Installationscode"
+
+msgid "install.code_hint"
+msgstr "Er steht in der Datei {file} auf dem Server. Er beweist, dass die Website dir gehört."
+
+msgid "install.wrong_code"
+msgstr "Das ist nicht der Code aus der Datei. Er hat 16 Buchstaben und Ziffern."
+
+msgid "install.language"
+msgstr "Sprache"
+
+msgid "install.language_hint"
+msgstr "Die Sprache für Besucher, in deren Sprache es die Website nicht gibt."
+
+msgid "install.email_hint"
+msgstr "Das ist nur der Name zum Anmelden in der Verwaltung. Es wird keine Nachricht dorthin gesendet."
+
+msgid "install.button"
+msgstr "Installieren"
+
+msgid "install.button_title"
+msgstr "Einstellungen, Datenbank und Konto anlegen"
+
+msgid "install.language_title"
+msgstr "Diese Seite auf {name} anzeigen"
+
+msgid "install.problems.has_data"
+msgstr "Im Ordner {folder} gibt es schon Daten, aber die config.ini fehlt. Es wurde nichts geändert. Lege config.ini wieder dorthin oder entferne den Ordner data, um neu zu beginnen."
+
+msgid "install.problems.busy"
+msgstr "Eine andere Installation läuft gerade. Lade diese Seite neu."
+
+msgid "install.problems.unexpected"
+msgstr "Die Website konnte nicht installiert werden, und nichts wurde behalten. Das Fehlerprotokoll des Servers nennt den Grund."

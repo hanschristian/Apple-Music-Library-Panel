@@ -134,7 +134,13 @@ final class View
     /** Text with its acronyms explained. */
     public function abbr(string $text): string
     {
-        $names = $this->text->section('abbr.');
+        return self::explain($this->text, $text);
+    }
+
+    /** The same, for the pages that have no view. */
+    public static function explain(Translator $translator, string $text): string
+    {
+        $names = $translator->section('abbr.');
         return (string) preg_replace_callback(
             '/\b(' . implode('|', array_keys($names)) . ')\b/',
             static fn (array $m): string => '<abbr title="' . self::e($names[$m[1]]) . "\">$m[1]</abbr>",

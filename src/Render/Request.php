@@ -42,7 +42,7 @@ final class Request
         }
         $path = rawurldecode(explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0]);
         return new self(
-            mb_check_encoding($path, 'UTF-8') ? $path : '',
+            preg_match('//u', $path) ? $path : '',
             $_GET,
             $_SERVER['REQUEST_METHOD'] ?? 'GET',
             $_POST,

@@ -14,7 +14,7 @@ use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Storage\UrlStore;
 
 /**
- * Loads an import package (docs/import-format.md), or the changes that the agent sends, into the database.
+ * Loads what an importer reads (docs/import-format.md), or the changes that the agent sends, into the database.
  * Everything happens in one transaction: with an error, nothing changes.
  */
 final class Importer
@@ -47,15 +47,13 @@ final class Importer
     }
 
     /**
+     * @param string|Source $source what to import, or the path of a folder or file that one of the importers reads
      * @param bool $replace whether the changes of the panel are lost
      * @return array<string, int> totals of the library
      */
-    public function import(string $folder, bool $replace = false): array
+    public function import(string|Source $source, bool $replace = false): array
     {
-        if (!is_dir($folder)) {
-            throw new InvalidArgumentException("Folder not found: $folder");
-        }
-        $package = new Package($folder);
+        $package = is_string($source) ? Sources::open($source) : $source;
         $this->db->transaction(function () use ($package, $replace): void {
             if ($replace) {
                 $this->library->forgetEdits();
@@ -196,7 +194,7 @@ final class Importer
         }
         $count = $this->library->replaceSongs($this->songRows($package), time());
         if ($count === 0) {
-            throw new InvalidArgumentException('songs.jsonl is empty: the library would be left without songs.');
+            throw new InvalidArgumentException('There are no songs: the library would be left without songs.');
         }
     }
 

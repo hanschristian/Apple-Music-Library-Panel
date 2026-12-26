@@ -4194,3 +4194,103 @@ msgstr "Loved songs or the song that plays are missing: check the permission Aut
 
 msgid "panel.guide.problems.5"
 msgstr "It is something else: the end of the file agent.log says what happened."
+
+# The installer
+msgid "install.title"
+msgstr "Install the website"
+
+msgid "install.title_error"
+msgstr "Error · Install the website"
+
+msgid "install.server"
+msgstr "The server"
+
+msgid "install.states.ok"
+msgstr "Ready:"
+
+msgid "install.states.missing"
+msgstr "Missing:"
+
+msgid "install.states.advised"
+msgstr "Advised:"
+
+msgid "install.checks.php.ok"
+msgstr "PHP {value}."
+
+msgid "install.checks.php.missing"
+msgstr "PHP 8.1 or later is needed. This server has {value}."
+
+msgid "install.checks.extensions.ok"
+msgstr "PHP extensions {value}."
+
+msgid "install.checks.extensions.missing"
+msgstr "These PHP extensions have to be turned on: {value}."
+
+msgid "install.checks.sqlite.ok"
+msgstr "SQLite {value}, with full-text search."
+
+msgid "install.checks.sqlite.missing"
+msgstr "SQLite 3.34 or later is needed, with full-text search (FTS5)."
+
+msgid "install.checks.folder.ok"
+msgstr "The settings and the data go in the folder {value}."
+
+msgid "install.checks.folder.missing"
+msgstr "PHP cannot write in the folder {value}. Change its permissions."
+
+msgid "install.checks.private.ok"
+msgstr "That folder cannot be opened from the Internet."
+
+msgid "install.checks.private.missing"
+msgstr "The folder {value} is inside the public one. Move it out of there."
+
+msgid "install.checks.https.ok"
+msgstr "This page uses HTTPS."
+
+msgid "install.checks.https.missing"
+msgstr "This page was opened with HTTP, and the Mac agent only works with HTTPS. If the website has it, open this page again with https:// before installing."
+
+msgid "install.fix"
+msgstr "Load this page again when it is solved."
+
+msgid "install.website"
+msgstr "The website"
+
+msgid "install.address"
+msgstr "It will be at {address}. For another address, open this page from that one."
+
+msgid "install.code"
+msgstr "Installation code"
+
+msgid "install.code_hint"
+msgstr "It is in the file {file} of the server. It proves that the website is yours."
+
+msgid "install.wrong_code"
+msgstr "It is not the code of the file. It has 16 letters and numbers."
+
+msgid "install.language"
+msgstr "Language"
+
+msgid "install.language_hint"
+msgstr "The one that visitors see when the website is not in theirs."
+
+msgid "install.email_hint"
+msgstr "It is only the name to enter the control panel with. No message is sent to it."
+
+msgid "install.button"
+msgstr "Install"
+
+msgid "install.button_title"
+msgstr "Create the settings, the database and the account"
+
+msgid "install.language_title"
+msgstr "Show this page in {name}"
+
+msgid "install.problems.has_data"
+msgstr "There is already data in the folder {folder}, but its config.ini is missing. Nothing has been changed. Put config.ini back or, to start again, take the folder data away."
+
+msgid "install.problems.busy"
+msgstr "Another installation is in progress. Load this page again."
+
+msgid "install.problems.unexpected"
+msgstr "The website could not be installed, and nothing has been kept. The error log of the server says why."

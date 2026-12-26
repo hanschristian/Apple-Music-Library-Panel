@@ -5426,3 +5426,103 @@ msgstr "Faltam as músicas de que gosta ou a que toca: verifique a permissão Au
 
 msgid "panel.guide.problems.5"
 msgstr "É outra coisa: o fim do ficheiro agent.log diz o que aconteceu."
+
+# The installer
+msgid "install.title"
+msgstr "Instalar o site"
+
+msgid "install.title_error"
+msgstr "Erro · Instalar o site"
+
+msgid "install.server"
+msgstr "O servidor"
+
+msgid "install.states.ok"
+msgstr "Pronto:"
+
+msgid "install.states.missing"
+msgstr "Em falta:"
+
+msgid "install.states.advised"
+msgstr "Recomendado:"
+
+msgid "install.checks.php.ok"
+msgstr "PHP {value}."
+
+msgid "install.checks.php.missing"
+msgstr "É preciso o PHP 8.1 ou posterior. Este servidor tem o {value}."
+
+msgid "install.checks.extensions.ok"
+msgstr "Extensões do PHP {value}."
+
+msgid "install.checks.extensions.missing"
+msgstr "É preciso ativar estas extensões do PHP: {value}."
+
+msgid "install.checks.sqlite.ok"
+msgstr "SQLite {value}, com pesquisa de texto."
+
+msgid "install.checks.sqlite.missing"
+msgstr "É preciso o SQLite 3.34 ou posterior, com pesquisa de texto (FTS5)."
+
+msgid "install.checks.folder.ok"
+msgstr "As definições e os dados ficam na pasta {value}."
+
+msgid "install.checks.folder.missing"
+msgstr "O PHP não consegue escrever na pasta {value}. Altere as permissões dela."
+
+msgid "install.checks.private.ok"
+msgstr "Essa pasta não pode ser aberta a partir da Internet."
+
+msgid "install.checks.private.missing"
+msgstr "A pasta {value} está dentro da pasta pública. Mova-a para fora."
+
+msgid "install.checks.https.ok"
+msgstr "Esta página usa HTTPS."
+
+msgid "install.checks.https.missing"
+msgstr "Esta página foi aberta com HTTP, e o agente do Mac só funciona com HTTPS. Se o site o tiver, abra esta página de novo com https:// antes de instalar."
+
+msgid "install.fix"
+msgstr "Carregue esta página de novo quando estiver resolvido."
+
+msgid "install.website"
+msgstr "O site"
+
+msgid "install.address"
+msgstr "Ficará em {address}. Para usar outro endereço, abra esta página a partir dele."
+
+msgid "install.code"
+msgstr "Código de instalação"
+
+msgid "install.code_hint"
+msgstr "Está no ficheiro {file} do servidor. Prova que o site é seu."
+
+msgid "install.wrong_code"
+msgstr "Não é o código do ficheiro. Tem 16 letras e números."
+
+msgid "install.language"
+msgstr "Idioma"
+
+msgid "install.language_hint"
+msgstr "O que os visitantes veem quando o site não está no deles."
+
+msgid "install.email_hint"
+msgstr "É apenas o nome para entrar no painel de controlo. Não lhe é enviada nenhuma mensagem."
+
+msgid "install.button"
+msgstr "Instalar"
+
+msgid "install.button_title"
+msgstr "Criar as definições, a base de dados e a conta"
+
+msgid "install.language_title"
+msgstr "Mostrar esta página em {name}"
+
+msgid "install.problems.has_data"
+msgstr "Já há dados na pasta {folder}, mas falta o config.ini. Nada foi alterado. Volte a pôr o config.ini ou, para começar de novo, retire a pasta data."
+
+msgid "install.problems.busy"
+msgstr "Há outra instalação em curso. Carregue esta página de novo."
+
+msgid "install.problems.unexpected"
+msgstr "Não foi possível instalar o site, e nada foi guardado. O registo de erros do servidor diz porquê."

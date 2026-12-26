@@ -5426,3 +5426,103 @@ msgstr "Faltan las canciones que te gustan o la que suena: revisa el permiso Aut
 
 msgid "panel.guide.problems.5"
 msgstr "Es otra cosa: el final del archivo agent.log dice qué ha pasado."
+
+# The installer
+msgid "install.title"
+msgstr "Instalar la web"
+
+msgid "install.title_error"
+msgstr "Error · Instalar la web"
+
+msgid "install.server"
+msgstr "El servidor"
+
+msgid "install.states.ok"
+msgstr "Listo:"
+
+msgid "install.states.missing"
+msgstr "Falta:"
+
+msgid "install.states.advised"
+msgstr "Recomendado:"
+
+msgid "install.checks.php.ok"
+msgstr "PHP {value}."
+
+msgid "install.checks.php.missing"
+msgstr "Hace falta PHP 8.1 o posterior. Este servidor tiene {value}."
+
+msgid "install.checks.extensions.ok"
+msgstr "Extensiones de PHP {value}."
+
+msgid "install.checks.extensions.missing"
+msgstr "Hay que activar estas extensiones de PHP: {value}."
+
+msgid "install.checks.sqlite.ok"
+msgstr "SQLite {value}, con búsqueda de texto."
+
+msgid "install.checks.sqlite.missing"
+msgstr "Hace falta SQLite 3.34 o posterior, con búsqueda de texto (FTS5)."
+
+msgid "install.checks.folder.ok"
+msgstr "Los ajustes y los datos van en la carpeta {value}."
+
+msgid "install.checks.folder.missing"
+msgstr "PHP no puede escribir en la carpeta {value}. Cambia sus permisos."
+
+msgid "install.checks.private.ok"
+msgstr "Esa carpeta no se puede abrir desde Internet."
+
+msgid "install.checks.private.missing"
+msgstr "La carpeta {value} está dentro de la pública. Sácala de ahí."
+
+msgid "install.checks.https.ok"
+msgstr "Esta página usa HTTPS."
+
+msgid "install.checks.https.missing"
+msgstr "Esta página se ha abierto con HTTP, y el agente del Mac solo funciona con HTTPS. Si la web lo tiene, abre esta página de nuevo con https:// antes de instalar."
+
+msgid "install.fix"
+msgstr "Carga esta página de nuevo cuando esté resuelto."
+
+msgid "install.website"
+msgstr "La web"
+
+msgid "install.address"
+msgstr "Estará en {address}. Para usar otra dirección, abre esta página desde ella."
+
+msgid "install.code"
+msgstr "Código de instalación"
+
+msgid "install.code_hint"
+msgstr "Está en el archivo {file} del servidor. Demuestra que la web es tuya."
+
+msgid "install.wrong_code"
+msgstr "No es el código del archivo. Tiene 16 letras y números."
+
+msgid "install.language"
+msgstr "Idioma"
+
+msgid "install.language_hint"
+msgstr "El que ven los visitantes cuando la web no está en el suyo."
+
+msgid "install.email_hint"
+msgstr "Es solo el nombre para entrar en el panel de control. No se le envía ningún mensaje."
+
+msgid "install.button"
+msgstr "Instalar"
+
+msgid "install.button_title"
+msgstr "Crear los ajustes, la base de datos y la cuenta"
+
+msgid "install.language_title"
+msgstr "Mostrar esta página en {name}"
+
+msgid "install.problems.has_data"
+msgstr "Ya hay datos en la carpeta {folder}, pero falta su config.ini. No se ha cambiado nada. Vuelve a poner config.ini o, para empezar de nuevo, quita la carpeta data."
+
+msgid "install.problems.busy"
+msgstr "Hay otra instalación en curso. Carga esta página de nuevo."
+
+msgid "install.problems.unexpected"
+msgstr "No se ha podido instalar la web, y no se ha guardado nada. El registro de errores del servidor dice por qué."

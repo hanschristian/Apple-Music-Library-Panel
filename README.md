@@ -2,9 +2,9 @@
 
 Fast, accessible website and control panel for a personal Apple Music library. PHP 8 + SQLite, works without JavaScript.
 
-**Status:** early development. Version 0.9.0 has the database, the website, the control panel, the Mac agent, the analytics and [the publication on a server](docs/publishing.md). An installer for other hosting services comes next.
+**Status:** version 0.10.0 has the website, the control panel, the Mac agent, the analytics and an installer. **[Install it on your web hosting](docs/install.md)**, without a terminal.
 
-## What it will do
+## What it does
 
 - Publish a personal library as a website: artists, albums, songs, genres, playlists, radio stations and listening history.
 - Update the website when the library changes in Music, through an agent on the Mac.
@@ -15,10 +15,10 @@ Fast, accessible website and control panel for a personal Apple Music library. P
 ## Requirements
 
 - A Mac with macOS, Python 3.9 or later, and a library in the Music app. macOS offers to install Python when it is missing. An Apple Music subscription is not needed for songs stored as files on the Mac.
-- Web hosting with PHP 8.1 or later, with the extensions `curl`, `gd`, `intl`, `mbstring`, `openssl` and `pdo_sqlite`, and SQLite 3.34 or later with FTS5. HTTPS, unless the website is on the same Mac.
+- Web hosting with PHP 8.1 or later, with the extensions `curl`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_sqlite` and `zlib`, and SQLite 3.34 or later with FTS5. HTTPS, unless the website is on the same Mac.
 - Optional: a Last.fm account, to add its listening history from an export file.
 
-The minimum versions will be listed with the first version that can be installed.
+The [installation guide](docs/install.md) has the details, and the installer checks the server.
 
 ## How it works
 
@@ -34,14 +34,14 @@ The minimum versions will be listed with the first version that can be installed
 | Folder | Contents |
 |---|---|
 | `public/` | Site, `admin/`, `api/` and `assets/`. The only folder that is served |
-| `src/` | `Storage/`, `Render/`, `I18n/`, `Panel/`, `Analytics/` and `Sync/`. Only the storage layer knows the database engine |
+| `src/` | `Storage/`, `Render/`, `I18n/`, `Panel/`, `Analytics/`, `Sync/` and `Install/`. Only the storage layer knows the database engine |
 | `templates/` | Plain PHP templates |
 | `languages/` | Interface texts: one `.po` per language, and the `.php` that `tools/i18n.php` writes from it. `en.po` has all the texts |
 | `sql/` | Schema of the library, in `sqlite/`, and of the visits, in `analytics/`. Applied in order |
 | `agent/` | Mac agent, in Python. It is not served, but the panel needs it to make the download |
 | `sample/` | Invented library, for development and tests |
 | `tests/` | Tests, which use only the invented library |
-| `tools/` | Command line tools: translations, database installation, import, reading of the access log, backups, publication and reset of the account of the panel |
+| `tools/` | Command line tools: translations, database installation, import, reading of the access log, backups, publication, download of each version and reset of the account of the panel |
 | `docs/` | Documentation |
 
 ## Song IDs
@@ -58,11 +58,11 @@ Every push is scanned for passwords, keys, email addresses, <abbr title="Interne
 
 Changes are made and reviewed in a development environment on the Mac, with its own settings and database. They are [published in production](docs/publishing.md) only once they are approved.
 
-To see the website with the invented library, copy `config.sample.ini` as `config.ini`, write the paths of `database`, `images` and `cache` and a `session_secret` in it, and run these commands. The website is then at `http://localhost:8000/music/`, and the panel at `http://localhost:8000/music/admin/`:
+To see the website with the invented library, run the first command, install it at `http://localhost:8000/music/`, and run the second one in another window. The settings and the data go in `config.ini` and `data/`, which are never committed. The panel is at `http://localhost:8000/music/admin/`:
 
 ```
-php tools/db_import.php sample
 php -S localhost:8000 public/index.php
+php tools/db_import.php sample
 ```
 
 On a Mac, a double click on `Start Website.command` does the same without Terminal.

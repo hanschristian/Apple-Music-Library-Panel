@@ -2,6 +2,15 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.10.0 · 26 Dec 2026
+
+### Added
+- Installer at `install/`, in seven languages: it checks the server, writes `config.ini`, makes the database and creates the account of the panel. It asks for a code that is in a file of the server, and it is closed as soon as there is a `config.ini` or a database.
+- Installation guide in `docs/install.md`: requirements, upload, installation, first load, updates and problems. No terminal is needed.
+- `tools/package.sh`, which makes the ZIP file to install: the program, which goes outside the public folder, and the public folder, which finds it by itself.
+- Interchangeable importers: `tools/db_import.php` reads a package, a CSV file with songs or the history of Last.fm. How to add another one is in `docs/import-format.md`.
+- Tests of the installer and the importers.
+
 ## 0.9.0 · 26 Dec 2026
 
 ### Added
