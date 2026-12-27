@@ -986,6 +986,10 @@ msgstr "Tous les titres"
 msgid "headings.all_albums"
 msgstr "Tous les albums"
 
+#. All compilations
+msgid "headings.all_compilations"
+msgstr "Toutes les compilations"
+
 #. All artists
 msgid "headings.all_artists"
 msgstr "Tous les artistes"
@@ -2230,6 +2234,30 @@ msgstr "Spotify"
 #. All sections
 msgid "footnav_label"
 msgstr "Toutes les rubriques"
+
+#. Compilations
+msgid "compilations.title"
+msgstr "Compilations"
+
+#. The library has {albums} by various artists or marked as a compilation.
+msgid "compilations.description"
+msgstr "La bibliothèque contient {albums} d’artistes divers ou marqués comme compilation."
+
+#. View as a list
+msgid "album_views.list"
+msgstr "Afficher en liste"
+
+#. Show the albums in a table
+msgid "album_views.list_title"
+msgstr "Afficher les albums dans un tableau"
+
+#. View as covers
+msgid "album_views.covers"
+msgstr "Afficher les pochettes"
+
+#. Show the albums with their covers
+msgid "album_views.covers_title"
+msgstr "Afficher les albums avec leur pochette"
 
 #. Sort albums
 msgid "sort.label"
@@ -3885,6 +3913,10 @@ msgstr "Tous les artistes"
 msgid "panel.page_types.albums"
 msgstr "Tous les albums"
 
+#. Compilations
+msgid "panel.page_types.compilations"
+msgstr "Compilations"
+
 #. All songs
 msgid "panel.page_types.songs"
 msgstr "Tous les morceaux"
@@ -4428,9 +4460,13 @@ msgstr "Longueur maximale des titres"
 msgid "panel.settings.display.truncate_hint"
 msgstr "En lettres. 0 ne les raccourcit jamais."
 
-#. Rows of the tables
+#. Rows of Artists, Songs and the list of albums
+msgid "panel.settings.paging.list_rows"
+msgstr "Lignes de Artistes, Titres et de la liste des albums"
+
+#. Rows of the other tables
 msgid "panel.settings.paging.table_rows"
-msgstr "Lignes des tableaux"
+msgstr "Lignes des autres tableaux"
 
 #. Covers of the galleries
 msgid "panel.settings.paging.gallery_items"

@@ -93,6 +93,7 @@ final class Layout
         'playlist' => [[], ['header', 'last_played', 'listen', 'songs']],
         'artists' => [[], ['header', 'top_artists', 'last_artists', 'table']],
         'albums' => [[], ['header', 'top_albums', 'last_albums', 'gallery']],
+        'compilations' => [[], ['header', 'gallery']],
         'songs' => [[], ['header', 'top_songs', 'last_songs', 'table']],
         'genres' => [[], ['header', 'top_genres', 'last_genres', 'list']],
         'combine' => [[], [
@@ -161,7 +162,7 @@ final class Layout
     /** Pages that share the blocks of another one. */
     private const BLOCKS = [
         'genre' => 'term', 'grouping' => 'term', 'language' => 'term', 'country' => 'term',
-        'artists' => 'listing', 'albums' => 'listing', 'songs' => 'listing', 'genres' => 'listing',
+        'artists' => 'listing', 'albums' => 'listing', 'compilations' => 'listing', 'songs' => 'listing', 'genres' => 'listing',
         'terms' => 'listing',
     ];
 

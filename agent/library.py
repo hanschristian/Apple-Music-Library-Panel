@@ -51,7 +51,7 @@ def merge(songs):
             kept[field] += song[field]
         for field in ("last_played_at", "rating"):
             kept[field] = max(kept[field] or 0, song[field] or 0) or None
-        for field in ("loved", "album_loved"):
+        for field in ("loved", "album_loved", "compilation"):
             kept[field] = kept[field] or song[field]
     return [song for song in songs if song["pid"] not in merged], merged
 
@@ -94,7 +94,7 @@ def song_record(uid, song, file):
     if not all(record[f] for f in ("title", "artist", "album_artist", "album")):
         return None
     record.update({field: song[field] for field in ("play_count", "skip_count", "last_played_at", "added_at",
-                                                    "rating", "loved", "album_loved")})
+                                                    "rating", "loved", "album_loved", "compilation")})
     record.update(id=uid, persistent_id=song["pid"], has_cover="cover_hash" in file)
     return {k: v for k, v in record.items() if v not in (None, "", False)}
 

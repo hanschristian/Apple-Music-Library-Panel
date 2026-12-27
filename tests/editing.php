@@ -59,9 +59,9 @@ same('and combine', [true, '/music/combine/?genre=jazz'], [
     str_contains(owner('combine/', ['genre' => 'bossa-nova'])->body, 'content="noindex'),
     owner('combine/', ['genre' => 'jazz', 'decade' => ''])->headers['Location'] ?? null,
 ]);
-$settings->edit('paging.table_rows', 5);
+$settings->edit('paging.list_rows', 5);
 same('later pages of a list go to the first one', '/music/songs/?edit', owner('songs/page/2/', ['edit' => ''])->headers['Location'] ?? null);
-$settings->edit('paging.table_rows', null);
+$settings->edit('paging.list_rows', null);
 same('without token', 403, panel('edit/', ['action' => 'blocks', 'page' => $artist, 'do' => 'remove:songs'])->status);
 same('without session', 200, visit('admin/edit/', form: ['action' => 'blocks', 'page' => $artist, 'do' => 'remove:songs'], headers: ['origin' => 'https://example.com'])->status);
 same('nothing was changed', null, $settings->get('blocks.artist'));

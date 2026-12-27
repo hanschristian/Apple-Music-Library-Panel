@@ -11,6 +11,9 @@ final class LibraryBuilder
 {
     private const VARIOUS = 'Various Artists';
 
+    /** Folder and name of the page of the compilations, which is also that of Various Artists. */
+    private const COMPILATIONS = ['albums', 'compilations'];
+
     /** @var array<int, array<string, mixed>> */
     public array $songs = [];
 
@@ -182,6 +185,7 @@ final class LibraryBuilder
             'copyright' => $first('copyright'),
             'added_at' => max(array_map(static fn (array $s): int => $s['added_at'] ?? 0, $songs)) ?: null,
             'loved' => (int) (max(array_column($songs, 'album_loved')) > 0),
+            'compilation' => (int) ($artist['is_various'] || max(array_column($songs, 'compilation')) > 0),
             'cover_song_id' => $cover ? reset($cover)['id'] : null,
         ];
     }
@@ -196,12 +200,8 @@ final class LibraryBuilder
             );
             $known = array_values(array_filter($keys, $this->urls->has(...)));
             $key = $known[0] ?? $keys[0];
-            $path = $this->urls->assign(
-                $key,
-                ['artist'],
-                Text::slug($artist['name']),
-                ['title' => $artist['name']]
-            );
+            [$folder, $slug] = $artist['is_various'] ? self::COMPILATIONS : ['artist', Text::slug($artist['name'])];
+            $path = $this->urls->assign($key, [$folder], $slug, ['title' => $artist['name']]);
             foreach ($known as $other) {
                 $this->urls->merge($other, $key);
             }
@@ -211,7 +211,7 @@ final class LibraryBuilder
             $artist = $this->artists[$album['artist_key']];
             $this->albums[$key]['path'] = $this->urls->assign(
                 'album:' . $key,
-                ['album', self::lastPart($artist['path'])],
+                ['album', self::folder($artist)],
                 Text::slug($album['title']),
                 ['title' => $album['title'], 'artist' => $artist['name']]
             );
@@ -228,7 +228,7 @@ final class LibraryBuilder
             $slug = Text::slug($song['title']);
             $this->songs[$id]['path'] = $this->urls->assign(
                 'song:' . $song['uid'],
-                ['song', self::lastPart($artist['path'])],
+                ['song', self::folder($artist)],
                 $slug,
                 ['title' => $song['title'], 'artist' => $artist['name'], 'parent' => $artist['path']],
                 [$slug . '-' . self::lastPart($this->albums[$song['album_key']]['path'])]
@@ -308,6 +308,12 @@ final class LibraryBuilder
                 $this->playlists[$playlist['id']]['songs'] = SmartPlaylist::songs($rules, $this->songs);
             }
         }
+    }
+
+    /** Folder of the albums and the songs of an artist. @param array<string, mixed> $artist */
+    private static function folder(array $artist): string
+    {
+        return $artist['is_various'] ? Text::slug($artist['name']) : self::lastPart($artist['path']);
     }
 
     private static function lastPart(string $path): string

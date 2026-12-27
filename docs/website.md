@@ -31,6 +31,14 @@ The name of a column of a table sorts it, and pressing it again turns the order 
 
 These are buttons and not links, so that search engines do not go through every order of every list. The lists in another order are not kept in the cache, and their canonical address is the one of the usual order.
 
+## Lists of albums
+
+`albums/` shows covers, and `?view=list` a table with the album, the artist, the year and the genres. The order stays when one becomes the other. As with the orders, the table is not kept in the cache and its canonical address is the one of the covers.
+
+`albums/compilations/` is the same list with only the compilations: the albums by Various Artists, and those with a song that has the mark "Compilation" of Music. It is also the page of Various Artists, so `artist/various-artists/` is a redirect to it. The addresses of its albums and songs do not change. `src/Sync/LibraryBuilder.php` decides which albums are compilations.
+
+The tables of artists, songs and albums have the rows of the setting `paging.list_rows`, and the other tables those of `paging.table_rows`. Both are in **Theme**, in the panel.
+
 ## Statistics
 
 `stats/` has a block for each chart, with its first values: the largest ones or, in the charts of dates, the most recent ones. How many are shown is changed [on the page itself](editing.md#blocks). Each chart has a page with all of them, such as `stats/genres/`. `src/Render/Statistics.php` has the charts.

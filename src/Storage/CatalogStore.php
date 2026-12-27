@@ -125,7 +125,7 @@ final class CatalogStore
         $song = $this->row(
             'SELECT s.*, a.name AS artist, a.path AS artist_path, a.is_various, b.title AS album,
                  b.path AS album_path, o.id AS album_artist_id, o.name AS album_artist, o.path AS album_artist_path,
-                 o.is_various AS compilation
+                 o.is_various AS by_various
              FROM songs s JOIN artists a ON a.id = s.artist_id JOIN albums b ON b.id = s.album_id
              JOIN artists o ON o.id = b.artist_id WHERE s.path = ?',
             [$path]
@@ -166,13 +166,19 @@ final class CatalogStore
     // Albums
 
     /** @return list<array<string, mixed>> */
-    public function albums(Order $order, int $limit, int $offset = 0): array
+    public function albums(Order $order, int $limit, int $offset = 0, bool $onlyCompilations = false): array
     {
         return $this->db->rows(
-            self::ALBUM . ' WHERE b.path IS NOT NULL ORDER BY ' . $order->sql(self::ALBUM_ORDERS[$order->column])
+            self::ALBUM . ' WHERE b.path IS NOT NULL' . ($onlyCompilations ? ' AND b.compilation = 1' : '') . ' ORDER BY ' . $order->sql(self::ALBUM_ORDERS[$order->column])
             . ' LIMIT ? OFFSET ?',
             [$limit, $offset]
         );
+    }
+
+    /** Number of albums that are compilations. */
+    public function compilations(): int
+    {
+        return (int) $this->db->value('SELECT COUNT(*) FROM albums WHERE compilation = 1 AND path IS NOT NULL');
     }
 
     /** @return list<array<string, mixed>> albums with a song in the scope, by artist and year */
@@ -233,6 +239,28 @@ final class CatalogStore
     public function albumGenres(int $album, int $limit): array
     {
         return array_slice($this->commonTerms('genre', 's.album_id = ?', $album), 0, $limit);
+    }
+
+    /**
+     * @param list<int> $albums
+     * @return array<int, list<array<string, mixed>>> genres by album, the most frequent ones first
+     */
+    public function genresOf(array $albums, int $limit): array
+    {
+        $genres = [];
+        $rows = $this->db->rows(
+            "SELECT s.album_id, t.kind, t.name, t.path FROM songs s JOIN song_terms l ON l.song_id = s.id
+             JOIN terms t ON t.id = l.term_id
+             WHERE s.album_id IN (SELECT value FROM json_each(?)) AND s.path IS NOT NULL AND t.kind = 'genre'
+             GROUP BY s.album_id, t.id ORDER BY COUNT(*) DESC, t.key",
+            [json_encode($albums)]
+        );
+        foreach ($rows as $row) {
+            if (count($genres[$row['album_id']] ?? []) < $limit) {
+                $genres[$row['album_id']][] = $row;
+            }
+        }
+        return $genres;
     }
 
     /** Terms of a group of songs, the most frequent first. */

@@ -233,7 +233,7 @@ final class Importer
             }
             // Fields that are missing are empty in the file: an old value must not stay.
             $defaults = array_fill_keys(LibraryStore::SONG_FIELDS, null);
-            foreach (['has_cover', 'play_count', 'skip_count', 'loved', 'album_loved'] as $field) {
+            foreach (['has_cover', 'play_count', 'skip_count', 'loved', 'album_loved', 'compilation'] as $field) {
                 $defaults[$field] = 0;
             }
             // What was corrected in the panel stays until the file has it.

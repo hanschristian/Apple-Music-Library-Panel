@@ -5,6 +5,7 @@ namespace MusicLibrary\Panel;
 
 use MusicLibrary\I18n\Languages;
 use MusicLibrary\Render\Comments;
+use MusicLibrary\Render\Pages;
 use MusicLibrary\Render\Theme;
 
 /** Every setting that is a field of the panel, by its name in the table settings. */
@@ -26,7 +27,7 @@ final class Fields
     ];
 
     public const DISPLAY = [
-        'display.default_theme', 'paging.table_rows', 'paging.gallery_items', 'display.truncate',
+        'display.default_theme', 'paging.list_rows', 'paging.table_rows', 'paging.gallery_items', 'display.truncate',
     ];
 
     public const SIZES = [
@@ -80,6 +81,7 @@ final class Fields
             'related.weights.colisten' => $weight(6),
             'display.default_theme' => new Field('choice', 'system', options: ['system', 'light', 'dark']),
             'display.truncate' => new Field('whole', 60, 0, 300),
+            'paging.list_rows' => new Field('whole', Pages::LIST_ROWS, 10, 1000),
             'paging.table_rows' => new Field('whole', 250, 50, 1000),
             'paging.gallery_items' => new Field('whole', 24, 6, 200),
             'theme.glass.blur' => new Field('whole', $theme['glass']['blur'], 0, 60),

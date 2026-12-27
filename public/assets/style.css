@@ -161,7 +161,7 @@ li,section{min-width:0}
 }
 }
 .seg.wrap{flex-wrap:wrap;overflow:visible;border-radius:var(--r-inner)}
-.sort{margin:0 0 20px}
+.sort{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 20px}
 th button,.bars button{border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 th button{padding:4px 0;color:inherit}
 th button:hover,.bars button:hover{color:var(--link)}

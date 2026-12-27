@@ -757,6 +757,9 @@ msgstr "All songs"
 msgid "headings.all_albums"
 msgstr "All albums"
 
+msgid "headings.all_compilations"
+msgstr "All compilations"
+
 msgid "headings.all_artists"
 msgstr "All artists"
 
@@ -1691,6 +1694,24 @@ msgstr "Spotify"
 
 msgid "footnav_label"
 msgstr "All sections"
+
+msgid "compilations.title"
+msgstr "Compilations"
+
+msgid "compilations.description"
+msgstr "The library has {albums} by various artists or marked as a compilation."
+
+msgid "album_views.list"
+msgstr "View as a list"
+
+msgid "album_views.list_title"
+msgstr "Show the albums in a table"
+
+msgid "album_views.covers"
+msgstr "View as covers"
+
+msgid "album_views.covers_title"
+msgstr "Show the albums with their covers"
 
 msgid "sort.label"
 msgstr "Sort albums"
@@ -2961,6 +2982,9 @@ msgstr "All artists"
 msgid "panel.page_types.albums"
 msgstr "All albums"
 
+msgid "panel.page_types.compilations"
+msgstr "Compilations"
+
 msgid "panel.page_types.songs"
 msgstr "All songs"
 
@@ -3369,8 +3393,11 @@ msgstr "Longest title in lists"
 msgid "panel.settings.display.truncate_hint"
 msgstr "In letters. 0 never shortens them."
 
+msgid "panel.settings.paging.list_rows"
+msgstr "Rows of Artists, Songs and the list of albums"
+
 msgid "panel.settings.paging.table_rows"
-msgstr "Rows of the tables"
+msgstr "Rows of the other tables"
 
 msgid "panel.settings.paging.gallery_items"
 msgstr "Covers of the galleries"

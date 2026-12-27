@@ -254,6 +254,9 @@ require __DIR__ . '/editing.php';
 edit('theme/', ['action' => 'settings', 's' => ['theme.light.accent' => '#112233']]);
 same('colour', true, str_contains(visit('style.css')->body, '--accent:#112233'));
 same('wrong colour', false, edit('theme/', ['action' => 'settings', 's' => ['theme.light.accent' => 'red;}']])['ok']);
+edit('theme/', ['action' => 'settings', 's' => ['paging.list_rows' => '12']]);
+same('rows of the lists', [true, 12], [str_contains(panel('theme/')->body, 'name="s[paging.list_rows]"'), substr_count(visit('songs/')->body, '<tr><td>')]);
+edit('theme/', ['action' => 'settings', 's' => ['paging.list_rows' => '10']]);
 // Fonts
 $styles = <<<'CSS'
 /* devanagari */

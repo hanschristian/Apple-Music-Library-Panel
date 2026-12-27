@@ -13,7 +13,7 @@ final class LibraryStore
         'composer', 'lyricist', 'conductor', 'remixer', 'work', 'label', 'catalog_number', 'release_country',
         'copyright', 'isrc', 'bpm', 'musical_key', 'media', 'comments', 'lyrics', 'discogs_master',
         'discogs_release', 'length', 'bitrate', 'sample_rate', 'codec', 'size', 'has_cover', 'play_count',
-        'skip_count', 'last_played_at', 'added_at', 'rating', 'loved', 'album_loved', 'cover_hash', 'sent',
+        'skip_count', 'last_played_at', 'added_at', 'rating', 'loved', 'album_loved', 'compilation', 'cover_hash', 'sent',
     ];
 
     /** Columns of stations that can be written in the panel, besides enabled. */
@@ -178,7 +178,7 @@ final class LibraryStore
         return $this->db->each(
             'SELECT id, uid, persistent_id, title, artist_tag, album_artist_tag, album_tag, genre_tag, grouping_tag,
                  language_tag, year, original_year, track, disc, label, catalog_number, release_country, copyright,
-                 has_cover, play_count, added_at, loved, album_loved
+                 has_cover, play_count, added_at, loved, album_loved, compilation
              FROM songs WHERE removed_at IS NULL ORDER BY id'
         );
     }

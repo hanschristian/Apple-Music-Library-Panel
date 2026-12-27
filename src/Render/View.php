@@ -212,6 +212,7 @@ final class View
         return match (true) {
             $path === '' => $this->custom('title'),
             $entry !== false => $this->text->t("nav.$entry"),
+            $path === Pages::COMPILATIONS => $this->text->t('compilations.title'),
             $path === 'credits/' => $this->text->t('credits.title'),
             Statistics::find($path) !== null => $this->text->t('modules.stats.charts.' . Statistics::find($path) . '.title'),
             Discoveries::find($path) !== null => $this->text->t('modules.' . Discoveries::find($path) . '.title'),

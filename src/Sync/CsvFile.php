@@ -13,7 +13,7 @@ final class CsvFile implements Source
         'play_count', 'skip_count', 'rating',
     ];
     private const DATES = ['added_at', 'last_played_at'];
-    private const SWITCHES = ['has_cover', 'loved', 'album_loved'];
+    private const SWITCHES = ['has_cover', 'loved', 'album_loved', 'compilation'];
     private const NO = ['', '0', 'no', 'false'];
 
     public function __construct(private readonly string $file)

@@ -45,7 +45,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.23.0';
+    public const VERSION = '0.24.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -557,7 +557,7 @@ final class App
         $theme = $this->theme($request);
         // A list in another order and a combination have too many addresses to keep them, and the votes change often.
         $listener = isset($request->cookies[Listening::COOKIE]) ? $this->who($request) : null;
-        $isKept = $listener === null && $path !== 'votes/' && !array_intersect_key($request->query, array_flip(['sort', 'add', 'reacted', ...Combination::KINDS]));
+        $isKept = $listener === null && $path !== 'votes/' && !array_intersect_key($request->query, array_flip(['sort', 'view', 'add', 'reacted', ...Combination::KINDS]));
         $view = $this->view($language);
         if ($listener !== null) {
             $this->allowListening($view, $request, $listener);
@@ -628,6 +628,11 @@ final class App
                 'title' => $view->text->t('pages.archived.title', ['title' => $old['title']]), 'pager' => null,
                 'name' => $old['title'], 'description' => $view->text->t('pages.archived.description'),
             ];
+        }
+        // Another page of a list that has moved.
+        $list = isset($match[2]) ? (new UrlStore($this->db))->find($match[1]) : null;
+        if ($list !== null && $list['state'] === 'current' && $list['path'] !== $match[1]) {
+            return Response::redirect($this->base . $list['path']);
         }
         // A page of a list that is shorter now.
         $list = preg_match('~^(.+/)page/(\d+)/$~', $path, $match) ? (new Pages($view))->find($match[1]) : null;

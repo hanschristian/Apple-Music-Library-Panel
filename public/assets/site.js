@@ -416,11 +416,16 @@
   });
   document.addEventListener('click', async (event) => {
     // The other pages of a list in an order that is not in the address. The rest have their own address.
-    const link = event.target.closest('#list .pager a[href*="?"]');
+    // And the change between covers and table.
+    const link = event.target.closest('#list .pager a[href*="?"], #list .sort a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const result = await change('#list', link.href);
     if (!result) return;
+    if (link.closest('.sort')) {
+      result.part.querySelector('.sort a')?.focus({ preventScroll: true });
+      return;
+    }
     result.part.scrollIntoView();
     result.part.querySelector('.pager [aria-current]')?.focus({ preventScroll: true });
   });

@@ -122,6 +122,7 @@ def load():
             "rating": None if item.isRatingComputed() else int(item.rating() or 0) or None,
             "loved": pid in loved,
             "album_loved": pid in album_loved,
+            "compilation": bool(album.isCompilation()) if album is not None else False,
             # For the fields that the file does not have.
             "music": {
                 "title": _text(item.title()),

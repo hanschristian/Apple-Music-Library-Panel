@@ -2,6 +2,16 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.24.0 · 27 Dec 2026
+
+### Added
+- The number of rows of the tables of artists, songs and albums is set in **Theme**, in the panel. It is 50 until it is changed.
+- **View as a list**, beside the orders of the albums: a table with the album, the artist, the year and the genres.
+- **Compilations**, on `albums/compilations/`: the albums by Various Artists and the ones that Music has as a compilation. The Mac agent 0.9.0 sends that mark.
+
+### Changed
+- The page of Various Artists is now the one of the compilations, and its address is a redirect.
+
 ## 0.23.0 · 27 Dec 2026
 
 ### Added

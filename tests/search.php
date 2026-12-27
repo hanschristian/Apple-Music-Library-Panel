@@ -56,6 +56,83 @@ same('the pages keep the order', true, str_contains($page, '?sort=title-asc'));
 same('no links to other orders', 0, preg_match('~href="[^"]*\?sort=~', $body('songs/') . $body('albums/')));
 same('another order is not kept', false, str_contains($body('songs/'), 'content="noindex'));
 
+// Albums as a table
+$page = $body('albums/', ['view' => 'list']);
+same('table of albums', [true, true, false], [
+    str_contains($page, '<th scope="col">Genres</th>'), str_contains($page, 'href="/music/genre/bossa-nova/"'), str_contains($page, 'class="grid"'),
+]);
+same('it is the same page', [true, true], [
+    str_contains($page, 'content="noindex'), str_contains($page, '<link rel="canonical" href="https://example.com/music/albums/'),
+]);
+same('it is not kept', true, str_contains($body('albums/'), 'href="/music/albums/?view=list"'));
+$page = $body('albums/', ['view' => 'list', 'sort' => 'name-asc']);
+same('the order stays with the covers', true, str_contains($page, 'href="/music/albums/?sort=name-asc"'));
+same('the table stays with another order', [true, true], [
+    str_contains($page, '<input type="hidden" name="view" value="list">'), str_contains($page, 'aria-sort="ascending"'),
+]);
+same('and with the covers', true, str_contains($body('albums/', ['sort' => 'name-asc']), '?view=list&amp;sort=name-asc"'));
+
+// Rows of the tables of artists, songs and albums
+$rows = static fn (string $path, array $query = []): int => substr_count($body($path, $query), '<tr><td>');
+$set = static function (string $name, mixed $value) use ($library): void {
+    (new MusicLibrary\Storage\SettingsStore($library))->set($name, $value);
+    (new MusicLibrary\Render\PageCache(getenv('MUSIC_STORAGE_CACHE')))->clear();
+};
+$before = $rows('genre/bossa-nova/');
+$set('paging.list_rows', 2);
+same('rows', [2, 2, 2, $before], [$rows('artists/'), $rows('songs/'), $rows('albums/', ['view' => 'list']), $rows('genre/bossa-nova/')]);
+same('the next page is a table too', true, str_contains($body('albums/', ['view' => 'list']), 'href="/music/albums/page/2/?view=list"'));
+$set('paging.list_rows', null);
+
+// Compilations
+$compilations = 'albums/compilations/';
+same('only the compilations', ['Summer Tape Vol. 1'], array_values(array_intersect($names($compilations), array_keys($years))));
+$library->run("UPDATE albums SET compilation = 1 WHERE title = 'Harbour Lights'");
+$set('paging.list_rows', null);
+same('and the ones with the mark of Music', ['Harbour Lights', 'Summer Tape Vol. 1'],
+    array_values(array_intersect($names($compilations, ['sort' => 'name-asc']), array_keys($years))));
+same('what it is called', true, str_contains($body('album/the-lanterns/harbour-lights/'), '<p class="kicker">Compilation</p>'));
+$library->run("UPDATE albums SET compilation = 0 WHERE title = 'Harbour Lights'");
+$marked = database();
+(new MusicLibrary\Sync\Importer($marked))->import(package(static fn (string $kind, array $records): array => $kind !== 'songs' ? $records : array_map(
+    static fn (array $r): array => $r + ($r['title'] === 'Paper Boats' && $r['album'] === 'Harbour Lights' ? ['compilation' => true] : []),
+    $records
+)));
+same('one song with the mark is enough', ['Harbour Lights', 'Summer Tape Vol. 1'],
+    array_column($marked->rows('SELECT title FROM albums WHERE compilation = 1 ORDER BY title'), 'title'));
+// The address that it had before 0.24.0.
+$library->run("INSERT INTO urls (path, key, state) VALUES ('artist/various-artists/', 'artist:various artists', 'moved')");
+$set('paging.list_rows', null);
+same('only its modules', [true, false], [str_contains($body($compilations), 'All compilations'), str_contains($body($compilations), 'top_albums')]);
+foreach (['artist/various-artists/', 'artist/various-artists/page/2/', 'albums/compilations'] as $path) {
+    $answer = visit($path);
+    same("$path moves", [301, '/music/albums/compilations/'], [$answer->status, $answer->headers['Location'] ?? null]);
+}
+same('its albums and songs stay', [200, 200], array_map(
+    static fn (string $path): int => visit($path)->status,
+    [$library->value("SELECT path FROM albums WHERE title = 'Summer Tape Vol. 1'"), (string) $library->value("SELECT path FROM songs WHERE path LIKE 'song/various-artists/%'")]
+));
+same('once in the map', 1, substr_count((string) gzdecode(visit('sitemap.xml', headers: ['accept-encoding' => 'gzip'])->body), '/albums/compilations/<'));
+
+// A library from before 0.24.0
+$old = new MusicLibrary\Storage\Db(':memory:');
+$earlier = sys_get_temp_dir() . '/music-library-sql-' . bin2hex(random_bytes(6));
+mkdir($earlier);
+foreach (array_filter(glob("$root/sql/sqlite/*.sql"), static fn (string $f): bool => (int) basename($f) < 18) as $file) {
+    copy($file, "$earlier/" . basename($file));
+}
+$old->migrate($earlier);
+array_map(unlink(...), glob("$earlier/*"));
+rmdir($earlier);
+$old->run("INSERT INTO artists (id, key, name, sort, is_various, path) VALUES (1, 'various artists', 'Various Artists', 'various artists', 1, 'artist/various-artists/')");
+$old->run("INSERT INTO albums (key, artist_id, title, sort) VALUES ('x', 1, 'X', 'x')");
+$old->run("INSERT INTO urls (path, key, state) VALUES ('artist/various-artists/', 'artist:various artists', 'current')");
+$old->migrate("$root/sql/sqlite");
+same('its page moves with the update', ['albums/compilations/', 'albums/compilations/', 1], [
+    (new MusicLibrary\Storage\UrlStore($old))->find('artist/various-artists/')['path'],
+    $old->value('SELECT path FROM artists'), $old->value('SELECT compilation FROM albums'),
+]);
+
 // Combinations
 $both = ['genre' => 'bossa-nova', 'country' => 'portugal'];
 $page = $body('combine/', $both);

@@ -77,7 +77,8 @@ class Case(unittest.TestCase):
                 file.add(APIC(encoding=0, mime="image/png", type=3, desc="", data=picture(colour)))
             file.save(path)
         return dict({"pid": pid, "path": path, "play_count": 1, "skip_count": 0, "last_played_at": None,
-                     "added_at": 1700000000, "rating": None, "loved": False, "album_loved": False, "music": {}}, **more)
+                     "added_at": 1700000000, "rating": None, "loved": False, "album_loved": False, "compilation": False,
+                     "music": {}}, **more)
 
 
 class Library(Case):

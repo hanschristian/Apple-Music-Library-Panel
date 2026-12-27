@@ -57,7 +57,7 @@ final class RelatedStore
             }
             if ($other['artist_id'] === $song['artist_id']) {
                 $part['artist'] = $weights['artist'];
-            } elseif (!$song['compilation'] && $other['album_artist_id'] === $song['album_artist_id']) {
+            } elseif (!$song['by_various'] && $other['album_artist_id'] === $song['album_artist_id']) {
                 $part['album_artist'] = $weights['album_artist'];
             }
             if ($song['year'] && $other['year']) {
@@ -99,7 +99,7 @@ final class RelatedStore
             'SELECT song_id FROM song_terms WHERE term_id IN (SELECT value FROM json_each(?))'
                 => json_encode(array_keys($rare)),
         ];
-        if (!$song['compilation']) {
+        if (!$song['by_various']) {
             $sources['SELECT s.id FROM songs s JOIN albums b ON b.id = s.album_id WHERE b.artist_id = ?']
                 = $song['album_artist_id'];
         }

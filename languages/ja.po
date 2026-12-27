@@ -966,6 +966,10 @@ msgstr "すべての曲"
 msgid "headings.all_albums"
 msgstr "すべてのアルバム"
 
+#. All compilations
+msgid "headings.all_compilations"
+msgstr "すべてのコンピレーション"
+
 #. All artists
 msgid "headings.all_artists"
 msgstr "すべてのアーティスト"
@@ -2210,6 +2214,30 @@ msgstr "Spotify"
 #. All sections
 msgid "footnav_label"
 msgstr "すべてのセクション"
+
+#. Compilations
+msgid "compilations.title"
+msgstr "コンピレーション"
+
+#. The library has {albums} by various artists or marked as a compilation.
+msgid "compilations.description"
+msgstr "ライブラリには、さまざまなアーティストによる、またはコンピレーションに指定された{albums}があります。"
+
+#. View as a list
+msgid "album_views.list"
+msgstr "リストで表示"
+
+#. Show the albums in a table
+msgid "album_views.list_title"
+msgstr "アルバムを表で表示"
+
+#. View as covers
+msgid "album_views.covers"
+msgstr "ジャケットで表示"
+
+#. Show the albums with their covers
+msgid "album_views.covers_title"
+msgstr "アルバムをジャケットで表示"
 
 #. Sort albums
 msgid "sort.label"
@@ -3865,6 +3893,10 @@ msgstr "全アーティスト"
 msgid "panel.page_types.albums"
 msgstr "全アルバム"
 
+#. Compilations
+msgid "panel.page_types.compilations"
+msgstr "コンピレーション"
+
 #. All songs
 msgid "panel.page_types.songs"
 msgstr "全曲"
@@ -4408,9 +4440,13 @@ msgstr "リストのタイトルの最大文字数"
 msgid "panel.settings.display.truncate_hint"
 msgstr "文字数。0なら短縮しません。"
 
-#. Rows of the tables
+#. Rows of Artists, Songs and the list of albums
+msgid "panel.settings.paging.list_rows"
+msgstr "アーティスト、曲、アルバムリストの行数"
+
+#. Rows of the other tables
 msgid "panel.settings.paging.table_rows"
-msgstr "表の行数"
+msgstr "その他の表の行数"
 
 #. Covers of the galleries
 msgid "panel.settings.paging.gallery_items"

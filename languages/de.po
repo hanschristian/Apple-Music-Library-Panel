@@ -986,6 +986,10 @@ msgstr "Alle Songs"
 msgid "headings.all_albums"
 msgstr "Alle Alben"
 
+#. All compilations
+msgid "headings.all_compilations"
+msgstr "Alle Compilations"
+
 #. All artists
 msgid "headings.all_artists"
 msgstr "Alle Künstler"
@@ -2230,6 +2234,30 @@ msgstr "Spotify"
 #. All sections
 msgid "footnav_label"
 msgstr "Alle Bereiche"
+
+#. Compilations
+msgid "compilations.title"
+msgstr "Compilations"
+
+#. The library has {albums} by various artists or marked as a compilation.
+msgid "compilations.description"
+msgstr "Die Mediathek hat {albums} von verschiedenen Künstlern oder als Compilation markiert."
+
+#. View as a list
+msgid "album_views.list"
+msgstr "Als Liste anzeigen"
+
+#. Show the albums in a table
+msgid "album_views.list_title"
+msgstr "Alben in einer Tabelle anzeigen"
+
+#. View as covers
+msgid "album_views.covers"
+msgstr "Als Cover anzeigen"
+
+#. Show the albums with their covers
+msgid "album_views.covers_title"
+msgstr "Alben mit ihren Covern anzeigen"
 
 #. Sort albums
 msgid "sort.label"
@@ -3885,6 +3913,10 @@ msgstr "Alle Künstler"
 msgid "panel.page_types.albums"
 msgstr "Alle Alben"
 
+#. Compilations
+msgid "panel.page_types.compilations"
+msgstr "Compilations"
+
 #. All songs
 msgid "panel.page_types.songs"
 msgstr "Alle Titel"
@@ -4428,9 +4460,13 @@ msgstr "Längster Titel in Listen"
 msgid "panel.settings.display.truncate_hint"
 msgstr "In Zeichen. 0 kürzt nie."
 
-#. Rows of the tables
+#. Rows of Artists, Songs and the list of albums
+msgid "panel.settings.paging.list_rows"
+msgstr "Zeilen von Künstler, Songs und der Albumliste"
+
+#. Rows of the other tables
 msgid "panel.settings.paging.table_rows"
-msgstr "Zeilen der Tabellen"
+msgstr "Zeilen der anderen Tabellen"
 
 #. Covers of the galleries
 msgid "panel.settings.paging.gallery_items"

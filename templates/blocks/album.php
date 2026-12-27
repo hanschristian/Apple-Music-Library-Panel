@@ -56,7 +56,7 @@ return [
 <?php if ($this->layout->has('album', 'cover')): ?>
 <div class="cvn"><?= $this->replaceable($cover($album, ' small'), $this->images->isChosen($album['path'])) ?></div>
 <?php endif ?>
-<div class="htext"><p class="kicker"><?= $this->t($album['is_various'] ? 'kind.compilation' : 'kind.album') ?></p>
+<div class="htext"><p class="kicker"><?= $this->t($album['compilation'] ? 'kind.compilation' : 'kind.album') ?></p>
 <h1 id="album-h" class="cl2"><?= self::e($album['title']) ?></h1>
 <p class="by"><?= $this->artist($album) ?></p>
 <p class="chips"><?= $this->year($album['year']) ?> <?= $this->terms([...$album['genres'], ...$album['languages'], ...$country]) ?></p>

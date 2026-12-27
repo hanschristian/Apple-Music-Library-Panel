@@ -49,7 +49,7 @@ return $blocks + [
 <?php },
 
     'gallery' => function (array $page): void { ?>
-<section class="card" aria-labelledby="all-h"><h2 id="all-h"><?= $this->t('headings.all_albums') ?></h2>
+<section class="card" aria-labelledby="all-h"><h2 id="all-h"><?= $this->t($page['heading']) ?></h2>
 <?php
         $order = $page['sort']['order'];
         $buttons = '';
@@ -57,10 +57,21 @@ return $blocks + [
             $state = $name === $order->column ? " aria-pressed=\"true\" data-order=\"{$order->direction()}\"" : '';
             $buttons .= $this->sortButton($name, "sort.$name", $page['sort'], $state);
         }
+        // The order stays when the covers become a table, and the table when the order changes.
+        $asked = $page['sort']['asked'];
+        $query = implode('&', array_filter([$page['is_table'] ? '' : 'view=list', $asked === null ? '' : "sort=$asked"]));
+        $view = $page['is_table'] ? 'covers' : 'list';
         echo $this->sortable(
             $page,
-            "<div class=\"seg sort\" role=\"group\" aria-label=\"{$this->t('sort.label')}\">$buttons</div>"
-            . $this->partial('gallery', ['albums' => $page['albums']])
+            ($page['is_table'] ? '<input type="hidden" name="view" value="list">' : '')
+            . "<div class=\"sort\"><div class=\"seg\" role=\"group\" aria-label=\"{$this->t('sort.label')}\">$buttons</div>"
+            . $this->link(
+                $page['pager']['base'] . ($query === '' ? '' : "?$query"),
+                $this->text->t("album_views.$view"),
+                $this->text->t("album_views.{$view}_title"),
+                ' class="btn small"'
+            ) . '</div>'
+            . $this->partial($page['is_table'] ? 'album-table' : 'gallery', array_intersect_key($page, ['albums' => 0, 'genres' => 0, 'sort' => 0]))
         ) ?>
 </section>
 <?php },
