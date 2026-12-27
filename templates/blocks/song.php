@@ -81,14 +81,14 @@ return [
     // Who can listen to the songs of the Mac has that player, or YouTube's while the Mac is off.
     'listen' => function (array $page): void {
         $song = $page['song'];
-        $players = MusicLibrary\Render\Services::players($song);
-        $player = '';
-        if ($this->listening !== null && ($this->listening === 'on' || !isset($players['youtube']))) {
-            $player = $this->partial('queue', ['songs' => [$song], 'path' => $song['path']]);
-            unset($players['youtube']);
-        }
+        $youtube = MusicLibrary\Render\Services::player($song);
         echo $this->partial('listen', [
-            'player' => $player . ($players ? $this->partial('youtube', ['song' => $song, 'players' => $players]) : ''),
+            'player' => match (true) {
+                $this->listening !== null && ($this->listening === 'on' || $youtube === null)
+                    => $this->partial('queue', ['songs' => [$song], 'path' => $song['path']]),
+                $youtube !== null => $this->partial('youtube', ['song' => $song, 'address' => $youtube]),
+                default => '',
+            },
             'links' => MusicLibrary\Render\Services::song($song), 'isWide' => true,
         ]);
     },

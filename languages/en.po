@@ -4117,7 +4117,7 @@ msgid "panel.agent.jobs.photos"
 msgstr "Photos of the artists"
 
 msgid "panel.agent.jobs.links"
-msgstr "Links to Apple Music, YouTube Music and Spotify, and video clips"
+msgstr "Links to Apple Music, YouTube Music and Spotify"
 
 msgid "panel.agent.jobs.discogs"
 msgstr "Discogs: genres, years and artists (1.1 GB)"
@@ -5061,12 +5061,6 @@ msgstr "Play"
 
 msgid "player.title"
 msgstr "Player of {title}"
-
-msgid "titles.play_clip"
-msgstr "Watch the video clip of {title} on this page"
-
-msgid "player.clip"
-msgstr "Video clip"
 
 msgid "titles.close_player"
 msgstr "Stop the song and close its player"

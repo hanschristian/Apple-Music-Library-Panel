@@ -377,50 +377,13 @@ class Synchronisation(WithTheWebsite):
                 mock.patch.object(lookups.Songs, "youtube", side_effect=lookups.Busy("x")):
             self.assertEqual((1, 1), lookups.run(self.website, "countries"))
             self.assertEqual((1, 1), lookups.run(self.website, "photos"))
-            with mock.patch.object(lookups.Songs, "youtube", lambda *_: []), \
-                    mock.patch.object(lookups.Songs, "clip", lambda *_: "https://www.youtube.com/watch?v=clip_-12345"):
-                self.assertEqual(3 + 3 + 2, lookups.run(self.website, "links")[0])
+            with mock.patch.object(lookups.Songs, "youtube", lambda *_: []):
+                self.assertEqual(3 + 2, lookups.run(self.website, "links")[0])
         self.assertEqual(200, self.page("country/united-kingdom/").status_code)
         self.assertTrue(os.path.exists(os.path.join(self.images, "artist/the-lanterns/photo-600.webp")))
         self.assertRegex(self.page("song/the-lanterns/paper-boats/").text, re.escape("https://music.apple.com/x"))
-        self.assertRegex(self.page("song/the-lanterns/paper-boats/").text, "embed/clip_-12345")
-        for task in ("countries", "photos", "links", "clips", "album-links"):
+        for task in ("countries", "photos", "links", "album-links"):
             self.assertEqual([], self.website.work(task), task)
-
-    def test_clips(self):
-        song = {"title": "Paper Boats", "artist": "The Lanterns feat. Ada", "length": 240}
-        clip = {"title": "Paper Boats (Official Video)", "artists": ["The Lanterns"], "seconds": 260}
-        for is_one, song_changes, clip_changes in (
-                (True, {}, {}),
-                (True, {"title": "Paper Boats (2011 Remaster)"}, {"title": "The Lanterns - Paper Boats"}),
-                (False, {}, {"artists": ["Someone else"]}),
-                (False, {}, {"title": "Paper Planes"}),
-                (False, {}, {"title": "Paper Boats (with Someone Else)"}),
-                (True, {"artist": "The Lanterns & Ada"}, {"title": "Paper Boats (with Ada)"}),
-                (False, {}, {"title": "Paper Boats (Live at the Harbour)"}),
-                (False, {}, {"title": "Paper Boats (Lyric Video)"}),
-                (False, {}, {"seconds": 600}),
-                (False, {"title": "Paper Boats (Night Remix)"}, {}),
-                (False, {"title": "Paper Boats (Night Remix)"}, {"title": "Paper Boats (Light Remix)", "seconds": 241}),
-                (True, {"title": "Paper Boats (Night Remix)"}, {"title": "Paper Boats (Night Remix)", "seconds": 241})):
-            with self.subTest(song=song_changes, clip=clip_changes):
-                self.assertEqual(is_one, lookups.is_clip({**song, **song_changes}, **{**clip, **clip_changes}))
-
-        def found(video, title, views, kind="OMV"):
-            return {"videoId": video, "title": title, "artists": [{"name": "The Lanterns"}], "duration_seconds": 240, "views": views,
-                    "videoType": "MUSIC_VIDEO_TYPE_" + kind}
-        asked = []
-
-        def get(_, url, params=None, **_options):
-            asked.append(url)
-            return mock.Mock(status_code=401 if "closed" in url else 200)
-        finder = lookups.Songs.__new__(lookups.Songs)
-        finder.internet = lookups.Internet()
-        finder.ask_youtube = lambda *_: [found("fan", "Paper Boats", "9B", "UGC"), found("later", "Paper Boats", "900K"), found("plain", "Paper Boats", "1.5M"),
-                                         found("closed", "Paper Boats (Official Video)", "312M")]
-        with mock.patch.object(lookups.requests.Session, "get", get), mock.patch.object(lookups.Internet, "wait", lambda *_: None):
-            self.assertEqual("https://www.youtube.com/watch?v=plain", finder.clip(song))
-        self.assertEqual(["closed", "plain"], [url.rsplit("%3D", 1)[1] for url in asked])
 
 
 GUEST = """require '%s/src/autoload.php';

@@ -63,7 +63,7 @@ It is at `api/`, inside the address of the website. Every request has the token 
 |---|---|
 | `GET state` | `revision` of the library, jobs that the panel asks for, number of `orders` that wait, whether it is paused, and whether it has to attend to those who `listen` |
 | `GET manifest` | Hash of each song, playlist and station that the website has |
-| `GET work?task=` | What is missing: `covers`, `playlist-covers`, `countries`, `photos`, `links`, `clips`, `album-links`, `discogs` |
+| `GET work?task=` | What is missing: `covers`, `playlist-covers`, `countries`, `photos`, `links`, `album-links`, `discogs` |
 | `POST batch?sync=&part=&kind=` | Records of the [import format](import-format.md), one per line, compressed with gzip. They wait until the commit |
 | `POST commit` | `sync`, number of `parts`, and IDs `removed`. Applies everything in one transaction |
 | `GET orders` | The oldest orders that wait: `id`, `kind` (`song`, `list`, `station`, `folder`, `playlist` or `playlist-removal`), `uid` of what is changed, and `values` |

@@ -32,7 +32,7 @@ final class Api
     /** Bytes of one batch once it is uncompressed. */
     private const LARGEST_BATCH = 16 * 1024 * 1024;
 
-    private const TASKS = ['covers', 'playlist-covers', 'countries', 'photos', 'links', 'clips', 'album-links', 'discogs'];
+    private const TASKS = ['covers', 'playlist-covers', 'countries', 'photos', 'links', 'album-links', 'discogs'];
 
     /** Orders that the agent gets at a time. */
     private const ORDERS = 100;
@@ -117,8 +117,6 @@ final class Api
             'playlist-covers' => $this->store->missingPlaylistCovers($limit),
             'countries', 'photos' => $this->store->missingArtists($task, $limit, $this->now),
             'links' => $this->store->missingLinks($limit, $this->now),
-            // Apart from the links, because an agent before 0.10.0 does not know how to look for them.
-            'clips' => $this->store->missingLinks($limit, $this->now, ['clip']),
             'album-links' => $this->store->missingAlbumLinks($limit, $this->now),
             'discogs' => $this->store->albumsForDiscogs(),
         }]);

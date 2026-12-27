@@ -73,15 +73,13 @@ Only `combine/` without anything chosen is in the sitemap. The combinations can 
 
 ## Player of a song
 
-The block `listen` of a song has, over the links to the services, a button that plays its sound from YouTube Music and another one for its video clip. Each one is there when the agent has found its address. Nothing is asked of YouTube until a button is pressed, and closing the player removes it. YouTube plays nothing without JavaScript, so then the block only has the links. Some songs cannot be played outside YouTube, because their owners do not allow it: YouTube says so in the player.
-
-The sound opens in the corner of the window. The clip opens in the page, and goes to the corner when another page is opened. A browser without anchor positioning in CSS shows the clip in the corner from the start.
+The block `listen` of a song has, over the links to the services, a button that plays it by its ID on YouTube Music, when the agent has found it. The player opens in the corner of the window. Nothing is asked of YouTube until the button is pressed, and closing the player removes it. YouTube plays nothing without JavaScript, so then the block only has the links. Some songs cannot be played outside YouTube, because their owners do not allow it: YouTube says so in the player.
 
 While something plays, a link to another page of the website changes everything but the player, with its address, its title and the history of the browser, so the song goes on. A second song takes the place of the first one, and so do the songs of the Mac and the radio stations. The control panel, the editor, a change of language or theme, and other websites load the page as always, and that ends the player. While nothing plays, links work as if there were no script.
 
 [The rules of YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) decide part of this: a player has to be visible and measure 200 by 200 pixels or more, with nothing over it. So there is no player with only the sound.
 
-`templates/partials/youtube.php` has the buttons and the player, and `public/assets/site.js`, in its part 6, what opens the pages around it.
+`templates/partials/youtube.php` has the button and the player, and `public/assets/site.js`, in its part 6, what opens the pages around it.
 
 ## Visitors
 

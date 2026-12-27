@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.25.1 · 27 Dec 2026
+
+### Removed
+- The video clips of 0.25.0, with the search of the Mac agent for them. A song plays only by its ID on YouTube Music.
+
 ## 0.25.0 · 27 Dec 2026
 
 ### Added

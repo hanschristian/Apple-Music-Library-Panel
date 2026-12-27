@@ -55,7 +55,7 @@ Tags go as they are in the file. Aliases, languages, artists, albums and address
 | `artists` | **`name`**, `country`, or `country_code` with two letters, `country_source` (`manual`, `musicbrainz`), `musicbrainz_id`, `country_checked_at`, `photo_checked_at`, `discogs`, `photo` |
 | `albums` | **`artist`**, **`title`**, `discogs_status`, `discogs`, `chosen` (data of the Discogs record that was chosen in the panel), `links` (by service: `url`, `score`, `checked_at`) |
 | `discogs-masters` | **`id`**, **`title`**, **`artist`**, `year`, `genres`, `styles`: records that are candidates of an album, to show them in the panel |
-| `song-links` | **`song`**, **`service`** (`apple`, `youtube` or `clip`, the video clip), `url`, `score`, `checked_at` |
+| `song-links` | **`song`**, **`service`**, `url`, `score`, `checked_at` |
 | `plays` | **`at`**, **`artist`**, **`title`**, **`source`** (`lastfm`, `music`), `album`, `song` |
 | `loved` | **`artist`**, **`title`**, `at`: songs loved in Last.fm |
 | `urls` | **`key`**, **`path`**, `wanted`, `old`, `title`, `artist`, `parent`: addresses of an earlier website, which keep working |

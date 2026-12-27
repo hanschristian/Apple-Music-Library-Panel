@@ -505,10 +505,7 @@
   const dock = () => document.getElementById('player');
   const playingHere = () => all('main .queue audio').find((audio) => !audio.paused);
 
-  function close() {
-    dock()?.remove();
-    document.querySelector('.stage')?.remove();
-  }
+  const close = () => dock()?.remove();
 
   /* Puts a player over the foot, where no page takes it away: a frame that is moved starts again. */
   const place = (player) => document.querySelector('.foot').before(player);
@@ -516,21 +513,13 @@
   function playVideo(button) {
     close();
     all('audio').forEach((audio) => audio.pause());
-    const line = button.parentNode;
-    const player = line.nextElementSibling.content.firstElementChild.cloneNode(true);
+    const player = button.parentNode.nextElementSibling.content.firstElementChild.cloneNode(true);
     player.querySelector('iframe').src = button.value;
-    if (button.name === 'clip' && CSS.supports('width', 'anchor-size(--stage width)')) {
-      const stage = element('div', { className: 'stage' });
-      line.after(stage);
-      player.className = 'wide';
-      stage.scrollIntoView({ block: 'nearest' });
-    }
     place(player);
   }
 
   /* Takes what plays in the page to the corner. */
   function carry() {
-    dock()?.classList.remove('wide');
     const audio = playingHere();
     if (!audio) return;
     close();

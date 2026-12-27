@@ -301,23 +301,19 @@ same('the search is escaped', false, str_contains($body, '<script>alert'));
 // The player of a song needs its own address on YouTube Music
 $paper = $library->rows("SELECT id, path FROM songs WHERE path = 'song/the-lanterns/paper-boats/'")[0];
 same('no player without an address', false, str_contains(visit($paper['path'])->body, '<iframe'));
-$address = static function (string $url, string $service = 'youtube') use ($library, $paper): string {
-    $library->upsert('song_links', ['song_id' => $paper['id'], 'service' => $service, 'url' => $url], ['song_id', 'service']);
+$address = static function (string $url) use ($library, $paper): string {
+    $library->upsert('song_links', ['song_id' => $paper['id'], 'service' => 'youtube', 'url' => $url], ['song_id', 'service']);
     (new PageCache(getenv('MUSIC_STORAGE_CACHE')))->clear();
     return visit($paper['path'])->body;
 };
 $body = $address('https://music.youtube.com/watch?v=abcDEF_-123');
 $embed = static fn (string $id): string => "value=\"https://www.youtube-nocookie.com/embed/$id?autoplay=1&amp;playsinline=1\"";
-same('player of a song', [true, true, false], [str_contains($body, $embed('abcDEF_-123')), str_contains($body, '<template><aside id="player"'), str_contains($body, 'name="clip"')]);
+same('player of a song', [true, true], [str_contains($body, $embed('abcDEF_-123')), str_contains($body, '<template><aside id="player"')]);
 same('the page asks nothing of YouTube', 0, preg_match('~<iframe[^>]* src=~', $body));
 same('it goes before the lyrics', ['listen-h', 'lyrics-h'], preg_match_all('~<h2 id="((?:listen|lyrics)-h)"~', $body, $m) ? $m[1] : []);
 same('an address of another website has no player', false, str_contains($address('https://example.com/watch?v=abcDEF_-123'), '<iframe'));
 same('nor one with something else', false, str_contains($address('https://music.youtube.com/watch?v=abcDEF_-123"x'), '<iframe'));
-$body = $address('https://www.youtube.com/watch?v=clip_-12345', 'clip');
-same('a clip without the sound', [1, true], [substr_count($body, 'youtube-nocookie'), str_contains($body, 'name="clip" ' . $embed('clip_-12345'))]);
-same('the clip is not one of the services', false, str_contains($body, 'watch?v=clip_-12345'));
-same('the sound and the clip', 2, substr_count($address('https://music.youtube.com/watch?v=abcDEF_-123'), 'youtube-nocookie'));
-$library->run("DELETE FROM song_links WHERE service IN ('youtube', 'clip')");
+$library->run("DELETE FROM song_links WHERE service = 'youtube'");
 
 // The new block goes to the arrangements that the owner had already changed
 $arrange = static function (string $name, mixed $value) use ($library, $root): mixed {

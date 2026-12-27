@@ -2,7 +2,7 @@
 
     countries  MusicBrainz
     photos     Fanart.tv (with a key), Deezer, TheAudioDB and Wikimedia Commons
-    links      Apple Music, YouTube Music and the video clip of each song, and Spotify for each album
+    links      Apple Music and YouTube Music for each song, and Spotify for each album
 
 Only names, titles and durations are sent to those services, never the token or the address of the website.
 """
@@ -215,50 +215,6 @@ def score(song, title, artists, seconds):
     return total if length else min(total, SURE_SCORE - 0.01)
 
 
-# What a clip says that it is, when it is not the clip of the song as it was published
-OTHER = {name: re.compile(r"\b(?:%s)\b" % words) for name, words in {
-    "live": "live|ao vivo|en vivo|en directo|directo|unplugged|concert|concierto|top of the pops|tour|festival",
-    "mix": r"re ?mix\w*|mix|dub|bootleg|mashup",
-    "version": "acoustic|instrumental|karaoke|alternat\\w+|demo|cover|orchestral|sped up|slowed",
-    "still": "lyrics?|letra|audio|visuali[sz]er|making of|behind the scenes|teaser|trailer",
-}.items()}
-BRACKETS = re.compile(r"\s*[\(\[][^\)\]]*[\)\]]")
-DUET = re.compile(r"[\(\[]with ([^\)\]]+)[\)\]]", re.I)
-NOISE = re.compile(r"\b(official|oficial|music|hd|4k|video ?clip|video)\b")
-
-
-def is_clip(song, title, artists, seconds):
-    """Whether an official video is the clip of a song, and not of a concert, of another version or only its lyrics."""
-    names = [norm(GUESTS.sub("", a)) for a in artists if a] + [norm(a) for a in artists if a]
-    if not {norm(song["artist"]), norm(GUESTS.sub("", song["artist"]))} & set(names):
-        return False
-    said, wanted = norm(title), norm(song["title"])
-    duet = DUET.search(title)
-    if duet and norm(duet[1]) not in norm(song["artist"] + " " + song["title"]):
-        return False
-    if any(words.search(said) and not words.search(wanted) for words in OTHER.values()):
-        return False
-    is_other = bool(OTHER["live"].search(wanted) or OTHER["mix"].search(wanted) or OTHER["version"].search(wanted))
-    if is_other:
-        # Of a mix or a concert, only the same one: with all the words of its name, and its duration.
-        return set(NOISE.sub(" ", said).split()) == set(NOISE.sub(" ", wanted).split()) and abs((song.get("length") or 0) - seconds) <= 10
-
-    def core(text):
-        text = VERSIONS.sub("", BRACKETS.sub("", text) or text)
-        parts = [p for p in re.split(r"\s+[-–—|]\s+", text) if norm(p) not in names]
-        return " ".join(NOISE.sub(" ", norm(parts[0] if parts else text)).split())
-    if difflib.SequenceMatcher(None, core(title), core(song["title"])).ratio() < 0.9:
-        return False
-    # Clips have scenes before and after the song, but not one as long as the song.
-    return not song.get("length") or 0.6 <= seconds / song["length"] <= 1.7
-
-
-def views(text):
-    """The number in 312M, 4.5K or 147."""
-    number = re.match(r"([\d.]+)([KMB]?)", (text or "").replace(",", ""))
-    return float(number[1]) * {"": 1, "K": 1e3, "M": 1e6, "B": 1e9}[number[2]] if number else 0
-
-
 def question(song):
     return "%s %s" % (GUESTS.sub("", song["artist"]), VERSIONS.sub("", song["title"]))
 
@@ -277,40 +233,17 @@ class Songs:
         return [((s.get("trackViewUrl") or "").split("&uo=")[0], s.get("trackName"), [s.get("artistName")],
                  (s.get("trackTimeMillis") or 0) / 1000) for s in found.get("results") or []]
 
-    def ask_youtube(self, song, kind):
+    def youtube(self, song):
         from ytmusicapi import YTMusic
         self.youtube_music = self.youtube_music or YTMusic(language="en")
         self.internet.wait("music.youtube.com")
         try:
-            found = self.youtube_music.search(question(song), filter=kind, limit=5) or []
+            found = self.youtube_music.search(question(song), filter="songs", limit=5) or []
         except Exception as error:  # noqa: BLE001  an unofficial service fails in many ways
             raise Busy("music.youtube.com: %s" % type(error).__name__) from None
-        return [f for f in found if f.get("videoId")]
-
-    def youtube(self, song):
         return [("https://music.youtube.com/watch?v=" + s["videoId"], s.get("title"),
                  [a.get("name") for a in s.get("artists") or []], s.get("duration_seconds") or 0)
-                for s in self.ask_youtube(song, "songs")]
-
-    def clip(self, song):
-        """The official video of a song, if other websites can show it."""
-        clips = []
-        for found in self.ask_youtube(song, "videos"):
-            title, seconds = found.get("title") or "", found.get("duration_seconds") or 0
-            artists = [a.get("name") for a in found.get("artists") or []]
-            if found.get("videoType") == "MUSIC_VIDEO_TYPE_OMV" and is_clip(song, title, artists, seconds):
-                clips.append((views(found.get("views")), found["videoId"]))
-        # The clip that everybody knows, before a later one of the same song.
-        for _, video in sorted(clips, reverse=True)[:3]:
-            url = "https://www.youtube.com/watch?v=" + video
-            if self.internet.get("https://www.youtube.com/oembed?format=json&url=" + requests.utils.quote(url, safe="")) is not None:
-                return url
-        return None
-
-    def find_clip(self, song):
-        url = self.clip(song)
-        record = {"song": song["song"], "service": "clip", "checked_at": int(time.time())}
-        return {"song-links": [dict(record, url=url) if url else record]}, bool(url)
+                for s in found if s.get("videoId")]
 
     def find(self, song):
         records = []
@@ -374,8 +307,7 @@ def run(website, kind, fanart_key=None):
     tasks = {
         "countries": [("countries", lambda item: country(internet, website, item))],
         "photos": [("photos", lambda item: photo(internet, website, item, fanart_key))],
-        "links": [("links", lambda item: songs.find(item)), ("clips", lambda item: songs.find_clip(item)),
-                  ("album-links", lambda item: album(internet, item))],
+        "links": [("links", lambda item: songs.find(item)), ("album-links", lambda item: album(internet, item))],
     }[kind]
     checked = found = 0
     website.report(kind, "running", checked=0, found=0)
