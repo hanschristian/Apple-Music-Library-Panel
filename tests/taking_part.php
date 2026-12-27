@@ -29,7 +29,7 @@ same('what is missing or wrong', array_fill(0, 5, '422'), [
     $recommend(['mark' => $token('198.51.100.70', 0)]), $recommend(['mark' => $token('198.51.100.71')]),
 ]);
 same('from another website', 422, guest('recommend/', ['title' => 'A', 'artist' => 'B', 'mark' => $token('198.51.100.70')], '198.51.100.70', 'https://example.org')->status);
-foreach (['trap' => ['website' => 'x'], 'links' => ['title' => 'www.example.com'], 'word' => ['text' => 'casino']] as $reason => $form) {
+foreach (['trap' => ['subject' => 'x'], 'links' => ['title' => 'www.example.com'], 'word' => ['text' => 'casino']] as $reason => $form) {
     $recommend($form + ['title' => "Spam $reason"], '198.51.100.' . (80 + strlen($reason)));
     same("spam: $reason", ['spam', $reason], [$newest()['state'], $newest()['reason']]);
 }

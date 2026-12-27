@@ -45,7 +45,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.22.0';
+    public const VERSION = '0.23.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -416,7 +416,7 @@ final class App
             'pager' => null, 'on' => $path, 'on_name' => $on['name'] ?: $view->custom('title'), 'to' => $to, 'answered' => $answered,
             'mark' => $comments->mark($on['key'], $to), 'problem' => $result, 'isSent' => isset($request->query['sent']),
             'written' => $isSent ? Comments::clean($request->form) : [
-                'name' => $access === null ? '' : (string) ($this->settings['comments.name'] ?? ''), 'text' => '',
+                'name' => $access === null ? '' : (string) ($this->settings['comments.name'] ?? ''), 'email' => '', 'url' => '', 'text' => '',
             ],
             'return' => 'comments/?' . http_build_query(['on' => $path] + ($to ? ['to' => $to] : []), '', '&', PHP_QUERY_RFC3986),
         ];

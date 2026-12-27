@@ -29,6 +29,12 @@ $back = $this->link($page['on'], $page['on_name']);
 <input type="hidden" name="on" value="<?= self::e($page['on']) ?>"><input type="hidden" name="to" value="<?= $page['to'] ?>"><input type="hidden" name="mark" value="<?= $page['mark'] ?>">
 <label for="comment-name"><?= $this->t('comments.name') ?></label>
 <input id="comment-name" name="name" value="<?= self::e($page['written']['name']) ?>" maxlength="<?= Comments::NAME ?>" autocomplete="nickname" required<?= $isWrong('name') ?>>
+<?php if (!$this->isOwner): ?>
+<label for="comment-email"><?= $this->t('comments.email') ?></label>
+<input id="comment-email" type="email" name="email" value="<?= self::e($page['written']['email']) ?>" maxlength="<?= Comments::EMAIL ?>" autocomplete="email" required<?= $isWrong('email') ?>>
+<label for="comment-url"><?= $this->t('comments.url') ?></label>
+<input id="comment-url" type="url" name="url" value="<?= self::e($page['written']['url']) ?>" maxlength="<?= Comments::URL ?>" autocomplete="url" placeholder="https://"<?= $isWrong('url') ?>>
+<?php endif ?>
 <label for="comment-text"><?= $this->t('comments.text') ?></label>
 <textarea id="comment-text" name="text" rows="6" maxlength="<?= Comments::TEXT ?>" required<?= $isWrong('text', 'long') ?>>
 <?= self::e($page['written']['text']) ?></textarea>

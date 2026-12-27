@@ -19,6 +19,9 @@ $buttons = ['waiting' => ['publish', 'spam', 'reject'], 'published' => ['reject'
 <ul class="said-list">
 <?php foreach ($comments as $comment): ?>
 <li><p><strong><?= self::e($comment['name']) ?></strong><?= $comment['is_owner'] ? ' <span class="chip">' . $this->t('comments.owner') . '</span>' : '' ?><?= $comment['reason'] !== null ? ' <span class="chip warn">' . $form->t("comments.reasons.{$comment['reason']}") . '</span>' : '' ?> <small><?= $comment['path'] === null ? $form->t('comments.no_page') : $this->link($comment['path'], (string) $comment['title']) ?> · <?= $this->time($comment['created_at']) ?></small></p>
+<?php if ($comment['email'] !== null): ?>
+<p><small><?= self::e($comment['email']) ?><?= $comment['url'] === null ? '' : ' · ' . self::e($comment['url']) ?></small></p>
+<?php endif ?>
 <?php if ($comment['to_text'] !== null): ?>
 <p><small><?= $form->t('comments.answers', ['name' => $comment['to_name'], 'text' => mb_strimwidth($comment['to_text'], 0, 120, '…')]) ?></small></p>
 <?php endif ?>

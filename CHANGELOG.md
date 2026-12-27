@@ -2,6 +2,15 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.23.0 · 27 Dec 2026
+
+### Added
+- The form of the comments asks for an email address, which only the owner sees in the panel, and for a website, which is optional and is the link of the name.
+- The blocked words are also looked for in the email and the website.
+
+### Changed
+- Comments are only on the pages of artists, albums, songs, genres and playlists, and on the pages of the owner.
+
 ## 0.22.0 · 27 Dec 2026
 
 ### Removed

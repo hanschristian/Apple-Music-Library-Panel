@@ -5333,7 +5333,7 @@ msgid "modules.comments.title"
 msgstr "Comments"
 
 msgid "modules.comments.help"
-msgstr "No account or email needed. I read each comment before it is published."
+msgstr "No account needed. I read each comment before it is published."
 
 msgid "modules.votes.title"
 msgstr "What should I listen to next?"
@@ -5383,6 +5383,15 @@ msgstr "Back to {name}"
 msgid "comments.name"
 msgstr "Name"
 
+msgid "comments.email"
+msgstr "Email (it is not published)"
+
+msgid "comments.url"
+msgstr "Website (optional)"
+
+msgid "comments.website_of"
+msgstr "Website of {name}"
+
 msgid "comments.text"
 msgstr "Comment"
 
@@ -5390,7 +5399,7 @@ msgid "comments.trap"
 msgstr "Leave this field empty"
 
 msgid "comments.privacy"
-msgstr "Your name and your comment are public once I have read it. Links are shown as text. To stop spam, a code made from your address on the internet is kept for two days."
+msgstr "Your name, your comment and your website are public once I have read them. Your email is not published: only I see it, to know who writes. Links in the comment are shown as text. To stop spam, a code made from your address on the internet is kept for two days."
 
 msgid "comments.as_owner"
 msgstr "It is published at once, marked as yours."
@@ -5403,6 +5412,12 @@ msgstr "Send the comment"
 
 msgid "comments.problems.name"
 msgstr "Write your name, or any other one."
+
+msgid "comments.problems.email"
+msgstr "Write a correct email address, such as name@example.com."
+
+msgid "comments.problems.url"
+msgstr "Write the whole address of the website, such as https://example.com, or leave it empty."
 
 msgid "comments.problems.text"
 msgstr "The comment is empty."

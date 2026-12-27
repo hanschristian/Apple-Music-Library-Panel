@@ -29,10 +29,10 @@ $votes = new VoteStore($library);
 $visitorOf = static fn (string $address): string => Visitors::code(new Request('/', address: $address), PANEL_SECRET, time());
 /** The mark of a form that was asked for some seconds ago. */
 $mark = static fn (string $page, int $to = 0, int $age = 60, string $address = '198.51.100.7'): string =>
-    (new Comments($store, PANEL_SECRET, $visitorOf($address), time() - $age))->mark((new OwnStore($library))->key($page), $to);
+    (new Comments($store, PANEL_SECRET, $visitorOf($address), time() - $age))->mark($page === 'about/' ? 'own:1' : (new OwnStore($library))->key($page), $to);
 /** Writes a comment and gives where the visitor goes, or the status when the form comes back. */
 $write = static function (string $page, array $form = [], string $address = '198.51.100.7') use ($mark): string {
-    $form += ['name' => 'Ada', 'text' => 'I love it', 'to' => '0'];
+    $form += ['name' => 'Ada', 'email' => 'ada@example.com', 'text' => 'I love it', 'to' => '0'];
     $form += ['on' => $page, 'mark' => $mark($page, (int) $form['to'], address: $address)];
     $response = guest('comments/', $form, $address);
     return $response->headers['Location'] ?? (string) $response->status;
@@ -49,10 +49,13 @@ same('another one each day', false, Visitors::code(new Request('/', address: '19
 
 // The form
 $page = visit($artist)->body;
-same('every page can be commented', [], array_values(array_filter(
-    ['', $artist, 'album/the-lanterns/harbour-lights/', 'song/the-lanterns/paper-boats/', 'genre/bossa-nova/', 'albums/', 'stats/', 'votes/'],
-    static fn (string $path): bool => substr_count(visit($path)->body, 'id="comment-on"') !== 1
-)));
+$list = $library->value('SELECT path FROM playlists WHERE path IS NOT NULL AND kind <> \'folder\' LIMIT 1');
+$commented = [$artist, 'album/the-lanterns/harbour-lights/', 'song/the-lanterns/paper-boats/', 'genre/bossa-nova/', $list, 'about/'];
+$others = ['', 'albums/', 'artists/', 'genres/', 'stats/', 'votes/', 'recommend/', 'date/', 'country/', 'language/', 'playlist/', 'charts/'];
+$canComment = static fn (string $path): array => [substr_count(visit($path)->body, 'id="comment-on"'), visit('comments/', query: ['on' => $path])->status];
+same('pages that can be commented', array_fill(0, count($commented), [1, 200]), array_map($canComment, $commented));
+same('and the others', array_fill(0, count($others), [0, 404]), array_map($canComment, $others));
+same('nor with what is sent', '404', $write('albums/'));
 same('the form is not on them', false, str_contains($page, 'name="mark"'));
 $form = visit('comments/', query: ['on' => $artist]);
 same('it is given to who asks for it', [200, true, true, 'no-store'], [
@@ -78,16 +81,21 @@ same('what is missing or wrong', [422, 422, 422, 422, 422, 422, 422], [
 $response = guest('comments/', ['on' => $artist, 'to' => '0', 'name' => 'Ada "A"', 'text' => 'Kept', 'mark' => 'x']);
 same('what was written is still there', [true, true], [str_contains($response->body, 'Ada &quot;A&quot;'), str_contains($response->body, 'Kept</textarea>')]);
 same('from another website', 422, guest('comments/', [
-    'on' => $artist, 'to' => '0', 'name' => 'Ada', 'text' => 'Hi', 'mark' => $mark($artist),
+    'on' => $artist, 'to' => '0', 'name' => 'Ada', 'email' => 'ada@example.com', 'text' => 'Hi', 'mark' => $mark($artist),
 ], origin: 'https://example.org')->status);
+same('email and website that are missing or wrong', array_fill(0, 9, 422), [
+    $ask(['email' => '']), $ask(['email' => 'ada']), $ask(['email' => str_repeat('a', 60) . '@' . str_repeat('b.', 100) . 'example.com']),
+    $ask(['email' => "ada@example.com\nx"]), $ask(['url' => 'example.com']), $ask(['url' => 'javascript:alert(1)']), $ask(['url' => 'ftp://example.com']),
+    $ask(['url' => 'https://user:word@example.com']), $ask(['url' => 'https://example.com/' . str_repeat('a', 300)]),
+]);
 same('none of them was saved', 1, array_sum($store->counts()));
 
 // Spam
 edit('comments/', ['action' => 'settings', 's' => ['comments.blocked' => "Casino\r\n\r\ncheap pills"]]);
 same('blocked words', ['Casino', 'cheap pills'], $settings->get('comments.blocked'));
 $suspicious = [
-    'trap' => ['website' => 'x', 'text' => 'One'], 'links' => ['text' => 'http://a.example https://b.example'],
-    'code' => ['text' => 'See [url=x]this[/url]'], 'word' => ['text' => 'The best CASINO'],
+    'trap' => ['subject' => 'x', 'text' => 'One'], 'links' => ['text' => 'http://a.example https://b.example'],
+    'code' => ['text' => 'See [url=x]this[/url]'], 'word' => ['text' => 'The best CASINO', 'url' => 'https://ada.example.com'],
 ];
 $n = 20;
 foreach ($suspicious as $reason => $written) {
@@ -98,7 +106,9 @@ $write($artist, ['text' => 'Something else'], "198.51.100.$n");
 same('the same visitor again', ['spam', 'known'], [$last()['state'], $last()['reason']]);
 $write($artist, ['name' => 'www.example.com', 'text' => 'Hello'], '198.51.100.30');
 same('a link in the name', 'links', $last()['reason']);
-$write($artist, ['text' => 'It is at https://a.example/song'], '198.51.100.31');
+$write($artist, ['text' => 'My address', 'url' => 'https://casino.example.com'], '198.51.100.32');
+same('a blocked word in the website', 'word', $last()['reason']);
+$write($artist, ['text' => 'It is at https://a.example/song', 'url' => 'https://ada.example.com/?a=1&b="2"'], '198.51.100.31');
 same('one link is not spam', 'waiting', $last()['state']);
 for ($i = 1; $i <= 6; $i++) {
     $write($artist, ['text' => "Many $i"], '198.51.100.40');
@@ -111,6 +121,9 @@ $first = $ids["I <b>love</b> it\n\nReally"];
 $panel = panel('comments/')->body;
 same('the panel shows them as text', [true, false], [str_contains($panel, 'I &lt;b&gt;love&lt;/b&gt; it'), str_contains($panel, '<b>love')]);
 same('and how many wait', 8, $store->counts()['waiting']);
+same('the email and the website are for the owner', [true, false], [
+    str_contains($panel, 'ada@example.com'), str_contains($panel, 'href="https://ada.example.com'),
+]);
 same('spam is in another list', true, str_contains(panel('comments/?tab=removed')->body, 'The best CASINO'));
 same('published', true, edit('comments/', ['action' => 'publish', 'id' => (string) $first])['ok']);
 $page = visit($artist)->body;
@@ -119,13 +132,16 @@ same('it is on the page', [true, true, true], [
 ]);
 same('only there', false, str_contains(visit('albums/')->body, "id=\"comment-$first\""));
 edit('comments/', ['action' => 'publish', 'id' => (string) $ids['It is at https://a.example/song']]);
+$page = visit($artist)->body;
+same('the name has the website', true, str_contains($page, 'rel="nofollow ugc noopener" title="Website of Ada">Ada</a>'));
+same('nobody sees the email', false, str_contains($page, 'ada@example.com'));
 same('links are text', false, str_contains(visit($artist)->body, 'href="https://a.example'));
 edit('comments/', ['action' => 'spam', 'id' => (string) $ids['Many 1']]);
 edit('comments/', ['action' => 'reject', 'id' => (string) $ids['Many 2']]);
 same('spam and rejected', ['spam', 'deleted'], [$store->find($ids['Many 1'])['state'], $store->find($ids['Many 2'])['state']]);
 $ask(['text' => 'Many 1', 'name' => 'Bo'], '198.51.100.41');
 same('the same text on that page is not saved again', false, $last()['name'] === 'Bo');
-$write('albums/', ['text' => 'Many 1'], '198.51.100.41');
+$write('genre/bossa-nova/', ['text' => 'Many 1'], '198.51.100.41');
 same('nor welcome on another one', 'known', $last()['reason']);
 
 // Answers
@@ -157,11 +173,12 @@ same('and the page changes at once', true, str_contains(visit($artist)->body, 'F
 $found = static fn (string $words): string => visit('search/', query: ['q' => $words])->body;
 same('the search finds the published ones', true, str_contains($found('love really'), "/music/$artist"));
 same('and not the others', false, str_contains($found('casino'), "/music/$artist"));
-$write('albums/', ['text' => 'Zanzibar everywhere'], '198.51.100.52');
+same('nor by the email', false, str_contains($found('ada@example.com'), "/music/$artist"));
+$write('about/', ['text' => 'Zanzibar everywhere'], '198.51.100.52');
 edit('comments/', ['action' => 'publish', 'id' => (string) $last()['id']]);
-same('on a general page', true, substr_count($found('zanzibar'), '"/music/albums/"') > substr_count($found('nothingatall'), '"/music/albums/"'));
+same('on a page of the owner', true, substr_count($found('zanzibar'), '"/music/about/"') > substr_count($found('nothingatall'), '"/music/about/"'));
 edit('comments/', ['action' => 'reject', 'id' => (string) $last()['id']]);
-same('until it is removed', substr_count($found('nothingatall'), '"/music/albums/"'), substr_count($found('zanzibar'), '"/music/albums/"'));
+same('until it is removed', substr_count($found('nothingatall'), '"/music/about/"'), substr_count($found('zanzibar'), '"/music/about/"'));
 
 // Off
 edit('comments/', ['action' => 'settings', 's' => ['comments.on' => '0']]);
@@ -250,7 +267,7 @@ foreach (glob("$root/sql/sqlite/*.sql") as $file) {
 }
 $before->migrate($until);
 $rows = static fn (string ...$blocks): string => json_encode(['rows' => [['size' => 'full', 'columns' => [array_map(static fn (string $b): array => ['block' => $b], $blocks)]]]]);
-foreach (['home' => $rows('header'), 'song' => $rows('cover', 'header'), 'albums' => '{"left":[],"right":[{"block":"header"}]}'] as $type => $value) {
+foreach (['home' => $rows('header'), 'song' => $rows('cover', 'header'), 'albums' => '{"left":[],"right":[{"block":"header"}]}', 'songs' => $rows('header', 'table'), 'own' => $rows('content')] as $type => $value) {
     $before->run('INSERT INTO settings (name, value) VALUES (?, ?)', ["blocks.$type", $value]);
 }
 $before->run('INSERT INTO settings (name, value) VALUES (?, ?)', ['layouts.album.left', '[{"block":"cover","enabled":true}]']);
@@ -260,7 +277,12 @@ $names = static fn (string $type): array => array_map(
     static fn (array $row): array => array_column(array_merge(...$row['columns']), 'block'),
     $after->arrangement($type)
 );
-same('saved home page', [['header'], ['votes'], ['comments']], $names('home'));
+same('saved home page', [['header'], ['votes']], $names('home'));
 same('saved song page', [['cover', 'react', 'vote', 'header'], ['comments']], $names('song'));
 same('saved album page, before 0.11.0', ['cover', 'react'], array_slice($names('album')[0], 0, 2));
-same('saved in the older format', ['header', 'comments'], array_merge(...$names('albums')));
+same('saved in the older format', ['header'], array_merge(...$names('albums')));
+same('comments leave the pages that have none, and nothing else changes', [
+    '{"rows":[{"size":"full","columns":[[{"block":"header"},{"block":"table"}]]}]}', '{"left":[],"right":[{"block":"header"}]}', [['content'], ['comments']],
+], [
+    $before->value("SELECT value FROM settings WHERE name = 'blocks.songs'"), $before->value("SELECT value FROM settings WHERE name = 'blocks.albums'"), $names('own'),
+]);

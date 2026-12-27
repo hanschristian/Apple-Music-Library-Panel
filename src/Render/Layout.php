@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Render;
 
+use MusicLibrary\Storage\CommentStore;
+
 /**
  * Which blocks each kind of page has, and in which place.
  *
@@ -121,7 +123,7 @@ final class Layout
         'recommend' => [[], ['header', 'accepted']],
     ];
 
-    /** Block at the end of every page, of the whole width. */
+    /** Block at the end of the pages of CommentStore::PAGES, of the whole width. */
     private const LAST = 'comments';
 
     /** Blocks at the end of the wide column that go below both columns. */
@@ -233,7 +235,13 @@ final class Layout
     public static function own(string $page): array
     {
         $page = self::type($page);
-        return [...($page === 'home' ? self::HOME : array_merge(...self::DEFAULTS[$page])), self::LAST];
+        return [...($page === 'home' ? self::HOME : array_merge(...self::DEFAULTS[$page])), ...self::last($page)];
+    }
+
+    /** @return list<string> */
+    private static function last(string $page): array
+    {
+        return in_array($page, CommentStore::PAGES, true) ? [self::LAST] : [];
     }
 
     /** @return list<string> every block that a page can have */
@@ -426,7 +434,7 @@ final class Layout
                 default => $others && $name($others[0]) === 'header' ? 1 : 0,
             };
             array_splice($others, $at, 0, count($on) > count($others) ? $playing : []);
-            return ['left' => [], 'right' => [...$others, self::LAST]];
+            return ['left' => [], 'right' => $others];
         }
         $left = $this->settings["layouts.$page.left"] ?? self::DEFAULTS[$page][0];
         $right = $this->settings["layouts.$page.right"] ?? self::DEFAULTS[$page][1];
@@ -438,6 +446,6 @@ final class Layout
         } else {
             array_splice($right, (int) ($right && $name($right[0]) === 'header'), 0, $playing);
         }
-        return ['left' => $left, 'right' => [...$right, self::LAST]];
+        return ['left' => $left, 'right' => [...$right, ...self::last($page)]];
     }
 }

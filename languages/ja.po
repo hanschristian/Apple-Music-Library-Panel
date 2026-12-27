@@ -6739,9 +6739,9 @@ msgstr "投票する →"
 msgid "modules.comments.title"
 msgstr "コメント"
 
-#. No account or email needed. I read each comment before it is published.
+#. No account needed. I read each comment before it is published.
 msgid "modules.comments.help"
-msgstr "アカウントもメールアドレスも不要です。コメントは私が読んでから公開します。"
+msgstr "アカウントは不要です。コメントは私が読んでから公開します。"
 
 #. What should I listen to next?
 msgid "modules.votes.title"
@@ -6807,6 +6807,18 @@ msgstr "{name}に戻る"
 msgid "comments.name"
 msgstr "名前"
 
+#. Email (it is not published)
+msgid "comments.email"
+msgstr "メールアドレス（公開されません）"
+
+#. Website (optional)
+msgid "comments.url"
+msgstr "ウェブサイト（任意）"
+
+#. Website of {name}
+msgid "comments.website_of"
+msgstr "{name}さんのウェブサイト"
+
 #. Comment
 msgid "comments.text"
 msgstr "コメント"
@@ -6815,9 +6827,9 @@ msgstr "コメント"
 msgid "comments.trap"
 msgstr "この欄は空のままにしてください"
 
-#. Your name and your comment are public once I have read it. Links are shown as text. To stop spam, a code made from your address on the internet is kept for two days.
+#. Your name, your comment and your website are public once I have read them. Your email is not published: only I see it, to know who writes. Links in the comment are shown as text. To stop spam, a code made from your address on the internet is kept for two days.
 msgid "comments.privacy"
-msgstr "名前とコメントは、私が読んだあとに公開されます。リンクは文字として表示されます。スパム対策として、インターネット上のアドレスから作ったコードを2日間保存します。"
+msgstr "名前、コメント、ウェブサイトは、私が読んだあとに公開されます。メールアドレスは公開されず、どなたが書いたかを知るために私だけが見ます。コメント内のリンクは文字として表示されます。スパム対策として、インターネット上のアドレスから作ったコードを2日間保存します。"
 
 #. It is published at once, marked as yours.
 msgid "comments.as_owner"
@@ -6834,6 +6846,14 @@ msgstr "コメントを送信する"
 #. Write your name, or any other one.
 msgid "comments.problems.name"
 msgstr "名前を入力してください。本名でなくてもかまいません。"
+
+#. Write a correct email address, such as name@example.com.
+msgid "comments.problems.email"
+msgstr "name@example.comのように、正しいメールアドレスを入力してください。"
+
+#. Write the whole address of the website, such as https://example.com, or leave it empty.
+msgid "comments.problems.url"
+msgstr "https://example.comのように、サイトのアドレスをすべて入力するか、空のままにしてください。"
 
 #. The comment is empty.
 msgid "comments.problems.text"

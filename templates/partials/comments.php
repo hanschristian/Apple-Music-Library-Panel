@@ -12,7 +12,11 @@ if (!$isOpen && !$comments) {
 }
 $total = count($comments) + array_sum(array_map(static fn (array $c): int => count($c['replies']), $comments));
 $comment = function (array $comment): string {
-    return "<p class=\"by\"><strong>{$this->e($comment['name'])}</strong>"
+    $name = $this->e($comment['name']);
+    if ($comment['url'] !== null) {
+        $name = '<a href="' . $this->e($comment['url']) . '" rel="nofollow ugc noopener" title="' . $this->t('comments.website_of', ['name' => $comment['name']]) . "\">$name</a>";
+    }
+    return "<p class=\"by\"><strong>$name</strong>"
         . ($comment['is_owner'] ? " <span class=\"chip\">{$this->t('comments.owner')}</span>" : '')
         . " {$this->time($comment['created_at'], true)}</p><div class=\"said\">{$this->paragraphs($comment['text'])}</div>";
 };

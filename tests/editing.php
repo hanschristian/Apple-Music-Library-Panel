@@ -121,7 +121,7 @@ change('', ['action' => 'reset']);
 // Blocks of the settings before 0.11.0
 $settings->edit('home_layout', [['block' => 'radios', 'enabled' => true, 'limit' => 3], ['block' => 'decades', 'enabled' => false]]);
 $settings->edit('nowplaying.pages', ['song']);
-same('earlier home page', [[['radios']], [['comments']]], blocks('home'));
+same('earlier home page', [[['radios']]], blocks('home'));
 same('earlier song page', ['cover', 'nowplaying'], array_slice(blocks('song')[0][0], 0, 2));
 change('', ['action' => 'reset']);
 same('its original blocks', [], array_diff(Layout::HOME, array_merge(...array_merge(...blocks('home')))));

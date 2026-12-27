@@ -11,8 +11,8 @@ namespace MusicLibrary\Render;
  */
 final class FormGuard
 {
-    /** Field that people do not see. Many robots fill in everything. */
-    public const TRAP = 'website';
+    /** Field that people do not see. Many robots fill in everything, and no browser fills in a name like this one. */
+    public const TRAP = 'subject';
 
     /** Seconds that nobody is faster than, and after which the form has to be asked for again. */
     private const FASTEST = 3;
@@ -51,15 +51,16 @@ final class FormGuard
      * @param array<string, mixed> $form
      * @param string $line what cannot have any link, such as a name
      * @param list<string> $blocked words that the owner does not want
+     * @param string $others what can be a link, and is only looked at for those words
      */
-    public static function suspicion(array $form, string $line, string $text, array $blocked): ?string
+    public static function suspicion(array $form, string $line, string $text, array $blocked, string $others = ''): ?string
     {
         $all = "$line\n$text";
         return match (true) {
             ($form[self::TRAP] ?? '') !== '' => 'trap',
             (bool) preg_match('~<a\s|\[/?(url|link)\b~i', $all) => 'code',
             preg_match_all(self::LINK, $all) >= self::LINKS || preg_match(self::LINK, $line) => 'links',
-            (bool) array_filter($blocked, static fn (string $word): bool => mb_stripos($all, $word) !== false) => 'word',
+            (bool) array_filter($blocked, static fn (string $word): bool => mb_stripos("$all\n$others", $word) !== false) => 'word',
             default => null,
         };
     }

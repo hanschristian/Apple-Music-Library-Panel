@@ -1,12 +1,14 @@
 # What the visitors do
 
-Visitors can write comments on any page, vote for the songs that they want the owner to listen to, recommend others, and react to songs and albums. They need no account, and everything works without JavaScript.
+Visitors can write comments, vote for the songs that they want the owner to listen to, recommend others, and react to songs and albums. They need no account, and everything works without JavaScript.
 
 It needs a random value of 32 characters or more in `session_secret`, in `config.ini`, as [the panel](panel.md#the-first-visit) does. Until then there are no forms.
 
 ## Comments
 
-The block **Comments** is at the end of every page, and can be [moved or removed](editing.md#blocks) like the others. A visitor writes a name and a text, and can answer another comment.
+The block **Comments** is at the end of the pages of artists, albums, songs, genres and playlists, and of the [pages of the owner](editing.md#pages). It can be [moved or removed](editing.md#blocks) like the others. No other page can have it.
+
+A visitor writes a name, an email address, a text and, if they want, their website, and can answer another comment. The email is never on the website: only the owner sees it, in the panel. No message is sent to it, and nobody checks that it exists. The name of a published comment is a link to the website, which search engines are asked not to follow.
 
 Nothing is on the website until the owner publishes it in **Comments**, in the control panel. There the owner also answers, which publishes the comment too, and says which words are not wanted. With the session of the panel open, what the owner writes on the page itself is published at once.
 
@@ -38,19 +40,19 @@ Nobody has to solve a puzzle. What looks like spam goes to the removed ones of t
 
 - The page only has a button. The form is given to whoever asks for it, with a signed mark that is only right for that visitor and that form, from 3 seconds to one day after.
 - A field that people do not see. Many robots fill it in.
-- Two links or more, a link in the name or in the title, code of links, or one of the words that the owner does not want.
+- Two links or more, a link in the name or in the title, code of links, or one of the words that the owner does not want, also in the email or the website.
 - A text that was spam before, or a visitor who has just sent some.
 
-A visitor can send 6 comments and 6 recommendations an hour, and all of them together 300 of each a day that are not published. Links are shown as text, so nobody gains anything with them.
+A visitor can send 6 comments and 6 recommendations an hour, and all of them together 300 of each a day that are not published. Links in the text are shown as text, so nobody gains anything with them.
 
 ## What is kept
 
-- **Of a comment:** the name, the text, the page and the date.
+- **Of a comment:** the name, the email, the website, the text, the page and the date. The [backups](publishing.md) have them too.
 - **Of a recommendation:** the song, the artist, the reason and the date.
 - **Of a vote or a reaction:** the song or the album, the kind and the date.
 - **Of the visitor:** a code worked out from the address of the connection, the day and `session_secret`. It is another one every day, nobody can work out the address from it without `session_secret`, and it is forgotten after 2 days.
 
-What the owner removes is deleted after 30 days, or at once with the button of the panel. There are no cookies and no email addresses, and nothing is sent to other companies.
+What the owner removes is deleted after 30 days, or at once with the button of the panel. The email and the website go with the comment. There are no cookies, and nothing is sent to other companies.
 
 ## Code
 

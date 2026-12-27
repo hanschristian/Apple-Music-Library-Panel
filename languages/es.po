@@ -6764,9 +6764,9 @@ msgstr "Votar →"
 msgid "modules.comments.title"
 msgstr "Comentarios"
 
-#. No account or email needed. I read each comment before it is published.
+#. No account needed. I read each comment before it is published.
 msgid "modules.comments.help"
-msgstr "Sin cuenta ni correo. Leo cada comentario antes de publicarlo."
+msgstr "Sin cuenta. Leo cada comentario antes de publicarlo."
 
 #. What should I listen to next?
 msgid "modules.votes.title"
@@ -6832,6 +6832,18 @@ msgstr "Volver a {name}"
 msgid "comments.name"
 msgstr "Nombre"
 
+#. Email (it is not published)
+msgid "comments.email"
+msgstr "Correo electrónico (no se publica)"
+
+#. Website (optional)
+msgid "comments.url"
+msgstr "Página web (opcional)"
+
+#. Website of {name}
+msgid "comments.website_of"
+msgstr "Página web de {name}"
+
 #. Comment
 msgid "comments.text"
 msgstr "Comentario"
@@ -6840,9 +6852,9 @@ msgstr "Comentario"
 msgid "comments.trap"
 msgstr "Deja este campo vacío"
 
-#. Your name and your comment are public once I have read it. Links are shown as text. To stop spam, a code made from your address on the internet is kept for two days.
+#. Your name, your comment and your website are public once I have read them. Your email is not published: only I see it, to know who writes. Links in the comment are shown as text. To stop spam, a code made from your address on the internet is kept for two days.
 msgid "comments.privacy"
-msgstr "Tu nombre y tu comentario serán públicos cuando lo haya leído. Los enlaces se muestran como texto. Para frenar el spam, se guarda durante dos días un código creado a partir de tu dirección de internet."
+msgstr "Tu nombre, tu comentario y tu página web serán públicos cuando los haya leído. Tu correo no se publica: solo lo veo yo, para saber quién escribe. Los enlaces del comentario se muestran como texto. Para frenar el spam, se guarda durante dos días un código creado a partir de tu dirección de internet."
 
 #. It is published at once, marked as yours.
 msgid "comments.as_owner"
@@ -6859,6 +6871,14 @@ msgstr "Enviar el comentario"
 #. Write your name, or any other one.
 msgid "comments.problems.name"
 msgstr "Escribe tu nombre, o cualquier otro."
+
+#. Write a correct email address, such as name@example.com.
+msgid "comments.problems.email"
+msgstr "Escribe un correo electrónico correcto, como nombre@example.com."
+
+#. Write the whole address of the website, such as https://example.com, or leave it empty.
+msgid "comments.problems.url"
+msgstr "Escribe la dirección completa de la web, como https://example.com, o déjala vacía."
 
 #. The comment is empty.
 msgid "comments.problems.text"

@@ -152,8 +152,7 @@ final class SearchStore
                     'radio' => 'SELECT a.* FROM stations a',
                     'page' => 'SELECT a.id, a.path
                          FROM (SELECT id, NULL AS path FROM own_pages
-                             UNION ALL SELECT -id, SUBSTR(page, 6) FROM texts WHERE page LIKE \'page:%\'
-                             UNION ALL SELECT ' . CommentSource::FIRST . ' - id, SUBSTR(page, 6) FROM comments WHERE page LIKE \'page:%\') a',
+                             UNION ALL SELECT -id, SUBSTR(page, 6) FROM texts WHERE page LIKE \'page:%\') a',
                     'year', 'decade' => 'SELECT a.item_id AS id, a.item_id AS date, a.popularity AS songs
                          FROM (SELECT * FROM search_entries WHERE kind = \'' . $kind . '\') a',
                     default => 'SELECT a.id, a.kind, a.name, a.path, a.songs FROM terms a',

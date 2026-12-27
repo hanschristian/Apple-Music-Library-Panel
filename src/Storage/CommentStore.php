@@ -3,17 +3,20 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Storage;
 
-/** Comments of the visitors on any page, and the answers. Only the published ones are on the website. */
+/** Comments of the visitors, and the answers. Only the published ones are on the website. */
 final class CommentStore extends ModeratedStore
 {
     protected const TABLE = 'comments';
+
+    /** Kinds of page that have comments. Those of a grouping are like those of a genre. */
+    public const PAGES = ['artist', 'album', 'song', 'genre', 'playlist', 'own'];
 
     /** @return list<array<string, mixed>> the published ones of a page, the oldest first, with their answers in replies */
     public function of(string $page): array
     {
         $comments = [];
         $rows = $this->db->rows(
-            OwnStore::SAME_PAGE . " SELECT id, parent_id, name, text, is_owner, created_at FROM comments
+            OwnStore::SAME_PAGE . " SELECT id, parent_id, name, url, text, is_owner, created_at FROM comments
              WHERE page IN (SELECT key FROM same) AND state = 'published' ORDER BY parent_id IS NOT NULL, id",
             [$page]
         );
