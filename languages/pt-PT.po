@@ -6702,18 +6702,6 @@ msgstr "Descrição"
 msgid "panel.playlist.folder_description_hint"
 msgstr "A Música não tem onde a mostrar, por isso está só no site."
 
-#. Keep it in Music too
-msgid "panel.playlist.in_music"
-msgstr "Mantê-la também na Música"
-
-#. The agent makes a playlist and changes its songs when the ones that meet the rules change. What is changed by hand in that playlist is lost.
-msgid "panel.playlist.in_music_hint"
-msgstr "O agente cria uma lista e muda as músicas quando mudam as que cumprem as regras. O que for mudado à mão nessa lista perde-se."
-
-#. It is in Music. When this is turned off, that playlist is deleted there. The songs stay.
-msgid "panel.playlist.is_in_music"
-msgstr "Está na Música. Ao desativar, essa lista é apagada lá. As músicas ficam."
-
 #. There are changes for the Mac that have not been made yet
 msgid "panel.playlist.changes"
 msgstr "Há alterações para o Mac que ainda não foram feitas"

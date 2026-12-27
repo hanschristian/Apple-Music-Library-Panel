@@ -313,15 +313,15 @@ class OrdersOfTheWebsite(WithTheWebsite):
         self.panel("retry", batch["id"], 6)
         self.assertEqual(1, orders.run(self.website))
 
-    def test_playlist_of_rules(self):
+    def test_playlist_of_the_votes(self):
         sql = """$db = new PDO('sqlite:' . getenv('MUSIC_STORAGE_DATABASE')); $db->exec(getenv('SQL'));"""
 
         def on_the_website(text):
             subprocess.run(["php", "-r", sql], check=True, env=dict(
                 os.environ, MUSIC_STORAGE_DATABASE=os.path.join(self.folder, "library.db"), SQL=text))
         self.assertEqual(0, lists.run(self.website))
-        on_the_website("""INSERT INTO playlists (uid, kind, name, sort, rules, edited, in_music)
-                          VALUES ('web:mine', 'web', 'Mine', 'mine', '{"sort": "title"}', 1, 1)""")
+        on_the_website("""INSERT INTO playlists (uid, kind, name, sort, rules, edited)
+                          VALUES ('web:most-voted', 'web', 'Mine', 'mine', '{"sort": "title"}', 1)""")
         agent.synchronise(self.website, force=True)
         self.library["songs"][0]["play_count"] = 7
         agent.synchronise(self.website, force=True)
@@ -343,9 +343,9 @@ class OrdersOfTheWebsite(WithTheWebsite):
         on_the_website("UPDATE playlists SET name = 'Other'")
         lists.run(self.website)
         self.assertEqual({"other": [], "L1": ["C", "A", "B"]}, self.music.lists)
-        self.assertEqual({"web:mine": "L1"}, lists.saved()["made"])
+        self.assertEqual({"web:most-voted": "L1"}, lists.saved()["made"])
         del self.music.lists["other"]
-        on_the_website("UPDATE playlists SET in_music = 0")
+        on_the_website("DELETE FROM playlists WHERE uid = 'web:most-voted'")
         self.assertEqual(1, lists.run(self.website))
         self.assertEqual({}, self.music.lists)
 

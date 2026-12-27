@@ -62,7 +62,7 @@ final class AgentStore
         ];
     }
 
-    // Playlists of rules, which the agent keeps in Music
+    // The playlist of the votes, which the agent keeps in Music
 
     /** @return list<array<string, mixed>> uid, pid, name, description, folder and songs, which are IDs (uid) in order */
     public function lists(): array
@@ -70,7 +70,8 @@ final class AgentStore
         $lists = $this->db->rows(
             "SELECT p.id, p.uid, p.music_pid AS pid, p.name, p.description, f.uid AS folder
              FROM playlists p LEFT JOIN playlists f ON f.uid = p.parent_uid AND f.kind = 'folder'
-             WHERE p.kind = 'web' AND p.in_music = 1 ORDER BY p.id"
+             WHERE p.uid = ?",
+            [VoteStore::PLAYLIST]
         );
         foreach ($lists as $i => $list) {
             unset($lists[$i]['id']);

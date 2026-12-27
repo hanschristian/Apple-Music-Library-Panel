@@ -21,7 +21,7 @@ ALTER TABLE orders_new RENAME TO orders;
 CREATE INDEX orders_state ON orders (state) WHERE state IN ('waiting', 'failed');
 CREATE INDEX orders_batch ON orders (batch);
 
-ALTER TABLE playlists ADD COLUMN in_music INTEGER NOT NULL DEFAULT 0; -- only for kind web: the agent keeps it in Music
+ALTER TABLE playlists ADD COLUMN in_music INTEGER NOT NULL DEFAULT 0; -- not used since 0.26.0: only the playlist of the votes is kept in Music
 ALTER TABLE playlists ADD COLUMN music_pid TEXT;                      -- its persistent ID there
 ALTER TABLE playlists ADD COLUMN music_cover TEXT;                    -- hash of the image that it has in Music
 ALTER TABLE playlists ADD COLUMN cover_hash TEXT;                     -- the one of the image that the website has

@@ -14,16 +14,13 @@ use MusicLibrary\Sync\Text;
 /** Songs that the visitors vote for, and their playlist in Music (docs/visitors.md). */
 final class Votes extends Section
 {
-    /** ID of the playlist. The same one always, so its songs are replaced. */
-    public const PLAYLIST = 'web:most-voted';
-
     private const SHOWN = 100;
 
     public function show(Request $request): array
     {
         $catalog = $this->desk->view->catalog;
         $store = new VoteStore($this->desk->db);
-        $playlist = $this->desk->db->rows('SELECT name, path FROM playlists WHERE uid = ?', [self::PLAYLIST])[0] ?? null;
+        $playlist = $this->desk->db->rows('SELECT name, path FROM playlists WHERE uid = ?', [VoteStore::PLAYLIST])[0] ?? null;
         return [
             'template' => 'votes', 'title' => $this->t('nav.votes'), 'songs' => $store->waiting($catalog, self::SHOWN),
             'played' => $store->played($catalog, 10), 'playlist' => $playlist, 'most' => self::SHOWN,
@@ -53,8 +50,8 @@ final class Votes extends Section
             return Outcome::error('no_votes');
         }
         $this->desk->db->transaction(function () use ($name, $songs): void {
-            $this->desk->library->savePlaylist(self::PLAYLIST, [
-                'name' => $name, 'sort' => Text::sortKey($name), 'parent_uid' => null, 'in_music' => 1,
+            $this->desk->library->savePlaylist(VoteStore::PLAYLIST, [
+                'name' => $name, 'sort' => Text::sortKey($name), 'parent_uid' => null,
                 'rules' => json_encode(['songs' => $songs], JSON_THROW_ON_ERROR),
             ]);
             $this->desk->rebuild();

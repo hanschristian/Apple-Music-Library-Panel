@@ -164,7 +164,7 @@ def song_ids(action):
 
 
 def orders(website):
-    """Returns False when the playlists of rules wait until Music is open."""
+    """Returns False when the playlist of the votes waits until Music is open."""
     import lists
     import orders as tool
     count = tool.run(website)

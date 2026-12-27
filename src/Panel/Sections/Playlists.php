@@ -43,13 +43,13 @@ final class Playlists extends Section
         $isNew = $playlist === null;
         $playlist ??= [
             'uid' => 'new', 'name' => '', 'description' => null, 'kind' => 'web', 'parent_uid' => null, 'path' => null,
-            'own_description' => null, 'own_image' => null, 'items' => 0, 'in_music' => 0, 'music_pid' => null,
+            'own_description' => null, 'own_image' => null, 'items' => 0,
         ];
         if ($isNew && $request->method === 'POST') {
             // What was written is still there after an error, or after counting the songs.
             $playlist = [
                 'name' => $request->field('name'), 'description' => $request->field('description', 2000),
-                'parent_uid' => $request->field('parent_uid'), 'in_music' => (int) $request->field('in_music'),
+                'parent_uid' => $request->field('parent_uid'),
             ] + $playlist;
             try {
                 $rules = $this->rules($request->form['rules'] ?? [], []);
@@ -225,8 +225,7 @@ final class Playlists extends Section
         for ($n = 2; (new PanelStore($this->desk->db))->playlist($id) !== null; $n++) {
             $id = "web:$slug-$n";
         }
-        $isInMusic = $request->field('in_music') === '1';
-        $this->store($id, $name, $request->field('description', 2000), $request->field('parent_uid'), $rules, $isInMusic);
+        $this->store($id, $name, $request->field('description', 2000), $request->field('parent_uid'), $rules);
         return Outcome::done('created', ['name' => $name], 'playlists/?id=' . rawurlencode($id));
     }
 
@@ -253,19 +252,18 @@ final class Playlists extends Section
             $name,
             isset($form['description']) ? $request->field('description', 2000) : (string) $playlist['description'],
             isset($form['parent_uid']) ? $request->field('parent_uid') : (string) $playlist['parent_uid'],
-            $rules,
-            isset($form['in_music']) ? $request->field('in_music') === '1' : (bool) $playlist['in_music']
+            $rules
         );
         return Outcome::done();
     }
 
     /** @param array<string, mixed> $rules */
-    private function store(string $id, string $name, string $description, string $folder, array $rules, bool $isInMusic): void
+    private function store(string $id, string $name, string $description, string $folder, array $rules): void
     {
-        $this->desk->db->transaction(function () use ($id, $name, $description, $folder, $rules, $isInMusic): void {
+        $this->desk->db->transaction(function () use ($id, $name, $description, $folder, $rules): void {
             $this->desk->library->savePlaylist($id, [
                 'name' => $name, 'sort' => Text::sortKey($name), 'description' => $description === '' ? null : $description,
-                'parent_uid' => $folder === '' ? null : $folder, 'in_music' => (int) $isInMusic,
+                'parent_uid' => $folder === '' ? null : $folder,
                 'rules' => json_encode($rules ?: new \stdClass(), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
             ]);
             $this->desk->rebuild();

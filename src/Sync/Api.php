@@ -144,7 +144,7 @@ final class Api
         return self::json([]);
     }
 
-    /** The playlists of rules that have to be in Music. */
+    /** The playlist of the votes, if it has to be in Music. */
     private function lists(): Response
     {
         $lists = $this->store->lists();

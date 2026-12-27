@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.26.0 · 27 Dec 2026
+
+### Removed
+- **Keep it in Music too**, of 0.18.0. The playlists of rules are only on the website. If the agent had made one of them in Music, it deletes it there. The playlist of the most voted songs is still kept in Music.
+
 ## 0.25.1 · 27 Dec 2026
 
 ### Removed

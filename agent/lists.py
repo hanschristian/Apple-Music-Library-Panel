@@ -1,7 +1,7 @@
-"""Playlists of rules of the website, which the agent keeps in Music (docs/corrections.md).
+"""The playlist of the most voted songs of the website, which the agent keeps in Music (docs/visitors.md).
 
-The website says which songs each one has, in order. In Music they are normal playlists: the ones that the
-agent makes are never sent to the website, which already has them.
+The website says which songs it has, in order. In Music it is a normal playlist: what the agent makes is
+never sent to the website, which already has it.
 """
 import music
 import settings

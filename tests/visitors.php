@@ -228,7 +228,15 @@ $playlist = static fn (): array => array_column($library->rows(
      WHERE p.uid = 'web:most-voted' ORDER BY i.position"
 ), 'uid');
 same('the playlist is made', true, edit('votes/', ['action' => 'voted_playlist', 'name' => 'Voted', 'most' => '10'])['ok']);
-same('with the songs in their order, for Music', [[$boats, $tide], 1], [$playlist(), $library->value("SELECT in_music FROM playlists WHERE uid = 'web:most-voted'")]);
+same('with the songs in their order', [$boats, $tide], $playlist());
+$agentStore = new MusicLibrary\Storage\AgentStore($library);
+$inMusic = $agentStore->lists();
+same('for Music', [['web:most-voted', null, 'Voted', null, [$boats, $tide]]], array_map(
+    static fn (array $l): array => [$l['uid'], $l['pid'], $l['name'], $l['folder'], $l['songs']],
+    $inMusic
+));
+$agentStore->setList('web:most-voted', 'C0000000000000AA');
+same('its ID changes nothing', $agentStore::mark($inMusic), $agentStore::mark($agentStore->lists()));
 $import();
 same('an import keeps it', [$boats, $tide], $playlist());
 same('its form of rules sends to the votes', true, str_contains(panel('playlists/?id=web:most-voted')->body, 'admin/votes/"'));

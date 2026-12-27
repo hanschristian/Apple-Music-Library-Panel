@@ -57,19 +57,11 @@ same('station undone', [$station['name'], 'Aveiro'], array_values($library->rows
 $answer([]);
 edit("radios/?id=$station[uid]", ['action' => 'save', 'city' => $station['city']]);
 
-// A playlist of rules in Music
+// A playlist of rules is only on the website
 $mark = $agentStore::mark($agentStore->lists());
 edit('playlists/?id=new', [
-    'action' => 'create', 'name' => 'Old Songs', 'in_music' => '1', 'parent_uid' => $moods, 'rules' => ['year_to' => '1990', 'sort' => 'year'],
+    'action' => 'create', 'name' => 'Old Songs', 'parent_uid' => $moods, 'rules' => ['year_to' => '1990', 'sort' => 'year'],
 ]);
-$inMusic = $agentStore->lists();
-same('playlist for Music', ['web:old-songs', null, 'Old Songs', $moods], [$inMusic[0]['uid'], $inMusic[0]['pid'], $inMusic[0]['name'], $inMusic[0]['folder']]);
-same('with its songs in order', array_column($library->rows(
-    "SELECT s.uid FROM playlist_items i JOIN songs s ON s.id = i.song_id JOIN playlists p ON p.id = i.playlist_id
-     WHERE p.uid = 'web:old-songs' ORDER BY i.position"
-), 'uid'), $inMusic[0]['songs']);
-$agentStore->setList('web:old-songs', 'C0000000000000AA');
-same('its ID changes nothing', $agentStore::mark($inMusic), $agentStore::mark($agentStore->lists()));
-edit('playlists/?id=web:old-songs', ['action' => 'save', 'in_music' => '0']);
-same('not in Music any more', $mark, $agentStore::mark($agentStore->lists()));
+same('playlist of rules', [200, 'web'], [visit($list('web:old-songs')['path'])->status, $list('web:old-songs')['kind']]);
+same('it is not for Music', [$mark, []], [$agentStore::mark($agentStore->lists()), $waiting()]);
 edit('playlists/?id=web:old-songs', ['action' => 'delete']);

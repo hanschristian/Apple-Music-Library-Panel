@@ -50,14 +50,14 @@ They are orders, as the corrections of songs, and they are undone in **Changes**
 
 Music has no command to take a playlist or a folder out of all the folders, only to take it to another one. The website changes, and **Changes** says that it has to be dragged in Music. After that, **Try again** ends the order. New stations are also made by hand in Music. The image of a playlist that is chosen on the website stays on the website.
 
-### Playlists of rules in Music
+### The playlist of the votes
 
-Music does not let other programs make smart playlists. The rules are written in the panel, in **Playlists**, and **Keep it in Music too** makes the agent keep a normal playlist there with the songs that meet them:
+The playlist that is made in [Votes](visitors.md#votes) is the only one of the website that the agent keeps in Music. The other playlists of rules are only on the website, because Music does not let other programs make smart playlists.
 
 - It is changed when its songs, its name, its description or its folder change on the website, only while Music is open.
 - What is changed by hand in that playlist is lost the next time. The songs themselves are never touched.
 - When it is taken out of its folder, the agent makes it again.
-- When it is turned off, or the playlist of rules is deleted, the agent deletes the playlist that it made.
+- When it is deleted on the website, the agent deletes the playlist that it made.
 - The website does not show it twice.
 
 ### Images of the playlists
@@ -86,7 +86,7 @@ The second one puts back all the tags of the copy, after making another copy. Th
 | `src/Storage/OrderStore.php` | Orders, how they are undone, and what goes before the agent |
 | `src/Panel/Sections/Playlists.php`, `Radios.php` | The forms of the playlists, folders and stations |
 | `agent/orders.py` | Does the orders and keeps the old values |
-| `agent/lists.py` | Keeps the playlists of rules in Music |
+| `agent/lists.py` | Keeps the playlist of the votes in Music |
 | `agent/playlist_covers.py` | Images of the playlists of Music |
 | `agent/tag_writer.py` | Writes, checks, copies and restores tags |
 | `agent/music.py` | What is asked to Music |

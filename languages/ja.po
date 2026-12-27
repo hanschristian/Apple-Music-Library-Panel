@@ -6679,18 +6679,6 @@ msgstr "説明"
 msgid "panel.playlist.folder_description_hint"
 msgstr "ミュージックには表示する場所がないので、サイトだけにあります。"
 
-#. Keep it in Music too
-msgid "panel.playlist.in_music"
-msgstr "ミュージックにも置く"
-
-#. The agent makes a playlist and changes its songs when the ones that meet the rules change. What is changed by hand in that playlist is lost.
-msgid "panel.playlist.in_music_hint"
-msgstr "エージェントがプレイリストを作り、条件に合う曲が変わると中身も変えます。そのプレイリストを手で変えた内容は失われます。"
-
-#. It is in Music. When this is turned off, that playlist is deleted there. The songs stay.
-msgid "panel.playlist.is_in_music"
-msgstr "ミュージックにあります。オフにすると、そのプレイリストは削除されます。曲は残ります。"
-
 #. There are changes for the Mac that have not been made yet
 msgid "panel.playlist.changes"
 msgstr "Macでまだ行われていない変更があります"
