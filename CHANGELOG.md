@@ -2,6 +2,16 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.25.0 · 27 Dec 2026
+
+### Added
+- **Video clip**, on the page of each song that has an official one. The Mac agent 0.10.0 looks for them, and leaves out concerts, other versions, videos with only the lyrics and those that other websites cannot show.
+- What plays stays in a corner while other pages of the website are opened. A second song takes the place of the first one.
+
+### Changed
+- **Play** opens the sound of YouTube Music in the corner. YouTube does not allow a player that is hidden or under 200 pixels, so its image is always there.
+- The songs of the Mac also go on in the corner.
+
 ## 0.24.0 · 27 Dec 2026
 
 ### Added

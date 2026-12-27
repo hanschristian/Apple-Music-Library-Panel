@@ -12,6 +12,8 @@ With the session of the panel open, the owner needs no link and always has a pla
 
 The song, album and playlist pages have the player in the block **Listen**. In a long playlist it plays the songs of the page of the list that is open. The first song can take some seconds, as the agent asks every 15 while nobody is there, and every 2 for 15 minutes after a visit of someone who can listen. The next song is asked for before the current one ends.
 
+What plays goes to the corner of the window when another page is opened, and [goes on there](website.md#player-of-a-song).
+
 Without JavaScript the player works too, and the next song is a link.
 
 ## How a song arrives

@@ -18,7 +18,7 @@ PHP 8 and one SQLite file. No framework, no database server, no cookies to track
 - **Your listening history, in your hands:** charts, statistics, what is playing now and what you played on this day in other years. It keeps recording what you play in Music, and the history of Last.fm can be added from an export.
 - **Find anything:** a genre, a decade, a country and a language [at the same time](docs/website.md#combinations), and a [search](docs/search.md) that reads names, lyrics, biographies and credits, also with typing mistakes.
 - **Tags corrected once:** what is corrected in the panel, in one song or in hundreds, is written [in the audio files and in Music](docs/corrections.md), and can be undone.
-- **Songs that play:** a song that is on YouTube Music has its player, and the owner and the people they choose can [listen to the songs of the Mac](docs/listening.md) on the website.
+- **Songs that play:** a song that is on YouTube Music has its player, with its video clip if there is one, which goes on in a corner while other pages are opened. The owner and the people they choose can also [listen to the songs of the Mac](docs/listening.md) on the website.
 - **Visitors take part:** they [comment, react, vote](docs/visitors.md) for what the owner listens to next and recommend songs, without an account here. The owner decides what is published.
 - **Always up to date:** the [Mac agent](docs/agent.md) reads Music and sends only what changes. It is downloaded from the panel, which also explains how to use it.
 - **A [control panel](docs/panel.md)** where each field is saved as it is edited: playlists made of rules, radio stations, colours, languages and texts. It has passkeys and a second step to enter.

@@ -79,19 +79,17 @@ return [
 <?php },
 
     // Who can listen to the songs of the Mac has that player, or YouTube's while the Mac is off.
-    // Nothing is asked of YouTube until the player is opened. Its frame then needs the address of the website, which the pages do not give.
     'listen' => function (array $page): void {
         $song = $page['song'];
-        $youtube = MusicLibrary\Render\Services::player($song);
-        ob_start();
-        if ($this->listening !== null && ($this->listening === 'on' || $youtube === null)) {
-            echo $this->partial('queue', ['songs' => [$song], 'path' => $song['path']]);
-        } elseif ($youtube !== null) { ?>
-<details class="video"><summary class="btn primary" title="<?= $this->t('titles.play_song', ['title' => $song['title'], 'service' => $this->text->t('listen_services.youtube')]) ?>"><span aria-hidden="true">▶︎</span><?= $this->t('player.play') ?></summary>
-<template><iframe src="<?= self::e($youtube) ?>" title="<?= $this->t('player.title', ['title' => $song['title']]) ?>" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></template></details>
-<?php }
+        $players = MusicLibrary\Render\Services::players($song);
+        $player = '';
+        if ($this->listening !== null && ($this->listening === 'on' || !isset($players['youtube']))) {
+            $player = $this->partial('queue', ['songs' => [$song], 'path' => $song['path']]);
+            unset($players['youtube']);
+        }
         echo $this->partial('listen', [
-            'player' => (string) ob_get_clean(), 'links' => MusicLibrary\Render\Services::song($song), 'isWide' => true,
+            'player' => $player . ($players ? $this->partial('youtube', ['song' => $song, 'players' => $players]) : ''),
+            'links' => MusicLibrary\Render\Services::song($song), 'isWide' => true,
         ]);
     },
 

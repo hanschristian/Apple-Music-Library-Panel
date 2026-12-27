@@ -5385,8 +5385,9 @@ msgstr "Paesi degli artisti"
 msgid "panel.agent.jobs.photos"
 msgstr "Foto degli artisti"
 
+#. Links to Apple Music, YouTube Music and Spotify, and video clips
 msgid "panel.agent.jobs.links"
-msgstr "Link ad Apple Music, YouTube Music e Spotify"
+msgstr "Link ad Apple Music, YouTube Music e Spotify, e videoclip"
 
 msgid "panel.agent.jobs.discogs"
 msgstr "Discogs: generi, anni e artisti (1,1 GB)"
@@ -6394,17 +6395,33 @@ msgstr "Usarlo per"
 msgid "panel.fonts.size"
 msgstr "{n} KB in tutto. Ogni visitatore scarica solo gli alfabeti della pagina."
 
-#. Play {title} on this page, with the player of {service}
+#. Play {title} with the player of {service}
 msgid "titles.play_song"
-msgstr "Riproduci {title} in questa pagina, con il lettore di {service}"
+msgstr "Riproduci {title} con il lettore di {service}"
 
-#. Play here
+#. Play
 msgid "player.play"
-msgstr "Riproduci qui"
+msgstr "Riproduci"
 
 #. Player of {title}
 msgid "player.title"
 msgstr "Lettore di {title}"
+
+#. Watch the video clip of {title} on this page
+msgid "titles.play_clip"
+msgstr "Guarda il videoclip di {title} in questa pagina"
+
+#. Video clip
+msgid "player.clip"
+msgstr "Videoclip"
+
+#. Stop the song and close its player
+msgid "titles.close_player"
+msgstr "Ferma il brano e chiudi il lettore"
+
+#. Close the player
+msgid "player.close"
+msgstr "Chiudi il lettore"
 
 #. Play {title}, by {artist}
 msgid "titles.play"

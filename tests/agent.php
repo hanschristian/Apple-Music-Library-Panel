@@ -189,11 +189,13 @@ send(['artists' => [['name' => $artist, 'photo' => ['source' => 'deezer'], 'phot
 same('photo is not missing', false, in_array($artist, array_column(agent('work?task=photos&limit=50')['items'], 'name'), true));
 
 // Other work
-foreach (['countries', 'links', 'album-links', 'discogs'] as $task) {
+foreach (['countries', 'links', 'clips', 'album-links', 'discogs'] as $task) {
     same("work: $task", 200, agent("work?task=$task&limit=5")['status']);
 }
 same('unknown work', 422, agent('work?task=nothing')['status']);
 $link = agent('work?task=links&limit=1')['items'][0];
+same('an agent that knows no clips is not asked for them', false, in_array('clip', $link['services'], true));
+same('clips', ['clip'], agent('work?task=clips&limit=1')['items'][0]['services']);
 send(['song-links' => array_map(
     static fn (string $s): array => ['song' => $link['song'], 'service' => $s, 'checked_at' => $agentTime],
     $link['services']

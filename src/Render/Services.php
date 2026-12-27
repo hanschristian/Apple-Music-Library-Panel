@@ -20,16 +20,21 @@ final class Services
     }
 
     /**
-     * The embedded player of a song, or null when its own address on YouTube Music is not known.
+     * Addresses of the embedded player of YouTube: the sound of a song and its video clip, when they are known.
      *
      * @param array<string, mixed> $song
+     * @return array{youtube?: string, clip?: string}
      */
-    public static function player(array $song): ?string
+    public static function players(array $song): array
     {
         $known = '~^https://(?:music|www)\.youtube\.com/watch\?v=([\w-]{11})(?:&|$)~D';
-        return preg_match($known, $song['links']['youtube'] ?? '', $match)
-            ? "https://www.youtube-nocookie.com/embed/$match[1]?autoplay=1"
-            : null;
+        $players = [];
+        foreach (['youtube', 'clip'] as $service) {
+            if (preg_match($known, $song['links'][$service] ?? '', $match)) {
+                $players[$service] = "https://www.youtube-nocookie.com/embed/$match[1]?autoplay=1&playsinline=1";
+            }
+        }
+        return $players;
     }
 
     /**

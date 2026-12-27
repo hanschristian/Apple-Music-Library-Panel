@@ -19,13 +19,11 @@ if ($song === null) {
     return;
 }
 ?>
-<div id="queue">
+<div class="queue">
 <?php if ($this->listening !== 'on'): ?>
 <p class="m"><?= $this->t("listen.$this->listening") ?></p>
 <?php else: ?>
-<?php if (count($songs) > 1): ?>
-<p><span class="m"><?= $this->t('listen.place', ['n' => $place + 1, 'total' => count($songs)]) ?></span> <?= $this->facts('<strong>' . $this->song($song) . '</strong>', $this->artist($song)) ?></p>
-<?php endif ?>
+<p<?= count($songs) > 1 ? '' : ' class="only"' ?>><span><?= count($songs) > 1 ? '<span class="m">' . $this->t('listen.place', ['n' => $place + 1, 'total' => count($songs)]) . '</span> ' : '' ?><?= $this->facts('<strong>' . $this->song($song) . '</strong>', $this->artist($song)) ?></span><?= $this->partial('close') ?></p>
 <audio controls preload="none" src="<?= $address($song) ?>"<?= $this->play === null ? '' : ' autoplay' ?><?= isset($songs[$place + 1]) ? ' data-next="' . $address($songs[$place + 1]) . '"' : '' ?> aria-label="<?= $this->t('titles.play', ['title' => $song['title'], 'artist' => $song['artist']]) ?>"></audio>
 <p class="m" role="status"></p>
 <?php if (count($songs) > 1): ?>

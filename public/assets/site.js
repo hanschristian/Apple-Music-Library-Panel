@@ -4,7 +4,8 @@
    2. Relative times, the song that plays now and one radio station at a time.
    3. Help on hover, and menus that close with Escape or a click outside.
    4. Lists that change their order, and combinations, without loading the whole page.
-   5. Comments, votes and reactions, without leaving the page. */
+   5. Comments, votes and reactions, without leaving the page.
+   6. A player that stays in its corner while other pages are opened. */
 (() => {
   'use strict';
   const BASE = document.currentScript.dataset.base;
@@ -36,15 +37,17 @@
   }
 
   const address = (q) => `${SEARCH}?q=${encodeURIComponent(q)}`;
-  const pageField = document.getElementById('sq');
-  if (pageField) remember(pageField.defaultValue);
-  const card = document.querySelector('[data-recent]');
-  if (card && recent().length) {
+  function searches() {
+    const pageField = document.getElementById('sq');
+    if (pageField) remember(pageField.defaultValue);
+    const card = document.querySelector('[data-recent]');
+    if (!card || !recent().length) return;
     card.querySelector('ul').append(...recent().map((q) => element('li', {},
       element('a', { href: address(q), title: fill(TEXTS.again, q), textContent: q }))));
     card.querySelector('button').addEventListener('click', () => { forget(); card.hidden = true; });
     card.hidden = false;
   }
+  searches();
 
   function palette() {
     const input = element('input', { id: 'palette-q', name: 'q', type: 'search', autocomplete: 'off', maxLength: 100, placeholder: TEXTS.placeholder });
@@ -152,10 +155,10 @@
 
     function go(option) {
       remember(input.value);
-      location.href = option.dataset.url;
+      open(option.dataset.url);
     }
 
-    function open(text = '') {
+    function ask(text = '') {
       if (dialog.open) return;
       input.value = text;
       dialog.showModal();
@@ -182,16 +185,16 @@
       const command = event.metaKey || event.ctrlKey;
       if ((command && event.key.toLowerCase() === 'k') || (event.key === '/' && !typing && !command && !event.altKey)) {
         event.preventDefault();
-        open();
+        ask();
       }
     });
-    document.querySelector('.search-link').addEventListener('click', (event) => { event.preventDefault(); open(); });
+    document.querySelector('.search-link').addEventListener('click', (event) => { event.preventDefault(); ask(); });
     const top = document.getElementById('top-q');
-    top.addEventListener('click', () => open(top.value));
+    top.addEventListener('click', () => ask(top.value));
     top.addEventListener('keydown', (event) => {
       if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
         event.preventDefault();
-        open(top.value + event.key);
+        ask(top.value + event.key);
       }
     });
   }
@@ -261,36 +264,31 @@
   setInterval(times, 60000);
   refresh();
   document.addEventListener('visibilitychange', refresh);
-  if (document.querySelector('[data-nowplaying], [data-song], a[href*="/song/"]')) setInterval(refresh, 60000);
+  setInterval(() => { if (document.querySelector('[data-nowplaying], [data-song], a[href*="/song/"]')) refresh(); }, 60000);
 
-  const players = all('[data-station] audio');
-  players.forEach((player) => {
+  /* Only one thing plays at a time. */
+  document.addEventListener('play', ({ target: player }) => {
+    all('audio').filter((other) => other !== player).forEach((other) => other.pause());
+    if (!player.closest('#player')) close();
     const station = player.closest('[data-station]');
-    player.addEventListener('play', () => {
-      players.filter((other) => other !== player).forEach((other) => other.pause());
-      if (!station.classList.contains('np-on')) mark(station, station.querySelector('.t'));
-    });
-    ['pause', 'ended', 'error'].forEach((event) => player.addEventListener(event, () => unmark(station)));
-  });
-
-  // The frame of YouTube is only there while its player is open, so it does not go on playing when it is closed.
-  all('.video').forEach((video) => video.addEventListener('toggle', () => {
-    if (video.open) video.append(video.querySelector('template').content.cloneNode(true));
-    else video.querySelector('iframe')?.remove();
-  }));
+    if (station && !station.classList.contains('np-on')) mark(station, station.querySelector('.t'));
+  }, true);
+  ['pause', 'ended', 'error'].forEach((name) => document.addEventListener(name, ({ target }) => {
+    const station = target.closest?.('[data-station]');
+    if (station && target.nodeName === 'AUDIO') unmark(station);
+  }, true));
 
   // Songs of the Mac. The first one can take some seconds, because the Mac has to send it.
   const reasons = { away: TEXTS.away, full: TEXTS.full, late: TEXTS.late, file: TEXTS.no_file, access: TEXTS.no_access };
-  const inQueue = (target) => (target.nodeName === 'AUDIO' ? target.closest('#queue') : null);
+  const inQueue = (target) => (target.nodeName === 'AUDIO' ? target.closest('.queue') : null);
   const tell = (queue, text) => { queue.querySelector('[role=status]').textContent = text; };
   // With one byte asked for, the song gets ready on the server.
   const prepare = (address) => fetch(address, { headers: { Range: 'bytes=0-0' } });
 
-  async function playNext(address) {
+  async function playNext(queue, address) {
     try {
       const page = new DOMParser().parseFromString(await (await fetch(address)).text(), 'text/html');
-      const part = document.adoptNode(page.querySelector('#queue'));
-      const queue = document.getElementById('queue');
+      const part = document.adoptNode(page.querySelector('.queue'));
       const [old, next] = [queue.querySelector('audio'), part.querySelector('audio')];
       // The same element goes on: browsers let it play without being pressed again.
       ['src', 'aria-label', 'data-next'].forEach((name) => {
@@ -310,7 +308,7 @@
   }, true);
   listen('play', (queue, player) => { if (player.readyState < 2) tell(queue, TEXTS.asking); });
   listen('playing', (queue) => tell(queue, ''));
-  listen('ended', (queue) => { const next = queue.querySelector('[rel=next]'); if (next) playNext(next.href); });
+  listen('ended', (queue) => { const next = queue.querySelector('[rel=next]'); if (next) playNext(queue, next.href); });
   listen('timeupdate', (queue, player) => {
     if (player.dataset.next && player.duration - player.currentTime < 40) {
       prepare(player.dataset.next).catch(() => {});
@@ -324,10 +322,10 @@
     } catch { tell(queue, TEXTS.late); }
   });
   document.addEventListener('click', (event) => {
-    const link = event.target.closest('#queue .pills a');
+    const link = event.target.closest('.queue .pills a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    playNext(link.href);
+    playNext(link.closest('.queue'), link.href);
   });
 
   /* ---- 3. Help and menus ---- */
@@ -429,10 +427,12 @@
     result.part.scrollIntoView();
     result.part.querySelector('.pager [aria-current]')?.focus({ preventScroll: true });
   });
-  if (document.getElementById('combine')) {
-    history.replaceState({ combine: true }, '');
-    addEventListener('popstate', (event) => { if (event.state?.combine) combine(location.href, 'genre', false); });
-  }
+  const combining = () => { if (document.getElementById('combine')) history.replaceState({ ...history.state, combine: true }, ''); };
+  combining();
+  addEventListener('popstate', ({ state }) => {
+    if (state?.combine && document.getElementById('combine')) combine(location.href, 'genre', false);
+    else if (state) swap(location.href, state.top ?? 0);
+  });
 
   /* ---- 5. Comments, votes and reactions ---- */
   const load = async (address, options) => new DOMParser().parseFromString(await (await fetch(address, options)).text(), 'text/html');
@@ -499,5 +499,127 @@
       const same = all('.ranked [name=song]', page).find((button) => button.value === submitter.value);
       if (same && form.querySelector('.ranked')) submitter.replaceChildren(...same.childNodes);
     } catch { if (isReaction) location.reload(); else location.href = form.action; }
+  });
+
+  /* ---- 6. The player that stays ---- */
+  const dock = () => document.getElementById('player');
+  const playingHere = () => all('main .queue audio').find((audio) => !audio.paused);
+
+  function close() {
+    dock()?.remove();
+    document.querySelector('.stage')?.remove();
+  }
+
+  /* Puts a player over the foot, where no page takes it away: a frame that is moved starts again. */
+  const place = (player) => document.querySelector('.foot').before(player);
+
+  function playVideo(button) {
+    close();
+    all('audio').forEach((audio) => audio.pause());
+    const line = button.parentNode;
+    const player = line.nextElementSibling.content.firstElementChild.cloneNode(true);
+    player.querySelector('iframe').src = button.value;
+    if (button.name === 'clip' && CSS.supports('width', 'anchor-size(--stage width)')) {
+      const stage = element('div', { className: 'stage' });
+      line.after(stage);
+      player.className = 'wide';
+      stage.scrollIntoView({ block: 'nearest' });
+    }
+    place(player);
+  }
+
+  /* Takes what plays in the page to the corner. */
+  function carry() {
+    dock()?.classList.remove('wide');
+    const audio = playingHere();
+    if (!audio) return;
+    close();
+    const player = element('aside', { id: 'player', ariaLabel: audio.getAttribute('aria-label') });
+    const queue = audio.closest('.queue');
+    place(player);
+    if (player.moveBefore) player.moveBefore(queue, null);
+    else player.append(queue);
+    if (audio.paused) audio.play().catch(() => {});
+  }
+
+  /* Changes everything but the player for another page. */
+  async function swap(address, top = null) {
+    loading?.abort();
+    loading = new AbortController();
+    document.getElementById('main').setAttribute('aria-busy', 'true');
+    try {
+      const answer = await fetch(address, { signal: loading.signal });
+      const page = new DOMParser().parseFromString(await answer.text(), 'text/html');
+      const kind = (root) => root.documentElement.lang + root.querySelector('link[rel=stylesheet]')?.getAttribute('href');
+      if (kind(page) !== kind(document)) throw new Error(address);
+      carry();
+      const url = new URL(answer.url);
+      url.hash = new URL(address).hash;
+      if (top === null) {
+        history.replaceState({ ...history.state, top: scrollY }, '');
+        history.pushState({ top: 0 }, '', url);
+      }
+      document.querySelector('.subnav')?.remove();
+      const subnav = page.querySelector('.subnav');
+      if (subnav) document.querySelector('.top').after(subnav);
+      ['.own-bar', '.mainnav', '#main', '.foot'].forEach((part) => {
+        const next = page.querySelector(part);
+        if (next) document.querySelector(part)?.replaceWith(next);
+      });
+      document.title = page.title;
+      document.body.className = page.body.className;
+      document.body.setAttribute('style', page.body.getAttribute('style') || '');
+      document.getElementById('top-q').value = page.getElementById('top-q').value;
+      all('dialog[open]').forEach((dialog) => dialog.close());
+      searches();
+      combining();
+      helps(document.getElementById('main'));
+      times();
+      playing = null;
+      refresh();
+      document.dispatchEvent(new Event('page'));
+      const heading = document.querySelector('#main h1') || document.getElementById('main');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      const part = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (part) part.scrollIntoView();
+      else scrollTo({ top: top ?? 0, behavior: 'instant' });
+    } catch (error) {
+      if (error.name !== 'AbortError') location.href = address;
+    }
+  }
+
+  /* Whether a page can be opened around the player. The panel, the editor and the files cannot. */
+  function canStay(address) {
+    const { origin, pathname, searchParams } = new URL(address);
+    return Boolean(dock() || playingHere()) && origin === location.origin && pathname.startsWith(BASE) && pathname.endsWith('/')
+      && !pathname.startsWith(`${BASE}admin/`) && !searchParams.has('edit') && !searchParams.has('hl')
+      && !new URLSearchParams(location.search).has('edit');
+  }
+
+  function open(address) {
+    const { href } = new URL(address, location.href);
+    if (canStay(href)) swap(href);
+    else location.href = href;
+  }
+
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.plays button, #player .close');
+    if (button?.matches('.close')) {
+      close();
+      document.querySelector('.plays button')?.focus({ preventScroll: true });
+    } else if (button) playVideo(button);
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || link.target || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const isPart = link.hash && link.href.split('#')[0] === location.href.split('#')[0];
+    if (isPart || !canStay(link.href)) return;
+    event.preventDefault();
+    swap(link.href);
+  });
+  document.addEventListener('submit', (event) => {
+    const { target: form, submitter } = event;
+    if (event.defaultPrevented || form.method !== 'get' || !canStay(form.action)) return;
+    event.preventDefault();
+    swap(target(form, submitter).href);
   });
 })();

@@ -362,18 +362,34 @@ section:has(>.months){display:flex;flex-direction:column}
 @keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
 .np-on>td:first-child,.np-on .main .t{color:var(--accent-ink)}
 
-/* Player of the songs of the Mac */
-#queue audio{display:block;width:100%}
-#queue p{margin:12px 0 0}
-#queue p:first-child{margin:0 0 12px}
-#queue+.pills,.video+.pills{margin-top:18px}
-#queue [role=status]:empty{display:none}
+/* Player of the songs of the Mac. The name of the only song of a page is just for the corner. */
+.queue audio{display:block;width:100%}
+.queue p{margin:12px 0 0}
+.queue p:first-child{margin:0 0 12px}
+.queue+.pills,.plays+template+.pills{margin-top:18px}
+.queue [role=status]:empty,main .queue .only,main .queue .close{display:none}
 
-/* Player of a song. YouTube plays nothing without JavaScript, so then only the link to it is left. */
-.video summary{list-style:none;width:max-content;max-width:100%}
-.video summary::-webkit-details-marker{display:none}
-.video iframe{display:block;width:100%;min-height:200px;aspect-ratio:16/9;margin-top:16px;border:0;border-radius:var(--r-inner)}
-@media (scripting:none){.video{display:none}}
+/* Buttons of the player of YouTube, which plays nothing without JavaScript: then only the link to it is left. */
+.plays{display:flex;flex-wrap:wrap;gap:12px;margin:0}
+.queue+.plays{margin-top:14px}
+@media (scripting:none){.plays{display:none}}
+
+/* What plays stays in a corner while other pages are opened. A clip starts in its page, over the space that .stage keeps for it. */
+#player{position:fixed;right:14px;bottom:14px;z-index:9;box-sizing:border-box;width:min(380px,100vw - 28px);padding:8px;border-radius:calc(var(--r-inner) + 8px);background:var(--glass);box-shadow:var(--hilite),var(--depth)}
+#player iframe{display:block;width:100%;min-height:200px;aspect-ratio:16/9;border:0;border-radius:var(--r-inner)}
+#player>p,#player .queue p:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0 8px}
+#player p>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#player .queue{padding:0 8px 8px}
+h1[tabindex]:focus{outline:none}
+.close{flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:inherit;font:inherit;cursor:pointer}
+.close:hover{background:color-mix(in srgb,var(--fg) 12%,transparent)}
+.stage{display:none}
+@supports (width:anchor-size(--stage width)){
+.stage{display:block;width:100%;aspect-ratio:16/9;min-height:200px;margin:16px 0 48px;anchor-name:--stage}
+#player.wide{position:absolute;inset:anchor(--stage top) auto auto anchor(--stage left);width:anchor-size(--stage width);padding:0;border-radius:var(--r-inner);background:none;box-shadow:none}
+}
+html:has(#player:not(.wide)){scroll-padding-bottom:300px}
+body:has(#player:not(.wide)){padding-bottom:300px}
 
 /* Images of the owner: behind the page, where it fades out downwards, and behind the first card */
 .backed::before{content:"";position:absolute;inset:0 0 auto;z-index:-1;height:clamp(560px,62vw,100vh);background:var(--back) top/cover no-repeat;-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent);pointer-events:none}

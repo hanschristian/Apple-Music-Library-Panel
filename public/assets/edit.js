@@ -145,6 +145,8 @@
   }
   Forms.autosave(show);
   start();
+  // site.js opens another page without loading it while something plays.
+  document.addEventListener('page', start);
   if (message.classList.contains('good')) say(message.textContent, 'good');
 
   /* ---- 4. Dragging ---- */

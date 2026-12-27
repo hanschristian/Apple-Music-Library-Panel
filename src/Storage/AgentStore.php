@@ -220,11 +220,14 @@ final class AgentStore
         return $artists;
     }
 
-    /** @return list<array<string, mixed>> songs, with the services where they have not been looked up */
-    public function missingLinks(int $limit, int $now): array
+    /**
+     * @param list<string> $services
+     * @return list<array<string, mixed>> songs, with the services where they have not been looked up
+     */
+    public function missingLinks(int $limit, int $now, array $services = self::SONG_SERVICES): array
     {
         $missing = [];
-        foreach (self::SONG_SERVICES as $service) {
+        foreach ($services as $service) {
             $missing[] = "CASE WHEN NOT EXISTS (
                  SELECT 1 FROM song_links l WHERE l.song_id = s.id AND l.service = '$service'
                      AND (l.url IS NOT NULL OR COALESCE(l.checked_at, 0) >= $now - " . self::RETRY['links'] . ")
