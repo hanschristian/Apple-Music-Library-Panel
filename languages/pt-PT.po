@@ -1742,6 +1742,300 @@ msgstr "Álbuns que não ouço há mais de dois anos"
 msgid "modules.rediscover.help"
 msgstr "Álbuns que costumava ouvir e que não tocam há mais de dois anos, dos mais ouvidos para os menos ouvidos."
 
+# Musical history and discoveries
+
+#. Musical history
+msgid "nav.history"
+msgstr "História musical"
+
+#. How my genres and artists have changed, year by year
+msgid "nav_titles.history"
+msgstr "Como mudaram os meus géneros e artistas, ano a ano"
+
+#. Discoveries
+msgid "nav.discover"
+msgstr "Por descobrir"
+
+#. What is in the library and is hardly heard
+msgid "nav_titles.discover"
+msgstr "O que está na biblioteca e quase não se ouve"
+
+#. What I played in {year}
+msgid "titles.history_year"
+msgstr "O que ouvi em {year}"
+
+#. Year by year →
+msgid "more.history_years"
+msgstr "Ano a ano →"
+
+#. Genre
+msgid "table.genre"
+msgstr "Género"
+
+#. How my genres and artists have changed, year by year.
+msgid "pages.history_description"
+msgstr "Como mudaram os meus géneros e artistas, ano a ano."
+
+#. My {year} in music
+msgid "pages.history_year"
+msgstr "O meu {year} em música"
+
+#. Artists, genres, albums and songs that I played the most in {year}: {plays}.
+msgid "pages.history_year_description"
+msgstr "Os artistas, géneros, álbuns e canções que mais ouvi em {year}: {plays}."
+
+#. Albums that I have never heard or only in part, and artists with many songs and few plays.
+msgid "pages.discover_description"
+msgstr "Álbuns que nunca ouvi ou que ouvi só em parte, e artistas com muitas canções e poucas reproduções."
+
+#. How the music that I listen to has changed since the first play that I have noted down.
+msgid "history.intro"
+msgstr "Como mudou a música que ouço desde a primeira reprodução registada."
+
+#. Years
+msgid "history.years"
+msgstr "Anos"
+
+#. {change} compared with {year}
+msgid "history.change"
+msgstr "{change} em relação a {year}"
+
+#. {n} up from {year}
+msgid "history.up"
+msgstr "Sobe {n} desde {year}"
+
+#. {n} down from {year}
+msgid "history.down"
+msgstr "Desce {n} desde {year}"
+
+#. Same place as in {year}
+msgid "history.same"
+msgstr "Mesmo lugar que em {year}"
+
+#. Not played in {year}
+msgid "history.absent"
+msgstr "Não ouvido em {year}"
+
+#. Artists
+msgid "fields.year_artists.label"
+msgstr "Artistas"
+
+#. Most played artists of the year
+msgid "fields.year_artists.help"
+msgstr "Artistas mais ouvidos do ano"
+
+#. Genres
+msgid "fields.year_genres.label"
+msgstr "Géneros"
+
+#. Most played genres of the year
+msgid "fields.year_genres.help"
+msgstr "Géneros mais ouvidos do ano"
+
+#. New
+msgid "fields.year_new.label"
+msgstr "Novos"
+
+#. Artists played for the first time that year
+msgid "fields.year_new.help"
+msgstr "Artistas ouvidos pela primeira vez nesse ano"
+
+#. Genres by year
+msgid "modules.genres_by_year.title"
+msgstr "Géneros por ano"
+
+#. Percentage of the plays of each year. The stronger the colour, the better that year was for the genre.
+msgid "modules.genres_by_year.intro"
+msgstr "Percentagem das reproduções de cada ano. Quanto mais intensa é a cor, melhor foi esse ano para o género."
+
+#. A song counts for each of its genres. Only the plays of songs that are in the library count, because the genre of the others is not known.
+msgid "modules.genres_by_year.help"
+msgstr "Uma canção conta para cada um dos seus géneros. Só contam as reproduções de canções que estão na biblioteca, porque o género das outras não é conhecido."
+
+#. Artists by year
+msgid "modules.artists_by_year.title"
+msgstr "Artistas por ano"
+
+#. Place of each artist among the most played ones of the year. Empty: below the first 100.
+msgid "modules.artists_by_year.intro"
+msgstr "Lugar de cada artista entre os mais ouvidos do ano. Vazio: abaixo dos 100 primeiros."
+
+#. The artists that have filled the largest part of my years, with their place in each one. A year with few plays counts as much as the others.
+msgid "modules.artists_by_year.help"
+msgstr "Os artistas que mais encheram os meus anos, com o seu lugar em cada um. Um ano com poucas reproduções conta tanto como os outros."
+
+#. Each year
+msgid "modules.year_list.title"
+msgstr "Cada ano"
+
+#. Month by month
+msgid "modules.months.title"
+msgstr "Mês a mês"
+
+#. Plays of each month of the year.
+msgid "modules.months.help"
+msgstr "Reproduções de cada mês do ano."
+
+#. Artists of the year
+msgid "modules.year_artists.title"
+msgstr "Artistas do ano"
+
+#. Most played artists of the year, with the places that they went up or down since the year before.
+msgid "modules.year_artists.help"
+msgstr "Artistas mais ouvidos do ano, com os lugares que subiram ou desceram desde o ano anterior."
+
+#. Genres of the year
+msgid "modules.year_genres.title"
+msgstr "Géneros do ano"
+
+#. Most played genres of the year, with the places that they went up or down since the year before. Only songs that are in the library count.
+msgid "modules.year_genres.help"
+msgstr "Géneros mais ouvidos do ano, com os lugares que subiram ou desceram desde o ano anterior. Só contam as canções que estão na biblioteca."
+
+#. Albums of the year
+msgid "modules.year_albums.title"
+msgstr "Álbuns do ano"
+
+#. Most played albums of the year that are in the library.
+msgid "modules.year_albums.help"
+msgstr "Álbuns mais ouvidos do ano que estão na biblioteca."
+
+#. Songs of the year
+msgid "modules.year_songs.title"
+msgstr "Canções do ano"
+
+#. Most played songs of the year that are in the library.
+msgid "modules.year_songs.help"
+msgstr "Canções mais ouvidas do ano que estão na biblioteca."
+
+#. Heard for the first time
+msgid "modules.first_heard.title"
+msgstr "Pela primeira vez"
+
+#. Artists that I had not played in any earlier year, most played first.
+msgid "modules.first_heard.help"
+msgstr "Artistas que não tinha ouvido em nenhum ano anterior, primeiro os mais ouvidos."
+
+#. Half-heard albums
+msgid "modules.half_heard.title"
+msgstr "Álbuns a meio"
+
+#. I have heard half of them at most
+msgid "modules.half_heard.intro"
+msgstr "Ouvi metade, no máximo"
+
+#. Albums of four songs or more, with up to half of them heard. Those whose heard songs are played the most go first.
+msgid "modules.half_heard.help"
+msgstr "Álbuns de quatro canções ou mais, com metade ouvida no máximo. Primeiro aqueles cujas canções ouvidas tocam mais."
+
+#. Albums never heard
+msgid "modules.never_heard.title"
+msgstr "Álbuns nunca ouvidos"
+
+#. The ones that have been waiting the longest go first
+msgid "modules.never_heard.intro"
+msgstr "Primeiro, os que esperam há mais tempo"
+
+#. Albums without a single play, neither in Music nor in Last.fm, by the date on which they were added.
+msgid "modules.never_heard.help"
+msgstr "Álbuns sem uma única reprodução, nem na Música nem no Last.fm, pela data em que foram adicionados."
+
+#. Artists that play little
+msgid "modules.quiet_artists.title"
+msgstr "Artistas que tocam pouco"
+
+#. Many songs and few plays
+msgid "modules.quiet_artists.intro"
+msgstr "Muitas canções e poucas reproduções"
+
+#. Artists with ten songs or more that are played less than half of the usual for a song of the library. The furthest from it go first.
+msgid "modules.quiet_artists.help"
+msgstr "Artistas com dez canções ou mais, que tocam menos de metade do habitual numa canção da biblioteca. Primeiro os que mais se afastam."
+
+#. What I have in the library and hardly listen to.
+msgid "discover.intro"
+msgstr "O que tenho na biblioteca e quase não ouço."
+
+#. {n} of {total} heard
+msgid "discover.heard"
+msgstr "{n} de {total} ouvidas"
+
+#. Nothing: everything has been heard.
+msgid "discover.empty"
+msgstr "Nada: tudo foi ouvido."
+
+#. Albums and artists that I hardly listen to.
+msgid "explore.discover"
+msgstr "Álbuns e artistas que quase não ouço."
+
+#. {n} lists
+msgid "explore.discover_chip"
+msgstr "{n} listas"
+
+#. Genres by year
+msgid "panel.blocks.genres_by_year"
+msgstr "Géneros por ano"
+
+#. Artists by year
+msgid "panel.blocks.artists_by_year"
+msgstr "Artistas por ano"
+
+#. Each year
+msgid "panel.blocks.year_list"
+msgstr "Cada ano"
+
+#. Month by month
+msgid "panel.blocks.months"
+msgstr "Mês a mês"
+
+#. Artists of the year
+msgid "panel.blocks.year_artists"
+msgstr "Artistas do ano"
+
+#. Genres of the year
+msgid "panel.blocks.year_genres"
+msgstr "Géneros do ano"
+
+#. Albums of the year
+msgid "panel.blocks.year_albums"
+msgstr "Álbuns do ano"
+
+#. Songs of the year
+msgid "panel.blocks.year_songs"
+msgstr "Canções do ano"
+
+#. Heard for the first time
+msgid "panel.blocks.first_heard"
+msgstr "Pela primeira vez"
+
+#. Half-heard albums
+msgid "panel.blocks.half_heard"
+msgstr "Álbuns a meio"
+
+#. Albums never heard
+msgid "panel.blocks.never_heard"
+msgstr "Álbuns nunca ouvidos"
+
+#. Artists that play little
+msgid "panel.blocks.quiet_artists"
+msgstr "Artistas que tocam pouco"
+
+#. Musical history
+msgid "panel.page_types.history"
+msgstr "História musical"
+
+#. The years of the musical history
+msgid "panel.page_types.history_year"
+msgstr "Os anos da história musical"
+
+#. Discoveries
+msgid "panel.page_types.discover"
+msgstr "Por descobrir"
+
+#. Lists of the discoveries
+msgid "panel.page_types.discovery"
+msgstr "Listas do que está por descobrir"
+
 #. Random album
 msgid "modules.random_album.title"
 msgstr "Álbum ao acaso"
@@ -1984,7 +2278,7 @@ msgid "sort.plays"
 msgstr "Reproduções"
 
 msgid "explore.intro"
-msgstr "Quatro formas de percorrer a biblioteca além de artistas, álbuns e géneros."
+msgstr "Cinco formas de percorrer a biblioteca além de artistas, álbuns e géneros."
 
 #. Songs by decade and year of release.
 msgid "explore.dates"

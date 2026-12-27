@@ -1324,6 +1324,227 @@ msgstr "Albums I have not played for more than two years"
 msgid "modules.rediscover.help"
 msgstr "Albums I used to play that have not been played for more than two years, most played first."
 
+# Musical history and discoveries
+
+msgid "nav.history"
+msgstr "Musical history"
+
+msgid "nav_titles.history"
+msgstr "How my genres and artists have changed, year by year"
+
+msgid "nav.discover"
+msgstr "Discoveries"
+
+msgid "nav_titles.discover"
+msgstr "What is in the library and is hardly heard"
+
+msgid "titles.history_year"
+msgstr "What I played in {year}"
+
+msgid "more.history_years"
+msgstr "Year by year →"
+
+msgid "table.genre"
+msgstr "Genre"
+
+msgid "pages.history_description"
+msgstr "How my genres and artists have changed, year by year."
+
+msgid "pages.history_year"
+msgstr "My {year} in music"
+
+msgid "pages.history_year_description"
+msgstr "Artists, genres, albums and songs that I played the most in {year}: {plays}."
+
+msgid "pages.discover_description"
+msgstr "Albums that I have never heard or only in part, and artists with many songs and few plays."
+
+msgid "history.intro"
+msgstr "How the music that I listen to has changed since the first play that I have noted down."
+
+msgid "history.years"
+msgstr "Years"
+
+msgid "history.change"
+msgstr "{change} compared with {year}"
+
+msgid "history.up"
+msgstr "{n} up from {year}"
+
+msgid "history.down"
+msgstr "{n} down from {year}"
+
+msgid "history.same"
+msgstr "Same place as in {year}"
+
+msgid "history.absent"
+msgstr "Not played in {year}"
+
+msgid "fields.year_artists.label"
+msgstr "Artists"
+
+msgid "fields.year_artists.help"
+msgstr "Most played artists of the year"
+
+msgid "fields.year_genres.label"
+msgstr "Genres"
+
+msgid "fields.year_genres.help"
+msgstr "Most played genres of the year"
+
+msgid "fields.year_new.label"
+msgstr "New"
+
+msgid "fields.year_new.help"
+msgstr "Artists played for the first time that year"
+
+msgid "modules.genres_by_year.title"
+msgstr "Genres by year"
+
+msgid "modules.genres_by_year.intro"
+msgstr "Percentage of the plays of each year. The stronger the colour, the better that year was for the genre."
+
+msgid "modules.genres_by_year.help"
+msgstr "A song counts for each of its genres. Only the plays of songs that are in the library count, because the genre of the others is not known."
+
+msgid "modules.artists_by_year.title"
+msgstr "Artists by year"
+
+msgid "modules.artists_by_year.intro"
+msgstr "Place of each artist among the most played ones of the year. Empty: below the first 100."
+
+msgid "modules.artists_by_year.help"
+msgstr "The artists that have filled the largest part of my years, with their place in each one. A year with few plays counts as much as the others."
+
+msgid "modules.year_list.title"
+msgstr "Each year"
+
+msgid "modules.months.title"
+msgstr "Month by month"
+
+msgid "modules.months.help"
+msgstr "Plays of each month of the year."
+
+msgid "modules.year_artists.title"
+msgstr "Artists of the year"
+
+msgid "modules.year_artists.help"
+msgstr "Most played artists of the year, with the places that they went up or down since the year before."
+
+msgid "modules.year_genres.title"
+msgstr "Genres of the year"
+
+msgid "modules.year_genres.help"
+msgstr "Most played genres of the year, with the places that they went up or down since the year before. Only songs that are in the library count."
+
+msgid "modules.year_albums.title"
+msgstr "Albums of the year"
+
+msgid "modules.year_albums.help"
+msgstr "Most played albums of the year that are in the library."
+
+msgid "modules.year_songs.title"
+msgstr "Songs of the year"
+
+msgid "modules.year_songs.help"
+msgstr "Most played songs of the year that are in the library."
+
+msgid "modules.first_heard.title"
+msgstr "Heard for the first time"
+
+msgid "modules.first_heard.help"
+msgstr "Artists that I had not played in any earlier year, most played first."
+
+msgid "modules.half_heard.title"
+msgstr "Half-heard albums"
+
+msgid "modules.half_heard.intro"
+msgstr "I have heard half of them at most"
+
+msgid "modules.half_heard.help"
+msgstr "Albums of four songs or more, with up to half of them heard. Those whose heard songs are played the most go first."
+
+msgid "modules.never_heard.title"
+msgstr "Albums never heard"
+
+msgid "modules.never_heard.intro"
+msgstr "The ones that have been waiting the longest go first"
+
+msgid "modules.never_heard.help"
+msgstr "Albums without a single play, neither in Music nor in Last.fm, by the date on which they were added."
+
+msgid "modules.quiet_artists.title"
+msgstr "Artists that play little"
+
+msgid "modules.quiet_artists.intro"
+msgstr "Many songs and few plays"
+
+msgid "modules.quiet_artists.help"
+msgstr "Artists with ten songs or more that are played less than half of the usual for a song of the library. The furthest from it go first."
+
+msgid "discover.intro"
+msgstr "What I have in the library and hardly listen to."
+
+msgid "discover.heard"
+msgstr "{n} of {total} heard"
+
+msgid "discover.empty"
+msgstr "Nothing: everything has been heard."
+
+msgid "explore.discover"
+msgstr "Albums and artists that I hardly listen to."
+
+msgid "explore.discover_chip"
+msgstr "{n} lists"
+
+msgid "panel.blocks.genres_by_year"
+msgstr "Genres by year"
+
+msgid "panel.blocks.artists_by_year"
+msgstr "Artists by year"
+
+msgid "panel.blocks.year_list"
+msgstr "Each year"
+
+msgid "panel.blocks.months"
+msgstr "Month by month"
+
+msgid "panel.blocks.year_artists"
+msgstr "Artists of the year"
+
+msgid "panel.blocks.year_genres"
+msgstr "Genres of the year"
+
+msgid "panel.blocks.year_albums"
+msgstr "Albums of the year"
+
+msgid "panel.blocks.year_songs"
+msgstr "Songs of the year"
+
+msgid "panel.blocks.first_heard"
+msgstr "Heard for the first time"
+
+msgid "panel.blocks.half_heard"
+msgstr "Half-heard albums"
+
+msgid "panel.blocks.never_heard"
+msgstr "Albums never heard"
+
+msgid "panel.blocks.quiet_artists"
+msgstr "Artists that play little"
+
+msgid "panel.page_types.history"
+msgstr "Musical history"
+
+msgid "panel.page_types.history_year"
+msgstr "The years of the musical history"
+
+msgid "panel.page_types.discover"
+msgstr "Discoveries"
+
+msgid "panel.page_types.discovery"
+msgstr "Lists of the discoveries"
+
 msgid "modules.random_album.title"
 msgstr "Random album"
 
@@ -1517,7 +1738,7 @@ msgid "sort.plays"
 msgstr "Plays"
 
 msgid "explore.intro"
-msgstr "Four ways into the library besides artists, albums and genres."
+msgstr "Five ways into the library besides artists, albums and genres."
 
 msgid "explore.dates"
 msgstr "Songs by decade and year of release."

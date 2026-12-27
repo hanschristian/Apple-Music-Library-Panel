@@ -4,6 +4,7 @@
  * $page['scope'], they are only about those songs.
  */
 use MusicLibrary\Storage\Scope;
+use MusicLibrary\Storage\YearStore;
 
 /** @param string $more link to the page about the whole library */
 $card = function (array $page, string $id, string $module, string $more, string $content): void { ?>
@@ -99,12 +100,8 @@ return [
         } ?>
 <section class="card" aria-labelledby="listening-year"><?= $this->head('listening-year', $this->titleOf($page, $this->text->t('modules.listening_year.title_year', ['year' => $year])), isset($page['scope']) ? '' : $this->pill('stats/', 'stats', 'nav_titles.stats'), 'listening_year') ?>
 <p class="m"><?= $this->t('modules.listening_year.total', ['scrobbles' => $this->text->n('units.scrobble', $total)]) ?></p>
-<ol class="months">
-<?php foreach ($months as $month => $plays): ?>
-<?php $label = $this->n('units.scrobble', $plays) ?>
-<li title="<?= $label ?>"><span class="col"><span style="height:<?= round(100 * $plays / max($months), 1) ?>%"></span></span><span class="mon"><?= self::e($this->text->month($month, false)) ?></span><span class="vh"><?= $label ?></span>
-<?php endforeach ?>
-</ol></section>
+<?= $this->partial('months', ['months' => $months]) ?>
+</section>
 <?php },
 
     'on_this_day' => function (array $page, array $block) use ($card): void {
@@ -175,14 +172,69 @@ return [
     },
 
     'plays_year' => function (array $page): void {
-        if ($years = $this->insights->playsByYear($page['scope'] ?? null)): ?>
+        if ($years = $this->years->totals($page['scope'] ?? null)): ?>
 <section class="card" aria-labelledby="plays-year"><h2 id="plays-year" title="<?= $this->t('modules.stats.charts.listen_year.help') ?>"><?= self::e($this->titleOf($page, $this->text->t('modules.stats.charts.listen_year.title'))) ?></h2>
 <?= $this->partial('bars', [
-    'rows' => array_map(static fn (int|string $year, int $plays): array => [(string) $year, $plays], array_keys($years), $years),
+    'rows' => array_map(fn (int $year, int $plays): array => [$this->history($year), $plays], array_keys($years), $years),
     'kind' => 'number',
 ]) ?>
 </section>
 <?php endif;
+    },
+
+    'half_heard' => function (array $page, array $block): void {
+        echo $this->discovery('half_heard', $page, $block);
+    },
+
+    'never_heard' => function (array $page, array $block): void {
+        echo $this->discovery('never_heard', $page, $block);
+    },
+
+    'quiet_artists' => function (array $page, array $block): void {
+        echo $this->discovery('quiet_artists', $page, $block);
+    },
+
+    'genres_by_year' => function (array $page, array $block) use ($card): void {
+        $scope = $page['scope'] ?? null;
+        $genres = $this->years->genres($scope);
+        $totals = $this->years->known($scope);
+        $names = array_column($this->catalog->terms('genre'), null, 'id');
+        // On the page of a genre, all the plays are of that genre.
+        unset($names[$page['term']['id'] ?? 0]);
+        $genres = array_map(static fn (array $year): array => array_intersect_key($year, $names), $genres);
+        $rows = [];
+        foreach (YearStore::largest($genres, $totals, $block['limit']) as $id) {
+            $rows[] = [$this->term($names[$id]), array_map(
+                static fn (int $year): float => ($genres[$year][$id] ?? 0) / $totals[$year],
+                array_keys($totals)
+            )];
+        }
+        if ($rows && count($totals) > 1) {
+            $more = $page['type'] === 'history' ? '' : $this->pill('history/', 'history_years', 'nav_titles.history');
+            $card($page, 'genres-by-year', 'genres_by_year', $more, "<p class=\"m\">{$this->t('modules.genres_by_year.intro')}</p>"
+                . $this->partial('by-year', ['years' => array_keys($totals), 'rows' => $rows, 'heading' => 'table.genre', 'kind' => 'part']));
+        }
+    },
+
+    'artists_by_year' => function (array $page, array $block) use ($card): void {
+        $scope = $page['scope'] ?? null;
+        $artists = $this->years->artists($scope);
+        $places = array_map(
+            static fn (array $year): array => array_combine(array_keys($year), range(1, count($year))),
+            $artists
+        );
+        $rows = [];
+        foreach (YearStore::largest($artists, $this->years->totals($scope), $block['limit']) as $key) {
+            $rows[] = [$this->artist($this->years->artist($key)), array_map(
+                static fn (array $year): ?int => $year[$key] ?? null,
+                array_values($places)
+            )];
+        }
+        if ($rows && count($artists) > 1) {
+            $more = $page['type'] === 'history' ? '' : $this->pill('history/', 'history_years', 'nav_titles.history');
+            $card($page, 'artists-by-year', 'artists_by_year', $more, "<p class=\"m\">{$this->t('modules.artists_by_year.intro')}</p>"
+                . $this->partial('by-year', ['years' => array_keys($artists), 'rows' => $rows, 'heading' => 'table.artist', 'kind' => 'place']));
+        }
     },
 
     'last_played' => function (array $page): void {

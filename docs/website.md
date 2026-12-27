@@ -35,6 +35,28 @@ These are buttons and not links, so that search engines do not go through every 
 
 `stats/` has a block for each chart, with its first values: the largest ones or, in the charts of dates, the most recent ones. How many are shown is changed [on the page itself](editing.md#blocks). Each chart has a page with all of them, such as `stats/genres/`. `src/Render/Statistics.php` has the charts.
 
+## Musical history
+
+`history/` shows how genres and artists change: the part of each genre in the plays of every year, the place of each artist among the most played ones, and a summary of each year. `history/<year>/` has the months, artists, genres, albums and songs of one year, with the places that artists and genres went up or down, and the artists that had not been played before. The first year of the history has none of these, because all of them would be new.
+
+- The plays of songs that are not in the library count for the artists, by their name. Their genre is not known, so the genres only count the songs of the library.
+- The genres and artists of both tables are the ones that fill the largest part of the years. A year with few plays counts as much as the others.
+- A year starts in the time zone of the website.
+
+`src/Storage/YearStore.php` adds up the plays by year once for each page, in a temporary table. With 219,000 plays, a page took about 0.6 seconds in tests, and then it is in the cache.
+
+## Discoveries
+
+`discover/` has three lists of what is hardly heard, and each one has a page with all of it. `src/Render/Discoveries.php` has the lists, and `src/Storage/DiscoveryStore.php` finds what is in them.
+
+| List | What is in it | Order |
+|---|---|---|
+| Half-heard albums | Four songs or more, and up to half of them heard | The most plays for each heard song first |
+| Albums never heard | No play of any song | The ones added earliest first |
+| Artists that play little | Ten songs or more, with less than half of the plays that are usual for a song of the library | The most plays below the usual first |
+
+These lists and both tables by year are also blocks that other pages can have. On the page of a genre, a country or a playlist, among others, they are only about its songs.
+
 ## Combinations
 
 `combine/` joins a genre, a decade, a country and a language, or some of them, and shows their songs with their statistics: `combine/?genre=house&decade=1990s`. Each choice only offers what has songs with the others. `src/Storage/Combination.php` reads the address, and its method `scope()` gives the songs to any query of `CatalogStore` and `InsightStore`.

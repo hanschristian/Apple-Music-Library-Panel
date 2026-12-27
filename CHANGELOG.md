@@ -2,6 +2,18 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.19.0 · 27 Dec 2026
+
+### Added
+- **Musical history**, in Personal: how genres and artists change year by year, with a summary of each year.
+- A page for each year, with its months, artists, genres, albums and songs, the places that artists and genres went up or down since the year before, and the artists heard for the first time.
+- **Discoveries**, in Explore: half-heard albums, albums never heard, and artists with many songs and few plays. Each list has a page with all of it.
+- These lists and the tables by year are blocks too. On a genre, a country, a playlist or another part of the library they are only about its songs.
+
+### Changed
+- The years of the charts of plays by year are links to the page of that year.
+- The plays by year start in the time zone of the website, as those by month already did.
+
 ## 0.18.0 · 27 Dec 2026
 
 ### Added

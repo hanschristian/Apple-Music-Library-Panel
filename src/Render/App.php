@@ -19,6 +19,7 @@ use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\CatalogStore;
 use MusicLibrary\Storage\Combination;
 use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\DiscoveryStore;
 use MusicLibrary\Storage\InsightStore;
 use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\RelatedStore;
@@ -26,6 +27,7 @@ use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\SearchStore;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Storage\UrlStore;
+use MusicLibrary\Storage\YearStore;
 use MusicLibrary\Sync\Api;
 use MusicLibrary\Sync\ImageFiles;
 use MusicLibrary\Sync\Token;
@@ -39,7 +41,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.18.0';
+    public const VERSION = '0.19.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -49,11 +51,11 @@ final class App
         'radios' => 'radio/',
         'explore' => [
             'explore_overview' => 'explore/', 'combine' => 'combine/', 'dates' => 'date/',
-            'languages' => 'language/', 'countries' => 'country/',
+            'languages' => 'language/', 'countries' => 'country/', 'discover' => 'discover/',
         ],
         'personal' => [
-            'personal_overview' => 'personal/', 'charts' => 'charts/', 'stats' => 'stats/', 'loved' => 'loved/',
-            'playlists' => 'playlist/',
+            'personal_overview' => 'personal/', 'charts' => 'charts/', 'history' => 'history/', 'stats' => 'stats/',
+            'loved' => 'loved/', 'playlists' => 'playlist/',
         ],
     ];
 
@@ -827,7 +829,9 @@ final class App
             new InsightStore($this->db, $catalog, new DateTimeImmutable('now', new DateTimeZone($zone))),
             new RelatedStore($this->db, $weights),
             $this->images($own->images()),
-            $own
+            $own,
+            new YearStore($this->db, new DateTimeZone($zone)),
+            new DiscoveryStore($this->db)
         );
     }
 }

@@ -1722,6 +1722,300 @@ msgstr "2年以上聴いていないアルバム"
 msgid "modules.rediscover.help"
 msgstr "以前よく聴いていて、2年以上再生していないアルバム（再生回数の多い順）。"
 
+# Musical history and discoveries
+
+#. Musical history
+msgid "nav.history"
+msgstr "音楽の歴史"
+
+#. How my genres and artists have changed, year by year
+msgid "nav_titles.history"
+msgstr "ジャンルとアーティストの年ごとの移り変わり"
+
+#. Discoveries
+msgid "nav.discover"
+msgstr "未発見の音楽"
+
+#. What is in the library and is hardly heard
+msgid "nav_titles.discover"
+msgstr "ライブラリにあるのにほとんど聴いていないもの"
+
+#. What I played in {year}
+msgid "titles.history_year"
+msgstr "{year}年に聴いたもの"
+
+#. Year by year →
+msgid "more.history_years"
+msgstr "年ごとに見る →"
+
+#. Genre
+msgid "table.genre"
+msgstr "ジャンル"
+
+#. How my genres and artists have changed, year by year.
+msgid "pages.history_description"
+msgstr "ジャンルとアーティストの年ごとの移り変わり。"
+
+#. My {year} in music
+msgid "pages.history_year"
+msgstr "{year}年の音楽"
+
+#. Artists, genres, albums and songs that I played the most in {year}: {plays}.
+msgid "pages.history_year_description"
+msgstr "{year}年に最もよく聴いたアーティスト、ジャンル、アルバム、曲（{plays}）。"
+
+#. Albums that I have never heard or only in part, and artists with many songs and few plays.
+msgid "pages.discover_description"
+msgstr "一度も聴いていないアルバム、途中までのアルバム、曲は多いのに再生が少ないアーティスト。"
+
+#. How the music that I listen to has changed since the first play that I have noted down.
+msgid "history.intro"
+msgstr "記録に残る最初の再生から、聴く音楽がどう変わってきたか。"
+
+#. Years
+msgid "history.years"
+msgstr "年"
+
+#. {change} compared with {year}
+msgid "history.change"
+msgstr "{year}年比 {change}"
+
+#. {n} up from {year}
+msgid "history.up"
+msgstr "{year}年から{n}つ上昇"
+
+#. {n} down from {year}
+msgid "history.down"
+msgstr "{year}年から{n}つ下降"
+
+#. Same place as in {year}
+msgid "history.same"
+msgstr "{year}年と同じ順位"
+
+#. Not played in {year}
+msgid "history.absent"
+msgstr "{year}年は再生なし"
+
+#. Artists
+msgid "fields.year_artists.label"
+msgstr "アーティスト"
+
+#. Most played artists of the year
+msgid "fields.year_artists.help"
+msgstr "その年に最もよく聴いたアーティスト"
+
+#. Genres
+msgid "fields.year_genres.label"
+msgstr "ジャンル"
+
+#. Most played genres of the year
+msgid "fields.year_genres.help"
+msgstr "その年に最もよく聴いたジャンル"
+
+#. New
+msgid "fields.year_new.label"
+msgstr "初登場"
+
+#. Artists played for the first time that year
+msgid "fields.year_new.help"
+msgstr "その年に初めて聴いたアーティスト"
+
+#. Genres by year
+msgid "modules.genres_by_year.title"
+msgstr "年ごとのジャンル"
+
+#. Percentage of the plays of each year. The stronger the colour, the better that year was for the genre.
+msgid "modules.genres_by_year.intro"
+msgstr "各年の再生に占める割合（％）。色が濃いほど、そのジャンルをよく聴いた年です。"
+
+#. A song counts for each of its genres. Only the plays of songs that are in the library count, because the genre of the others is not known.
+msgid "modules.genres_by_year.help"
+msgstr "曲はそのすべてのジャンルに数えます。ほかの曲はジャンルがわからないため、ライブラリにある曲の再生だけを数えています。"
+
+#. Artists by year
+msgid "modules.artists_by_year.title"
+msgstr "年ごとのアーティスト"
+
+#. Place of each artist among the most played ones of the year. Empty: below the first 100.
+msgid "modules.artists_by_year.intro"
+msgstr "その年によく聴いたアーティストの中での順位。空欄は100位より下です。"
+
+#. The artists that have filled the largest part of my years, with their place in each one. A year with few plays counts as much as the others.
+msgid "modules.artists_by_year.help"
+msgstr "毎年の再生で大きな割合を占めてきたアーティストと、各年の順位。再生の少ない年もほかの年と同じ重みで数えます。"
+
+#. Each year
+msgid "modules.year_list.title"
+msgstr "各年"
+
+#. Month by month
+msgid "modules.months.title"
+msgstr "月ごとの再生"
+
+#. Plays of each month of the year.
+msgid "modules.months.help"
+msgstr "その年の各月の再生回数。"
+
+#. Artists of the year
+msgid "modules.year_artists.title"
+msgstr "その年のアーティスト"
+
+#. Most played artists of the year, with the places that they went up or down since the year before.
+msgid "modules.year_artists.help"
+msgstr "その年によく聴いたアーティストと、前年からの順位の変化。"
+
+#. Genres of the year
+msgid "modules.year_genres.title"
+msgstr "その年のジャンル"
+
+#. Most played genres of the year, with the places that they went up or down since the year before. Only songs that are in the library count.
+msgid "modules.year_genres.help"
+msgstr "その年によく聴いたジャンルと、前年からの順位の変化。ライブラリにある曲だけを数えています。"
+
+#. Albums of the year
+msgid "modules.year_albums.title"
+msgstr "その年のアルバム"
+
+#. Most played albums of the year that are in the library.
+msgid "modules.year_albums.help"
+msgstr "ライブラリにあるアルバムのうち、その年によく聴いたもの。"
+
+#. Songs of the year
+msgid "modules.year_songs.title"
+msgstr "その年の曲"
+
+#. Most played songs of the year that are in the library.
+msgid "modules.year_songs.help"
+msgstr "ライブラリにある曲のうち、その年によく聴いたもの。"
+
+#. Heard for the first time
+msgid "modules.first_heard.title"
+msgstr "初めて聴いたアーティスト"
+
+#. Artists that I had not played in any earlier year, most played first.
+msgid "modules.first_heard.help"
+msgstr "それまでの年に一度も聴いていなかったアーティスト。再生の多い順。"
+
+#. Half-heard albums
+msgid "modules.half_heard.title"
+msgstr "途中までのアルバム"
+
+#. I have heard half of them at most
+msgid "modules.half_heard.intro"
+msgstr "聴いたのは多くても半分"
+
+#. Albums of four songs or more, with up to half of them heard. Those whose heard songs are played the most go first.
+msgid "modules.half_heard.help"
+msgstr "4曲以上で、聴いた曲が半分以下のアルバム。聴いた曲の再生が多いものから並べています。"
+
+#. Albums never heard
+msgid "modules.never_heard.title"
+msgstr "一度も聴いていないアルバム"
+
+#. The ones that have been waiting the longest go first
+msgid "modules.never_heard.intro"
+msgstr "長く待っているものから順に"
+
+#. Albums without a single play, neither in Music nor in Last.fm, by the date on which they were added.
+msgid "modules.never_heard.help"
+msgstr "ミュージックでもLast.fmでも再生が一度もないアルバム。追加した日の順。"
+
+#. Artists that play little
+msgid "modules.quiet_artists.title"
+msgstr "あまり聴いていないアーティスト"
+
+#. Many songs and few plays
+msgid "modules.quiet_artists.intro"
+msgstr "曲は多いのに再生は少なめ"
+
+#. Artists with ten songs or more that are played less than half of the usual for a song of the library. The furthest from it go first.
+msgid "modules.quiet_artists.help"
+msgstr "10曲以上あり、1曲あたりの再生がライブラリの平均の半分に満たないアーティスト。差の大きい順。"
+
+#. What I have in the library and hardly listen to.
+msgid "discover.intro"
+msgstr "ライブラリにあるのに、ほとんど聴いていないもの。"
+
+#. {n} of {total} heard
+msgid "discover.heard"
+msgstr "{total}曲中{n}曲"
+
+#. Nothing: everything has been heard.
+msgid "discover.empty"
+msgstr "ありません。すべて聴いています。"
+
+#. Albums and artists that I hardly listen to.
+msgid "explore.discover"
+msgstr "ほとんど聴いていないアルバムとアーティスト。"
+
+#. {n} lists
+msgid "explore.discover_chip"
+msgstr "{n}つのリスト"
+
+#. Genres by year
+msgid "panel.blocks.genres_by_year"
+msgstr "年ごとのジャンル"
+
+#. Artists by year
+msgid "panel.blocks.artists_by_year"
+msgstr "年ごとのアーティスト"
+
+#. Each year
+msgid "panel.blocks.year_list"
+msgstr "各年"
+
+#. Month by month
+msgid "panel.blocks.months"
+msgstr "月ごとの再生"
+
+#. Artists of the year
+msgid "panel.blocks.year_artists"
+msgstr "その年のアーティスト"
+
+#. Genres of the year
+msgid "panel.blocks.year_genres"
+msgstr "その年のジャンル"
+
+#. Albums of the year
+msgid "panel.blocks.year_albums"
+msgstr "その年のアルバム"
+
+#. Songs of the year
+msgid "panel.blocks.year_songs"
+msgstr "その年の曲"
+
+#. Heard for the first time
+msgid "panel.blocks.first_heard"
+msgstr "初めて聴いたアーティスト"
+
+#. Half-heard albums
+msgid "panel.blocks.half_heard"
+msgstr "途中までのアルバム"
+
+#. Albums never heard
+msgid "panel.blocks.never_heard"
+msgstr "一度も聴いていないアルバム"
+
+#. Artists that play little
+msgid "panel.blocks.quiet_artists"
+msgstr "あまり聴いていないアーティスト"
+
+#. Musical history
+msgid "panel.page_types.history"
+msgstr "音楽の歴史"
+
+#. The years of the musical history
+msgid "panel.page_types.history_year"
+msgstr "音楽の歴史の各年"
+
+#. Discoveries
+msgid "panel.page_types.discover"
+msgstr "未発見の音楽"
+
+#. Lists of the discoveries
+msgid "panel.page_types.discovery"
+msgstr "未発見の音楽の各リスト"
+
 #. Random album
 msgid "modules.random_album.title"
 msgstr "ランダムなアルバム"
@@ -1964,7 +2258,7 @@ msgid "sort.plays"
 msgstr "再生回数"
 
 msgid "explore.intro"
-msgstr "アーティスト、アルバム、ジャンル以外にライブラリを見る4つの方法。"
+msgstr "アーティスト、アルバム、ジャンル以外にライブラリを見る5つの方法。"
 
 #. Songs by decade and year of release.
 msgid "explore.dates"

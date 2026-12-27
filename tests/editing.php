@@ -73,7 +73,7 @@ same('an earlier session goes on', [200, $session], [$earlier->status, $earlier-
 // Every kind of page, in every language
 $wrong = [];
 $paths = ['', 'artists/', 'albums/', 'songs/', 'genres/', 'grouping/', 'date/', 'explore/', 'combine/', 'personal/', 'charts/', 'stats/', 'loved/', 'recent/',
-    'radio/', 'playlist/', 'credits/', $artist, 'playlist/moods/'];
+    'radio/', 'playlist/', 'credits/', $artist, 'playlist/moods/', 'history/', 'history/2025/', 'discover/', 'discover/half-heard/'];
 foreach (['albums', 'songs', 'stations'] as $table) {
     $paths[] = $library->value("SELECT path FROM $table WHERE path IS NOT NULL");
 }

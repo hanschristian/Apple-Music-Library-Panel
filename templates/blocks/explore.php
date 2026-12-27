@@ -1,5 +1,7 @@
 <?php
 /** Blocks of the page of the sections to explore. */
+use MusicLibrary\Render\Discoveries;
+
 return [
     'header' => function (array $page): void {
         echo $this->partial('header', ['title' => $page['name'], 'text' => "<p class=\"lead\">{$this->t('explore.intro')}</p>"]);
@@ -15,6 +17,7 @@ return [
             )],
             'languages' => ['language/', ' teal', $this->n('units.language', count($this->catalog->terms('language')))],
             'countries' => ['country/', ' teal', $this->n('units.country', count($this->catalog->terms('country')))],
+            'discover' => ['discover/', '', $this->t('explore.discover_chip', ['n' => count(Discoveries::LISTS)])],
         ]; ?>
 <ul class="hub">
 <?php foreach ($sections as $name => [$path, $class, $total]): ?>

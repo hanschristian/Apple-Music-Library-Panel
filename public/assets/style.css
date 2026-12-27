@@ -288,6 +288,17 @@ tbody td:last-child{border-radius:0 14px 14px 0}
 .n{text-align:right}
 th.n{text-align:right}
 
+/* Years in columns. The colour is always light enough for the text. The names stay in place when the table scrolls */
+.heat{border-spacing:3px}
+.heat td,.heat thead .n{padding:7px 3px;min-width:38px;text-align:center}
+.heat tbody tr td{border-radius:10px;background:color-mix(in srgb,var(--accent2) var(--v,0%),color-mix(in srgb,var(--inner) var(--row-a),transparent))}
+.heat tbody th{position:sticky;left:0;z-index:1;max-width:11rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9375rem;text-transform:none;letter-spacing:0;color:var(--fg);border-radius:10px;background:color-mix(in srgb,var(--glass) 94%,transparent)}
+.yearly{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.yearly li{padding:18px 20px}
+.yearly h3{font-size:1.125rem;text-transform:none;letter-spacing:0;color:var(--fg)}
+.yearly h3 .m{font-size:.875rem;font-weight:400}
+.yearly .meta{grid-template-columns:fit-content(8.5rem) minmax(0,1fr);font-size:.875rem}
+
 /* Columns of names, trees, hub */
 .cols{list-style:none;margin:0;padding:0;columns:16rem;column-gap:28px}
 .cols li{break-inside:avoid;padding:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -420,6 +431,8 @@ section:has(>.months){display:flex;flex-direction:column}
 .rows li,.tracks li{padding:6px 8px 6px 6px;gap:10px}
 .stations li{grid-template-columns:46px minmax(0,1fr)}
 .stations .v{grid-column:1/-1;text-align:left}
+td,th{padding-inline:6px}
+td:first-child{max-width:9rem}
 .grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:20px 14px}
 .months .mon{font-size:.5625rem}
 .pick .cov{width:96px;height:96px}

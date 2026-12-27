@@ -79,9 +79,11 @@ final class Pages
     {
         $sections = [
             '', 'artists/', 'albums/', 'songs/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/',
-            'recent/', 'radio/', 'playlist/', 'credits/', 'search/', 'combine/',
+            'recent/', 'radio/', 'playlist/', 'credits/', 'search/', 'combine/', 'history/', 'discover/',
         ];
         yield from array_merge($sections, array_values(self::TERMS), array_map(Statistics::path(...), Statistics::CHARTS));
+        yield from array_map(Discoveries::path(...), array_keys(Discoveries::LISTS));
+        yield from array_map(static fn (int $year): string => "history/$year/", array_keys($this->view->years->totals()));
         yield from array_column($this->view->ownPages(), 'path');
         yield from $this->catalog->paths();
     }
@@ -106,6 +108,9 @@ final class Pages
                 'description' => $t("modules.stats.charts.$chart.help"),
             ];
         }
+        if ($list = Discoveries::find($path)) {
+            return $this->discovery($path, $list);
+        }
         return match ($path) {
             '' => ['type' => 'home', 'name' => '', 'description' => strip_tags($this->view->custom('home_text'))],
             'artists/' => $this->artists(),
@@ -127,6 +132,14 @@ final class Pages
             'stats/' => [
                 'type' => 'stats', 'name' => $t('pages.stats.title'),
                 'description' => $t('pages.stats.description'),
+            ],
+            'history/' => [
+                'type' => 'history', 'name' => $t('nav.history'), 'crumbs' => $personal(),
+                'description' => $t('pages.history_description'),
+            ],
+            'discover/' => [
+                'type' => 'discover', 'name' => $t('nav.discover'), 'description' => $t('pages.discover_description'),
+                'crumbs' => [$this->view->section('explore', 'explore/')],
             ],
             'loved/' => $this->loved() + ['crumbs' => $personal()],
             'recent/' => $this->recent() + ['crumbs' => $personal()],
@@ -161,6 +174,9 @@ final class Pages
         if (preg_match('~^date/(\d{4})s/(?:(\d{4})/)?$~', $path, $match)) {
             return isset($match[2]) ? $this->year((int) $match[2], $match[1] . 's') : $this->decade((int) $match[1]);
         }
+        if (preg_match('~^history/(\d{4})/$~', $path, $match)) {
+            return $this->historyYear((int) $match[1]);
+        }
         return match (true) {
             $kind === 'artist' => $this->artist($path),
             $kind === 'album' => $this->album($path),
@@ -170,6 +186,34 @@ final class Pages
             isset(self::TERMS[$kind]) => $this->term($path),
             default => null,
         };
+    }
+
+    /** @return array<string, mixed>|null what was played in a year */
+    private function historyYear(int $year): ?array
+    {
+        $plays = $this->view->years->totals()[$year] ?? null;
+        return $plays === null ? null : [
+            'type' => 'history_year', 'name' => $this->text->t('pages.history_year', ['year' => $year]),
+            'year' => $year, 'plays' => $plays,
+            'crumbs' => [$this->view->section('personal', 'personal/'), $this->view->section('history', 'history/')],
+            'description' => $this->text->t('pages.history_year_description', [
+                'year' => $year, 'plays' => $this->text->n('units.play', $plays),
+            ]),
+        ];
+    }
+
+    /** @return array<string, mixed> one of the lists of what is hardly heard */
+    private function discovery(string $path, string $list): array
+    {
+        $store = $this->view->discoveries;
+        $items = Discoveries::items($store, $list);
+        $pager = $this->pager($path, count($items), Discoveries::LISTS[$list]);
+        return [
+            'type' => 'discovery', 'name' => $this->text->t("modules.$list.title"), 'list' => $list, 'pager' => $pager,
+            'items' => array_slice($items, $pager['start'], $pager['size']), 'total' => count($items),
+            'description' => $this->text->t("modules.$list.help"),
+            'crumbs' => [$this->view->section('explore', 'explore/'), $this->view->section('discover', 'discover/')],
+        ];
     }
 
     /** @return array<string, mixed> */

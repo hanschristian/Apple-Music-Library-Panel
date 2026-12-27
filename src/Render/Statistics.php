@@ -43,7 +43,7 @@ final class Statistics
                 $view->insights->added('%Y-%m'),
                 static fn (string $month): string => View::e($view->text->month($month))
             ),
-            'listen_year' => self::dates($view->insights->playsByYear(), View::e(...)),
+            'listen_year' => self::dates($view->years->totals(), $view->history(...)),
         };
     }
 

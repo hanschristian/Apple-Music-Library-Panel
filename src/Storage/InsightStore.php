@@ -163,8 +163,12 @@ final class InsightStore
         return $this->charts[$limit];
     }
 
-    /** @return array<string, mixed> */
-    private function chart(?int $start, int $limit): array
+    /**
+     * Most played songs, albums, artists and genres between two dates, without the second one.
+     *
+     * @return array<string, mixed> with their total of plays, as in charts()
+     */
+    public function chart(?int $start, int $limit, int $end = PHP_INT_MAX): array
     {
         if ($start === null) {
             return [
@@ -176,10 +180,10 @@ final class InsightStore
             ];
         }
         $counts = 'WITH c AS (SELECT h.song_id, COUNT(*) AS total ' . self::HEARD
-            . ' AND p.played_at >= ? AND h.song_id IS NOT NULL GROUP BY h.song_id)';
-        $top = fn (string $sql): array => $this->db->rows("$counts $sql LIMIT ?", [$start, $limit]);
+            . ' AND p.played_at >= ? AND p.played_at < ? AND h.song_id IS NOT NULL GROUP BY h.song_id)';
+        $top = fn (string $sql): array => $this->db->rows("$counts $sql LIMIT ?", [$start, $end, $limit]);
         return [
-            'total' => (int) $this->db->value("$counts SELECT SUM(total) FROM c", [$start]),
+            'total' => (int) $this->db->value("$counts SELECT SUM(total) FROM c", [$start, $end]),
             'songs' => $this->withSongs($top(
                 'SELECT c.song_id, c.total FROM c JOIN songs s ON s.id = c.song_id ORDER BY c.total DESC, s.sort, s.id'
             ), 'total'),
@@ -237,10 +241,10 @@ final class InsightStore
         );
     }
 
-    /** @return array{year: int, months: array<string, int>} plays of each month of this year */
-    public function listeningYear(?Scope $scope = null): array
+    /** @return array{year: int, months: array<string, int>} plays of each month of a year: by default, this one */
+    public function listeningYear(?Scope $scope = null, ?int $year = null): array
     {
-        $year = (int) $this->now->format('Y');
+        $year ??= (int) $this->now->format('Y');
         $months = array_map(fn (int $m): DateTimeImmutable => $this->now->setDate($year, $m, 1)->setTime(0, 0), range(1, 13));
         $starts = array_map(static fn (DateTimeImmutable $m): int => $m->getTimestamp(), $months);
         $sums = [];
@@ -345,16 +349,6 @@ final class InsightStore
             "SELECT strftime(?, added_at, 'unixepoch') AS date, COUNT(*) FROM songs
              WHERE path IS NOT NULL AND added_at IS NOT NULL GROUP BY date ORDER BY date",
             [$format]
-        );
-    }
-
-    /** @return array<string, int> plays by year */
-    public function playsByYear(?Scope $scope = null): array
-    {
-        return $this->db->pairs(
-            "SELECT strftime('%Y', p.played_at, 'unixepoch') AS year, COUNT(*) "
-            . self::HEARD . self::among($scope) . ' GROUP BY year ORDER BY year',
-            $scope->values ?? []
         );
     }
 

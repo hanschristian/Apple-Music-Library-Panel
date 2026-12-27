@@ -6,11 +6,13 @@ namespace MusicLibrary\Render;
 use MusicLibrary\I18n\Translator;
 use MusicLibrary\Panel\PageEditor;
 use MusicLibrary\Storage\CatalogStore;
+use MusicLibrary\Storage\DiscoveryStore;
 use MusicLibrary\Storage\InsightStore;
 use MusicLibrary\Storage\Order;
 use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\RelatedStore;
 use MusicLibrary\Storage\Scope;
+use MusicLibrary\Storage\YearStore;
 use MusicLibrary\Sync\LibraryBuilder;
 use MusicLibrary\Sync\Terms;
 
@@ -61,6 +63,8 @@ final class View
         public readonly RelatedStore $related,
         public readonly Images $images,
         public readonly OwnStore $own,
+        public readonly YearStore $years,
+        public readonly DiscoveryStore $discoveries,
     ) {
     }
 
@@ -193,6 +197,8 @@ final class View
             $entry !== false => $this->text->t("nav.$entry"),
             $path === 'credits/' => $this->text->t('credits.title'),
             Statistics::find($path) !== null => $this->text->t('modules.stats.charts.' . Statistics::find($path) . '.title'),
+            Discoveries::find($path) !== null => $this->text->t('modules.' . Discoveries::find($path) . '.title'),
+            preg_match('~^history/(\d{4})/$~', $path, $match) === 1 => $this->text->t('pages.history_year', ['year' => $match[1]]),
             default => rtrim($path, '/'),
         };
     }
@@ -388,6 +394,12 @@ final class View
     {
         $path = isset($this->catalog->years()[$year ?? 0]) ? 'date/' . LibraryBuilder::decade($year) . "/$year/" : null;
         return $year ? $this->link($path, (string) $year, $this->text->t('titles.year')) : '';
+    }
+
+    /** Link to what was played in a year. */
+    public function history(string|int $year): string
+    {
+        return $this->link("history/$year/", (string) $year, $this->text->t('titles.history_year', ['year' => $year]));
     }
 
     /** @param string|null $decade such as 1960s */
@@ -607,6 +619,59 @@ final class View
             'column' => $this->text->t($text), 'direction' => $this->text->t("sort.{$next->kind}_{$next->direction()}"),
         ]);
         return "<button name=\"sort\" value=\"$next\" title=\"$title\"$attributes>{$this->t($text)}</button>";
+    }
+
+    /**
+     * Card with the first items of a list of what is hardly heard.
+     *
+     * @param array<string, mixed> $page
+     * @param array<string, mixed> $block
+     */
+    public function discovery(string $list, array $page, array $block): string
+    {
+        $scope = $page['scope'] ?? null;
+        $items = Discoveries::items($this->discoveries, $list, scope: $scope);
+        if (!$items) {
+            return '';
+        }
+        $id = strtr($list, '_', '-');
+        $title = $this->text->t("modules.$list.title");
+        $more = $scope !== null || count($items) <= $block['limit'] ? '' : $this->link(
+            Discoveries::path($list),
+            $this->text->t('more.see_all_n', ['n' => $this->text->number(count($items))]),
+            $title,
+            ' class="pill"'
+        );
+        return "<section class=\"card\" aria-labelledby=\"$id\">" . $this->head($id, $this->titleOf($page, $title), $more, $list)
+            . "<p class=\"m\">{$this->t("modules.$list.intro")}</p>"
+            . $this->discovered($list, array_slice($items, 0, $block['limit'])) . '</section>';
+    }
+
+    /** @param list<array<string, mixed>> $items of Discoveries::items() */
+    public function discovered(string $list, array $items): string
+    {
+        return match ($list) {
+            'half_heard' => $this->partial('half-heard', ['albums' => $items]),
+            'never_heard' => $this->partial('gallery', ['albums' => $items]),
+            'quiet_artists' => $this->partial('quiet-artists', ['artists' => $items]),
+        };
+    }
+
+    /** Places that something has gone up or down since the year before. @param int|null $before null: it was not there */
+    public function change(int $place, ?int $before, int $year): string
+    {
+        $n = $before === null ? 0 : $before - $place;
+        $text = $this->t(match (true) {
+            $before === null => 'history.absent',
+            $n === 0 => 'history.same',
+            default => $n > 0 ? 'history.up' : 'history.down',
+        }, ['n' => $this->text->number(abs($n)), 'year' => $year]);
+        $mark = match (true) {
+            $before === null => '↑',
+            $n === 0 => '=',
+            default => ($n > 0 ? '↑' : '↓') . $this->text->number(abs($n)),
+        };
+        return "<span class=\"v\" title=\"$text\"><span aria-hidden=\"true\">$mark</span><span class=\"vh\">$text</span></span>";
     }
 
     /** Card with the last plays of the page, or of the library. @param array<string, mixed> $page @param array<string, mixed> $block */

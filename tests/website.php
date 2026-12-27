@@ -10,7 +10,11 @@ use MusicLibrary\Render\PageCache;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Render\Response;
 use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\DiscoveryStore;
+use MusicLibrary\Storage\HistoryStore;
+use MusicLibrary\Storage\Scope;
 use MusicLibrary\Storage\SettingsStore;
+use MusicLibrary\Storage\YearStore;
 use MusicLibrary\Sync\Importer;
 
 $folder = sys_get_temp_dir() . '/music-library-' . bin2hex(random_bytes(6));
@@ -74,7 +78,8 @@ $paths = array_merge($paths, [
     '', 'artists/', 'albums/', 'combine/', 'songs/', 'songs/page/2/', 'genres/', 'grouping/', 'language/',
     'country/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/', 'recent/', 'radio/', 'playlist/',
     'credits/', 'search/', 'stats/genres/', 'stats/decades/', 'stats/languages/', 'stats/countries/', 'stats/added-year/',
-    'stats/added-month/', 'stats/listen-year/',
+    'stats/added-month/', 'stats/listen-year/', 'history/', 'history/2025/', 'discover/', 'discover/half-heard/',
+    'discover/never-heard/', 'discover/quiet-artists/',
 ]);
 foreach (array_keys(Languages::ALL) as $language) {
     $wrong = $untranslated = [];
@@ -142,6 +147,64 @@ same('without a link for each language', ['es', [], 'https://example.com/music/a
 ]);
 (new SettingsStore($library))->set('site.languages.links', null);
 (new PageCache("$folder/cache"))->clear();
+
+// Musical history: another time zone changes the year of a play
+$years = new YearStore($library, new DateTimeZone('UTC'));
+same('plays by year', (int) $library->value('SELECT COUNT(*) FROM plays WHERE duplicate = 0'), array_sum($years->totals()));
+$history = new Db(':memory:');
+$history->migrate("$root/sql/sqlite");
+$record = new HistoryStore($history);
+foreach ([
+    ['2020-12-31 23:30', 'Ada'], ['2021-05-01 10:00', 'Ada'], ['2021-05-01 11:00', 'ADA'], ['2021-05-02 10:00', 'Bo'],
+    ['2023-01-01 10:00', 'Bo'], ['2023-01-02 10:00', 'Cy'], ['2023-01-03 10:00', 'Cy'],
+] as [$at, $artist]) {
+    $record->addPlay((new DateTimeImmutable("$at UTC"))->getTimestamp(), $artist, 'Song', '', 'lastfm');
+}
+$years = new YearStore($history, new DateTimeZone('UTC'));
+same('years with plays', [2020 => 1, 2021 => 3, 2023 => 3], $years->totals());
+same('artists that are not in the library, in any spelling', [2020 => ['ada' => 1], 2021 => ['ada' => 2, 'bo' => 1], 2023 => ['cy' => 2, 'bo' => 1]], $years->artists());
+same('first heard', [[], ['bo' => 1], ['cy' => 2]], array_map($years->firstHeard(...), [2020, 2021, 2023]));
+same('part of the years', ['ada', 'bo'], YearStore::largest($years->artists(), $years->totals(), 2));
+same('year in the time zone of the website', [2021 => 4, 2023 => 3], (new YearStore($history, new DateTimeZone('Europe/Madrid')))->totals());
+$empty = new Db(':memory:');
+$empty->migrate("$root/sql/sqlite");
+same('no history', [[], []], [($years = new YearStore($empty, new DateTimeZone('UTC')))->totals(), $years->artists()]);
+same('a year without plays', 404, visit('history/1999/')->status);
+$scoped = static fn (string $sql): array => array_column($library->rows($sql), 'id');
+$scope = Scope::songs($scoped("SELECT id FROM songs WHERE title = 'Paper Boats'"));
+same(
+    'plays of some songs',
+    (int) $library->value("SELECT COUNT(*) FROM plays p JOIN heard h ON h.id = p.heard_id JOIN songs s ON s.id = h.song_id WHERE p.duplicate = 0 AND s.title = 'Paper Boats' AND s.path IS NOT NULL"),
+    array_sum((new YearStore($library, new DateTimeZone('UTC')))->totals($scope))
+);
+
+// Discoveries
+$library->run('SAVEPOINT discoveries');
+$discoveries = new DiscoveryStore($library);
+$album = $library->rows('SELECT id, songs FROM albums WHERE path IS NOT NULL ORDER BY songs DESC')[0];
+$library->run('UPDATE songs SET plays = 0');
+$library->run('UPDATE albums SET plays = 0');
+same('never heard', (int) $library->value('SELECT COUNT(*) FROM albums WHERE path IS NOT NULL'), count($discoveries->neverHeard()));
+same('nothing is half heard', [], $discoveries->halfHeard());
+$library->run('UPDATE songs SET album_id = ? WHERE path IS NOT NULL', [$album['id']]);
+$songs = $scoped('SELECT id FROM songs WHERE path IS NOT NULL');
+$library->run('UPDATE songs SET plays = 9 WHERE id = ?', [$songs[0]]);
+same('half heard', [[$album['id'], 1]], array_map(static fn (array $a): array => [$a['id'], $a['heard']], $discoveries->halfHeard()));
+$library->run('UPDATE songs SET plays = 9 WHERE id <> ?', [$songs[1]]);
+same('more than half heard', [], $discoveries->halfHeard());
+$artist = (int) $library->value("SELECT id FROM artists WHERE path = 'artist/the-lanterns/'");
+$library->run('DELETE FROM artist_songs');
+foreach (array_slice($songs, 0, 10) as $id) {
+    $library->run('INSERT INTO artist_songs (artist_id, song_id, own) VALUES (?, ?, 1)', [$artist, $id]);
+    $library->run('UPDATE songs SET plays = 1 WHERE id = ?', [$id]);
+}
+same('many songs and few plays', [['artist/the-lanterns/', 10, 10]], array_map(
+    static fn (array $a): array => [$a['artist_path'], $a['songs'], $a['plays']],
+    $discoveries->quietArtists()
+));
+same('not enough songs in that part', [], $discoveries->quietArtists(scope: Scope::songs([$songs[0]])));
+$library->run('ROLLBACK TO discoveries');
+$library->run('RELEASE discoveries');
 
 // Statistics
 $library->run("INSERT INTO settings (name, value) VALUES ('blocks.stats', '{\"left\":[],\"right\":[{\"block\":\"genres\",\"limit\":3}]}')");

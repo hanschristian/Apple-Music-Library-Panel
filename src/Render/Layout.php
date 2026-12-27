@@ -37,6 +37,14 @@ final class Layout
             'listening_year' => ['half', 0], 'on_this_day' => ['half', 6], 'rediscover' => [self::FULL, 6],
             'decades' => ['half', 0], 'radios' => ['half', 5], 'loved_recent' => ['half', 6],
             'top_countries' => ['half', 8], 'random_album' => ['half', 0], 'plays_year' => ['half', 0],
+            'half_heard' => ['half', 10], 'quiet_artists' => ['half', 10], 'never_heard' => [self::FULL, 6],
+            'genres_by_year' => [self::FULL, 12], 'artists_by_year' => [self::FULL, 15],
+        ],
+        'discover' => ['half_heard' => ['half', 10], 'quiet_artists' => ['half', 10], 'never_heard' => [self::FULL, 12]],
+        'history' => ['genres_by_year' => [self::FULL, 12], 'artists_by_year' => [self::FULL, 15]],
+        'history_year' => [
+            'year_artists' => ['half', 10], 'year_genres' => ['half', 10], 'year_albums' => ['half', 10],
+            'year_songs' => ['half', 10], 'first_heard' => [self::FULL, 20],
         ],
         'album' => ['more_by' => [self::FULL, 12]],
         'artist' => ['top_songs' => ['half', 10], 'last_songs' => ['half', 10]],
@@ -90,6 +98,10 @@ final class Layout
         'terms' => [[], ['header', 'list']],
         'dates' => [[], ['header', 'decades']],
         'explore' => [[], ['header', 'sections']],
+        'discover' => [[], ['header', 'half_heard', 'quiet_artists', 'never_heard']],
+        'discovery' => [[], ['header', 'list']],
+        'history' => [[], ['header', 'genres_by_year', 'artists_by_year', 'year_list']],
+        'history_year' => [[], ['header', 'months', 'year_artists', 'year_genres', 'year_albums', 'year_songs', 'first_heard']],
         'stats' => [[], [
             'header', 'genres', 'decades', 'languages', 'countries', 'added_year', 'added_month', 'listen_year',
         ]],
@@ -117,11 +129,15 @@ final class Layout
     public const GENERAL = [
         'nowplaying', 'recent_added', 'recent_played', 'top_artists', 'top_genres', 'top_countries', 'listening_year',
         'on_this_day', 'rediscover', 'decades', 'radios', 'loved_recent', 'random_album', 'plays_year',
+        'half_heard', 'never_heard', 'quiet_artists', 'genres_by_year', 'artists_by_year',
     ];
 
     /** Pages about some songs of the library, and the general blocks that say nothing there. */
     private const SCOPED = [
-        'album' => ['recent_added', 'random_album', 'decades'], 'artist' => ['top_artists'], 'song' => ['top_artists'],
+        'album' => [
+            'recent_added', 'random_album', 'decades', 'half_heard', 'never_heard', 'quiet_artists', 'genres_by_year', 'artists_by_year',
+        ],
+        'artist' => ['top_artists', 'quiet_artists', 'artists_by_year'], 'song' => ['top_artists', 'quiet_artists', 'artists_by_year'],
         'genre' => [], 'language' => [], 'country' => ['top_countries'], 'decade' => ['decades'], 'year' => ['decades'],
         'playlist' => [], 'folder' => [], 'loved' => ['loved_recent'], 'combine' => [],
     ];
