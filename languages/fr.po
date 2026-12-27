@@ -7227,3 +7227,353 @@ msgstr "Aucun morceau n’a de vote : la playlist serait vide."
 #. Page of the votes
 msgid "panel.page_types.votes"
 msgstr "Page des votes"
+
+# Recommendations, reactions and comparisons of the visitors
+
+#. {n} reactions
+msgid "units.reaction"
+msgid_plural "units.reaction"
+msgstr[0] "{n} réaction"
+msgstr[1] "{n} réactions"
+
+#. Recommend
+msgid "nav.recommend"
+msgstr "Recommander"
+
+#. Recommend me a song
+msgid "nav_titles.recommend"
+msgstr "Recommandez-moi un morceau"
+
+#. Compare Last.fm
+msgid "nav.compare"
+msgstr "Comparer Last.fm"
+
+#. Compare your Last.fm with mine
+msgid "nav_titles.compare"
+msgstr "Comparez votre Last.fm au mien"
+
+#. Recommended by visitors
+msgid "modules.accepted.title"
+msgstr "Recommandés par les visiteurs"
+
+#. Songs that visitors have recommended to me. I read each one before it is here.
+msgid "modules.accepted.help"
+msgstr "Morceaux que les visiteurs m’ont recommandés. Je lis chaque recommandation avant qu’elle n’apparaisse ici."
+
+#. Recommend me a song
+msgid "recommend.title"
+msgstr "Recommandez-moi un morceau"
+
+#. Tell me about a song that I should listen to, even if it is not in my library.
+msgid "recommend.description"
+msgstr "Dites-moi quel morceau je devrais écouter, même s’il n’est pas dans ma bibliothèque."
+
+#. Is there a song that I should listen to? It does not have to be in my library.
+msgid "recommend.intro"
+msgstr "Y a-t-il un morceau que je devrais écouter ? Il n’a pas besoin d’être dans ma bibliothèque."
+
+#. Recommend a song
+msgid "recommend.write"
+msgstr "Recommander un morceau"
+
+#. Open the form to recommend a song
+msgid "recommend.write_title"
+msgstr "Ouvrir le formulaire pour recommander un morceau"
+
+#. There are no recommendations yet. Yours can be the first.
+msgid "recommend.none"
+msgstr "Il n’y a pas encore de recommandations. La vôtre peut être la première."
+
+#. In my library
+msgid "recommend.in_library"
+msgstr "Dans ma bibliothèque"
+
+#. Song
+msgid "recommend.song"
+msgstr "Morceau"
+
+#. Artist
+msgid "recommend.artist"
+msgstr "Artiste"
+
+#. Why should I listen to it? (optional)
+msgid "recommend.reason"
+msgstr "Pourquoi devrais-je l’écouter ? (facultatif)"
+
+#. The song, the artist and your reason are public once I have accepted them. Links are shown as text. To stop spam, a code made from your address on the internet is kept for two days.
+msgid "recommend.privacy"
+msgstr "Le morceau, l’artiste et votre raison seront publics une fois que je les aurai acceptés. Les liens sont affichés comme du texte. Pour bloquer le spam, un code créé à partir de votre adresse internet est conservé pendant deux jours."
+
+#. Send the recommendation
+msgid "recommend.send_title"
+msgstr "Envoyer la recommandation"
+
+#. Thank you for your recommendation
+msgid "recommend.sent"
+msgstr "Merci pour votre recommandation"
+
+#. It will be on the page as soon as I have accepted it.
+msgid "recommend.sent_help"
+msgstr "Elle apparaîtra sur la page dès que je l’aurai acceptée."
+
+#. Write the title of the song.
+msgid "recommend.problems.title"
+msgstr "Écrivez le titre du morceau."
+
+#. Write the name of the artist.
+msgid "recommend.problems.artist"
+msgstr "Écrivez le nom de l’artiste."
+
+#. The reason can have {n} characters at most.
+msgid "recommend.problems.long"
+msgstr "La raison peut comporter {n} caractères au maximum."
+
+#. Your recommendation has not been sent yet. Check it and press Send again.
+msgid "recommend.problems.again"
+msgstr "Votre recommandation n’a pas encore été envoyée. Vérifiez-la et appuyez de nouveau sur Envoyer."
+
+#. There are too many recommendations right now. Try again later.
+msgid "recommend.problems.many"
+msgstr "Il y a trop de recommandations en ce moment. Réessayez plus tard."
+
+#. Is the song not in my library? Recommend it
+msgid "votes.other"
+msgstr "Le morceau n’est pas dans ma bibliothèque ? Recommandez-le-moi"
+
+#. What do you think?
+msgid "react.title"
+msgstr "Qu’en pensez-vous ?"
+
+#. I love it
+msgid "react.kinds.love"
+msgstr "J’adore"
+
+#. It makes me dance
+msgid "react.kinds.dance"
+msgstr "Ça me fait danser"
+
+#. It moves me
+msgid "react.kinds.moved"
+msgstr "Ça m’émeut"
+
+#. It surprises me
+msgid "react.kinds.surprise"
+msgstr "Ça me surprend"
+
+#. Thank you for your reaction.
+msgid "react.results.done"
+msgstr "Merci pour votre réaction."
+
+#. You have already reacted like that today.
+msgid "react.results.again"
+msgstr "Vous avez déjà réagi ainsi aujourd’hui."
+
+#. You have no reactions left today. There will be more tomorrow.
+msgid "react.results.many"
+msgstr "Vous n’avez plus de réactions aujourd’hui. Vous en aurez d’autres demain."
+
+#. The reaction has not been counted. Try again.
+msgid "react.results.none"
+msgstr "La réaction n’a pas été comptée. Réessayez."
+
+#. Compare your Last.fm with mine
+msgid "compare.title"
+msgstr "Comparez votre Last.fm au mien"
+
+#. See which artists we have in common, how alike our plays are and what each of us could discover.
+msgid "compare.description"
+msgstr "Découvrez nos artistes en commun, la ressemblance de nos écoutes et ce que chacun pourrait découvrir."
+
+#. Write your Last.fm user name to see the artists that we have in common and what each of us could discover.
+msgid "compare.intro"
+msgstr "Écrivez votre nom d’utilisateur Last.fm pour voir nos artistes en commun et ce que chacun pourrait découvrir."
+
+#. Last.fm user name
+msgid "compare.user"
+msgstr "Nom d’utilisateur Last.fm"
+
+#. Compare
+msgid "compare.button"
+msgstr "Comparer"
+
+#. Send the name to Last.fm and compare
+msgid "compare.button_title"
+msgstr "Envoyer le nom à Last.fm et comparer"
+
+#. The name is sent to Last.fm to ask for your most played artists, and is not kept here. Its answer is kept for a short time, without the name.
+msgid "compare.privacy"
+msgstr "Le nom est envoyé à Last.fm pour demander vos artistes les plus écoutés, et n’est pas conservé ici. La réponse est conservée peu de temps, sans le nom."
+
+#. {percent} affinity
+msgid "compare.affinity"
+msgstr "{percent} d’affinité"
+
+#. How alike our plays are, artist by artist. It would be 100% if each artist had the same part of the plays of both.
+msgid "compare.affinity_help"
+msgstr "La ressemblance de nos écoutes, artiste par artiste. Elle serait de 100 % si chaque artiste avait la même part des écoutes de chacun."
+
+#. {n} artists in common
+msgid "compare.common"
+msgid_plural "compare.common"
+msgstr[0] "{n} artiste en commun"
+msgstr[1] "{n} artistes en commun"
+
+#. I have not played any of your most played artists.
+msgid "compare.none"
+msgstr "Je n’ai écouté aucun de vos artistes les plus écoutés."
+
+#. Your plays
+msgid "compare.yours"
+msgstr "Vos écoutes"
+
+#. My plays
+msgid "compare.mine"
+msgstr "Mes écoutes"
+
+#. You could discover
+msgid "compare.for_you"
+msgstr "Vous pourriez découvrir"
+
+#. Artists that I play the most and are not among your 500 most played ones.
+msgid "compare.for_you_help"
+msgstr "Les artistes que j’écoute le plus et qui ne sont pas parmi vos 500 plus écoutés."
+
+#. I could discover
+msgid "compare.for_me"
+msgstr "Je pourrais découvrir"
+
+#. Artists that you play the most and I have never played.
+msgid "compare.for_me_help"
+msgstr "Les artistes que vous écoutez le plus et que je n’ai jamais écoutés."
+
+#. Nothing new here.
+msgid "compare.nothing"
+msgstr "Rien de nouveau ici."
+
+#. Last.fm has no user with that name.
+msgid "compare.problems.user"
+msgstr "Last.fm n’a aucun utilisateur de ce nom."
+
+#. That account keeps its plays private.
+msgid "compare.problems.private"
+msgstr "Ce compte garde ses écoutes privées."
+
+#. That account has no plays yet.
+msgid "compare.problems.empty"
+msgstr "Ce compte n’a pas encore d’écoutes."
+
+#. There are too many comparisons right now. Try again in an hour.
+msgid "compare.problems.many"
+msgstr "Il y a trop de comparaisons en ce moment. Réessayez dans une heure."
+
+#. Last.fm does not answer right now. Try again later.
+msgid "compare.problems.down"
+msgstr "Last.fm ne répond pas en ce moment. Réessayez plus tard."
+
+#. The comparison has not been made. Press Compare again.
+msgid "compare.problems.again"
+msgstr "La comparaison n’a pas été faite. Appuyez de nouveau sur Comparer."
+
+#. Recommendations
+msgid "panel.nav.recommendations"
+msgstr "Recommandations"
+
+#. Read and accept the songs that visitors recommend
+msgid "panel.nav_titles.recommendations"
+msgstr "Lire et accepter les morceaux que les visiteurs recommandent"
+
+#. Reactions
+msgid "panel.blocks.react"
+msgstr "Réactions"
+
+#. Accepted recommendations
+msgid "panel.blocks.accepted"
+msgstr "Recommandations acceptées"
+
+#. Result of the comparison
+msgid "panel.blocks.comparison"
+msgstr "Résultat de la comparaison"
+
+#. Page of the recommendations
+msgid "panel.page_types.recommend"
+msgstr "Page des recommandations"
+
+#. Page that compares Last.fm
+msgid "panel.page_types.compare"
+msgstr "Page qui compare Last.fm"
+
+#. Songs that visitors recommend
+msgid "panel.cards.recommendations.title"
+msgstr "Morceaux que les visiteurs recommandent"
+
+#. Nothing is on the website until you accept it. What is removed can be recovered for 30 days.
+msgid "panel.cards.recommendations.help"
+msgstr "Rien n’apparaît sur le site avant que vous ne l’acceptiez. Ce qui est retiré peut être récupéré pendant 30 jours."
+
+#. Options
+msgid "panel.cards.recommend_settings.title"
+msgstr "Options"
+
+#. The blocked words are the ones of the comments.
+msgid "panel.cards.recommend_settings.help"
+msgstr "Les mots bloqués sont ceux des commentaires."
+
+#. Visitors can recommend songs
+msgid "panel.settings.recommend.on"
+msgstr "Les visiteurs peuvent recommander des morceaux"
+
+#. Visitors can react to songs and albums
+msgid "panel.settings.reactions.on"
+msgstr "Les visiteurs peuvent réagir aux morceaux et aux albums"
+
+#. Waiting
+msgid "panel.recommendations.waiting"
+msgstr "En attente"
+
+#. Recommendations that you have not read yet
+msgid "panel.recommendations.waiting_title"
+msgstr "Recommandations que vous n’avez pas encore lues"
+
+#. Accepted
+msgid "panel.recommendations.published"
+msgstr "Acceptées"
+
+#. Recommendations that are on the website
+msgid "panel.recommendations.published_title"
+msgstr "Recommandations qui sont sur le site"
+
+#. Removed
+msgid "panel.recommendations.removed"
+msgstr "Retirées"
+
+#. Spam and rejected recommendations, for 30 days
+msgid "panel.recommendations.removed_title"
+msgstr "Spam et recommandations refusées, pendant 30 jours"
+
+#. Accept
+msgid "panel.buttons.accept"
+msgstr "Accepter"
+
+#. Show the recommendation on the website
+msgid "panel.buttons.accept_title"
+msgstr "Afficher la recommandation sur le site"
+
+#. Delete all of them
+msgid "panel.buttons.empty_recommended"
+msgstr "Les supprimer toutes"
+
+#. Delete the removed recommendations for good
+msgid "panel.buttons.empty_recommended_title"
+msgstr "Supprimer définitivement les recommandations retirées"
+
+#. Accepted: {name}
+msgid "panel.done.recommendation_accept"
+msgstr "Acceptée : {name}"
+
+#. Marked as spam: {name}
+msgid "panel.done.recommendation_spam"
+msgstr "Marquée comme spam : {name}"
+
+#. Removed: {name}
+msgid "panel.done.recommendation_reject"
+msgstr "Retirée : {name}"

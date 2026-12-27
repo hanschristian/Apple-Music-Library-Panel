@@ -48,6 +48,7 @@ final class Layout
             'year_songs' => ['half', 10], 'first_heard' => [self::FULL, 20],
         ],
         'votes' => ['ranking' => [self::FULL, 50], 'listened' => [self::FULL, 10]],
+        'recommend' => ['accepted' => [self::FULL, 50]],
         'album' => ['more_by' => [self::FULL, 12]],
         'artist' => ['top_songs' => ['half', 10], 'last_songs' => ['half', 10]],
         'song' => ['related' => [self::FULL, 8]],
@@ -72,12 +73,12 @@ final class Layout
 
     /** Narrow column on the left and wide one on the right of each page. Without the first one, each block has its row. */
     public const DEFAULTS = [
-        'album' => [['cover', 'last_played', 'listen', 'release', 'credits'], ['header', 'tracklist', 'notes', 'more_by']],
+        'album' => [['cover', 'react', 'last_played', 'listen', 'release', 'credits'], ['header', 'tracklist', 'notes', 'more_by']],
         'artist' => [
             ['photo', 'last_played', 'listen', 'about'],
             ['header', 'top_songs', 'last_songs', 'albums', 'appears_on', 'songs'],
         ],
-        'song' => [['cover', 'vote', 'details'], ['header', 'listen', 'lyrics', 'related', 'versions']],
+        'song' => [['cover', 'react', 'vote', 'details'], ['header', 'listen', 'lyrics', 'related', 'versions']],
         'genre' => [[], [
             'header', 'last_played', 'radios', 'top_albums', 'top_songs', 'last_albums', 'last_songs', 'albums', 'songs',
         ]],
@@ -117,6 +118,8 @@ final class Layout
         'credits' => [[], ['header', 'photos']],
         'own' => [[], ['header', 'content']],
         'votes' => [[], ['header', 'ranking', 'listened']],
+        'recommend' => [[], ['header', 'accepted']],
+        'compare' => [[], ['header', 'comparison']],
     ];
 
     /** Block at the end of every page, of the whole width. */

@@ -2,6 +2,19 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.21.0 · 27 Dec 2026
+
+### Added
+- **Recommendations:** visitors recommend songs on `recommend/`, also ones that are not in the library. The owner accepts them in the section **Recommendations** of the panel.
+- **Reactions** to songs and albums with one tap: four kinds, with how many there are of each.
+- **Comparison with Last.fm** on `compare/`: artists in common, affinity and what each one could discover. It needs a key of Last.fm in `config.ini`, and the name of the account is not saved.
+
+### Changed
+- The comments and the recommendations have the same rules against spam, in `src/Render/FormGuard.php`.
+
+### Fixed
+- The most voted songs were not on a home page whose blocks had been changed before 0.17.0.
+
 ## 0.20.0 · 27 Dec 2026
 
 ### Added

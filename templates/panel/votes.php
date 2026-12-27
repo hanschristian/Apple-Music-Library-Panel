@@ -35,6 +35,6 @@
 <?php endif ?>
 <section class="card" aria-labelledby="vote_settings-h"><?= $form->head('vote_settings') ?>
 <?= $form->open('settings', 'data-autosave', 'fields') ?>
-<?= $form->setting('votes.on') ?>
+<?= $form->setting('votes.on') ?><?= $form->setting('reactions.on') ?>
 <?= $form->save() ?>
 </section>

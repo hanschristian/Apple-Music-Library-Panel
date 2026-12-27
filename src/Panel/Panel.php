@@ -16,6 +16,7 @@ use MusicLibrary\Panel\Sections\Names;
 use MusicLibrary\Panel\Sections\OwnPages;
 use MusicLibrary\Panel\Sections\Playlists;
 use MusicLibrary\Panel\Sections\Radios;
+use MusicLibrary\Panel\Sections\Recommendations;
 use MusicLibrary\Panel\Sections\Site;
 use MusicLibrary\Panel\Sections\Songs;
 use MusicLibrary\Panel\Sections\Theme;
@@ -25,6 +26,7 @@ use MusicLibrary\Render\Response;
 use MusicLibrary\Render\View;
 use MusicLibrary\Storage\CommentStore;
 use MusicLibrary\Storage\DiscogsStore;
+use MusicLibrary\Storage\RecommendationStore;
 
 /**
  * The control panel, at admin/. Every form is sent to the page that has it, with the name of the action
@@ -39,7 +41,7 @@ final class Panel
             'discogs' => 'discogs/'],
         'website' => ['own_pages' => 'pages/', 'site' => 'site/', 'theme' => 'theme/'],
         'mac' => ['agent' => 'agent/', 'listeners' => 'listeners/', 'help' => 'help/'],
-        'visitors' => ['comments' => 'comments/', 'votes' => 'votes/'],
+        'visitors' => ['comments' => 'comments/', 'votes' => 'votes/', 'recommendations' => 'recommendations/'],
         'activity' => ['analytics' => 'analytics/', 'account' => 'account/'],
     ];
 
@@ -215,6 +217,7 @@ final class Panel
             'help/' => new Help($this->desk),
             'comments/' => new Comments($this->desk),
             'votes/' => new Votes($this->desk),
+            'recommendations/' => new Recommendations($this->desk),
             'analytics/' => new Analytics($this->desk),
             'account/' => new Account($this->desk),
             default => null,
@@ -244,6 +247,7 @@ final class Panel
             'waiting' => $isDoor ? [] : [
                 'discogs' => (new DiscogsStore($this->desk->db))->counts()['review'],
                 'comments' => (new CommentStore($this->desk->db))->counts()['waiting'],
+                'recommendations' => (new RecommendationStore($this->desk->db))->counts()['waiting'],
             ],
         ]);
         return new Response(ltrim($html), $status, self::HEADERS, $this->access->cookies());

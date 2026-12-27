@@ -36,7 +36,8 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Mac agent | State of the [agent](agent.md), its download, its token and its jobs |
 | Listeners | Who can [listen to the songs of the Mac](listening.md), and how many at the same time |
 | Comments | What the visitors write: [which comments are published](visitors.md#comments), answers and words that are not wanted |
-| Votes | Songs that the [visitors vote for](visitors.md#votes), and their playlist in Music |
+| Votes | Songs that the [visitors vote for](visitors.md#votes), and their playlist in Music. The [reactions](visitors.md#reactions) are turned off here too |
+| Recommendations | Songs that the [visitors recommend](visitors.md#recommendations), and which ones are on the website |
 | Agent guide | How to install, use and remove the agent, and what it sends |
 | Analytics | Visits, [read from the access log](analytics.md) of the server, and the bots that are blocked |
 | Account | Email, password, passkeys, second step and open sessions |

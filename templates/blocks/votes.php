@@ -10,6 +10,9 @@ return [
 <?php if ($this->takes('votes')): ?>
 <form class="search big" role="search" action="<?= $this->url('votes/') ?>"><label for="vq" class="vh"><?= $this->t('votes.search_label') ?></label><input id="vq" type="search" name="q" value="<?= self::e($page['asked']) ?>" placeholder="<?= $this->t('votes.search_label') ?>" maxlength="100" autocomplete="off" required><button class="btn primary" title="<?= $this->t('votes.search_title') ?>"><?= $this->t('search.button') ?></button></form>
 <?php endif ?>
+<?php if ($this->takes('recommend')): ?>
+<p><?= $this->link('recommend/', $this->text->t('votes.other'), $this->text->t('nav_titles.recommend')) ?></p>
+<?php endif ?>
 <?php
         echo $this->partial('header', ['title' => $page['name'], 'text' => (string) ob_get_clean()]);
         if ($page['asked'] !== ''): ?>

@@ -5,6 +5,7 @@
  * @var array<string, mixed> $page on, on_name, to, answered, mark, problem, isSent and written
  */
 use MusicLibrary\Render\Comments;
+use MusicLibrary\Render\FormGuard;
 
 $problem = $page['problem'];
 $isWrong = static fn (string ...$names): string => in_array($problem, $names, true) ? ' aria-invalid="true" aria-describedby="comment-problem"' : '';
@@ -31,7 +32,7 @@ $back = $this->link($page['on'], $page['on_name']);
 <label for="comment-text"><?= $this->t('comments.text') ?></label>
 <textarea id="comment-text" name="text" rows="6" maxlength="<?= Comments::TEXT ?>" required<?= $isWrong('text', 'long') ?>>
 <?= self::e($page['written']['text']) ?></textarea>
-<p class="trap"><label for="comment-trap"><?= $this->t('comments.trap') ?></label><input id="comment-trap" name="<?= Comments::TRAP ?>" tabindex="-1" autocomplete="off"></p>
+<p class="trap"><label for="comment-trap"><?= $this->t('comments.trap') ?></label><input id="comment-trap" name="<?= FormGuard::TRAP ?>" tabindex="-1" autocomplete="off"></p>
 <p class="m"><?= $this->t($this->isOwner ? 'comments.as_owner' : 'comments.privacy') ?></p>
 <button class="btn primary" title="<?= $this->t('comments.send_title') ?>"><?= $this->t('comments.send') ?></button>
 </form>

@@ -7202,3 +7202,351 @@ msgstr "票の入った曲がないため、プレイリストが空になりま
 #. Page of the votes
 msgid "panel.page_types.votes"
 msgstr "投票ページ"
+
+# Recommendations, reactions and comparisons of the visitors
+
+#. {n} reactions
+msgid "units.reaction"
+msgid_plural "units.reaction"
+msgstr[0] "{n}件のリアクション"
+
+#. Recommend
+msgid "nav.recommend"
+msgstr "おすすめする"
+
+#. Recommend me a song
+msgid "nav_titles.recommend"
+msgstr "私に曲をすすめる"
+
+#. Compare Last.fm
+msgid "nav.compare"
+msgstr "Last.fmを比べる"
+
+#. Compare your Last.fm with mine
+msgid "nav_titles.compare"
+msgstr "あなたのLast.fmと私のLast.fmを比べる"
+
+#. Recommended by visitors
+msgid "modules.accepted.title"
+msgstr "訪問者のおすすめ"
+
+#. Songs that visitors have recommended to me. I read each one before it is here.
+msgid "modules.accepted.help"
+msgstr "訪問者がすすめてくれた曲です。ここに載せる前に、ひとつずつ読んでいます。"
+
+#. Recommend me a song
+msgid "recommend.title"
+msgstr "私に曲をすすめてください"
+
+#. Tell me about a song that I should listen to, even if it is not in my library.
+msgid "recommend.description"
+msgstr "私が聴くべき曲を教えてください。私のライブラリにない曲でもかまいません。"
+
+#. Is there a song that I should listen to? It does not have to be in my library.
+msgid "recommend.intro"
+msgstr "私が聴くべき曲はありますか？私のライブラリになくてもかまいません。"
+
+#. Recommend a song
+msgid "recommend.write"
+msgstr "曲をすすめる"
+
+#. Open the form to recommend a song
+msgid "recommend.write_title"
+msgstr "曲をすすめるフォームを開く"
+
+#. There are no recommendations yet. Yours can be the first.
+msgid "recommend.none"
+msgstr "おすすめはまだありません。最初のひとつをお寄せください。"
+
+#. In my library
+msgid "recommend.in_library"
+msgstr "ライブラリにあります"
+
+#. Song
+msgid "recommend.song"
+msgstr "曲名"
+
+#. Artist
+msgid "recommend.artist"
+msgstr "アーティスト"
+
+#. Why should I listen to it? (optional)
+msgid "recommend.reason"
+msgstr "おすすめの理由（任意）"
+
+#. The song, the artist and your reason are public once I have accepted them. Links are shown as text. To stop spam, a code made from your address on the internet is kept for two days.
+msgid "recommend.privacy"
+msgstr "曲名、アーティスト、理由は、私が承認すると公開されます。リンクは文字として表示されます。スパム対策として、インターネット上のアドレスから作ったコードを2日間保存します。"
+
+#. Send the recommendation
+msgid "recommend.send_title"
+msgstr "おすすめを送信する"
+
+#. Thank you for your recommendation
+msgid "recommend.sent"
+msgstr "おすすめをありがとうございます"
+
+#. It will be on the page as soon as I have accepted it.
+msgid "recommend.sent_help"
+msgstr "私が承認すると、ページに表示されます。"
+
+#. Write the title of the song.
+msgid "recommend.problems.title"
+msgstr "曲名を入力してください。"
+
+#. Write the name of the artist.
+msgid "recommend.problems.artist"
+msgstr "アーティスト名を入力してください。"
+
+#. The reason can have {n} characters at most.
+msgid "recommend.problems.long"
+msgstr "理由は{n}文字までです。"
+
+#. Your recommendation has not been sent yet. Check it and press Send again.
+msgid "recommend.problems.again"
+msgstr "おすすめはまだ送信されていません。内容を確認して、もう一度送信してください。"
+
+#. There are too many recommendations right now. Try again later.
+msgid "recommend.problems.many"
+msgstr "現在、おすすめが多すぎます。しばらくしてからお試しください。"
+
+#. Is the song not in my library? Recommend it
+msgid "votes.other"
+msgstr "私のライブラリにない曲ですか？おすすめとして送る"
+
+#. What do you think?
+msgid "react.title"
+msgstr "いかがですか？"
+
+#. I love it
+msgid "react.kinds.love"
+msgstr "大好き"
+
+#. It makes me dance
+msgid "react.kinds.dance"
+msgstr "踊りたくなる"
+
+#. It moves me
+msgid "react.kinds.moved"
+msgstr "感動する"
+
+#. It surprises me
+msgid "react.kinds.surprise"
+msgstr "驚いた"
+
+#. Thank you for your reaction.
+msgid "react.results.done"
+msgstr "リアクションをありがとうございます。"
+
+#. You have already reacted like that today.
+msgid "react.results.again"
+msgstr "今日はすでに同じリアクションをしています。"
+
+#. You have no reactions left today. There will be more tomorrow.
+msgid "react.results.many"
+msgstr "今日のリアクションの上限に達しました。明日またお試しください。"
+
+#. The reaction has not been counted. Try again.
+msgid "react.results.none"
+msgstr "リアクションは数えられませんでした。もう一度お試しください。"
+
+#. Compare your Last.fm with mine
+msgid "compare.title"
+msgstr "あなたのLast.fmと私のLast.fmを比べる"
+
+#. See which artists we have in common, how alike our plays are and what each of us could discover.
+msgid "compare.description"
+msgstr "共通のアーティスト、再生の近さ、お互いに発見できそうな音楽がわかります。"
+
+#. Write your Last.fm user name to see the artists that we have in common and what each of us could discover.
+msgid "compare.intro"
+msgstr "Last.fmのユーザー名を入力すると、共通のアーティストと、お互いに発見できそうな音楽が表示されます。"
+
+#. Last.fm user name
+msgid "compare.user"
+msgstr "Last.fmのユーザー名"
+
+#. Compare
+msgid "compare.button"
+msgstr "比べる"
+
+#. Send the name to Last.fm and compare
+msgid "compare.button_title"
+msgstr "名前をLast.fmに送信して比べる"
+
+#. The name is sent to Last.fm to ask for your most played artists, and is not kept here. Its answer is kept for a short time, without the name.
+msgid "compare.privacy"
+msgstr "名前は、よく聴くアーティストを調べるためにLast.fmへ送信され、ここには保存されません。回答は名前なしで短い間だけ保存されます。"
+
+#. {percent} affinity
+msgid "compare.affinity"
+msgstr "相性 {percent}"
+
+#. How alike our plays are, artist by artist. It would be 100% if each artist had the same part of the plays of both.
+msgid "compare.affinity_help"
+msgstr "アーティストごとに見た再生の近さです。どのアーティストの割合も二人で同じなら100%になります。"
+
+#. {n} artists in common
+msgid "compare.common"
+msgid_plural "compare.common"
+msgstr[0] "共通のアーティスト：{n}組"
+
+#. I have not played any of your most played artists.
+msgid "compare.none"
+msgstr "あなたがよく聴くアーティストを、私はまだ聴いたことがありません。"
+
+#. Your plays
+msgid "compare.yours"
+msgstr "あなたの再生"
+
+#. My plays
+msgid "compare.mine"
+msgstr "私の再生"
+
+#. You could discover
+msgid "compare.for_you"
+msgstr "あなたが発見できそうな音楽"
+
+#. Artists that I play the most and are not among your 500 most played ones.
+msgid "compare.for_you_help"
+msgstr "私がよく聴くアーティストのうち、あなたの上位500組に入っていないものです。"
+
+#. I could discover
+msgid "compare.for_me"
+msgstr "私が発見できそうな音楽"
+
+#. Artists that you play the most and I have never played.
+msgid "compare.for_me_help"
+msgstr "あなたがよく聴くアーティストのうち、私が一度も聴いたことのないものです。"
+
+#. Nothing new here.
+msgid "compare.nothing"
+msgstr "新しいものはありません。"
+
+#. Last.fm has no user with that name.
+msgid "compare.problems.user"
+msgstr "その名前のユーザーはLast.fmにいません。"
+
+#. That account keeps its plays private.
+msgid "compare.problems.private"
+msgstr "そのアカウントの再生履歴は非公開です。"
+
+#. That account has no plays yet.
+msgid "compare.problems.empty"
+msgstr "そのアカウントにはまだ再生履歴がありません。"
+
+#. There are too many comparisons right now. Try again in an hour.
+msgid "compare.problems.many"
+msgstr "現在、比較が多すぎます。1時間後にもう一度お試しください。"
+
+#. Last.fm does not answer right now. Try again later.
+msgid "compare.problems.down"
+msgstr "現在、Last.fmから応答がありません。しばらくしてからお試しください。"
+
+#. The comparison has not been made. Press Compare again.
+msgid "compare.problems.again"
+msgstr "比較できませんでした。もう一度「比べる」を押してください。"
+
+#. Recommendations
+msgid "panel.nav.recommendations"
+msgstr "おすすめ"
+
+#. Read and accept the songs that visitors recommend
+msgid "panel.nav_titles.recommendations"
+msgstr "訪問者がすすめる曲を読んで承認する"
+
+#. Reactions
+msgid "panel.blocks.react"
+msgstr "リアクション"
+
+#. Accepted recommendations
+msgid "panel.blocks.accepted"
+msgstr "承認したおすすめ"
+
+#. Result of the comparison
+msgid "panel.blocks.comparison"
+msgstr "比較の結果"
+
+#. Page of the recommendations
+msgid "panel.page_types.recommend"
+msgstr "おすすめのページ"
+
+#. Page that compares Last.fm
+msgid "panel.page_types.compare"
+msgstr "Last.fmを比べるページ"
+
+#. Songs that visitors recommend
+msgid "panel.cards.recommendations.title"
+msgstr "訪問者がすすめる曲"
+
+#. Nothing is on the website until you accept it. What is removed can be recovered for 30 days.
+msgid "panel.cards.recommendations.help"
+msgstr "承認するまでサイトには表示されません。取り除いたものは30日間、元に戻せます。"
+
+#. Options
+msgid "panel.cards.recommend_settings.title"
+msgstr "オプション"
+
+#. The blocked words are the ones of the comments.
+msgid "panel.cards.recommend_settings.help"
+msgstr "ブロックする言葉はコメントと共通です。"
+
+#. Visitors can recommend songs
+msgid "panel.settings.recommend.on"
+msgstr "訪問者が曲をすすめられるようにする"
+
+#. Visitors can react to songs and albums
+msgid "panel.settings.reactions.on"
+msgstr "訪問者が曲とアルバムにリアクションできるようにする"
+
+#. Waiting
+msgid "panel.recommendations.waiting"
+msgstr "確認待ち"
+
+#. Recommendations that you have not read yet
+msgid "panel.recommendations.waiting_title"
+msgstr "まだ読んでいないおすすめ"
+
+#. Accepted
+msgid "panel.recommendations.published"
+msgstr "承認済み"
+
+#. Recommendations that are on the website
+msgid "panel.recommendations.published_title"
+msgstr "サイトに表示されているおすすめ"
+
+#. Removed
+msgid "panel.recommendations.removed"
+msgstr "取り除いたもの"
+
+#. Spam and rejected recommendations, for 30 days
+msgid "panel.recommendations.removed_title"
+msgstr "スパムと却下したおすすめ（30日間）"
+
+#. Accept
+msgid "panel.buttons.accept"
+msgstr "承認"
+
+#. Show the recommendation on the website
+msgid "panel.buttons.accept_title"
+msgstr "おすすめをサイトに表示する"
+
+#. Delete all of them
+msgid "panel.buttons.empty_recommended"
+msgstr "すべて削除"
+
+#. Delete the removed recommendations for good
+msgid "panel.buttons.empty_recommended_title"
+msgstr "取り除いたおすすめを完全に削除する"
+
+#. Accepted: {name}
+msgid "panel.done.recommendation_accept"
+msgstr "承認しました：{name}"
+
+#. Marked as spam: {name}
+msgid "panel.done.recommendation_spam"
+msgstr "スパムにしました：{name}"
+
+#. Removed: {name}
+msgid "panel.done.recommendation_reject"
+msgstr "取り除きました：{name}"

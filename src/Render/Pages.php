@@ -66,6 +66,11 @@ final class Pages
             $page['index'] = false;
             $page['canonical'] ??= $path;
         }
+        if (in_array($page['type'] ?? null, ['song', 'album'], true) && isset($this->query['reacted'])) {
+            $page['reacted'] = in_array($this->query['reacted'], ['done', 'again', 'many', 'none'], true) ? $this->query['reacted'] : null;
+            $page['index'] = false;
+            $page['canonical'] ??= $path;
+        }
         if (($page['pager']['query'] ?? '') !== '') {
             $page['return'] = implode('/', array_map(rawurlencode(...), explode('/', $path))) . $page['pager']['query'];
         }
@@ -82,8 +87,9 @@ final class Pages
     {
         $sections = [
             '', 'artists/', 'albums/', 'songs/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/',
-            'recent/', 'radio/', 'playlist/', 'votes/', 'credits/', 'search/', 'combine/', 'history/', 'discover/',
+            'recent/', 'radio/', 'playlist/', 'votes/', 'recommend/', 'credits/', 'search/', 'combine/', 'history/', 'discover/',
         ];
+        yield from $this->view->takes('compare') ? ['compare/'] : [];
         yield from array_merge($sections, array_values(self::TERMS), array_map(Statistics::path(...), Statistics::CHARTS));
         yield from array_map(Discoveries::path(...), array_keys(Discoveries::LISTS));
         yield from array_map(static fn (int $year): string => "history/$year/", array_keys($this->view->years->totals()));
@@ -154,6 +160,13 @@ final class Pages
             ],
             'playlist/' => $this->playlists(),
             'votes/' => $this->votes() + ['crumbs' => $personal()],
+            'recommend/' => [
+                'type' => 'recommend', 'name' => $t('recommend.title'), 'description' => $t('recommend.description'), 'crumbs' => $personal(),
+            ],
+            'compare/' => !$this->view->takes('compare') ? null : [
+                'type' => 'compare', 'name' => $t('compare.title'), 'description' => $t('compare.description'), 'crumbs' => $personal(),
+                'user' => '', 'problem' => null, 'result' => null,
+            ],
             'credits/' => [
                 'type' => 'credits', 'name' => $t('credits.title'), 'description' => $t('credits.description'),
             ],

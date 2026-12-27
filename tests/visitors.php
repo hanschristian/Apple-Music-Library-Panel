@@ -253,6 +253,7 @@ $rows = static fn (string ...$blocks): string => json_encode(['rows' => [['size'
 foreach (['home' => $rows('header'), 'song' => $rows('cover', 'header'), 'albums' => '{"left":[],"right":[{"block":"header"}]}'] as $type => $value) {
     $before->run('INSERT INTO settings (name, value) VALUES (?, ?)', ["blocks.$type", $value]);
 }
+$before->run('INSERT INTO settings (name, value) VALUES (?, ?)', ['layouts.album.left', '[{"block":"cover","enabled":true}]']);
 $before->migrate("$root/sql/sqlite");
 $after = new MusicLibrary\Render\Layout((new MusicLibrary\Storage\SettingsStore($before))->all());
 $names = static fn (string $type): array => array_map(
@@ -260,5 +261,6 @@ $names = static fn (string $type): array => array_map(
     $after->arrangement($type)
 );
 same('saved home page', [['header'], ['votes'], ['comments']], $names('home'));
-same('saved song page', [['cover', 'vote', 'header'], ['comments']], $names('song'));
+same('saved song page', [['cover', 'react', 'vote', 'header'], ['comments']], $names('song'));
+same('saved album page, before 0.11.0', ['cover', 'react'], array_slice($names('album')[0], 0, 2));
 same('saved in the older format', ['header', 'comments'], array_merge(...$names('albums')));

@@ -11,6 +11,8 @@ use MusicLibrary\Storage\DiscoveryStore;
 use MusicLibrary\Storage\InsightStore;
 use MusicLibrary\Storage\Order;
 use MusicLibrary\Storage\OwnStore;
+use MusicLibrary\Storage\ReactionStore;
+use MusicLibrary\Storage\RecommendationStore;
 use MusicLibrary\Storage\RelatedStore;
 use MusicLibrary\Storage\Scope;
 use MusicLibrary\Storage\VoteStore;
@@ -45,6 +47,9 @@ final class View
     /** Whether the visitors can comment and vote. The settings can still turn off each thing: see takes(). */
     public bool $hasVisitors = false;
 
+    /** Whether there is a key of Last.fm, to compare accounts. */
+    public bool $hasLastfm = false;
+
     /** How the songs of the Mac are, as in Listening::state(). Null for who cannot listen to them. */
     public ?string $listening = null;
 
@@ -72,6 +77,8 @@ final class View
         public readonly DiscoveryStore $discoveries,
         public readonly CommentStore $comments,
         public readonly VoteStore $votes,
+        public readonly RecommendationStore $recommendations,
+        public readonly ReactionStore $reactions,
     ) {
     }
 
@@ -173,6 +180,9 @@ final class View
             'nowplaying' => static function (): void {
                 echo NowPlaying::MARK;
             },
+            'react' => function (array $page): void {
+                echo $this->partial('reactions', ['page' => $page, 'counts' => $this->reactions->of($page['key'])]);
+            },
             'comments' => function (array $page): void {
                 echo $this->partial('comments', ['page' => $page, 'comments' => $this->comments->of($page['key'])]);
             },
@@ -234,10 +244,10 @@ final class View
         return $page + $version + ['lang' => $language === $this->text->language ? null : $language];
     }
 
-    /** Whether the visitors can send comments, or votes. */
+    /** Whether the visitors can take part with comments, votes, recommend, reactions or compare. */
     public function takes(string $what): bool
     {
-        return $this->hasVisitors && ($this->settings["$what.on"] ?? true);
+        return $this->hasVisitors && ($what !== 'compare' || $this->hasLastfm) && ($this->settings["$what.on"] ?? true);
     }
 
     // Texts

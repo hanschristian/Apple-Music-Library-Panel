@@ -5679,3 +5679,267 @@ msgstr "No song has votes, so the playlist would be empty."
 
 msgid "panel.page_types.votes"
 msgstr "Page of the votes"
+
+# Recommendations, reactions and comparisons of the visitors
+
+msgid "units.reaction"
+msgid_plural "units.reaction"
+msgstr[0] "{n} reaction"
+msgstr[1] "{n} reactions"
+
+msgid "nav.recommend"
+msgstr "Recommend"
+
+msgid "nav_titles.recommend"
+msgstr "Recommend me a song"
+
+msgid "nav.compare"
+msgstr "Compare Last.fm"
+
+msgid "nav_titles.compare"
+msgstr "Compare your Last.fm with mine"
+
+msgid "modules.accepted.title"
+msgstr "Recommended by visitors"
+
+msgid "modules.accepted.help"
+msgstr "Songs that visitors have recommended to me. I read each one before it is here."
+
+msgid "recommend.title"
+msgstr "Recommend me a song"
+
+msgid "recommend.description"
+msgstr "Tell me about a song that I should listen to, even if it is not in my library."
+
+msgid "recommend.intro"
+msgstr "Is there a song that I should listen to? It does not have to be in my library."
+
+msgid "recommend.write"
+msgstr "Recommend a song"
+
+msgid "recommend.write_title"
+msgstr "Open the form to recommend a song"
+
+msgid "recommend.none"
+msgstr "There are no recommendations yet. Yours can be the first."
+
+msgid "recommend.in_library"
+msgstr "In my library"
+
+msgid "recommend.song"
+msgstr "Song"
+
+msgid "recommend.artist"
+msgstr "Artist"
+
+msgid "recommend.reason"
+msgstr "Why should I listen to it? (optional)"
+
+msgid "recommend.privacy"
+msgstr "The song, the artist and your reason are public once I have accepted them. Links are shown as text. To stop spam, a code made from your address on the internet is kept for two days."
+
+msgid "recommend.send_title"
+msgstr "Send the recommendation"
+
+msgid "recommend.sent"
+msgstr "Thank you for your recommendation"
+
+msgid "recommend.sent_help"
+msgstr "It will be on the page as soon as I have accepted it."
+
+msgid "recommend.problems.title"
+msgstr "Write the title of the song."
+
+msgid "recommend.problems.artist"
+msgstr "Write the name of the artist."
+
+msgid "recommend.problems.long"
+msgstr "The reason can have {n} characters at most."
+
+msgid "recommend.problems.again"
+msgstr "Your recommendation has not been sent yet. Check it and press Send again."
+
+msgid "recommend.problems.many"
+msgstr "There are too many recommendations right now. Try again later."
+
+msgid "votes.other"
+msgstr "Is the song not in my library? Recommend it"
+
+msgid "react.title"
+msgstr "What do you think?"
+
+msgid "react.kinds.love"
+msgstr "I love it"
+
+msgid "react.kinds.dance"
+msgstr "It makes me dance"
+
+msgid "react.kinds.moved"
+msgstr "It moves me"
+
+msgid "react.kinds.surprise"
+msgstr "It surprises me"
+
+msgid "react.results.done"
+msgstr "Thank you for your reaction."
+
+msgid "react.results.again"
+msgstr "You have already reacted like that today."
+
+msgid "react.results.many"
+msgstr "You have no reactions left today. There will be more tomorrow."
+
+msgid "react.results.none"
+msgstr "The reaction has not been counted. Try again."
+
+msgid "compare.title"
+msgstr "Compare your Last.fm with mine"
+
+msgid "compare.description"
+msgstr "See which artists we have in common, how alike our plays are and what each of us could discover."
+
+msgid "compare.intro"
+msgstr "Write your Last.fm user name to see the artists that we have in common and what each of us could discover."
+
+msgid "compare.user"
+msgstr "Last.fm user name"
+
+msgid "compare.button"
+msgstr "Compare"
+
+msgid "compare.button_title"
+msgstr "Send the name to Last.fm and compare"
+
+msgid "compare.privacy"
+msgstr "The name is sent to Last.fm to ask for your most played artists, and is not kept here. Its answer is kept for a short time, without the name."
+
+msgid "compare.affinity"
+msgstr "{percent} affinity"
+
+msgid "compare.affinity_help"
+msgstr "How alike our plays are, artist by artist. It would be 100% if each artist had the same part of the plays of both."
+
+msgid "compare.common"
+msgid_plural "compare.common"
+msgstr[0] "{n} artist in common"
+msgstr[1] "{n} artists in common"
+
+msgid "compare.none"
+msgstr "I have not played any of your most played artists."
+
+msgid "compare.yours"
+msgstr "Your plays"
+
+msgid "compare.mine"
+msgstr "My plays"
+
+msgid "compare.for_you"
+msgstr "You could discover"
+
+msgid "compare.for_you_help"
+msgstr "Artists that I play the most and are not among your 500 most played ones."
+
+msgid "compare.for_me"
+msgstr "I could discover"
+
+msgid "compare.for_me_help"
+msgstr "Artists that you play the most and I have never played."
+
+msgid "compare.nothing"
+msgstr "Nothing new here."
+
+msgid "compare.problems.user"
+msgstr "Last.fm has no user with that name."
+
+msgid "compare.problems.private"
+msgstr "That account keeps its plays private."
+
+msgid "compare.problems.empty"
+msgstr "That account has no plays yet."
+
+msgid "compare.problems.many"
+msgstr "There are too many comparisons right now. Try again in an hour."
+
+msgid "compare.problems.down"
+msgstr "Last.fm does not answer right now. Try again later."
+
+msgid "compare.problems.again"
+msgstr "The comparison has not been made. Press Compare again."
+
+msgid "panel.nav.recommendations"
+msgstr "Recommendations"
+
+msgid "panel.nav_titles.recommendations"
+msgstr "Read and accept the songs that visitors recommend"
+
+msgid "panel.blocks.react"
+msgstr "Reactions"
+
+msgid "panel.blocks.accepted"
+msgstr "Accepted recommendations"
+
+msgid "panel.blocks.comparison"
+msgstr "Result of the comparison"
+
+msgid "panel.page_types.recommend"
+msgstr "Page of the recommendations"
+
+msgid "panel.page_types.compare"
+msgstr "Page that compares Last.fm"
+
+msgid "panel.cards.recommendations.title"
+msgstr "Songs that visitors recommend"
+
+msgid "panel.cards.recommendations.help"
+msgstr "Nothing is on the website until you accept it. What is removed can be recovered for 30 days."
+
+msgid "panel.cards.recommend_settings.title"
+msgstr "Options"
+
+msgid "panel.cards.recommend_settings.help"
+msgstr "The blocked words are the ones of the comments."
+
+msgid "panel.settings.recommend.on"
+msgstr "Visitors can recommend songs"
+
+msgid "panel.settings.reactions.on"
+msgstr "Visitors can react to songs and albums"
+
+msgid "panel.recommendations.waiting"
+msgstr "Waiting"
+
+msgid "panel.recommendations.waiting_title"
+msgstr "Recommendations that you have not read yet"
+
+msgid "panel.recommendations.published"
+msgstr "Accepted"
+
+msgid "panel.recommendations.published_title"
+msgstr "Recommendations that are on the website"
+
+msgid "panel.recommendations.removed"
+msgstr "Removed"
+
+msgid "panel.recommendations.removed_title"
+msgstr "Spam and rejected recommendations, for 30 days"
+
+msgid "panel.buttons.accept"
+msgstr "Accept"
+
+msgid "panel.buttons.accept_title"
+msgstr "Show the recommendation on the website"
+
+msgid "panel.buttons.empty_recommended"
+msgstr "Delete all of them"
+
+msgid "panel.buttons.empty_recommended_title"
+msgstr "Delete the removed recommendations for good"
+
+msgid "panel.done.recommendation_accept"
+msgstr "Accepted: {name}"
+
+msgid "panel.done.recommendation_spam"
+msgstr "Marked as spam: {name}"
+
+msgid "panel.done.recommendation_reject"
+msgstr "Removed: {name}"

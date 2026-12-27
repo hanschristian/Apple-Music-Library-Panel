@@ -4,7 +4,7 @@
    2. Relative times, the song that plays now and one radio station at a time.
    3. Help on hover, and menus that close with Escape or a click outside.
    4. Lists that change their order, and combinations, without loading the whole page.
-   5. Comments and votes, without leaving the page. */
+   5. Comments, votes and reactions, without leaving the page. */
 (() => {
   'use strict';
   const BASE = document.currentScript.dataset.base;
@@ -429,7 +429,7 @@
     addEventListener('popstate', (event) => { if (event.state?.combine) combine(location.href, 'genre', false); });
   }
 
-  /* ---- 5. Comments and votes ---- */
+  /* ---- 5. Comments, votes and reactions ---- */
   const load = async (address, options) => new DOMParser().parseFromString(await (await fetch(address, options)).text(), 'text/html');
 
   /* The form of a comment, or what the server says about it, as a part of this page. */
@@ -473,17 +473,26 @@
 
   document.addEventListener('submit', async (event) => {
     const { target: form, submitter } = event;
-    if (form.method !== 'post' || !form.action.endsWith('/votes/') || !submitter) return;
+    const isReaction = form.action.endsWith('/react/');
+    if (form.method !== 'post' || !(isReaction || form.action.endsWith('/votes/')) || !submitter) return;
     event.preventDefault();
     // Read before, because a button that is off is not sent.
     const body = new FormData(form, submitter);
     submitter.disabled = true;
     try {
       const page = await load(form.action, { method: 'POST', body });
+      if (isReaction) {
+        const now = page.getElementById('react');
+        all('button', now).forEach((button, i) => form.querySelectorAll('button')[i].replaceWith(button));
+        const message = form.querySelector('[role=status]');
+        message.textContent = now.querySelector('[role=status]').textContent;
+        form.querySelector(`[value=${submitter.value}]`).focus();
+        return;
+      }
       form.querySelector('[role=status]').textContent = page.getElementById('voted').textContent;
       // With its new number of votes, when they are shown.
       const same = all('.ranked [name=song]', page).find((button) => button.value === submitter.value);
       if (same && form.querySelector('.ranked')) submitter.replaceChildren(...same.childNodes);
-    } catch { location.href = form.action; }
+    } catch { if (isReaction) location.reload(); else location.href = form.action; }
   });
 })();
