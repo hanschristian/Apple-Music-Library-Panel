@@ -16,6 +16,13 @@ return [
 <section class="card art cvc" aria-label="<?= $this->t('alt.cover', ['title' => $page['song']['album']]) ?>"><?= $this->replaceable($cover($page['song']), $this->images->isChosen($page['song']['album_path'])) ?></section>
 <?php },
 
+    'vote' => function (array $page): void {
+        if ($this->takes('votes')): ?>
+<section class="card" aria-labelledby="vote-h"><h2 id="vote-h" class="label"><?= $this->link('votes/', $this->text->t('votes.title'), $this->text->t('nav_titles.votes')) ?></h2>
+<form method="post" action="<?= $this->url('votes/') ?>"><p><?= $this->t('votes.ask') ?></p><?= $this->voteButton($page['song']) ?><p class="voted" role="status"></p></form></section>
+<?php endif;
+    },
+
     'details' => function (array $page): void {
         $song = $page['song'];
         $number = fn (?int $n, ?int $total, string $key): string => !$n ? '' : ($total

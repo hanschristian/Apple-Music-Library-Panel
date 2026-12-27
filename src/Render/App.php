@@ -18,6 +18,7 @@ use MusicLibrary\Storage\AccountStore;
 use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\CatalogStore;
 use MusicLibrary\Storage\Combination;
+use MusicLibrary\Storage\CommentStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\DiscoveryStore;
 use MusicLibrary\Storage\InsightStore;
@@ -27,6 +28,7 @@ use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\SearchStore;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Storage\UrlStore;
+use MusicLibrary\Storage\VoteStore;
 use MusicLibrary\Storage\YearStore;
 use MusicLibrary\Sync\Api;
 use MusicLibrary\Sync\ImageFiles;
@@ -41,7 +43,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.19.0';
+    public const VERSION = '0.20.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -55,7 +57,7 @@ final class App
         ],
         'personal' => [
             'personal_overview' => 'personal/', 'charts' => 'charts/', 'history' => 'history/', 'stats' => 'stats/',
-            'loved' => 'loved/', 'playlists' => 'playlist/',
+            'loved' => 'loved/', 'playlists' => 'playlist/', 'votes' => 'votes/',
         ],
     ];
 
@@ -147,6 +149,12 @@ final class App
         }
         if ($path === 'listen/') {
             return $this->listen($request);
+        }
+        if ($path === 'comments/') {
+            return $this->comment($request);
+        }
+        if ($path === 'votes/' && $request->method === 'POST') {
+            return $this->vote($request);
         }
         if (str_starts_with($path, 'audio/')) {
             $who = $this->who($request);
@@ -357,6 +365,69 @@ final class App
         ]);
     }
 
+    // Comments and votes of the visitors
+
+    /** The form of a comment, for the page of ?on= and for the comment of ?to=, and what is sent with it. */
+    private function comment(Request $request): Response
+    {
+        $access = $this->owner($request);
+        $view = $this->view($this->language($request));
+        $view->isOwner = $access !== null;
+        $isSent = $request->method === 'POST';
+        $path = $isSent ? $request->field('on', 1000) : $request->text('on', 1000);
+        $on = (new Pages($view))->find($path);
+        if (!isset($on['type']) || !$view->layout->has($on['type'], 'comments') || !$view->takes('comments')) {
+            return $this->answer($request, $this->render($view, $this->notFound($view, 'comments/'), $this->theme($request)), status: 404);
+        }
+        // Only the comments of that page that answer no other one can be answered.
+        $answered = array_column($view->comments->of($on['key']), null, 'id')[(int) ($isSent ? $request->field('to') : $request->text('to'))] ?? null;
+        $to = (int) ($answered['id'] ?? 0);
+        $secret = $this->config->get('security', 'session_secret');
+        $comments = new Comments($view->comments, $secret, Visitors::code($request, $secret, time()), time());
+        $result = null;
+        if ($isSent) {
+            $result = Visitors::isFromHere($request, $this->origin())
+                ? $comments->send($request->form, $on['key'], $to, $access !== null, $this->settings['comments.blocked'] ?? [])
+                : 'again';
+            if (is_int($result)) {
+                $this->cache->clear();
+            }
+            $next = match (true) {
+                is_int($result) => $path . "#comment-$result",
+                $result === 'sent' => 'comments/?sent&on=' . rawurlencode($path),
+                default => null,
+            };
+            if ($next !== null) {
+                return new Response('', 303, Response::redirect($this->base . $next, 303)->headers + ['Cache-Control' => 'no-store']);
+            }
+        }
+        $title = $view->text->t($to ? 'comments.reply_title' : 'comments.write_title');
+        $page = [
+            'template' => 'comment', 'path' => 'comments/', 'name' => $title, 'title' => $title, 'description' => '', 'index' => false,
+            'pager' => null, 'on' => $path, 'on_name' => $on['name'] ?: $view->custom('title'), 'to' => $to, 'answered' => $answered,
+            'mark' => $comments->mark($on['key'], $to), 'problem' => $result, 'isSent' => isset($request->query['sent']),
+            'written' => $isSent ? Comments::clean($request->form) : [
+                'name' => $access === null ? '' : (string) ($this->settings['comments.name'] ?? ''), 'text' => '',
+            ],
+            'return' => 'comments/?' . http_build_query(['on' => $path] + ($to ? ['to' => $to] : []), '', '&', PHP_QUERY_RFC3986),
+        ];
+        return new Response($this->render($view, $page, $this->theme($request)), $result === null ? 200 : 422, [
+            'Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    private function vote(Request $request): Response
+    {
+        $secret = $this->config->get('security', 'session_secret');
+        $isRight = $this->view($this->language($request))->takes('votes') && Visitors::isFromHere($request, $this->origin());
+        $result = $isRight
+            ? Visitors::vote($this->db, $request->field('song'), Visitors::code($request, $secret, time()), time())
+            : 'none';
+        $query = array_filter(['vote' => $result, 'q' => $request->field('q', 100)]);
+        $address = "{$this->base}votes/?" . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+        return new Response('', 303, Response::redirect($address, 303)->headers + ['Cache-Control' => 'no-store']);
+    }
+
     // Pages
 
     /**
@@ -420,16 +491,17 @@ final class App
         }
         $language = $this->language($request);
         $theme = $this->theme($request);
-        // A list in another order and a combination have too many addresses to keep them.
+        // A list in another order and a combination have too many addresses to keep them, and the votes change often.
         $listener = isset($request->cookies[Listening::COOKIE]) ? $this->who($request) : null;
-        $isKept = $listener === null && !array_intersect_key($request->query, array_flip(['sort', 'add', ...Combination::KINDS]));
+        $isKept = $listener === null && $path !== 'votes/' && !array_intersect_key($request->query, array_flip(['sort', 'add', ...Combination::KINDS]));
         $view = $this->view($language);
         if ($listener !== null) {
             $this->allowListening($view, $request, $listener);
         }
         // The home page has blocks that change every day, and the others can have them too.
         $day = $path === '' || $view->layout->changesDaily() ? date('Y-m-d') : '';
-        $key = implode('|', [self::VERSION, $language, $theme, $path, $day]);
+        $votes = $path === '' ? $view->votes->mark() : '';
+        $key = implode('|', [self::VERSION, $language, $theme, $path, $day, $votes]);
         $stored = $isKept ? $this->cache->get($key) : null;
         if ($stored !== null) {
             return $this->answer($request, $stored, static fn (): View => $view);
@@ -820,7 +892,7 @@ final class App
             }
         }
         $own = new OwnStore($this->db);
-        return new View(
+        $view = new View(
             $this->base,
             new Translator($language, $zone),
             $this->settings,
@@ -831,7 +903,11 @@ final class App
             $this->images($own->images()),
             $own,
             new YearStore($this->db, new DateTimeZone($zone)),
-            new DiscoveryStore($this->db)
+            new DiscoveryStore($this->db),
+            new CommentStore($this->db),
+            new VoteStore($this->db)
         );
+        $view->hasVisitors = strlen($this->config->get('security', 'session_secret')) >= 32;
+        return $view;
     }
 }

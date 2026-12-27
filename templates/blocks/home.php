@@ -237,6 +237,15 @@ return [
         }
     },
 
+    'votes' => function (array $page, array $block): void {
+        $songs = $this->votes->waiting($this->catalog, $block['limit']);
+        if ($songs || $this->takes('votes')): ?>
+<section class="card" aria-labelledby="votes-h"><?= $this->head('votes-h', $this->text->t('modules.votes.title'), $this->pill('votes/', 'vote', 'nav_titles.votes'), 'votes') ?>
+<?= $songs ? $this->partial('votes', ['songs' => $songs, 'isRanked' => true]) : '<p class="m">' . $this->t('votes.none') . '</p>' ?>
+</section>
+<?php endif;
+    },
+
     'last_played' => function (array $page): void {
         if ($song = $this->insights->lastPlayed(self::scope($page))): ?>
 <section class="card np" aria-labelledby="last-played"><?= $this->thumbnail($this->images->cover($song['album_path'])) ?>

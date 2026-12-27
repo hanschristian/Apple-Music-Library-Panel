@@ -350,6 +350,7 @@ same('playlist deleted', 'archived', $library->value('SELECT state FROM urls WHE
 require __DIR__ . '/songs.php';
 require __DIR__ . '/listening.php';
 require __DIR__ . '/lists.php';
+require __DIR__ . '/visitors.php';
 
 // Images
 $picture = imagecreatetruecolor(700, 500);

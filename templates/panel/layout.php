@@ -10,13 +10,13 @@
  * @var array<string, mixed> $frame
  * @var bool $isDoor before entering
  * @var string $token of the session
- * @var int $review albums that wait in Discogs
+ * @var array<string, int> $waiting things to review, by section
  * @var MusicLibrary\Panel\Form $form
  */
 use MusicLibrary\Panel\Panel;
 
-$item = function (string $name, string $address) use ($path, $review, $form): string {
-    $count = $name === 'discogs' && $review ? " <span class=\"count\">{$this->number($review)}</span>" : '';
+$item = function (string $name, string $address) use ($path, $waiting, $form): string {
+    $count = empty($waiting[$name]) ? '' : " <span class=\"count\">{$this->number($waiting[$name])}</span>";
     return "<a href=\"{$this->url("admin/$address")}\" title=\"{$form->t("nav_titles.$name")}\""
         . ($path === $address ? ' aria-current="page"' : '') . ">{$form->t("nav.$name")}$count</a>";
 };

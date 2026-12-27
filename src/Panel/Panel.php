@@ -6,6 +6,7 @@ namespace MusicLibrary\Panel;
 use MusicLibrary\Panel\Sections\Account;
 use MusicLibrary\Panel\Sections\Agent;
 use MusicLibrary\Panel\Sections\Analytics;
+use MusicLibrary\Panel\Sections\Comments;
 use MusicLibrary\Panel\Sections\Dashboard;
 use MusicLibrary\Panel\Sections\Discogs;
 use MusicLibrary\Panel\Sections\Editing;
@@ -18,9 +19,11 @@ use MusicLibrary\Panel\Sections\Radios;
 use MusicLibrary\Panel\Sections\Site;
 use MusicLibrary\Panel\Sections\Songs;
 use MusicLibrary\Panel\Sections\Theme;
+use MusicLibrary\Panel\Sections\Votes;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Render\Response;
 use MusicLibrary\Render\View;
+use MusicLibrary\Storage\CommentStore;
 use MusicLibrary\Storage\DiscogsStore;
 
 /**
@@ -36,6 +39,7 @@ final class Panel
             'discogs' => 'discogs/'],
         'website' => ['own_pages' => 'pages/', 'site' => 'site/', 'theme' => 'theme/'],
         'mac' => ['agent' => 'agent/', 'listeners' => 'listeners/', 'help' => 'help/'],
+        'visitors' => ['comments' => 'comments/', 'votes' => 'votes/'],
         'activity' => ['analytics' => 'analytics/', 'account' => 'account/'],
     ];
 
@@ -209,6 +213,8 @@ final class Panel
             'agent/' => new Agent($this->desk, $this->frame['origin'] . $this->frame['base'], $this->frame['secret']),
             'listeners/' => new Listeners($this->desk, $this->frame['origin'] . $this->frame['base'], $this->frame['secret']),
             'help/' => new Help($this->desk),
+            'comments/' => new Comments($this->desk),
+            'votes/' => new Votes($this->desk),
             'analytics/' => new Analytics($this->desk),
             'account/' => new Account($this->desk),
             default => null,
@@ -235,7 +241,10 @@ final class Panel
             'token' => $isDoor ? '' : $this->access->token(), 'message' => $message, 'path' => $path,
             'frame' => $this->frame, 'isDoor' => $isDoor,
             'here' => 'admin/' . $this->address($path, $request),
-            'review' => $isDoor ? 0 : (new DiscogsStore($this->desk->db))->counts()['review'],
+            'waiting' => $isDoor ? [] : [
+                'discogs' => (new DiscogsStore($this->desk->db))->counts()['review'],
+                'comments' => (new CommentStore($this->desk->db))->counts()['waiting'],
+            ],
         ]);
         return new Response(ltrim($html), $status, self::HEADERS, $this->access->cookies());
     }

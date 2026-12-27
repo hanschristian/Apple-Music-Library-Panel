@@ -13,10 +13,12 @@ use MusicLibrary\Analytics\AccessLog;
 use MusicLibrary\Analytics\Collector;
 use MusicLibrary\Analytics\Countries;
 use MusicLibrary\Config;
+use MusicLibrary\Storage\CommentStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Storage\VisitStore;
+use MusicLibrary\Storage\VoteStore;
 
 if (PHP_SAPI !== 'cli') {
     exit(1);
@@ -40,6 +42,8 @@ $now = time();
 $library = new Db($config->get('storage', 'database'));
 $library->migrate("$root/sql/sqlite");
 $settings = (new SettingsStore($library))->all();
+(new CommentStore($library))->purge($now);
+(new VoteStore($library))->purge($now);
 $search = new SearchIndex($library);
 $db = new Db($file);
 $db->migrate("$root/sql/analytics");

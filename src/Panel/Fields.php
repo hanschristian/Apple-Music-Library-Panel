@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace MusicLibrary\Panel;
 
 use MusicLibrary\I18n\Languages;
+use MusicLibrary\Render\Comments;
 use MusicLibrary\Render\Theme;
 
 /** Every setting that is a field of the panel, by its name in the table settings. */
@@ -90,6 +91,10 @@ final class Fields
             'theme.measure' => new Field('length', $theme['measure']),
             'listen.on' => new Field('switch', false),
             'listen.limit' => new Field('whole', 3, 1, 10),
+            'comments.on' => new Field('switch', true),
+            'comments.name' => new Field('text', null, 0, Comments::NAME),
+            'comments.blocked' => new Field('words', [], 0, 300),
+            'votes.on' => new Field('switch', true),
             'analytics.retention_months' => new Field('choice', 12, options: ['6', '12', '24']),
         ];
         foreach ($texts as $name => $field) {

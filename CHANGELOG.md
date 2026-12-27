@@ -2,6 +2,17 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.20.0 · 27 Dec 2026
+
+### Added
+- **Comments** on every page, with answers. They have a name and a text, and need no account. Nothing is on the website until the owner publishes it.
+- Section **Comments** of the panel, to publish, answer and remove them, with the words that are not wanted.
+- Spam is stopped without puzzles: a signed form that is only given when it is asked for, a hidden field, limits, links and repeated texts.
+- **Votes** for the songs that visitors want the owner to listen to: on the page of each song, on the home page and on `votes/`, which also has a search. A vote ends when the song is played.
+- Section **Votes** of the panel, which can make a playlist with the most voted songs in Music.
+- The search finds the published comments.
+- `docs/visitors.md`, with how it works and what is kept of a visitor.
+
 ## 0.19.0 · 27 Dec 2026
 
 ### Added

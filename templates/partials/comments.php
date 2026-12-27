@@ -1,0 +1,47 @@
+<?php
+/**
+ * Published comments of a page, and the buttons that ask for the form. The form is not here, so that the robots do
+ * not find it and the page is lighter: site.js puts it in its place.
+ *
+ * @var array<string, mixed> $page
+ * @var list<array<string, mixed>> $comments from CommentStore::of()
+ */
+$isOpen = $this->takes('comments');
+if (!$isOpen && !$comments) {
+    return;
+}
+$total = count($comments) + array_sum(array_map(static fn (array $c): int => count($c['replies']), $comments));
+$comment = function (array $comment): string {
+    return "<p class=\"by\"><strong>{$this->e($comment['name'])}</strong>"
+        . ($comment['is_owner'] ? " <span class=\"chip\">{$this->t('comments.owner')}</span>" : '')
+        . " {$this->time($comment['created_at'], true)}</p><div class=\"said\">{$this->paragraphs($comment['text'])}</div>";
+};
+?>
+<section class="card" id="comments" aria-labelledby="comments-h"><?= $this->head('comments-h', $total ? $this->text->n('units.comment', $total) : $this->text->t('modules.comments.title'), '', 'comments') ?>
+<?php if ($comments): ?>
+<ol class="comments">
+<?php foreach ($comments as $item): ?>
+<li id="comment-<?= $item['id'] ?>"><?= $comment($item) ?>
+<?php if ($isOpen): ?>
+<p><button class="btn small" form="comment-on" name="to" value="<?= $item['id'] ?>" title="<?= $this->t('comments.reply_to', ['name' => $item['name']]) ?>"><?= $this->t('comments.reply') ?></button></p>
+<?php endif ?>
+<?php if ($item['replies']): ?>
+<ol>
+<?php foreach ($item['replies'] as $reply): ?>
+<li id="comment-<?= $reply['id'] ?>"><?= $comment($reply) ?>
+
+<?php endforeach ?>
+</ol>
+<?php endif ?>
+<?php endforeach ?>
+</ol>
+<?php elseif ($isOpen): ?>
+<p class="m"><?= $this->t('comments.none') ?></p>
+<?php endif ?>
+<?php if ($isOpen): ?>
+<p class="more"><button class="btn primary" form="comment-on" title="<?= $this->t('comments.write_about', ['name' => $page['name'] ?: $this->custom('title')]) ?>"><?= $this->t('comments.write') ?></button></p>
+<?php endif ?>
+<?php if ($isOpen): ?>
+<form id="comment-on" action="<?= $this->url('comments/') ?>"><input type="hidden" name="on" value="<?= self::e($page['pager']['base'] ?? $page['path']) ?>"></form>
+<?php endif ?>
+</section>

@@ -6710,3 +6710,495 @@ msgstr "画像を読み込めないか、送れませんでした。理由は上
 #. Option 6 brings the images that the playlists have in Music. macOS only lets Terminal read them, so it is done by hand, again when an image changes.
 msgid "panel.guide.use.8"
 msgstr "オプション6は、ミュージックにあるプレイリストの画像を取り込みます。macOSはターミナルにしか読ませないので、手動で行い、画像が変わったらもう一度行います。"
+
+# Comments and votes of the visitors
+
+#. {n} comments
+msgid "units.comment"
+msgid_plural "units.comment"
+msgstr[0] "コメント{n}件"
+
+#. {n} votes
+msgid "units.vote"
+msgid_plural "units.vote"
+msgstr[0] "{n}票"
+
+#. Votes
+msgid "nav.votes"
+msgstr "投票"
+
+#. Vote for what I listen to next
+msgid "nav_titles.votes"
+msgstr "次に私が聴く曲に投票する"
+
+#. Vote →
+msgid "more.vote"
+msgstr "投票する →"
+
+#. Comments
+msgid "modules.comments.title"
+msgstr "コメント"
+
+#. No account or email needed. I read each comment before it is published.
+msgid "modules.comments.help"
+msgstr "アカウントもメールアドレスも不要です。コメントは私が読んでから公開します。"
+
+#. What should I listen to next?
+msgid "modules.votes.title"
+msgstr "次は何を聴こう？"
+
+#. The songs of my library that visitors have voted for. When I listen to one, it leaves this list.
+msgid "modules.votes.help"
+msgstr "訪問者が投票した、私のライブラリの曲です。私が聴くと、この一覧から外れます。"
+
+#. Listened to thanks to you
+msgid "modules.voted_listened.title"
+msgstr "皆さんのおかげで聴いた曲"
+
+#. Songs with votes that I have listened to since then.
+msgid "modules.voted_listened.help"
+msgstr "投票のあとに私が聴いた曲です。"
+
+#. Author
+msgid "comments.owner"
+msgstr "作者"
+
+#. Reply
+msgid "comments.reply"
+msgstr "返信"
+
+#. Reply to {name}
+msgid "comments.reply_to"
+msgstr "{name}さんに返信する"
+
+#. Nobody has commented yet.
+msgid "comments.none"
+msgstr "まだコメントはありません。"
+
+#. Write a comment
+msgid "comments.write"
+msgstr "コメントを書く"
+
+#. Write a comment about {name}
+msgid "comments.write_about"
+msgstr "{name}へのコメントを書く"
+
+#. Write a comment
+msgid "comments.write_title"
+msgstr "コメントを書く"
+
+#. Reply to a comment
+msgid "comments.reply_title"
+msgstr "コメントに返信する"
+
+#. Thank you for your comment
+msgid "comments.sent"
+msgstr "コメントをありがとうございます"
+
+#. It will be here as soon as I have read it.
+msgid "comments.sent_help"
+msgstr "私が読んだあと、ここに表示されます。"
+
+#. Back to {name}
+msgid "comments.back"
+msgstr "{name}に戻る"
+
+#. Name
+msgid "comments.name"
+msgstr "名前"
+
+#. Comment
+msgid "comments.text"
+msgstr "コメント"
+
+#. Leave this field empty
+msgid "comments.trap"
+msgstr "この欄は空のままにしてください"
+
+#. Your name and your comment are public once I have read it. Links are shown as text. To stop spam, a code made from your address on the internet is kept for two days.
+msgid "comments.privacy"
+msgstr "名前とコメントは、私が読んだあとに公開されます。リンクは文字として表示されます。スパム対策として、インターネット上のアドレスから作ったコードを2日間保存します。"
+
+#. It is published at once, marked as yours.
+msgid "comments.as_owner"
+msgstr "作者の印を付けて、すぐに公開されます。"
+
+#. Send
+msgid "comments.send"
+msgstr "送信"
+
+#. Send the comment
+msgid "comments.send_title"
+msgstr "コメントを送信する"
+
+#. Write your name, or any other one.
+msgid "comments.problems.name"
+msgstr "名前を入力してください。本名でなくてもかまいません。"
+
+#. The comment is empty.
+msgid "comments.problems.text"
+msgstr "コメントが空です。"
+
+#. It can have {n} characters at most.
+msgid "comments.problems.long"
+msgstr "{n}文字以内で入力してください。"
+
+#. Your comment has not been sent yet. Check it and press Send again.
+msgid "comments.problems.again"
+msgstr "コメントはまだ送信されていません。確認して、もう一度「送信」を押してください。"
+
+#. There are too many comments right now. Try again later.
+msgid "comments.problems.many"
+msgstr "現在コメントが多すぎます。しばらくしてからもう一度お試しください。"
+
+#. Choose what I listen to next
+msgid "votes.title"
+msgstr "次に私が聴く曲を選ぶ"
+
+#. Vote for the songs of my library that you want me to listen to.
+msgid "votes.description"
+msgstr "私のライブラリから、私に聴いてほしい曲に投票してください。"
+
+#. Look for a song of my library and vote for it. One vote for each song and day.
+msgid "votes.intro"
+msgstr "私のライブラリの曲を探して投票してください。1曲につき1日1票です。"
+
+#. Song or artist
+msgid "votes.search_label"
+msgstr "曲名またはアーティスト名"
+
+#. Look for songs to vote for
+msgid "votes.search_title"
+msgstr "投票する曲を探す"
+
+#. No song of my library has those words.
+msgid "votes.not_found"
+msgstr "その言葉を含む曲は私のライブラリにありません。"
+
+#. No song has votes now. Yours can be the first.
+msgid "votes.none"
+msgstr "今は票の入った曲がありません。最初の1票を入れてみませんか。"
+
+#. Do you want me to listen to this song?
+msgid "votes.ask"
+msgstr "この曲を私に聴いてほしいですか？"
+
+#. Vote
+msgid "votes.vote"
+msgstr "投票"
+
+#. Vote for {title}
+msgid "votes.vote_title"
+msgstr "{title}に投票する"
+
+#. Thank you. Your vote counts.
+msgid "votes.results.done"
+msgstr "ありがとうございます。投票を受け付けました。"
+
+#. You have already voted for this song today.
+msgid "votes.results.again"
+msgstr "この曲には今日すでに投票しています。"
+
+#. You have no votes left today. There will be more tomorrow.
+msgid "votes.results.many"
+msgstr "今日の票はもうありません。明日また投票できます。"
+
+#. The vote has not been counted. Try again from this page.
+msgid "votes.results.none"
+msgstr "投票は数えられませんでした。このページからもう一度お試しください。"
+
+#. Visitors
+msgid "panel.nav_groups.visitors"
+msgstr "訪問者"
+
+#. Comments
+msgid "panel.nav.comments"
+msgstr "コメント"
+
+#. Votes
+msgid "panel.nav.votes"
+msgstr "投票"
+
+#. Read, publish and answer the comments
+msgid "panel.nav_titles.comments"
+msgstr "コメントを読む、公開する、返信する"
+
+#. Songs that the visitors vote for
+msgid "panel.nav_titles.votes"
+msgstr "訪問者が投票した曲"
+
+#. Comments
+msgid "panel.blocks.comments"
+msgstr "コメント"
+
+#. Vote for the song
+msgid "panel.blocks.vote"
+msgstr "この曲に投票"
+
+#. Most voted
+msgid "panel.blocks.votes"
+msgstr "票の多い曲"
+
+#. Most voted
+msgid "panel.blocks.ranking"
+msgstr "票の多い曲"
+
+#. Listened to after the votes
+msgid "panel.blocks.listened"
+msgstr "投票後に聴いた曲"
+
+#. Comments
+msgid "panel.cards.comments.title"
+msgstr "コメント"
+
+#. Nothing is on the website until you publish it. What is removed can be recovered for 30 days.
+msgid "panel.cards.comments.help"
+msgstr "公開するまでサイトには表示されません。削除したものは30日間復元できます。"
+
+#. Options
+msgid "panel.cards.comment_settings.title"
+msgstr "設定"
+
+#. The block Comments can be moved or removed on each kind of page, with Edit page.
+msgid "panel.cards.comment_settings.help"
+msgstr "「コメント」ブロックは、ページの編集で、ページの種類ごとに移動や削除ができます。"
+
+#. Songs that wait
+msgid "panel.cards.votes.title"
+msgstr "待っている曲"
+
+#. A song leaves the list by itself when you listen to it after a vote.
+msgid "panel.cards.votes.help"
+msgstr "投票のあとに曲を聴くと、自動的に一覧から外れます。"
+
+#. Playlist in Music
+msgid "panel.cards.voted_playlist.title"
+msgstr "ミュージックのプレイリスト"
+
+#. The most voted songs go to a playlist, on the website and in Music. Pressing the button again replaces its songs with the ones of that moment.
+msgid "panel.cards.voted_playlist.help"
+msgstr "票の多い曲を、サイトとミュージックのプレイリストに入れます。もう一度ボタンを押すと、その時点の曲に入れ替わります。"
+
+#. Listened to after the votes
+msgid "panel.cards.voted_played.title"
+msgstr "投票後に聴いた曲"
+
+#. The last ones. Visitors see them on the page of the votes.
+msgid "panel.cards.voted_played.help"
+msgstr "最近のものです。訪問者は投票ページで見られます。"
+
+#. Options
+msgid "panel.cards.vote_settings.title"
+msgstr "設定"
+
+#. Without votes, the buttons to vote are not on the website.
+msgid "panel.cards.vote_settings.help"
+msgstr "オフにすると、投票ボタンはサイトに表示されません。"
+
+#. Visitors can comment
+msgid "panel.settings.comments.on"
+msgstr "訪問者がコメントできる"
+
+#. If not, the published ones stay.
+msgid "panel.settings.comments.on_hint"
+msgstr "オフにしても、公開済みのものは残ります。"
+
+#. Your name in the comments
+msgid "panel.settings.comments.name"
+msgstr "コメントでのあなたの名前"
+
+#. Empty: the title of the website.
+msgid "panel.settings.comments.name_hint"
+msgstr "空の場合：サイトのタイトル。"
+
+#. Blocked words
+msgid "panel.settings.comments.blocked"
+msgstr "ブロックする言葉"
+
+#. One word or sentence in each line. A comment with any of them goes to Removed.
+msgid "panel.settings.comments.blocked_hint"
+msgstr "1行に1つの言葉または文。含むコメントは「削除済み」に入ります。"
+
+#. Visitors can vote
+msgid "panel.settings.votes.on"
+msgstr "訪問者が投票できる"
+
+#. Waiting
+msgid "panel.comments.waiting"
+msgstr "未確認"
+
+#. Comments that you have not read yet
+msgid "panel.comments.waiting_title"
+msgstr "まだ読んでいないコメント"
+
+#. Published
+msgid "panel.comments.published"
+msgstr "公開中"
+
+#. Comments that are on the website
+msgid "panel.comments.published_title"
+msgstr "サイトに表示されているコメント"
+
+#. Removed
+msgid "panel.comments.removed"
+msgstr "削除済み"
+
+#. Spam and rejected comments, for 30 days
+msgid "panel.comments.removed_title"
+msgstr "スパムと却下したコメント（30日間）"
+
+#. There is nothing here.
+msgid "panel.comments.nothing"
+msgstr "何もありません。"
+
+#. Its page is no longer there
+msgid "panel.comments.no_page"
+msgstr "ページはもうありません"
+
+#. Answers {name}: “{text}”
+msgid "panel.comments.answers"
+msgstr "{name}さんへの返信：「{text}」"
+
+#. Answer
+msgid "panel.comments.answer"
+msgstr "返信する"
+
+#. Publish and answer
+msgid "panel.comments.publish_answer"
+msgstr "公開して返信する"
+
+#. Write an answer to {name}
+msgid "panel.comments.answer_title"
+msgstr "{name}さんへの返信を書く"
+
+#. Your answer
+msgid "panel.comments.answer_text"
+msgstr "返信の内容"
+
+#. Robot
+msgid "panel.comments.reasons.trap"
+msgstr "ロボット"
+
+#. Code
+msgid "panel.comments.reasons.code"
+msgstr "コード"
+
+#. Links
+msgid "panel.comments.reasons.links"
+msgstr "リンク"
+
+#. Blocked word
+msgid "panel.comments.reasons.word"
+msgstr "ブロックした言葉"
+
+#. Known spam
+msgid "panel.comments.reasons.known"
+msgstr "既知のスパム"
+
+#. No song has votes now.
+msgid "panel.votes.nothing"
+msgstr "今は票の入った曲がありません。"
+
+#. Remove the votes of {title}
+msgid "panel.votes.forget_title"
+msgstr "{title}の票を消す"
+
+#. The playlist is:
+msgid "panel.votes.playlist_is"
+msgstr "プレイリスト："
+
+#. Its songs come from the votes of the visitors, and are updated in:
+msgid "panel.votes.playlist_from"
+msgstr "曲は訪問者の投票で決まります。更新はこちら："
+
+#. Name of the playlist
+msgid "panel.votes.playlist_name"
+msgstr "プレイリストの名前"
+
+#. Songs at most
+msgid "panel.votes.playlist_most"
+msgstr "曲数の上限"
+
+#. Publish
+msgid "panel.buttons.publish"
+msgstr "公開"
+
+#. Show the comment on the website
+msgid "panel.buttons.publish_title"
+msgstr "コメントをサイトに表示する"
+
+#. Spam
+msgid "panel.buttons.spam"
+msgstr "スパム"
+
+#. Remove it, and also the next ones like it
+msgid "panel.buttons.spam_title"
+msgstr "削除し、今後の同じコメントも除外する"
+
+#. Remove
+msgid "panel.buttons.reject"
+msgstr "削除"
+
+#. Keep it out of the website
+msgid "panel.buttons.reject_title"
+msgstr "サイトに表示しない"
+
+#. Publish the answer
+msgid "panel.buttons.answer"
+msgstr "返信を公開"
+
+#. Show your answer under the comment
+msgid "panel.buttons.answer_title"
+msgstr "コメントの下に返信を表示する"
+
+#. Delete all of them
+msgid "panel.buttons.empty_bin"
+msgstr "すべて削除"
+
+#. Delete the removed comments for good
+msgid "panel.buttons.empty_bin_title"
+msgstr "削除済みのコメントを完全に消す"
+
+#. Create the playlist
+msgid "panel.buttons.voted_create"
+msgstr "プレイリストを作成"
+
+#. Create it on the website and in Music
+msgid "panel.buttons.voted_create_title"
+msgstr "サイトとミュージックに作成する"
+
+#. Update the playlist
+msgid "panel.buttons.voted_update"
+msgstr "プレイリストを更新"
+
+#. Replace its songs with the most voted now
+msgid "panel.buttons.voted_update_title"
+msgstr "現在票の多い曲に入れ替える"
+
+#. Deleted
+msgid "panel.done.emptied"
+msgstr "削除しました"
+
+#. Published: the comment of {name}
+msgid "panel.done.comment_publish"
+msgstr "{name}さんのコメントを公開しました"
+
+#. Marked as spam: the comment of {name}
+msgid "panel.done.comment_spam"
+msgstr "{name}さんのコメントをスパムにしました"
+
+#. Removed: the comment of {name}
+msgid "panel.done.comment_reject"
+msgstr "{name}さんのコメントを削除しました"
+
+#. Answered: {name}
+msgid "panel.done.comment_answered"
+msgstr "{name}さんに返信しました"
+
+#. No song has votes, so the playlist would be empty.
+msgid "panel.errors.no_votes"
+msgstr "票の入った曲がないため、プレイリストが空になります。"
+
+#. Page of the votes
+msgid "panel.page_types.votes"
+msgstr "投票ページ"

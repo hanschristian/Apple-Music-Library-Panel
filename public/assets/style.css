@@ -404,6 +404,27 @@ section:has(>.months){display:flex;flex-direction:column}
 .allres{display:block;padding:12px;color:var(--accent-ink)}
 .palette-keys{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:10px 18px;font-size:.75rem;color:var(--muted);border-top:1px solid color-mix(in srgb,var(--muted) 20%,transparent)}
 
+/* Comments and votes of the visitors */
+.comments,.comments ol{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.comments ol{margin-top:16px;padding-left:20px;border-left:3px solid color-mix(in srgb,var(--accent-mid) 45%,transparent)}
+.comments .by{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0 0 6px;font-size:1rem}
+.comments time{font-size:.8125rem;color:var(--muted)}
+.comments :target{outline:3px solid color-mix(in srgb,var(--accent) 40%,transparent);outline-offset:8px;border-radius:var(--r-row)}
+.said{max-width:70ch;overflow-wrap:anywhere;line-height:1.55}
+.comments .inner,.more+.inner{margin-top:16px;padding:20px}
+blockquote.said{margin:0 0 18px;padding-left:18px;border-left:3px solid var(--accent-mid);color:var(--text2)}
+.h2{font-size:1.75rem;letter-spacing:-.02em}
+.write{display:grid;gap:6px;justify-items:start;max-width:40rem}
+.write label{font-size:.875rem;font-weight:600}
+.write :is(input,textarea){width:100%;margin:0 0 12px;padding:11px 16px;border:1px solid color-mix(in srgb,var(--muted) 62%,transparent);border-radius:var(--r-row);background:color-mix(in srgb,var(--inner) var(--field-a),transparent);color:var(--fg);font:inherit}
+.write textarea{resize:vertical;line-height:1.5}
+.write [aria-invalid]{border-color:var(--love)}
+.write .m{font-size:.8125rem}
+.trap{display:none}
+.voted{margin:12px 0 0;font-size:.875rem}
+.voted:empty{display:none}
+.head .notice{width:fit-content;max-width:100%}
+
 /* Footer: no box, aligned with the content */
 .foot{max-width:var(--measure);margin:40px auto 0;padding:0 4px;font-size:.875rem;color:var(--text2);display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 .footnav{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px}

@@ -39,6 +39,7 @@ final class Layout
             'top_countries' => ['half', 8], 'random_album' => ['half', 0], 'plays_year' => ['half', 0],
             'half_heard' => ['half', 10], 'quiet_artists' => ['half', 10], 'never_heard' => [self::FULL, 6],
             'genres_by_year' => [self::FULL, 12], 'artists_by_year' => [self::FULL, 15],
+            'votes' => ['half', 5],
         ],
         'discover' => ['half_heard' => ['half', 10], 'quiet_artists' => ['half', 10], 'never_heard' => [self::FULL, 12]],
         'history' => ['genres_by_year' => [self::FULL, 12], 'artists_by_year' => [self::FULL, 15]],
@@ -46,6 +47,7 @@ final class Layout
             'year_artists' => ['half', 10], 'year_genres' => ['half', 10], 'year_albums' => ['half', 10],
             'year_songs' => ['half', 10], 'first_heard' => [self::FULL, 20],
         ],
+        'votes' => ['ranking' => [self::FULL, 50], 'listened' => [self::FULL, 10]],
         'album' => ['more_by' => [self::FULL, 12]],
         'artist' => ['top_songs' => ['half', 10], 'last_songs' => ['half', 10]],
         'song' => ['related' => [self::FULL, 8]],
@@ -75,7 +77,7 @@ final class Layout
             ['photo', 'last_played', 'listen', 'about'],
             ['header', 'top_songs', 'last_songs', 'albums', 'appears_on', 'songs'],
         ],
-        'song' => [['cover', 'details'], ['header', 'listen', 'lyrics', 'related', 'versions']],
+        'song' => [['cover', 'vote', 'details'], ['header', 'listen', 'lyrics', 'related', 'versions']],
         'genre' => [[], [
             'header', 'last_played', 'radios', 'top_albums', 'top_songs', 'last_albums', 'last_songs', 'albums', 'songs',
         ]],
@@ -114,7 +116,11 @@ final class Layout
         'folder' => [[], ['header', 'playlists']],
         'credits' => [[], ['header', 'photos']],
         'own' => [[], ['header', 'content']],
+        'votes' => [[], ['header', 'ranking', 'listened']],
     ];
+
+    /** Block at the end of every page, of the whole width. */
+    private const LAST = 'comments';
 
     /** Blocks at the end of the wide column that go below both columns. */
     private const BELOW = ['artist' => ['appears_on', 'songs'], 'album' => ['more_by']];
@@ -122,7 +128,7 @@ final class Layout
     public const HOME = [
         'header', 'nowplaying', 'recent_added', 'top_songs', 'recent_played', 'top_albums', 'top_artists', 'top_genres',
         'listening_year', 'on_this_day', 'rediscover', 'decades', 'radios', 'loved_recent', 'top_countries',
-        'random_album',
+        'random_album', 'votes',
     ];
 
     /** Blocks of the home page that any other page can have. In SCOPED they are about the songs of the page. */
@@ -225,7 +231,7 @@ final class Layout
     public static function own(string $page): array
     {
         $page = self::type($page);
-        return $page === 'home' ? self::HOME : array_merge(...self::DEFAULTS[$page]);
+        return [...($page === 'home' ? self::HOME : array_merge(...self::DEFAULTS[$page])), self::LAST];
     }
 
     /** @return list<string> every block that a page can have */
@@ -247,7 +253,7 @@ final class Layout
     /** Name in the languages of a block of a kind of page. The same name can be another thing on another page. */
     public static function label(string $page, string $block): string
     {
-        return $page === 'stats' && $block !== 'header' && in_array($block, self::own($page), true)
+        return $page === 'stats' && !in_array($block, ['header', self::LAST], true) && in_array($block, self::own($page), true)
             ? "modules.stats.charts.$block.title"
             : "panel.blocks.$block";
     }
@@ -373,7 +379,7 @@ final class Layout
             array_map(static fn (string|array $i): array => is_string($i) ? ['block' => $i] : $i, $items),
             static fn (array $i): bool => $i['enabled'] ?? true
         )), [$columns['left'] ?? [], $columns['right'] ?? []]);
-        $below = $left && $isDefault ? self::BELOW[$page] ?? [] : [];
+        $below = [self::LAST, ...($left && $isDefault ? self::BELOW[$page] ?? [] : [])];
         $isBelow = static fn (array $item): bool => in_array($item['block'], $below, true);
         $groups = [];
         $last = null;
@@ -418,7 +424,7 @@ final class Layout
                 default => $others && $name($others[0]) === 'header' ? 1 : 0,
             };
             array_splice($others, $at, 0, count($on) > count($others) ? $playing : []);
-            return ['left' => [], 'right' => $others];
+            return ['left' => [], 'right' => [...$others, self::LAST]];
         }
         $left = $this->settings["layouts.$page.left"] ?? self::DEFAULTS[$page][0];
         $right = $this->settings["layouts.$page.right"] ?? self::DEFAULTS[$page][1];
@@ -430,6 +436,6 @@ final class Layout
         } else {
             array_splice($right, (int) ($right && $name($right[0]) === 'header'), 0, $playing);
         }
-        return ['left' => $left, 'right' => $right];
+        return ['left' => $left, 'right' => [...$right, self::LAST]];
     }
 }

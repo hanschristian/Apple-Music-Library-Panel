@@ -164,3 +164,10 @@ meter::-moz-meter-bar{border-radius:999px;background:var(--meter)}
 .entry td:nth-child(n+3){min-width:220px}
 .entry td{padding:4px 6px}
 .panel .card.error{margin:0}
+
+/* Comments */
+.said-list{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.said-list>li{padding-bottom:18px;border-bottom:1px solid color-mix(in srgb,var(--muted) 25%,transparent)}
+.said-list>li:last-child{border:0;padding-bottom:0}
+.said-list details{border:0}
+.said-list .inline{margin-top:12px}

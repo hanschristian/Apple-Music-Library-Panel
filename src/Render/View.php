@@ -6,12 +6,14 @@ namespace MusicLibrary\Render;
 use MusicLibrary\I18n\Translator;
 use MusicLibrary\Panel\PageEditor;
 use MusicLibrary\Storage\CatalogStore;
+use MusicLibrary\Storage\CommentStore;
 use MusicLibrary\Storage\DiscoveryStore;
 use MusicLibrary\Storage\InsightStore;
 use MusicLibrary\Storage\Order;
 use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\RelatedStore;
 use MusicLibrary\Storage\Scope;
+use MusicLibrary\Storage\VoteStore;
 use MusicLibrary\Storage\YearStore;
 use MusicLibrary\Sync\LibraryBuilder;
 use MusicLibrary\Sync\Terms;
@@ -40,6 +42,9 @@ final class View
     /** Whether the pages that are not published yet are shown. */
     public bool $isOwner = false;
 
+    /** Whether the visitors can comment and vote. The settings can still turn off each thing: see takes(). */
+    public bool $hasVisitors = false;
+
     /** How the songs of the Mac are, as in Listening::state(). Null for who cannot listen to them. */
     public ?string $listening = null;
 
@@ -65,6 +70,8 @@ final class View
         public readonly OwnStore $own,
         public readonly YearStore $years,
         public readonly DiscoveryStore $discoveries,
+        public readonly CommentStore $comments,
+        public readonly VoteStore $votes,
     ) {
     }
 
@@ -166,6 +173,9 @@ final class View
             'nowplaying' => static function (): void {
                 echo NowPlaying::MARK;
             },
+            'comments' => function (array $page): void {
+                echo $this->partial('comments', ['page' => $page, 'comments' => $this->comments->of($page['key'])]);
+            },
         ] + array_map(fn (string $list): \Closure => function (array $page, array $block) use ($list): void {
             echo $this->tops($list, $page, $block);
         }, array_combine(self::TOPS, self::TOPS));
@@ -222,6 +232,12 @@ final class View
         $version = $versions[$language] ?? ['title' => '', 'html' => ''];
         $version['title'] = $version['title'] ?: rtrim($page['path'], '/');
         return $page + $version + ['lang' => $language === $this->text->language ? null : $language];
+    }
+
+    /** Whether the visitors can send comments, or votes. */
+    public function takes(string $what): bool
+    {
+        return $this->hasVisitors && ($this->settings["$what.on"] ?? true);
     }
 
     // Texts
@@ -445,6 +461,21 @@ final class View
         return "<button type=\"button\" class=\"help\" popovertarget=\"$id\" aria-label=\"$button\" title=\"$button\">"
             . "?</button><div id=\"$id\" popover class=\"pop\"><p><strong>$title</strong></p><p>"
             . $this->t("modules.$module.help") . '</p></div>';
+    }
+
+    /**
+     * Button of a form that votes for a song.
+     *
+     * @param array<string, mixed> $song
+     * @param int|null $votes that it has. Null: they are not shown
+     */
+    public function voteButton(array $song, ?int $votes = null): string
+    {
+        $title = $this->text->t('votes.vote_title', ['title' => $song['title']]);
+        $count = $votes === null ? '' : $this->text->n('units.vote', $votes);
+        return '<button class="btn small" name="song" value="' . self::e($song['uid']) . '" title="' . self::e($title) . '" aria-label="'
+            . self::e($title . ($count === '' ? '' : " ($count)")) . '"><span aria-hidden="true">▲</span> '
+            . ($votes === null ? $this->t('votes.vote') : $this->number($votes)) . '</button>';
     }
 
     /** One line of a list of facts. Nothing when it has no value. */

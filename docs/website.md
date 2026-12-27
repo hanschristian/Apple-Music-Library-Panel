@@ -67,6 +67,10 @@ Only `combine/` without anything chosen is in the sitemap. The combinations can 
 
 A song with its own address on YouTube Music, which the agent looks for, has in its block `listen`, over the links to the services, a button that opens the player of YouTube on the page. Nothing is asked of YouTube until it is pressed, and closing it removes it. YouTube plays nothing without JavaScript, so then the block only has the links. Some songs cannot be played outside YouTube, because their owners do not allow it: YouTube says so in the player.
 
+## Comments and votes
+
+Any page can have comments, and `votes/` has the songs that visitors want the owner to listen to: see [Comments and votes of the visitors](visitors.md).
+
 ## Search
 
 The suggestions and the results page are in [Search](search.md).

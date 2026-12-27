@@ -12,23 +12,11 @@ final class TextSource implements SearchSource
 {
     public function entries(Db $db): iterable
     {
-        // A page that has another name now has a new key, so each one is followed to the last.
-        $rows = $db->each(
-            "WITH RECURSIVE places (id, key) AS (
-                 SELECT id, page FROM texts WHERE deleted_at IS NULL
-                 UNION SELECT p.id, u.target FROM places p JOIN urls u ON u.key = p.key AND u.state = 'merged'
-             )
-             SELECT v.language, v.title, v.html,
-                 CASE WHEN d.path LIKE 'date/%' THEN SUBSTR(d.key, 1, INSTR(d.key, ':') - 1)
-                     ELSE COALESCE(t.kind, SUBSTR(d.key, 1, INSTR(d.key, ':') - 1)) END AS kind,
-                 COALESCE(s.id, b.id, a.id, l.id, r.id, t.id, CAST(SUBSTR(d.key, INSTR(d.key, ':') + 1) AS INTEGER)) AS item
-             FROM places p JOIN text_versions v ON v.text_id = p.id
-             JOIN urls d ON d.key = p.key AND d.state = 'current'
-             LEFT JOIN songs s ON s.path = d.path LEFT JOIN albums b ON b.path = d.path
-             LEFT JOIN artists a ON a.path = d.path LEFT JOIN playlists l ON l.path = d.path AND l.kind <> 'folder'
-             LEFT JOIN stations r ON r.path = d.path LEFT JOIN terms t ON t.path = d.path
-             WHERE l.id IS NOT NULL OR d.key NOT LIKE 'playlist:%'
-             ORDER BY p.id, v.language"
+        $rows = self::onLibrary(
+            $db,
+            'SELECT id, page FROM texts WHERE deleted_at IS NULL',
+            'v.language, v.title, v.html',
+            'JOIN text_versions v ON v.text_id = p.id'
         );
         foreach ($rows as $row) {
             yield new SearchEntry(
@@ -38,6 +26,36 @@ final class TextSource implements SearchSource
                 language: $row['language']
             );
         }
+    }
+
+    /**
+     * What is on the pages of the library, with the kind and the ID (item) of what each page is about.
+     *
+     * @param string $placed query that gives the ID of each thing and the key of its page
+     * @param string $columns of the things
+     * @param string $join of their table, by p.id
+     * @return iterable<array<string, mixed>>
+     */
+    public static function onLibrary(Db $db, string $placed, string $columns, string $join): iterable
+    {
+        // A page that has another name now has a new key, so each one is followed to the last.
+        return $db->each(
+            "WITH RECURSIVE places (id, key) AS (
+                 $placed
+                 UNION SELECT p.id, u.target FROM places p JOIN urls u ON u.key = p.key AND u.state = 'merged'
+             )
+             SELECT $columns,
+                 CASE WHEN d.path LIKE 'date/%' THEN SUBSTR(d.key, 1, INSTR(d.key, ':') - 1)
+                     ELSE COALESCE(t.kind, SUBSTR(d.key, 1, INSTR(d.key, ':') - 1)) END AS kind,
+                 COALESCE(s.id, b.id, a.id, l.id, r.id, t.id, CAST(SUBSTR(d.key, INSTR(d.key, ':') + 1) AS INTEGER)) AS item
+             FROM places p $join
+             JOIN urls d ON d.key = p.key AND d.state = 'current'
+             LEFT JOIN songs s ON s.path = d.path LEFT JOIN albums b ON b.path = d.path
+             LEFT JOIN artists a ON a.path = d.path LEFT JOIN playlists l ON l.path = d.path AND l.kind <> 'folder'
+             LEFT JOIN stations r ON r.path = d.path LEFT JOIN terms t ON t.path = d.path
+             WHERE l.id IS NOT NULL OR d.key NOT LIKE 'playlist:%'
+             ORDER BY p.id"
+        );
     }
 
     /** Words of a text with format. */

@@ -8,12 +8,24 @@ final class SmartPlaylist
 {
     /**
      * @param array<string, mixed> $rules match (any or all), genre, grouping, language, year_from,
-     *     year_to, decade, min_plays, loved, added_after, sort, reverse and limit
+     *     year_to, decade, min_plays, loved, added_after, sort, reverse and limit. With songs, a list
+     *     of their uid, the playlist has those ones in that order, and nothing else counts
      * @param iterable<array<string, mixed>> $songs songs worked out by LibraryBuilder
      * @return list<int> IDs of the songs, in order
      */
     public static function songs(array $rules, iterable $songs): array
     {
+        if (isset($rules['songs'])) {
+            $places = array_flip($rules['songs']);
+            $found = [];
+            foreach ($songs as $song) {
+                if (isset($places[$song['uid']])) {
+                    $found[$places[$song['uid']]] = $song['id'];
+                }
+            }
+            ksort($found);
+            return array_values($found);
+        }
         $found = [];
         foreach ($songs as $song) {
             if (self::matches($rules, $song)) {

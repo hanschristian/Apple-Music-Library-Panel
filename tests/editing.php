@@ -96,7 +96,7 @@ same('it is before the other one', ['header', 'last_songs', 'top_songs'], array_
 change($artist, ['do' => 'cross:albums']);
 same('a block crosses', ['photo', 'last_played', 'listen', 'about', 'albums'], blocks('artist')[0][0]);
 change($artist, ['do' => 'remove:songs']);
-same('a block is removed, and its row', [false, 2], [str_contains(visit($artist)->body, 'id="songs-h"'), count(blocks('artist'))]);
+same('a block is removed, and its row', [false, 3], [str_contains(visit($artist)->body, 'id="songs-h"'), count(blocks('artist'))]);
 change($artist, ['do' => 'place:songs:0:0:0']);
 same('and it is added', 'songs', blocks('artist')[0][0][0]);
 change($artist, ['do' => 'add:decades']);
@@ -111,7 +111,7 @@ same('an option of the page', '/music/artist/the-lanterns/?edit', change($artist
 same('it is saved', 'plays', $settings->get('layouts.artist.song_order'));
 change($artist, ['action' => 'settings', 's' => ['layouts.artist.song_order' => 'title']]);
 change($artist, ['action' => 'reset']);
-same('original blocks', [null, [Layout::DEFAULTS['artist'][0], ['header', 'top_songs', 'last_songs', 'albums']], ['left', 'full', 'full']], [
+same('original blocks', [null, [Layout::DEFAULTS['artist'][0], ['header', 'top_songs', 'last_songs', 'albums']], ['left', 'full', 'full', 'full']], [
     $settings->get('blocks.artist'), blocks('artist')[0], sizes('artist'),
 ]);
 change('', ['do' => 'remove:header']);
@@ -121,7 +121,7 @@ change('', ['action' => 'reset']);
 // Blocks of the settings before 0.11.0
 $settings->edit('home_layout', [['block' => 'radios', 'enabled' => true, 'limit' => 3], ['block' => 'decades', 'enabled' => false]]);
 $settings->edit('nowplaying.pages', ['song']);
-same('earlier home page', [[['radios']]], blocks('home'));
+same('earlier home page', [[['radios']], [['comments']]], blocks('home'));
 same('earlier song page', ['cover', 'nowplaying'], array_slice(blocks('song')[0][0], 0, 2));
 change('', ['action' => 'reset']);
 same('its original blocks', [], array_diff(Layout::HOME, array_merge(...array_merge(...blocks('home')))));

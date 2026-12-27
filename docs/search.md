@@ -14,6 +14,7 @@ There are two searches, and both work with the same words:
 | Long texts | Lyrics, biographies of artists, notes of albums and descriptions of playlists and radio stations |
 | [Texts of the owner](editing.md#texts) | The ones on any page, in the language in which the website is being read. |
 | [Pages of the owner](editing.md#pages) | Title and content of the published ones |
+| [Comments](visitors.md#comments) | Name and text of the published ones, on the page where they are |
 
 - Every word has to be somewhere on the page, in any order. The end of a word can be left out, and accents, capitals and signs do not matter.
 - Words between quotation marks have to be together.

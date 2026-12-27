@@ -17,6 +17,7 @@ defaults:
   - {scope: {path: editing.md}, values: {title: Changing the pages, description: "How the owner moves blocks and writes texts on the pages of the website, and how it works."}}
   - {scope: {path: corrections.md}, values: {title: Corrections from the panel to Music, description: "How the tags of the songs are corrected once in the panel and written in the audio files and in the Music app."}}
   - {scope: {path: listening.md}, values: {title: Listening to the songs of the Mac, description: "How the owner and a few guests play on the website the songs of the Mac, which accepts no connections from outside."}}
+  - {scope: {path: visitors.md}, values: {title: Comments and votes of the visitors, description: "How visitors comment on the pages and vote for songs, how spam is stopped and what is kept of them."}}
   - {scope: {path: agent.md}, values: {title: The Mac agent, description: "How the agent reads the Music app of the Mac and sends only the changes of the library to the website."}}
   - {scope: {path: analytics.md}, values: {title: Analytics, description: "Visits read from the access log of the server, without tracking code and without keeping IP addresses."}}
   - {scope: {path: song-ids.md}, values: {title: Song IDs, description: "An ID in the tags of each audio file, so that a song keeps its address and its listening history."}}
@@ -40,5 +41,6 @@ menu:
   - {page: panel, text: Control panel, title: What the control panel does}
   - {page: agent, text: Mac agent, title: How the agent on the Mac works}
   - {page: listening, text: Listening, title: How the songs of the Mac are played on the website}
+  - {page: visitors, text: Visitors, title: How visitors comment and vote}
   - {page: corrections, text: Corrections, title: How the tags are corrected in the panel and in Music}
   - {page: design, text: Design decisions, title: Why the project is made as it is}

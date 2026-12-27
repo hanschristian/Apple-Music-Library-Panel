@@ -501,7 +501,7 @@ final class LibraryStore
         foreach ($this->db->each($sql) as $row) {
             $terms[$row['song_id']][$row['kind']][] = $row['name'];
         }
-        $sql = 'SELECT s.id, s.album_id, a.name AS artist, s.sort, s.year, s.play_count, s.added_at, s.loved
+        $sql = 'SELECT s.id, s.uid, s.album_id, a.name AS artist, s.sort, s.year, s.play_count, s.added_at, s.loved
              FROM songs s JOIN artists a ON a.id = s.artist_id WHERE s.path IS NOT NULL ORDER BY s.id';
         foreach ($this->db->each($sql) as $row) {
             yield $row + ['terms' => ($terms[$row['id']] ?? []) + ['genre' => [], 'grouping' => [], 'language' => []]];

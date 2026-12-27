@@ -7,7 +7,7 @@ namespace MusicLibrary\Storage;
 final class OwnStore
 {
     /** Every key that leads to the page of the key ?1, the names that it had before included. */
-    private const SAME_PAGE = "WITH RECURSIVE same (key) AS (
+    public const SAME_PAGE = "WITH RECURSIVE same (key) AS (
          SELECT ?1 UNION SELECT u.key FROM same s JOIN urls u ON u.target = s.key AND u.state = 'merged')";
 
     public function __construct(private readonly Db $db)
@@ -168,8 +168,9 @@ final class OwnStore
     /** So that the search finds what is on the pages now. */
     private function index(): void
     {
-        (new SearchIndex($this->db))->refresh('texts');
-        (new SearchIndex($this->db))->refresh('pages');
+        foreach (['texts', 'pages', 'comments'] as $source) {
+            (new SearchIndex($this->db))->refresh($source);
+        }
     }
 
     // Pages

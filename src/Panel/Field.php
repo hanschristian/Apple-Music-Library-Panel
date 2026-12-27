@@ -15,7 +15,7 @@ final class Field
         . 'Edg/150.0 EdgA/150.0 EdgiOS/150.0 OPR/120.0 SamsungBrowser/28.0 Vivaldi/7.0';
 
     /**
-     * @param string $type text, html, zone, whole, decimal, switch, choice, choices, bots, colour, length, stops or spots
+     * @param string $type text, html, zone, whole, decimal, switch, choice, choices, bots, words, colour, length, stops or spots
      * @param list<string> $options of choice and choices
      */
     public function __construct(
@@ -57,6 +57,7 @@ final class Field
             'decimal' => self::number($text, $this->least, $this->most),
             'switch' => $text === '1',
             'choice' => in_array($text, $this->options, true) ? $this->likeDefault($text) : throw new InvalidValue('choice'),
+            'words' => self::words($text, (int) $this->most),
             'colour' => self::colour($text),
             'length' => preg_match('/^\d{1,4}(\.\d{1,3})?(px|rem|em|%)$/', $text) ? $text : throw new InvalidValue('length'),
         };
@@ -114,6 +115,14 @@ final class Field
             }
         }
         return array_slice($spots, 0, (int) $this->most);
+    }
+
+    /** One word or sentence in each line. Shorter ones would be inside many others. @return list<string> */
+    private static function words(string $text, int $most): array
+    {
+        $lines = array_map(static fn (string $line): string => mb_substr(trim($line), 0, 100), explode("\n", $text));
+        $words = array_filter($lines, static fn (string $line): bool => mb_strlen($line) > 2 || preg_match('/^\p{Lo}+$/u', $line));
+        return array_slice(array_values(array_unique($words)), 0, $most);
     }
 
     /**

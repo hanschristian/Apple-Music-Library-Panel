@@ -79,7 +79,7 @@ $paths = array_merge($paths, [
     'country/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/', 'recent/', 'radio/', 'playlist/',
     'credits/', 'search/', 'stats/genres/', 'stats/decades/', 'stats/languages/', 'stats/countries/', 'stats/added-year/',
     'stats/added-month/', 'stats/listen-year/', 'history/', 'history/2025/', 'discover/', 'discover/half-heard/',
-    'discover/never-heard/', 'discover/quiet-artists/',
+    'discover/never-heard/', 'discover/quiet-artists/', 'votes/',
 ]);
 foreach (array_keys(Languages::ALL) as $language) {
     $wrong = $untranslated = [];

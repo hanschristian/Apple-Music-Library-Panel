@@ -5307,3 +5307,375 @@ msgstr "The images could not be read or sent. The reason is above, or macOS did 
 
 msgid "panel.guide.use.8"
 msgstr "Option 6 brings the images that the playlists have in Music. macOS only lets Terminal read them, so it is done by hand, again when an image changes."
+
+# Comments and votes of the visitors
+
+msgid "units.comment"
+msgid_plural "units.comment"
+msgstr[0] "{n} comment"
+msgstr[1] "{n} comments"
+
+msgid "units.vote"
+msgid_plural "units.vote"
+msgstr[0] "{n} vote"
+msgstr[1] "{n} votes"
+
+msgid "nav.votes"
+msgstr "Votes"
+
+msgid "nav_titles.votes"
+msgstr "Vote for what I listen to next"
+
+msgid "more.vote"
+msgstr "Vote →"
+
+msgid "modules.comments.title"
+msgstr "Comments"
+
+msgid "modules.comments.help"
+msgstr "No account or email needed. I read each comment before it is published."
+
+msgid "modules.votes.title"
+msgstr "What should I listen to next?"
+
+msgid "modules.votes.help"
+msgstr "The songs of my library that visitors have voted for. When I listen to one, it leaves this list."
+
+msgid "modules.voted_listened.title"
+msgstr "Listened to thanks to you"
+
+msgid "modules.voted_listened.help"
+msgstr "Songs with votes that I have listened to since then."
+
+msgid "comments.owner"
+msgstr "Author"
+
+msgid "comments.reply"
+msgstr "Reply"
+
+msgid "comments.reply_to"
+msgstr "Reply to {name}"
+
+msgid "comments.none"
+msgstr "Nobody has commented yet."
+
+msgid "comments.write"
+msgstr "Write a comment"
+
+msgid "comments.write_about"
+msgstr "Write a comment about {name}"
+
+msgid "comments.write_title"
+msgstr "Write a comment"
+
+msgid "comments.reply_title"
+msgstr "Reply to a comment"
+
+msgid "comments.sent"
+msgstr "Thank you for your comment"
+
+msgid "comments.sent_help"
+msgstr "It will be here as soon as I have read it."
+
+msgid "comments.back"
+msgstr "Back to {name}"
+
+msgid "comments.name"
+msgstr "Name"
+
+msgid "comments.text"
+msgstr "Comment"
+
+msgid "comments.trap"
+msgstr "Leave this field empty"
+
+msgid "comments.privacy"
+msgstr "Your name and your comment are public once I have read it. Links are shown as text. To stop spam, a code made from your address on the internet is kept for two days."
+
+msgid "comments.as_owner"
+msgstr "It is published at once, marked as yours."
+
+msgid "comments.send"
+msgstr "Send"
+
+msgid "comments.send_title"
+msgstr "Send the comment"
+
+msgid "comments.problems.name"
+msgstr "Write your name, or any other one."
+
+msgid "comments.problems.text"
+msgstr "The comment is empty."
+
+msgid "comments.problems.long"
+msgstr "It can have {n} characters at most."
+
+msgid "comments.problems.again"
+msgstr "Your comment has not been sent yet. Check it and press Send again."
+
+msgid "comments.problems.many"
+msgstr "There are too many comments right now. Try again later."
+
+msgid "votes.title"
+msgstr "Choose what I listen to next"
+
+msgid "votes.description"
+msgstr "Vote for the songs of my library that you want me to listen to."
+
+msgid "votes.intro"
+msgstr "Look for a song of my library and vote for it. One vote for each song and day."
+
+msgid "votes.search_label"
+msgstr "Song or artist"
+
+msgid "votes.search_title"
+msgstr "Look for songs to vote for"
+
+msgid "votes.not_found"
+msgstr "No song of my library has those words."
+
+msgid "votes.none"
+msgstr "No song has votes now. Yours can be the first."
+
+msgid "votes.ask"
+msgstr "Do you want me to listen to this song?"
+
+msgid "votes.vote"
+msgstr "Vote"
+
+msgid "votes.vote_title"
+msgstr "Vote for {title}"
+
+msgid "votes.results.done"
+msgstr "Thank you. Your vote counts."
+
+msgid "votes.results.again"
+msgstr "You have already voted for this song today."
+
+msgid "votes.results.many"
+msgstr "You have no votes left today. There will be more tomorrow."
+
+msgid "votes.results.none"
+msgstr "The vote has not been counted. Try again from this page."
+
+msgid "panel.nav_groups.visitors"
+msgstr "Visitors"
+
+msgid "panel.nav.comments"
+msgstr "Comments"
+
+msgid "panel.nav.votes"
+msgstr "Votes"
+
+msgid "panel.nav_titles.comments"
+msgstr "Read, publish and answer the comments"
+
+msgid "panel.nav_titles.votes"
+msgstr "Songs that the visitors vote for"
+
+msgid "panel.blocks.comments"
+msgstr "Comments"
+
+msgid "panel.blocks.vote"
+msgstr "Vote for the song"
+
+msgid "panel.blocks.votes"
+msgstr "Most voted"
+
+msgid "panel.blocks.ranking"
+msgstr "Most voted"
+
+msgid "panel.blocks.listened"
+msgstr "Listened to after the votes"
+
+msgid "panel.cards.comments.title"
+msgstr "Comments"
+
+msgid "panel.cards.comments.help"
+msgstr "Nothing is on the website until you publish it. What is removed can be recovered for 30 days."
+
+msgid "panel.cards.comment_settings.title"
+msgstr "Options"
+
+msgid "panel.cards.comment_settings.help"
+msgstr "The block Comments can be moved or removed on each kind of page, with Edit page."
+
+msgid "panel.cards.votes.title"
+msgstr "Songs that wait"
+
+msgid "panel.cards.votes.help"
+msgstr "A song leaves the list by itself when you listen to it after a vote."
+
+msgid "panel.cards.voted_playlist.title"
+msgstr "Playlist in Music"
+
+msgid "panel.cards.voted_playlist.help"
+msgstr "The most voted songs go to a playlist, on the website and in Music. Pressing the button again replaces its songs with the ones of that moment."
+
+msgid "panel.cards.voted_played.title"
+msgstr "Listened to after the votes"
+
+msgid "panel.cards.voted_played.help"
+msgstr "The last ones. Visitors see them on the page of the votes."
+
+msgid "panel.cards.vote_settings.title"
+msgstr "Options"
+
+msgid "panel.cards.vote_settings.help"
+msgstr "Without votes, the buttons to vote are not on the website."
+
+msgid "panel.settings.comments.on"
+msgstr "Visitors can comment"
+
+msgid "panel.settings.comments.on_hint"
+msgstr "If not, the published ones stay."
+
+msgid "panel.settings.comments.name"
+msgstr "Your name in the comments"
+
+msgid "panel.settings.comments.name_hint"
+msgstr "Empty: the title of the website."
+
+msgid "panel.settings.comments.blocked"
+msgstr "Blocked words"
+
+msgid "panel.settings.comments.blocked_hint"
+msgstr "One word or sentence in each line. A comment with any of them goes to Removed."
+
+msgid "panel.settings.votes.on"
+msgstr "Visitors can vote"
+
+msgid "panel.comments.waiting"
+msgstr "Waiting"
+
+msgid "panel.comments.waiting_title"
+msgstr "Comments that you have not read yet"
+
+msgid "panel.comments.published"
+msgstr "Published"
+
+msgid "panel.comments.published_title"
+msgstr "Comments that are on the website"
+
+msgid "panel.comments.removed"
+msgstr "Removed"
+
+msgid "panel.comments.removed_title"
+msgstr "Spam and rejected comments, for 30 days"
+
+msgid "panel.comments.nothing"
+msgstr "There is nothing here."
+
+msgid "panel.comments.no_page"
+msgstr "Its page is no longer there"
+
+msgid "panel.comments.answers"
+msgstr "Answers {name}: “{text}”"
+
+msgid "panel.comments.answer"
+msgstr "Answer"
+
+msgid "panel.comments.publish_answer"
+msgstr "Publish and answer"
+
+msgid "panel.comments.answer_title"
+msgstr "Write an answer to {name}"
+
+msgid "panel.comments.answer_text"
+msgstr "Your answer"
+
+msgid "panel.comments.reasons.trap"
+msgstr "Robot"
+
+msgid "panel.comments.reasons.code"
+msgstr "Code"
+
+msgid "panel.comments.reasons.links"
+msgstr "Links"
+
+msgid "panel.comments.reasons.word"
+msgstr "Blocked word"
+
+msgid "panel.comments.reasons.known"
+msgstr "Known spam"
+
+msgid "panel.votes.nothing"
+msgstr "No song has votes now."
+
+msgid "panel.votes.forget_title"
+msgstr "Remove the votes of {title}"
+
+msgid "panel.votes.playlist_is"
+msgstr "The playlist is:"
+
+msgid "panel.votes.playlist_from"
+msgstr "Its songs come from the votes of the visitors, and are updated in:"
+
+msgid "panel.votes.playlist_name"
+msgstr "Name of the playlist"
+
+msgid "panel.votes.playlist_most"
+msgstr "Songs at most"
+
+msgid "panel.buttons.publish"
+msgstr "Publish"
+
+msgid "panel.buttons.publish_title"
+msgstr "Show the comment on the website"
+
+msgid "panel.buttons.spam"
+msgstr "Spam"
+
+msgid "panel.buttons.spam_title"
+msgstr "Remove it, and also the next ones like it"
+
+msgid "panel.buttons.reject"
+msgstr "Remove"
+
+msgid "panel.buttons.reject_title"
+msgstr "Keep it out of the website"
+
+msgid "panel.buttons.answer"
+msgstr "Publish the answer"
+
+msgid "panel.buttons.answer_title"
+msgstr "Show your answer under the comment"
+
+msgid "panel.buttons.empty_bin"
+msgstr "Delete all of them"
+
+msgid "panel.buttons.empty_bin_title"
+msgstr "Delete the removed comments for good"
+
+msgid "panel.buttons.voted_create"
+msgstr "Create the playlist"
+
+msgid "panel.buttons.voted_create_title"
+msgstr "Create it on the website and in Music"
+
+msgid "panel.buttons.voted_update"
+msgstr "Update the playlist"
+
+msgid "panel.buttons.voted_update_title"
+msgstr "Replace its songs with the most voted now"
+
+msgid "panel.done.emptied"
+msgstr "Deleted"
+
+msgid "panel.done.comment_publish"
+msgstr "Published: the comment of {name}"
+
+msgid "panel.done.comment_spam"
+msgstr "Marked as spam: the comment of {name}"
+
+msgid "panel.done.comment_reject"
+msgstr "Removed: the comment of {name}"
+
+msgid "panel.done.comment_answered"
+msgstr "Answered: {name}"
+
+msgid "panel.errors.no_votes"
+msgstr "No song has votes, so the playlist would be empty."
+
+msgid "panel.page_types.votes"
+msgstr "Page of the votes"

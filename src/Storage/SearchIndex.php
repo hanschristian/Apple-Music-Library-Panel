@@ -13,7 +13,10 @@ use MusicLibrary\Sync\Text;
 final class SearchIndex
 {
     /** What it looks into, by name. To add a kind of content, write its class and add it here. */
-    public const SOURCES = ['library' => LibrarySource::class, 'texts' => TextSource::class, 'pages' => OwnPageSource::class];
+    public const SOURCES = [
+        'library' => LibrarySource::class, 'texts' => TextSource::class, 'pages' => OwnPageSource::class,
+        'comments' => CommentSource::class,
+    ];
 
     /** Kinds of pages, in the order of the results when they are alike. */
     public const KINDS = [

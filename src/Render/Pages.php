@@ -29,6 +29,9 @@ final class Pages
         'genre' => 'genres/', 'grouping' => 'grouping/', 'language' => 'language/', 'country' => 'country/',
     ];
 
+    /** Songs that the search of the votes finds. */
+    private const VOTED = 20;
+
     private readonly Translator $text;
     private readonly CatalogStore $catalog;
     private readonly InsightStore $insights;
@@ -79,7 +82,7 @@ final class Pages
     {
         $sections = [
             '', 'artists/', 'albums/', 'songs/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/',
-            'recent/', 'radio/', 'playlist/', 'credits/', 'search/', 'combine/', 'history/', 'discover/',
+            'recent/', 'radio/', 'playlist/', 'votes/', 'credits/', 'search/', 'combine/', 'history/', 'discover/',
         ];
         yield from array_merge($sections, array_values(self::TERMS), array_map(Statistics::path(...), Statistics::CHARTS));
         yield from array_map(Discoveries::path(...), array_keys(Discoveries::LISTS));
@@ -150,6 +153,7 @@ final class Pages
                 ]),
             ],
             'playlist/' => $this->playlists(),
+            'votes/' => $this->votes() + ['crumbs' => $personal()],
             'credits/' => [
                 'type' => 'credits', 'name' => $t('credits.title'), 'description' => $t('credits.description'),
             ],
@@ -290,6 +294,18 @@ final class Pages
                 'plays' => $this->text->n('units.play', $history['total']),
             ]),
         ];
+    }
+
+    /** @return array<string, mixed> songs that the visitors want the owner to listen to, and a search to choose others */
+    private function votes(): array
+    {
+        $asked = is_string($this->query['q'] ?? null) ? trim(mb_substr(mb_scrub($this->query['q']), 0, 100)) : '';
+        $result = $this->query['vote'] ?? null;
+        return [
+            'type' => 'votes', 'name' => $this->text->t('votes.title'), 'description' => $this->text->t('votes.description'),
+            'asked' => $asked, 'found' => $asked === '' ? [] : $this->view->votes->find($asked, $this->catalog, self::VOTED),
+            'result' => in_array($result, ['done', 'again', 'many', 'none'], true) ? $result : null,
+        ] + ($asked === '' && $result === null ? [] : ['index' => false, 'canonical' => 'votes/', 'return' => $asked === '' ? 'votes/' : 'votes/?q=' . rawurlencode($asked)]);
     }
 
     /** @return array<string, mixed>|null */

@@ -6733,3 +6733,497 @@ msgstr "Não foi possível ler ou enviar as imagens. O motivo está acima, ou o 
 #. Option 6 brings the images that the playlists have in Music. macOS only lets Terminal read them, so it is done by hand, again when an image changes.
 msgid "panel.guide.use.8"
 msgstr "A opção 6 traz as imagens que as listas têm na Música. O macOS só deixa que o Terminal as leia, por isso faz-se à mão, e outra vez quando uma imagem muda."
+
+# Comments and votes of the visitors
+
+#. {n} comments
+msgid "units.comment"
+msgid_plural "units.comment"
+msgstr[0] "{n} comentário"
+msgstr[1] "{n} comentários"
+
+#. {n} votes
+msgid "units.vote"
+msgid_plural "units.vote"
+msgstr[0] "{n} voto"
+msgstr[1] "{n} votos"
+
+#. Votes
+msgid "nav.votes"
+msgstr "Votações"
+
+#. Vote for what I listen to next
+msgid "nav_titles.votes"
+msgstr "Vote no que ouço a seguir"
+
+#. Vote →
+msgid "more.vote"
+msgstr "Votar →"
+
+#. Comments
+msgid "modules.comments.title"
+msgstr "Comentários"
+
+#. No account or email needed. I read each comment before it is published.
+msgid "modules.comments.help"
+msgstr "Sem conta nem e-mail. Leio cada comentário antes de o publicar."
+
+#. What should I listen to next?
+msgid "modules.votes.title"
+msgstr "O que devo ouvir a seguir?"
+
+#. The songs of my library that visitors have voted for. When I listen to one, it leaves this list.
+msgid "modules.votes.help"
+msgstr "As músicas da minha biblioteca em que os visitantes votaram. Quando ouço uma, ela sai desta lista."
+
+#. Listened to thanks to you
+msgid "modules.voted_listened.title"
+msgstr "Ouvidas graças a vocês"
+
+#. Songs with votes that I have listened to since then.
+msgid "modules.voted_listened.help"
+msgstr "Músicas com votos que ouvi desde então."
+
+#. Author
+msgid "comments.owner"
+msgstr "Autor"
+
+#. Reply
+msgid "comments.reply"
+msgstr "Responder"
+
+#. Reply to {name}
+msgid "comments.reply_to"
+msgstr "Responder a {name}"
+
+#. Nobody has commented yet.
+msgid "comments.none"
+msgstr "Ainda não há comentários."
+
+#. Write a comment
+msgid "comments.write"
+msgstr "Escrever um comentário"
+
+#. Write a comment about {name}
+msgid "comments.write_about"
+msgstr "Escrever um comentário sobre {name}"
+
+#. Write a comment
+msgid "comments.write_title"
+msgstr "Escrever um comentário"
+
+#. Reply to a comment
+msgid "comments.reply_title"
+msgstr "Responder a um comentário"
+
+#. Thank you for your comment
+msgid "comments.sent"
+msgstr "Obrigado pelo comentário"
+
+#. It will be here as soon as I have read it.
+msgid "comments.sent_help"
+msgstr "Vai aparecer aqui assim que eu o ler."
+
+#. Back to {name}
+msgid "comments.back"
+msgstr "Voltar a {name}"
+
+#. Name
+msgid "comments.name"
+msgstr "Nome"
+
+#. Comment
+msgid "comments.text"
+msgstr "Comentário"
+
+#. Leave this field empty
+msgid "comments.trap"
+msgstr "Deixe este campo vazio"
+
+#. Your name and your comment are public once I have read it. Links are shown as text. To stop spam, a code made from your address on the internet is kept for two days.
+msgid "comments.privacy"
+msgstr "O seu nome e o comentário ficam públicos depois de eu o ler. Os links aparecem como texto. Para travar o spam, é guardado durante dois dias um código criado a partir do seu endereço de internet."
+
+#. It is published at once, marked as yours.
+msgid "comments.as_owner"
+msgstr "É publicado de imediato, com a marca de autor."
+
+#. Send
+msgid "comments.send"
+msgstr "Enviar"
+
+#. Send the comment
+msgid "comments.send_title"
+msgstr "Enviar o comentário"
+
+#. Write your name, or any other one.
+msgid "comments.problems.name"
+msgstr "Escreva o seu nome, ou outro qualquer."
+
+#. The comment is empty.
+msgid "comments.problems.text"
+msgstr "O comentário está vazio."
+
+#. It can have {n} characters at most.
+msgid "comments.problems.long"
+msgstr "Pode ter no máximo {n} caracteres."
+
+#. Your comment has not been sent yet. Check it and press Send again.
+msgid "comments.problems.again"
+msgstr "O comentário ainda não foi enviado. Reveja-o e carregue novamente em Enviar."
+
+#. There are too many comments right now. Try again later.
+msgid "comments.problems.many"
+msgstr "Há demasiados comentários neste momento. Tente mais tarde."
+
+#. Choose what I listen to next
+msgid "votes.title"
+msgstr "Escolha o que ouço a seguir"
+
+#. Vote for the songs of my library that you want me to listen to.
+msgid "votes.description"
+msgstr "Vote nas músicas da minha biblioteca que quer que eu ouça."
+
+#. Look for a song of my library and vote for it. One vote for each song and day.
+msgid "votes.intro"
+msgstr "Procure uma música da minha biblioteca e vote nela. Um voto por música e por dia."
+
+#. Song or artist
+msgid "votes.search_label"
+msgstr "Música ou artista"
+
+#. Look for songs to vote for
+msgid "votes.search_title"
+msgstr "Procurar músicas para votar"
+
+#. No song of my library has those words.
+msgid "votes.not_found"
+msgstr "Nenhuma música da minha biblioteca tem essas palavras."
+
+#. No song has votes now. Yours can be the first.
+msgid "votes.none"
+msgstr "Nenhuma música tem votos agora. O seu pode ser o primeiro."
+
+#. Do you want me to listen to this song?
+msgid "votes.ask"
+msgstr "Quer que eu ouça esta música?"
+
+#. Vote
+msgid "votes.vote"
+msgstr "Votar"
+
+#. Vote for {title}
+msgid "votes.vote_title"
+msgstr "Votar em {title}"
+
+#. Thank you. Your vote counts.
+msgid "votes.results.done"
+msgstr "Obrigado. O seu voto conta."
+
+#. You have already voted for this song today.
+msgid "votes.results.again"
+msgstr "Já votou nesta música hoje."
+
+#. You have no votes left today. There will be more tomorrow.
+msgid "votes.results.many"
+msgstr "Já não tem votos hoje. Amanhã há mais."
+
+#. The vote has not been counted. Try again from this page.
+msgid "votes.results.none"
+msgstr "O voto não foi contado. Tente novamente nesta página."
+
+#. Visitors
+msgid "panel.nav_groups.visitors"
+msgstr "Visitantes"
+
+#. Comments
+msgid "panel.nav.comments"
+msgstr "Comentários"
+
+#. Votes
+msgid "panel.nav.votes"
+msgstr "Votações"
+
+#. Read, publish and answer the comments
+msgid "panel.nav_titles.comments"
+msgstr "Ler, publicar e responder aos comentários"
+
+#. Songs that the visitors vote for
+msgid "panel.nav_titles.votes"
+msgstr "Músicas em que os visitantes votam"
+
+#. Comments
+msgid "panel.blocks.comments"
+msgstr "Comentários"
+
+#. Vote for the song
+msgid "panel.blocks.vote"
+msgstr "Votar na música"
+
+#. Most voted
+msgid "panel.blocks.votes"
+msgstr "Mais votadas"
+
+#. Most voted
+msgid "panel.blocks.ranking"
+msgstr "Mais votadas"
+
+#. Listened to after the votes
+msgid "panel.blocks.listened"
+msgstr "Ouvidas depois dos votos"
+
+#. Comments
+msgid "panel.cards.comments.title"
+msgstr "Comentários"
+
+#. Nothing is on the website until you publish it. What is removed can be recovered for 30 days.
+msgid "panel.cards.comments.help"
+msgstr "Nada aparece no site até ser publicado por si. O que é retirado pode ser recuperado durante 30 dias."
+
+#. Options
+msgid "panel.cards.comment_settings.title"
+msgstr "Opções"
+
+#. The block Comments can be moved or removed on each kind of page, with Edit page.
+msgid "panel.cards.comment_settings.help"
+msgstr "O bloco Comentários pode ser movido ou retirado em cada tipo de página, ao editar a página."
+
+#. Songs that wait
+msgid "panel.cards.votes.title"
+msgstr "Músicas à espera"
+
+#. A song leaves the list by itself when you listen to it after a vote.
+msgid "panel.cards.votes.help"
+msgstr "Uma música sai sozinha da lista quando é ouvida depois de um voto."
+
+#. Playlist in Music
+msgid "panel.cards.voted_playlist.title"
+msgstr "Playlist no Music"
+
+#. The most voted songs go to a playlist, on the website and in Music. Pressing the button again replaces its songs with the ones of that moment.
+msgid "panel.cards.voted_playlist.help"
+msgstr "As mais votadas passam para uma playlist, no site e no Music. Ao carregar de novo no botão, as músicas são trocadas pelas desse momento."
+
+#. Listened to after the votes
+msgid "panel.cards.voted_played.title"
+msgstr "Ouvidas depois dos votos"
+
+#. The last ones. Visitors see them on the page of the votes.
+msgid "panel.cards.voted_played.help"
+msgstr "As últimas. Os visitantes veem-nas na página das votações."
+
+#. Options
+msgid "panel.cards.vote_settings.title"
+msgstr "Opções"
+
+#. Without votes, the buttons to vote are not on the website.
+msgid "panel.cards.vote_settings.help"
+msgstr "Sem votações, os botões para votar não aparecem no site."
+
+#. Visitors can comment
+msgid "panel.settings.comments.on"
+msgstr "Os visitantes podem comentar"
+
+#. If not, the published ones stay.
+msgid "panel.settings.comments.on_hint"
+msgstr "Se não, os publicados mantêm-se."
+
+#. Your name in the comments
+msgid "panel.settings.comments.name"
+msgstr "O seu nome nos comentários"
+
+#. Empty: the title of the website.
+msgid "panel.settings.comments.name_hint"
+msgstr "Vazio: o título do site."
+
+#. Blocked words
+msgid "panel.settings.comments.blocked"
+msgstr "Palavras bloqueadas"
+
+#. One word or sentence in each line. A comment with any of them goes to Removed.
+msgid "panel.settings.comments.blocked_hint"
+msgstr "Uma palavra ou frase por linha. Um comentário com alguma delas vai para Retirados."
+
+#. Visitors can vote
+msgid "panel.settings.votes.on"
+msgstr "Os visitantes podem votar"
+
+#. Waiting
+msgid "panel.comments.waiting"
+msgstr "Pendentes"
+
+#. Comments that you have not read yet
+msgid "panel.comments.waiting_title"
+msgstr "Comentários ainda por ler"
+
+#. Published
+msgid "panel.comments.published"
+msgstr "Publicados"
+
+#. Comments that are on the website
+msgid "panel.comments.published_title"
+msgstr "Comentários que estão no site"
+
+#. Removed
+msgid "panel.comments.removed"
+msgstr "Retirados"
+
+#. Spam and rejected comments, for 30 days
+msgid "panel.comments.removed_title"
+msgstr "Spam e comentários rejeitados, durante 30 dias"
+
+#. There is nothing here.
+msgid "panel.comments.nothing"
+msgstr "Não há nada aqui."
+
+#. Its page is no longer there
+msgid "panel.comments.no_page"
+msgstr "A página já não existe"
+
+#. Answers {name}: “{text}”
+msgid "panel.comments.answers"
+msgstr "Responde a {name}: «{text}»"
+
+#. Answer
+msgid "panel.comments.answer"
+msgstr "Responder"
+
+#. Publish and answer
+msgid "panel.comments.publish_answer"
+msgstr "Publicar e responder"
+
+#. Write an answer to {name}
+msgid "panel.comments.answer_title"
+msgstr "Escrever uma resposta a {name}"
+
+#. Your answer
+msgid "panel.comments.answer_text"
+msgstr "A sua resposta"
+
+#. Robot
+msgid "panel.comments.reasons.trap"
+msgstr "Robô"
+
+#. Code
+msgid "panel.comments.reasons.code"
+msgstr "Código"
+
+#. Links
+msgid "panel.comments.reasons.links"
+msgstr "Links"
+
+#. Blocked word
+msgid "panel.comments.reasons.word"
+msgstr "Palavra bloqueada"
+
+#. Known spam
+msgid "panel.comments.reasons.known"
+msgstr "Spam conhecido"
+
+#. No song has votes now.
+msgid "panel.votes.nothing"
+msgstr "Nenhuma música tem votos agora."
+
+#. Remove the votes of {title}
+msgid "panel.votes.forget_title"
+msgstr "Retirar os votos de {title}"
+
+#. The playlist is:
+msgid "panel.votes.playlist_is"
+msgstr "A playlist é:"
+
+#. Its songs come from the votes of the visitors, and are updated in:
+msgid "panel.votes.playlist_from"
+msgstr "As músicas vêm dos votos dos visitantes e são atualizadas em:"
+
+#. Name of the playlist
+msgid "panel.votes.playlist_name"
+msgstr "Nome da playlist"
+
+#. Songs at most
+msgid "panel.votes.playlist_most"
+msgstr "Músicas no máximo"
+
+#. Publish
+msgid "panel.buttons.publish"
+msgstr "Publicar"
+
+#. Show the comment on the website
+msgid "panel.buttons.publish_title"
+msgstr "Mostrar o comentário no site"
+
+#. Spam
+msgid "panel.buttons.spam"
+msgstr "Spam"
+
+#. Remove it, and also the next ones like it
+msgid "panel.buttons.spam_title"
+msgstr "Retirá-lo, e também os próximos iguais"
+
+#. Remove
+msgid "panel.buttons.reject"
+msgstr "Retirar"
+
+#. Keep it out of the website
+msgid "panel.buttons.reject_title"
+msgstr "Deixá-lo fora do site"
+
+#. Publish the answer
+msgid "panel.buttons.answer"
+msgstr "Publicar a resposta"
+
+#. Show your answer under the comment
+msgid "panel.buttons.answer_title"
+msgstr "Mostrar a sua resposta por baixo do comentário"
+
+#. Delete all of them
+msgid "panel.buttons.empty_bin"
+msgstr "Apagar todos"
+
+#. Delete the removed comments for good
+msgid "panel.buttons.empty_bin_title"
+msgstr "Apagar definitivamente os comentários retirados"
+
+#. Create the playlist
+msgid "panel.buttons.voted_create"
+msgstr "Criar a playlist"
+
+#. Create it on the website and in Music
+msgid "panel.buttons.voted_create_title"
+msgstr "Criá-la no site e no Music"
+
+#. Update the playlist
+msgid "panel.buttons.voted_update"
+msgstr "Atualizar a playlist"
+
+#. Replace its songs with the most voted now
+msgid "panel.buttons.voted_update_title"
+msgstr "Trocar as músicas pelas mais votadas agora"
+
+#. Deleted
+msgid "panel.done.emptied"
+msgstr "Apagados"
+
+#. Published: the comment of {name}
+msgid "panel.done.comment_publish"
+msgstr "Publicado: o comentário de {name}"
+
+#. Marked as spam: the comment of {name}
+msgid "panel.done.comment_spam"
+msgstr "Marcado como spam: o comentário de {name}"
+
+#. Removed: the comment of {name}
+msgid "panel.done.comment_reject"
+msgstr "Retirado: o comentário de {name}"
+
+#. Answered: {name}
+msgid "panel.done.comment_answered"
+msgstr "Respondido: {name}"
+
+#. No song has votes, so the playlist would be empty.
+msgid "panel.errors.no_votes"
+msgstr "Nenhuma música tem votos, por isso a playlist ficaria vazia."
+
+#. Page of the votes
+msgid "panel.page_types.votes"
+msgstr "Página das votações"

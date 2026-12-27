@@ -3,7 +3,8 @@
    1. Suggestions of the search in a dialog (⌘K, Ctrl+K or /), and recent searches, only in this browser.
    2. Relative times, the song that plays now and one radio station at a time.
    3. Help on hover, and menus that close with Escape or a click outside.
-   4. Lists that change their order, and combinations, without loading the whole page. */
+   4. Lists that change their order, and combinations, without loading the whole page.
+   5. Comments and votes, without leaving the page. */
 (() => {
   'use strict';
   const BASE = document.currentScript.dataset.base;
@@ -427,4 +428,62 @@
     history.replaceState({ combine: true }, '');
     addEventListener('popstate', (event) => { if (event.state?.combine) combine(location.href, 'genre', false); });
   }
+
+  /* ---- 5. Comments and votes ---- */
+  const load = async (address, options) => new DOMParser().parseFromString(await (await fetch(address, options)).text(), 'text/html');
+
+  /* The form of a comment, or what the server says about it, as a part of this page. */
+  function embed(page) {
+    const part = document.adoptNode(page.getElementById('write'));
+    const heading = part.querySelector('h1');
+    part.className = 'inner';
+    heading.replaceWith(element('h3', { id: heading.id, tabIndex: -1, textContent: heading.textContent }));
+    part.querySelectorAll(':scope > p > a').forEach((link) => link.parentNode.remove());
+    return part;
+  }
+
+  document.addEventListener('submit', async (event) => {
+    const { target: form, submitter } = event;
+    const isAsked = form.id === 'comment-on';
+    const isSent = Boolean(form.closest('#comments #write'));
+    if (!isAsked && !isSent) return;
+    event.preventDefault();
+    const address = isAsked ? target(form, submitter) : form.action;
+    try {
+      if (submitter) submitter.disabled = isSent;
+      const page = await load(address, isAsked ? {} : { method: 'POST', body: new FormData(form) });
+      if (!page.getElementById('write')) {
+        // The owner's comments are published at once.
+        location.reload();
+        return;
+      }
+      const part = embed(page);
+      const old = document.getElementById('write');
+      if (isSent) old.replaceWith(part);
+      else {
+        old?.remove();
+        submitter.parentNode.after(part);
+      }
+      (part.querySelector('[aria-invalid]') || part.querySelector(isAsked ? 'input:not([type=hidden])' : 'h3')).focus();
+    } catch {
+      if (isAsked) location.href = address;
+      else form.submit();
+    }
+  });
+
+  document.addEventListener('submit', async (event) => {
+    const { target: form, submitter } = event;
+    if (form.method !== 'post' || !form.action.endsWith('/votes/') || !submitter) return;
+    event.preventDefault();
+    // Read before, because a button that is off is not sent.
+    const body = new FormData(form, submitter);
+    submitter.disabled = true;
+    try {
+      const page = await load(form.action, { method: 'POST', body });
+      form.querySelector('[role=status]').textContent = page.getElementById('voted').textContent;
+      // With its new number of votes, when they are shown.
+      const same = all('.ranked [name=song]', page).find((button) => button.value === submitter.value);
+      if (same && form.querySelector('.ranked')) submitter.replaceChildren(...same.childNodes);
+    } catch { location.href = form.action; }
+  });
 })();
