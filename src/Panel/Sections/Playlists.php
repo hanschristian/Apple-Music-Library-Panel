@@ -8,6 +8,7 @@ use MusicLibrary\Panel\InvalidValue;
 use MusicLibrary\Panel\Outcome;
 use MusicLibrary\Panel\Section;
 use MusicLibrary\Render\Request;
+use MusicLibrary\Storage\OrderStore;
 use MusicLibrary\Storage\PanelStore;
 use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Sync\Importer;
@@ -15,7 +16,7 @@ use MusicLibrary\Sync\LibraryBuilder;
 use MusicLibrary\Sync\SmartPlaylist;
 use MusicLibrary\Sync\Text;
 
-/** Playlists of rules, which are only on the website, and image and description of the ones of Music. */
+/** Playlists of rules, which are made here, and names, folders, descriptions and images of the ones of Music. */
 final class Playlists extends Section
 {
     public const SORTS = ['title', 'artist', 'year', 'plays', 'added'];
@@ -26,8 +27,11 @@ final class Playlists extends Section
     {
         $id = $request->text('id');
         if ($id === '') {
+            $playlists = $this->tree();
             return [
-                'template' => 'playlists', 'title' => $this->t('nav.playlists'), 'playlists' => $this->tree(),
+                'template' => 'playlists', 'title' => $this->t('nav.playlists'), 'playlists' => $playlists,
+                'folders' => array_filter($playlists, static fn (array $p): bool => $p['kind'] === 'folder'),
+                'counts' => (new OrderStore($this->desk->db))->counts(),
             ];
         }
         $store = new PanelStore($this->desk->db);
@@ -39,13 +43,13 @@ final class Playlists extends Section
         $isNew = $playlist === null;
         $playlist ??= [
             'uid' => 'new', 'name' => '', 'description' => null, 'kind' => 'web', 'parent_uid' => null, 'path' => null,
-            'own_description' => null, 'own_image' => null, 'items' => 0,
+            'own_description' => null, 'own_image' => null, 'items' => 0, 'in_music' => 0, 'music_pid' => null,
         ];
         if ($isNew && $request->method === 'POST') {
             // What was written is still there after an error, or after counting the songs.
             $playlist = [
                 'name' => $request->field('name'), 'description' => $request->field('description', 2000),
-                'parent_uid' => $request->field('parent_uid'),
+                'parent_uid' => $request->field('parent_uid'), 'in_music' => (int) $request->field('in_music'),
             ] + $playlist;
             try {
                 $rules = $this->rules($request->form['rules'] ?? [], []);
@@ -61,7 +65,7 @@ final class Playlists extends Section
             'template' => 'playlist', 'title' => $isNew ? $this->t('playlist.new') : $playlist['name'],
             'playlist' => $playlist, 'rules' => $rules, 'terms' => $terms, 'isNew' => $isNew,
             'found' => $playlist['kind'] === 'web' && ($rules || !$isNew) ? $this->count($rules) : null,
-            'folders' => array_filter($this->tree(), static fn (array $p): bool => $p['kind'] === 'folder'),
+            'folders' => $this->foldersFor($playlist['uid']), 'isInMusic' => self::isOfMusic($playlist),
             'decades' => $this->decades(), 'parent' => ['playlists/', $this->t('nav.playlists')],
         ];
     }
@@ -70,6 +74,9 @@ final class Playlists extends Section
     {
         $store = new PanelStore($this->desk->db);
         $id = $request->text('id');
+        if ($id === '') {
+            return $action === 'folder' ? $this->makeFolder($request) : Outcome::error('form');
+        }
         if ($id === 'new') {
             return $action === 'count'
                 ? Outcome::show('counted', $this->show($request))
@@ -93,11 +100,8 @@ final class Playlists extends Section
                 $store->updatePlaylist($id, ['own_image' => null]);
                 $this->forgetImage($playlist['own_image']);
                 return Outcome::done('removed');
-            case 'description':
-                $text = $request->field('own_description', 2000);
-                $store->updatePlaylist($id, ['own_description' => $text === '' ? null : $text]);
-                (new SearchIndex($this->desk->db))->refresh('library');
-                return Outcome::done();
+            case 'change':
+                return $isOwn ? Outcome::error('form') : $this->change($playlist, $request);
             case 'save':
                 return $isOwn ? $this->save($playlist, $request) : Outcome::error('form');
             case 'delete':
@@ -115,6 +119,91 @@ final class Playlists extends Section
             default:
                 return Outcome::error('form');
         }
+    }
+
+    /** Whether Music has it, and not only the website. @param array<string, mixed> $playlist */
+    private static function isOfMusic(array $playlist): bool
+    {
+        return $playlist['kind'] !== 'web' && preg_match('/^[0-9A-F]{16}$/', $playlist['uid']);
+    }
+
+    /**
+     * Name, folder and description of a playlist or a folder of Music: the Mac is asked to change them there too.
+     * Only the fields that the form has are changed.
+     *
+     * @param array<string, mixed> $playlist
+     */
+    private function change(array $playlist, Request $request): Outcome
+    {
+        $form = $request->form;
+        $id = $playlist['uid'];
+        $changes = [];
+        $own = [];
+        if (isset($form['name'])) {
+            $changes['name'] = $request->field('name', 200);
+            if ($changes['name'] === '') {
+                return Outcome::error('required', field: 'name');
+            }
+        }
+        if (isset($form['parent_uid'])) {
+            $changes['folder'] = $request->field('parent_uid') ?: null;
+            if ($changes['folder'] !== null && !in_array($changes['folder'], array_column($this->foldersFor($id), 'uid'), true)) {
+                return Outcome::error('form', field: 'parent_uid');
+            }
+        }
+        if (isset($form['description'])) {
+            $text = $request->field('description', 2000);
+            $isShownInMusic = $playlist['kind'] !== 'folder' && self::isOfMusic($playlist);
+            $own['own_description'] = $text === '' || $isShownInMusic ? null : $text;
+            if ($isShownInMusic) {
+                $changes['description'] = $text === '' ? null : $text;
+            }
+        }
+        if (!self::isOfMusic($playlist) && $changes) {
+            return Outcome::error('form');
+        }
+        $this->desk->db->transaction(function () use ($id, $changes, $own): void {
+            if ($own) {
+                (new PanelStore($this->desk->db))->updatePlaylist($id, $own);
+            }
+            $isChanged = (new OrderStore($this->desk->db))->changeList($id, $changes, $this->desk->now);
+            if ($isChanged && array_diff_key($changes, ['description' => 0])) {
+                $this->desk->rebuild();
+            }
+        });
+        (new SearchIndex($this->desk->db))->refresh('library');
+        return Outcome::done();
+    }
+
+    private function makeFolder(Request $request): Outcome
+    {
+        $name = $request->field('name', 200);
+        $folder = $request->field('parent_uid') ?: null;
+        if ($name === '') {
+            return Outcome::error('required', field: 'name');
+        }
+        if ($folder !== null && !in_array($folder, array_column($this->foldersFor(''), 'uid'), true)) {
+            return Outcome::error('form', field: 'parent_uid');
+        }
+        (new OrderStore($this->desk->db))->makeFolder($name, $folder, $this->desk->now);
+        return Outcome::done('folder_asked', ['name' => $name]);
+    }
+
+    /** @return list<array<string, mixed>> folders of Music where a playlist can be: not inside of itself */
+    private function foldersFor(string $id): array
+    {
+        $folders = [];
+        $inside = null;
+        foreach ($this->tree() as $playlist) {
+            if ($inside !== null && $playlist['depth'] > $inside) {
+                continue;
+            }
+            $inside = $playlist['uid'] === $id ? $playlist['depth'] : null;
+            if ($playlist['kind'] === 'folder' && $inside === null) {
+                $folders[] = $playlist;
+            }
+        }
+        return $folders;
     }
 
     private function create(Request $request): Outcome
@@ -136,7 +225,8 @@ final class Playlists extends Section
         for ($n = 2; (new PanelStore($this->desk->db))->playlist($id) !== null; $n++) {
             $id = "web:$slug-$n";
         }
-        $this->store($id, $name, $request->field('description', 2000), $request->field('parent_uid'), $rules);
+        $isInMusic = $request->field('in_music') === '1';
+        $this->store($id, $name, $request->field('description', 2000), $request->field('parent_uid'), $rules, $isInMusic);
         return Outcome::done('created', ['name' => $name], 'playlists/?id=' . rawurlencode($id));
     }
 
@@ -163,18 +253,19 @@ final class Playlists extends Section
             $name,
             isset($form['description']) ? $request->field('description', 2000) : (string) $playlist['description'],
             isset($form['parent_uid']) ? $request->field('parent_uid') : (string) $playlist['parent_uid'],
-            $rules
+            $rules,
+            isset($form['in_music']) ? $request->field('in_music') === '1' : (bool) $playlist['in_music']
         );
         return Outcome::done();
     }
 
     /** @param array<string, mixed> $rules */
-    private function store(string $id, string $name, string $description, string $folder, array $rules): void
+    private function store(string $id, string $name, string $description, string $folder, array $rules, bool $isInMusic): void
     {
-        $this->desk->db->transaction(function () use ($id, $name, $description, $folder, $rules): void {
+        $this->desk->db->transaction(function () use ($id, $name, $description, $folder, $rules, $isInMusic): void {
             $this->desk->library->savePlaylist($id, [
                 'name' => $name, 'sort' => Text::sortKey($name), 'description' => $description === '' ? null : $description,
-                'parent_uid' => $folder === '' ? null : $folder,
+                'parent_uid' => $folder === '' ? null : $folder, 'in_music' => (int) $isInMusic,
                 'rules' => json_encode($rules ?: new \stdClass(), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
             ]);
             $this->desk->rebuild();

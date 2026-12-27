@@ -342,6 +342,23 @@ final class LibraryStore
         ] + $filled + ($imported ?? []) + array_fill_keys(self::STATION_FIELDS, null), ['uid']);
     }
 
+    /** @param array<string, string|null> $values that go before the ones of Music, unless they are the same */
+    public function changeStation(string $uid, array $values): void
+    {
+        $station = $this->db->rows('SELECT imported, own, position FROM stations WHERE uid = ?', [$uid])[0] ?? null;
+        if ($station === null) {
+            return;
+        }
+        $imported = json_decode($station['imported'] ?? 'null', true, 8, JSON_THROW_ON_ERROR);
+        $own = json_decode($station['own'] ?? '[]', true, 8, JSON_THROW_ON_ERROR);
+        $own = array_filter(
+            array_replace($own, $values),
+            static fn (mixed $value, string $field): bool => !in_array($value, [null, '', $imported[$field] ?? null], true),
+            ARRAY_FILTER_USE_BOTH
+        );
+        $this->saveStation($uid, $imported, $own, $station['position']);
+    }
+
     /**
      * Saves what the agent knows of a station: the fields that it does not send stay.
      *

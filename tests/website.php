@@ -180,6 +180,18 @@ file_put_contents("$folder/cache/nowplaying.json", json_encode([
     'playing' => true, 'ts' => time() - 5, 'title' => 'Not <in> the library', 'artist' => 'Someone',
 ]));
 same('song that plays', true, str_contains(visit('nowplaying')->body, 'Not &lt;in&gt; the library'));
+$station = $db->rows('SELECT * FROM stations WHERE path IS NOT NULL AND country IS NOT NULL AND description IS NOT NULL')[0];
+foreach (['pid' => $station['uid'], 'stream' => $station['stream']] as $field => $value) {
+    file_put_contents("$folder/cache/nowplaying.json", json_encode([
+        'playing' => true, 'ts' => time() - 5, 'title' => 'As Music says', 'on_air' => 'Someone <live>', $field => $value,
+    ]));
+    $body = visit('nowplaying')->body;
+    foreach (['path', 'name', 'country', 'description'] as $name) {
+        same("station that plays by $field: $name", true, str_contains($body, htmlspecialchars($station[$name], ENT_QUOTES)));
+    }
+    same("texts of the station that plays, by $field", false, (bool) preg_match('~nav_titles|>more\.~', $body));
+    same("what the station plays, by $field", [true, false], [str_contains($body, 'Someone &lt;live&gt;'), str_contains($body, 'As Music')]);
+}
 unlink("$folder/cache/nowplaying.json");
 same('nothing plays', false, str_contains(visit('nowplaying')->body, 'Not &lt;in&gt; the library'));
 

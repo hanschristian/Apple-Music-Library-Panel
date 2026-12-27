@@ -8,7 +8,7 @@ It is not signed or notarised by Apple, so the first time it has to be allowed i
 
 `src/Sync/Download.php` makes the file in the moment: the folder `agent/`, the address of the website, the token, and the texts of the menu in the language of the panel. The token is worked out from a random key of the database and `session_secret`, so it is not written anywhere on the server. "Replace the token" makes another key.
 
-`Apple Music Library Panel Agent.command` opens a menu: start it in the window, install it as a login item, stop it, write the [song IDs](song-ids.md), load a Last.fm export and remove everything.
+`Apple Music Library Panel Agent.command` opens a menu: start it in the window, install it as a login item, stop it, write the [song IDs](song-ids.md), load a Last.fm export, bring the images of the playlists and remove everything.
 
 ## On the Mac
 
@@ -28,12 +28,12 @@ macOS asks for two permissions: Media & Apple Music, and Automation > Music.
 
 | Every | It looks at |
 |---|---|
-| 15 seconds | The song that plays and, if it is turned on, whether someone wants [to listen](listening.md): every 2 while someone who can is there |
+| 15 seconds | The song or the radio station that plays and, if it is turned on, whether someone wants [to listen](listening.md): every 2 while someone who can is there |
 | 1 minute | The library, and what the panel asks for |
 | 5 minutes | The size and date of the files |
 | 1 day | Countries, photos and links that are missing |
 
-After 5 minutes without changes, or 15 at most, it reads the library and the tags of the files that changed, and compares a hash of each record with the ones that the website has. When songs were only played, it waits for one hour since the last time. Orders of the panel go first, and never at the same time as a synchronisation, which follows them. Synchronisations and jobs run apart, with low priority.
+After one minute without changes, or 5 at most, it reads the library and the tags of the files that changed, and compares a hash of each record with the ones that the website has. When songs were only played, it waits for one hour since the last time. Orders of the panel go first, and never at the same time as a synchronisation, which follows them. Synchronisations and jobs run apart, with low priority.
 
 If more than 20 songs and more than one in ten are missing, nothing is sent until the panel accepts it: a disk is probably not connected.
 
@@ -47,6 +47,7 @@ The files of Discogs are read in the Mac, only when the panel asks for it, and d
 | `music.py` | Everything that is asked to Music |
 | `tags.py`, `pictures.py` | Tags and covers of the files |
 | `orders.py`, `tag_writer.py` | What the panel asks to change, and the tags of one file |
+| `lists.py`, `playlist_covers.py` | Playlists of rules in Music, and images of the ones of Music |
 | `library.py` | The records, their IDs and the differences |
 | `plays.py`, `lastfm.py` | What was played: on the Mac, and in an export of Last.fm |
 | `listen.py` | The songs that someone listens to on the website |
@@ -62,15 +63,17 @@ It is at `api/`, inside the address of the website. Every request has the token 
 |---|---|
 | `GET state` | `revision` of the library, jobs that the panel asks for, number of `orders` that wait, whether it is paused, and whether it has to attend to those who `listen` |
 | `GET manifest` | Hash of each song, playlist and station that the website has |
-| `GET work?task=` | What is missing: `covers`, `countries`, `photos`, `links`, `album-links`, `discogs` |
+| `GET work?task=` | What is missing: `covers`, `playlist-covers`, `countries`, `photos`, `links`, `album-links`, `discogs` |
 | `POST batch?sync=&part=&kind=` | Records of the [import format](import-format.md), one per line, compressed with gzip. They wait until the commit |
 | `POST commit` | `sync`, number of `parts`, and IDs `removed`. Applies everything in one transaction |
-| `GET orders` | The oldest orders that wait: `id`, `kind` (`song`, `playlist` or `playlist-removal`), `song` and `values` |
+| `GET orders` | The oldest orders that wait: `id`, `kind` (`song`, `list`, `station`, `folder`, `playlist` or `playlist-removal`), `uid` of what is changed, and `values` |
 | `POST orders` | `items` with the `id` of each order and what there was before, `old`, or the `code` and `message` of the problem |
+| `GET lists` | `items`: the playlists of rules that have to be in Music, with their `songs` in order and the `pid` that they have there; and `mark`, which changes with them and is also `lists` in the state |
+| `POST lists` | `items` with `uid` and `pid`, the persistent ID in Music |
 | `GET listen` | `songs` that someone waits for, and `awake` when there can be more soon |
 | `POST audio?song=&type=&part=&parts=` | One part of a song, of 1 MB, or `problem` when it cannot be sent |
-| `POST image` | One size of a cover or of a photo |
-| `POST now-playing` | The song that plays, or nothing |
+| `POST image` | One size of a cover of an album or a playlist, or of a photo |
+| `POST now-playing` | The song or the radio station that plays, or nothing |
 | `POST report` | How a job goes, for the panel |
 
 | Error | Reason |

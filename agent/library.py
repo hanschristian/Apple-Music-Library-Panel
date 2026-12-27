@@ -4,6 +4,7 @@ import json
 import os
 import uuid
 
+import lists
 import settings
 import tags
 from settings import Problem
@@ -134,7 +135,10 @@ def read(library, server):
         "stations": [{k: v for k, v in s.items() if v} for s in library["stations"] if s["name"] and s["stream"]],
         "songs": list(filter(None, (song_record(ids[s["pid"]], s, files[s["path"]]) for s in songs))),
     }
-    records["playlists"] = playlist_records(library["playlists"], ids, merged, {s["id"] for s in records["stations"]})
+    # The ones that the agent keeps for the website are already there.
+    own = set(lists.saved()["made"].values())
+    playlists = [p for p in library["playlists"] if p["id"] not in own]
+    records["playlists"] = playlist_records(playlists, ids, merged, {s["id"] for s in records["stations"]})
     sent = {r["persistent_id"] for r in records["songs"]}
     left_out = [s for s in library["songs"] if s["pid"] not in sent and s["pid"] not in merged]
     return {kind: [sign(r) for r in items] for kind, items in records.items()}, left_out

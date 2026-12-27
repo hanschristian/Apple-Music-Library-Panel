@@ -7,6 +7,7 @@
  * @var list<array<string, mixed>> $folders
  * @var list<string> $decades
  * @var bool $isNew
+ * @var bool $isInMusic whether Music has it, and it is changed there too
  */
 use MusicLibrary\Panel\Sections\Playlists;
 
@@ -29,6 +30,7 @@ foreach (Playlists::SORTS as $sort) {
 <?= $form->select('parent_uid', 'playlist.folder', $folderNames, $playlist['parent_uid'] ?? '') ?>
 </div>
 <?= $form->area('description', 'playlist.description', $playlist['description'], ['maxlength' => 2000]) ?>
+<?= $form->check('in_music', $form->t('playlist.in_music'), (bool) $playlist['in_music'], hint: $form->t($playlist['music_pid'] === null ? 'playlist.in_music_hint' : 'playlist.is_in_music')) ?>
 <div class="fields">
 <?php foreach ($terms as $kind => $names): ?>
 <div data-group><input type="hidden" name="rules[<?= $kind ?>][]" value=""><?= $form->select("rules[$kind][]", "playlist.$kind", $options($names), $rules[$kind] ?? [], ['multiple' => true, 'size' => 7]) ?></div>
@@ -53,9 +55,15 @@ foreach (Playlists::SORTS as $sort) {
 <?php endif ?>
 </section>
 <?php else: ?>
-<section class="card" aria-labelledby="description-h"><?= $form->head('description', $playlist['path'] === null ? '' : $this->link($playlist['path'], $this->text->t('panel.view'), $this->text->t('panel.view_page'), ' class="pill"')) ?>
-<?= $form->open('description', 'data-autosave') ?>
-<?= $form->area('own_description', 'playlist.own_description', $playlist['own_description'], ['maxlength' => 2000, 'placeholder' => (string) $playlist['description']]) ?>
+<section class="card" aria-labelledby="playlist-h"><?= $form->head($playlist['kind'] === 'folder' ? 'folder' : 'playlist', $playlist['path'] === null ? '' : $this->link($playlist['path'], $this->text->t('panel.view'), $this->text->t('panel.view_page'), ' class="pill"')) ?>
+<?= $form->open('change', 'data-autosave') ?>
+<?php if ($isInMusic): ?>
+<div class="fields">
+<?= $form->input('name', 'playlist.name', $playlist['name'], ['required' => true, 'maxlength' => 200]) ?>
+<?= $form->select('parent_uid', $playlist['parent_uid'] === null ? 'playlist.folder' : 'playlist.folder_inside', $folderNames, $playlist['parent_uid'] ?? '') ?>
+</div>
+<?php endif ?>
+<?= $form->area('description', $playlist['kind'] === 'folder' ? 'playlist.folder_description' : 'playlist.description', $playlist['own_description'] ?? $playlist['description'], ['maxlength' => 2000]) ?>
 <?= $form->save() ?>
 </section>
 <?php endif ?>

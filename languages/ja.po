@@ -3099,9 +3099,9 @@ msgstr "色、グラデーション、光、ガラス、サイズを元の値に
 msgid "panel.cards.playlists.title"
 msgstr "プレイリスト"
 
-#. The playlists of Music can have an image and a description here. The web ones are made of rules and are only on the website.
+#. The names, the folders and the descriptions of the playlists of Music are changed here and in Music. The web ones are made of rules, and they can be in Music too. Images are only on the website.
 msgid "panel.cards.playlists.help"
-msgstr "ミュージックのプレイリストには画像と説明を付けられます。ウェブ用はルールで作られ、サイトだけにあります。"
+msgstr "ミュージックのプレイリストの名前、フォルダ、説明は、ここでもミュージックでも変わります。サイトのプレイリストは条件で作られ、ミュージックにも置けます。画像はサイトだけにあります。"
 
 #. Playlist of rules
 msgid "panel.cards.rules.title"
@@ -3110,14 +3110,6 @@ msgstr "ルール式プレイリスト"
 #. It has the songs that meet every rule that is filled in, and it changes with the library.
 msgid "panel.cards.rules.help"
 msgstr "入力したすべてのルールに合う曲が入り、ライブラリとともに変わります。"
-
-#. Description
-msgid "panel.cards.description.title"
-msgstr "説明"
-
-#. Text under the name of the playlist. When it is empty, the one of Music is shown.
-msgid "panel.cards.description.help"
-msgstr "プレイリスト名の下の文章。空欄ならミュージックの説明を表示します。"
 
 #. Image
 msgid "panel.cards.playlist_image.title"
@@ -4262,10 +4254,6 @@ msgstr "フォルダなし"
 msgid "panel.playlist.description"
 msgstr "説明"
 
-#. Description
-msgid "panel.playlist.own_description"
-msgstr "説明"
-
 #. Genres
 msgid "panel.playlist.genre"
 msgstr "ジャンル"
@@ -5078,10 +5066,10 @@ msgid "panel.agent.problems.unexpected"
 msgstr "エラーで停止しました：{message}"
 
 msgid "panel.buttons.sync"
-msgstr "今すぐ同期"
+msgstr "ライブラリを更新"
 
 msgid "panel.buttons.sync_title"
-msgstr "ライブラリとサイトを今すぐ比べます"
+msgstr "Macのミュージックの最新の変更を今すぐ取り込みます"
 
 msgid "panel.buttons.pause"
 msgstr "一時停止"
@@ -5313,7 +5301,7 @@ msgid "panel.guide.how.1"
 msgstr "再生中の曲は15秒ごと、ライブラリは1分ごと、ファイルは5分ごとに確認します。"
 
 msgid "panel.guide.how.2"
-msgstr "変更が5分間なければ、ライブラリとサイトを比べ、違いだけを送ります。曲を聴いただけの場合は、1時間に1回です。"
+msgstr "変更が1分間なければ、ライブラリとサイトを比べ、違いだけを送ります。曲を聴いただけの場合は、1時間に1回です。"
 
 msgid "panel.guide.how.3"
 msgstr "ファイルとミュージックを変更するのは、頼まれたときだけです。「曲を修正」での修正やプレイリスト、またはメニューの4です。最初の修正の前にすべてのタグのコピーを保存し、書き込んだ後に各ファイルを確認します。"
@@ -6320,3 +6308,111 @@ msgstr "見出しの背景画像を削除"
 #. Author, license and source appear on the credits page.
 msgid "panel.background.hint"
 msgstr "作者、ライセンス、出典はクレジットページに表示されます。"
+
+#. Playlist
+msgid "panel.cards.playlist.title"
+msgstr "プレイリスト"
+
+#. What is changed here is also changed in Music, on the Mac.
+msgid "panel.cards.playlist.help"
+msgstr "ここで変えたことは、Macのミュージックでも変わります。"
+
+#. Folder
+msgid "panel.cards.folder.title"
+msgstr "フォルダ"
+
+#. The name and the place are also changed in Music, on the Mac. The description is only on the website.
+msgid "panel.cards.folder.help"
+msgstr "名前と場所は、Macのミュージックでも変わります。説明はサイトだけにあります。"
+
+#. New folder in Music
+msgid "panel.cards.new_folder.title"
+msgstr "ミュージックの新しいフォルダ"
+
+#. The Mac makes it, and then it appears in this list.
+msgid "panel.cards.new_folder.help"
+msgstr "Macが作り、その後このリストに表示されます。"
+
+#. Description
+msgid "panel.playlist.folder_description"
+msgstr "説明"
+
+#. Music has no place for it, so it is only on the website.
+msgid "panel.playlist.folder_description_hint"
+msgstr "ミュージックには表示する場所がないので、サイトだけにあります。"
+
+#. Keep it in Music too
+msgid "panel.playlist.in_music"
+msgstr "ミュージックにも置く"
+
+#. The agent makes a playlist and changes its songs when the ones that meet the rules change. What is changed by hand in that playlist is lost.
+msgid "panel.playlist.in_music_hint"
+msgstr "エージェントがプレイリストを作り、条件に合う曲が変わると中身も変えます。そのプレイリストを手で変えた内容は失われます。"
+
+#. It is in Music. When this is turned off, that playlist is deleted there. The songs stay.
+msgid "panel.playlist.is_in_music"
+msgstr "ミュージックにあります。オフにすると、そのプレイリストは削除されます。曲は残ります。"
+
+#. There are changes for the Mac that have not been made yet
+msgid "panel.playlist.changes"
+msgstr "Macでまだ行われていない変更があります"
+
+#. Playlist changed: {name}
+msgid "panel.songs.list"
+msgstr "変更したプレイリスト：{name}"
+
+#. Radio station changed: {name}
+msgid "panel.songs.station"
+msgstr "変更したラジオ局：{name}"
+
+#. New folder in Music: {name}
+msgid "panel.songs.folder"
+msgstr "ミュージックの新しいフォルダ：{name}"
+
+#. Name
+msgid "panel.songs.name"
+msgstr "名前"
+
+#. Description
+msgid "panel.songs.description"
+msgstr "説明"
+
+#. Music does not have it any more.
+msgid "panel.songs.problems.no_list"
+msgstr "ミュージックにはもうありません。"
+
+#. The folder has playlists now, so it has not been deleted.
+msgid "panel.songs.problems.not_empty"
+msgstr "フォルダにプレイリストがあるので、削除しませんでした。"
+
+#. Asked: {name}. The Mac makes it in about a minute, if it is on.
+msgid "panel.done.folder_asked"
+msgstr "依頼しました：{name}。Macの電源が入っていれば、約1分で作られます。"
+
+#. Folder
+msgid "panel.playlist.folder_inside"
+msgstr "フォルダ"
+
+#. To take it out of all the folders, drag it in Music too: other programs cannot do that.
+msgid "panel.playlist.folder_inside_hint"
+msgstr "すべてのフォルダから出すには、ミュージックでもドラッグしてください。ほかのプログラムにはできません。"
+
+#. Drag it out of its folder in Music, and then try again here: Music does not let other programs do it.
+msgid "panel.songs.problems.top_level"
+msgstr "ミュージックでフォルダの外にドラッグしてから、ここでもう一度試してください。ほかのプログラムにはできません。"
+
+#. Bring the images of the playlists
+msgid "panel.program.covers"
+msgstr "プレイリストの画像を取り込む"
+
+#. Reading the images. macOS can ask whether Terminal can see data from other apps: it has to be allowed.
+msgid "panel.program.reading_covers"
+msgstr "画像を読み込んでいます。ターミナルにほかのアプリのデータへのアクセスを許可するかmacOSが尋ねたら、許可してください。"
+
+#. The images could not be read or sent. The reason is above, or macOS did not allow it: then allow Terminal in System Settings > Privacy & Security > Full Disk Access.
+msgid "panel.program.no_covers"
+msgstr "画像を読み込めないか、送れませんでした。理由は上にあります。macOSが許可しなかった場合は、システム設定 > プライバシーとセキュリティ > フルディスクアクセスでターミナルを許可してください。"
+
+#. Option 6 brings the images that the playlists have in Music. macOS only lets Terminal read them, so it is done by hand, again when an image changes.
+msgid "panel.guide.use.8"
+msgstr "オプション6は、ミュージックにあるプレイリストの画像を取り込みます。macOSはターミナルにしか読ませないので、手動で行い、画像が変わったらもう一度行います。"

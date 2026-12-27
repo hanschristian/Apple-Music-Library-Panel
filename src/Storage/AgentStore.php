@@ -62,6 +62,39 @@ final class AgentStore
         ];
     }
 
+    // Playlists of rules, which the agent keeps in Music
+
+    /** @return list<array<string, mixed>> uid, pid, name, description, folder and songs, which are IDs (uid) in order */
+    public function lists(): array
+    {
+        $lists = $this->db->rows(
+            "SELECT p.id, p.uid, p.music_pid AS pid, p.name, p.description, f.uid AS folder
+             FROM playlists p LEFT JOIN playlists f ON f.uid = p.parent_uid AND f.kind = 'folder'
+             WHERE p.kind = 'web' AND p.in_music = 1 ORDER BY p.id"
+        );
+        foreach ($lists as $i => $list) {
+            unset($lists[$i]['id']);
+            $lists[$i]['songs'] = array_column($this->db->rows(
+                'SELECT s.uid FROM playlist_items i JOIN songs s ON s.id = i.song_id
+                 WHERE i.playlist_id = ? AND s.removed_at IS NULL ORDER BY i.position',
+                [$list['id']]
+            ), 'uid');
+        }
+        return $lists;
+    }
+
+    /** What changes when one of them does. @param list<array<string, mixed>> $lists */
+    public static function mark(array $lists): string
+    {
+        return sha1(self::json(array_map(static fn (array $list): array => array_diff_key($list, ['pid' => 0]), $lists)));
+    }
+
+    /** @param string|null $pid persistent ID in Music */
+    public function setList(string $uid, ?string $pid): void
+    {
+        $this->db->run("UPDATE playlists SET music_pid = ? WHERE uid = ? AND kind = 'web'", [$pid, $uid]);
+    }
+
     // Batches
 
     public function addBatch(string $sync, int $part, string $kind, string $body, int $now): void
@@ -257,6 +290,34 @@ final class AgentStore
         $this->db->run('UPDATE albums SET cover_hash = ? WHERE id = ?', [$hash, $album]);
     }
 
+    /** @return list<array<string, mixed>> playlists and folders whose image is not the one that they have in Music */
+    public function missingPlaylistCovers(int $limit): array
+    {
+        return $this->db->rows(
+            'SELECT uid AS playlist, music_cover AS hash FROM playlists
+             WHERE path IS NOT NULL AND music_cover IS NOT NULL AND music_cover IS NOT cover_hash ORDER BY id LIMIT ?',
+            [$limit]
+        );
+    }
+
+    public function playlistPath(string $uid): ?string
+    {
+        return $this->db->value('SELECT path FROM playlists WHERE uid = ?', [$uid]) ?: null;
+    }
+
+    public function setPlaylistCover(string $uid, ?string $hash): void
+    {
+        $this->db->run('UPDATE playlists SET cover_hash = ?, mosaic = NULL WHERE uid = ?', [$hash, $uid]);
+    }
+
+    /** @return array<string, string> paths of the playlists that had an image in Music and have none now, by ID (uid) */
+    public function lostPlaylistCovers(): array
+    {
+        return $this->db->pairs(
+            'SELECT uid, path FROM playlists WHERE path IS NOT NULL AND music_cover IS NULL AND cover_hash IS NOT NULL'
+        );
+    }
+
     /** Makes the agent send the image of an album or an artist again. */
     public function askImage(string $path): void
     {
@@ -291,7 +352,7 @@ final class AgentStore
     public function playlistMosaics(int $size): array
     {
         $playlists = $this->db->rows(
-            "SELECT id, path, mosaic FROM playlists WHERE path IS NOT NULL AND kind <> 'folder'"
+            "SELECT id, path, mosaic FROM playlists WHERE path IS NOT NULL AND kind <> 'folder' AND music_cover IS NULL"
         );
         foreach ($playlists as $i => $playlist) {
             $playlists[$i]['parts'] = array_column($this->db->rows(

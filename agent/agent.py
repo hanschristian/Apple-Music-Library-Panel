@@ -4,6 +4,7 @@
     agent.py sync                   one synchronisation now
     agent.py job KIND               countries, photos, links, discogs or discogs-full
     agent.py orders                 what the panel asks to change in Music
+    agent.py covers                 the images of the playlists of Music, which only Terminal can read
     agent.py listen                 only sends the songs that someone listens to, for development
     agent.py tags copy              a copy of the tags of every song, without pictures
     agent.py tags restore FILE      puts back the tags of a copy
@@ -19,6 +20,7 @@ import sys
 import time
 
 import listen
+import lists
 import music
 import settings
 from settings import Problem, log
@@ -27,12 +29,13 @@ from website import Website
 TICK = 15                                        # seconds between two looks at what plays
 ASK = 60                                         # between two questions to the website
 LOOK = 300                                       # between two looks at the dates of the files
-QUIET = 300                                      # without changes, before a synchronisation
-LONGEST_WAIT = 900                               # even if there are changes all the time
+QUIET = 60                                       # without changes, before a synchronisation
+LONGEST_WAIT = 300                               # even if there are changes all the time
 USAGE_EVERY = 3600                               # when songs were only listened to
 LISTED = 50                                      # songs left out that the log names, when they change
 PLAYING_EVERY = 240                              # the website forgets a song after 10 minutes
 RETRY = (300, 900, 3600)                         # after a failure
+CLOSED = 600                                     # between two looks at whether Music is open, for the playlists
 DAY = 86400
 
 LOOKUPS = ("countries", "photos", "links")
@@ -81,12 +84,33 @@ def synchronise(website, force=False):
                                 "left_out": names})
     settings.save("revision", server["revision"])
     covers = send_covers(website)
+    send_playlist_covers(website)
     website.report("sync", "done", covers=covers, seconds=int(time.time() - started), **counts)
     log("Synchronised: %(songs)d songs, %(changed)d changed, %(removed)d removed" % counts)
     if names != last.get("left_out", []):
         for name in names[:LISTED]:
             log("Left out: " + name)
     return True
+
+
+def send_playlist_covers(website):
+    import pictures
+    import playlist_covers
+    tried = set()
+    while True:
+        items = [i for i in website.work("playlist-covers", 200) if (i["playlist"], i["hash"]) not in tried]
+        if not items:
+            return
+        for item in items:
+            tried.add((item["playlist"], item["hash"]))
+            data = playlist_covers.read(item["hash"])
+            try:
+                images = pictures.cover(data) if data else {}
+            except Exception as error:  # noqa: BLE001  not an image, or a damaged one
+                log("Image of the playlist %s: %s" % (item["playlist"], error))
+                images = {}
+            for size, image in images.items():
+                website.image(image, playlist=item["playlist"], hash=item["hash"], size=size)
 
 
 def send_covers(website):
@@ -140,10 +164,14 @@ def song_ids(action):
 
 
 def orders(website):
+    """Returns False when the playlists of rules wait until Music is open."""
+    import lists
     import orders as tool
     count = tool.run(website)
-    website.report("orders", "done", changed=count)
-    log("Changed in Music: %d" % count)
+    kept = lists.run(website)
+    website.report("orders", "done", changed=count + (kept or 0))
+    log("Changed in Music: %d" % (count + (kept or 0)))
+    return kept is not None
 
 
 def tag_copies(action, file):
@@ -181,7 +209,8 @@ class Agent:
         self.usage_at = None                     # when songs that were only listened to are sent
         self.looked_up = settings.load("looked-up", 0)
         self.problems = {}
-        self.has_orders = False
+        self.has_orders = self.has_lists = False
+        self.lists_after = 0                     # not before, when Music was closed
         self.orders_after = 0                    # not before, when the last time failed
         self.order_failures = 0
         self.listening = listen.Listening()
@@ -221,6 +250,7 @@ class Agent:
             self.stop()
             return
         self.has_orders = bool(state.get("orders"))
+        self.has_lists = state.get("lists") != lists.saved()["mark"]
         for kind in state["jobs"]:
             if kind not in self.waiting and self.children.get("sync" if kind == "sync" else "job", ("",))[0] != kind:
                 self.waiting.insert(0, kind)
@@ -231,11 +261,12 @@ class Agent:
     def play(self, now):
         import plays
         playing = music.playing()
-        plays.note(playing and dict(playing), int(now))
-        pid = playing and playing["pid"]
-        if pid != self.playing or (pid and now - self.told >= PLAYING_EVERY):
+        # A station is not a song that was listened to.
+        plays.note(dict(playing) if playing and not playing.get("stream") else None, int(now))
+        what = playing and (playing["pid"], playing.get("on_air"))
+        if what != self.playing or (what and now - self.told >= PLAYING_EVERY):
             self.website.now_playing(playing)
-            self.playing, self.told = pid, now
+            self.playing, self.told = what, now
 
     def watch(self, now):
         """Notes when the library or a file has changed."""
@@ -256,8 +287,9 @@ class Agent:
     def start(self, now):
         """Starts what has to be done, as other processes that let the rest of the Mac go first."""
         # Orders go before the rest, and never at the same time as a synchronisation: both look at the files.
-        if self.has_orders and now >= self.orders_after and not {"orders", "sync"} & set(self.children):
-            self.has_orders = False
+        has_work = self.has_orders or (self.has_lists and now >= self.lists_after)
+        if has_work and now >= self.orders_after and not {"orders", "sync"} & set(self.children):
+            self.has_orders = self.has_lists = False
             self.launch("orders", "orders", "orders")
         if not {"orders", "sync"} & set(self.children):
             is_asked = "sync" in self.waiting
@@ -285,7 +317,9 @@ class Agent:
                 continue
             del self.children[place]
             if place == "orders":
-                if code == 0:
+                if code == POSTPONED:
+                    self.lists_after = now + CLOSED
+                if code in (0, POSTPONED):
                     self.order_failures = 0
                     if "sync" not in self.waiting:
                         self.waiting.append("sync")          # the website gets what the files have now
@@ -340,6 +374,7 @@ def main(argv=None):
     commands.add_parser("sync").add_argument("--now", action="store_true", help="also when it could wait")
     commands.add_parser("job").add_argument("kind", choices=(*LOOKUPS, "discogs", "discogs-full"))
     commands.add_parser("orders")
+    commands.add_parser("covers")
     commands.add_parser("listen")
     copies = commands.add_parser("tags")
     copies.add_argument("action", choices=("copy", "restore"))
@@ -366,7 +401,12 @@ def main(argv=None):
         elif args.command == "listen":
             listen.Listening(is_on=True).run()
         elif args.command == "orders":
-            orders(Website(settings.config()))
+            return 0 if orders(Website(settings.config())) else POSTPONED
+        elif args.command == "covers":
+            import playlist_covers
+            if not playlist_covers.can_be_read():
+                return 1
+            synchronise(Website(settings.config()), force=True)
         elif args.command == "tags":
             tag_copies(args.action, args.file)
         elif args.command == "ids":

@@ -3,9 +3,11 @@
  * @var list<array<string, mixed>> $batches
  * @var array<string, mixed> $pager
  * @var callable(string): string $label name of a field
+ * @var array<string, string> $folders names by ID
  */
-$value = function (string $field, mixed $value) use ($form): string {
+$value = function (string $field, mixed $value) use ($form, $folders): string {
     return match (true) {
+        $field === 'folder' => $value === null ? $form->t('playlist.no_folder') : self::e($folders[$value] ?? $value),
         $value === null || $value === '' => '<em>' . $form->t('songs.nothing') . '</em>',
         $value === true => $this->t('affirmative'),
         $value === false => $form->t('songs.no'),
@@ -19,11 +21,14 @@ $value = function (string $field, mixed $value) use ($form): string {
 <?php endif ?>
 <?php foreach ($batches as $batch): ?>
 <?php $first = $batch['orders'][0] ?>
-<section class="card" aria-labelledby="batch-<?= $batch['id'] ?>"><h2 id="batch-<?= $batch['id'] ?>"><?= $batch['kind'] === 'song'
-    ? $form->t('songs.corrected', ['songs' => $this->text->n('units.song', $batch['total'])])
-    : $form->t($batch['kind'] === 'playlist' ? 'songs.playlist' : 'songs.playlist_removal', ['name' => $first['new']['name']]) ?></h2>
+<section class="card" aria-labelledby="batch-<?= $batch['id'] ?>"><h2 id="batch-<?= $batch['id'] ?>"><?= match ($batch['kind']) {
+    'song' => $form->t('songs.corrected', ['songs' => $this->text->n('units.song', $batch['total'])]),
+    'list', 'station' => $form->t("songs.$batch[kind]", ['name' => (string) $first['title']]),
+    'playlist-removal' => $form->t('songs.playlist_removal', ['name' => $first['new']['name']]),
+    default => $form->t("songs.$batch[kind]", ['name' => $first['new']['name']]),
+} ?></h2>
 <p><?php foreach (['waiting', 'failed', 'done', 'cancelled'] as $state): ?><?php if ($batch[$state]): ?><strong><?= $form->t("songs.states.$state") ?><?= $batch['total'] > 1 ? ': ' . $this->number($batch[$state]) : '' ?></strong> <?php endif ?><?php endforeach ?><?= $batch['undone'] ? $form->t('songs.undone') . ' ' : '' ?><small><?= $this->time($batch['at']) ?></small></p>
-<?php if ($batch['kind'] === 'song'): ?>
+<?php if ($isCorrection = in_array($batch['kind'], ['song', 'list', 'station'], true)): ?>
 <details<?= $batch['failed'] ? ' open' : '' ?>><summary title="<?= $form->t('songs.see_title') ?>"><?= $form->t('songs.see') ?></summary>
 <div class="scroll"><table>
 <thead><tr><th scope="col"><?= $this->t('table.title') ?></th><th scope="col"><?= $form->t('songs.field') ?></th><th scope="col"><?= $form->t('songs.before') ?></th><th scope="col"><?= $form->t('songs.after') ?></th></tr></thead>
@@ -41,7 +46,7 @@ $value = function (string $field, mixed $value) use ($form): string {
 <?php elseif ($batch['kind'] === 'playlist'): ?>
 <p><?= $this->n('units.song', count($first['new']['songs'])) ?></p>
 <?php endif ?>
-<?php if ($batch['kind'] !== 'song' && $first['problem']): ?>
+<?php if (!$isCorrection && $first['problem']): ?>
 <p class="error"><?= $form->t($this->text->has("panel.songs.problems.{$first['problem']['code']}") ? "songs.problems.{$first['problem']['code']}" : 'songs.problems.unexpected', ['message' => $first['problem']['message']]) ?></p>
 <?php endif ?>
 <div class="inline">

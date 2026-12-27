@@ -111,6 +111,12 @@ lastfm() {
     agent lastfm "$file"
 }
 
+covers() {
+    prepare || return
+    say "$T_reading_covers"
+    agent covers || say "$T_no_covers"
+}
+
 remove() {
     ask "$T_remove_question"
     [ "$answer" = 1 ] || return
@@ -122,8 +128,8 @@ remove() {
 
 while true; do
     if is_loaded; then say "$T_title · $T_state_on"; else say "$T_title · $T_state_off"; fi
-    printf '  1  %s\n  2  %s\n  3  %s\n  4  %s\n  5  %s\n  6  %s\n  7  %s\n' \
-        "$T_start" "$T_install" "$T_stop" "$T_ids" "$T_lastfm" "$T_remove" "$T_close"
+    printf '  1  %s\n  2  %s\n  3  %s\n  4  %s\n  5  %s\n  6  %s\n  7  %s\n  8  %s\n' \
+        "$T_start" "$T_install" "$T_stop" "$T_ids" "$T_lastfm" "$T_covers" "$T_remove" "$T_close"
     ask "$T_choose"
     case "$answer" in
         1) start_here ;;
@@ -131,7 +137,8 @@ while true; do
         3) stop ;;
         4) song_ids ;;
         5) lastfm ;;
-        6) remove ;;
-        7) exit 0 ;;
+        6) covers ;;
+        7) remove ;;
+        8) exit 0 ;;
     esac
 done

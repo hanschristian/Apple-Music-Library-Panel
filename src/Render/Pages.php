@@ -436,7 +436,7 @@ final class Pages
             );
             return $page + [
                 'type' => 'folder', 'playlists' => $playlists,
-                'description' => $this->text->t('pages.folder_description', [
+                'description' => $playlist['description'] ?: $this->text->t('pages.folder_description', [
                     'name' => $playlist['name'], 'playlists' => $this->text->n('units.playlist', count($playlists)),
                 ]),
             ];

@@ -7,7 +7,8 @@ namespace MusicLibrary\Render;
  * The song that plays in Music on the Mac or, when nothing plays, the last one for a while.
  *
  * The agent leaves it in a small JSON file: playing, ts (start, Unix seconds), pid (persistent ID),
- * title, artist, album and last, which is the previous song with the same fields.
+ * title, artist, album and last, which is the previous song with the same fields. A radio station has
+ * also stream, its address, and on_air, what it says that it plays.
  */
 final class NowPlaying
 {
@@ -36,6 +37,15 @@ final class NowPlaying
             if ($song !== null && $idle > 0 && $now - (int) $song['ts'] > $idle) {
                 $song = null;
             }
+        }
+        $station = $song === null || isset($song['artist_path']) ? null
+            : $view->catalog->stationOnMac((string) ($song['pid'] ?? ''), (string) ($song['stream'] ?? ''));
+        if ($station !== null) {
+            $onAir = trim((string) ($song['on_air'] ?? ''));
+            return $view->partial('nowplaying-station', [
+                'station' => $station, 'time' => (int) $song['ts'], 'live' => $live,
+                'onAir' => $live && $onAir !== $station['name'] ? $onAir : '',
+            ]);
         }
         if ($song !== null && !isset($song['artist_path'])) {
             $song = ($view->catalog->songOnMac((string) ($song['pid'] ?? '')) ?? [

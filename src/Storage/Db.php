@@ -15,6 +15,8 @@ final class Db
     /** @var array<string, PDOStatement> */
     private array $statements = [];
 
+    private bool $isInTransaction = false;
+
     public function __construct(string $file)
     {
         if ($file === '') {
@@ -29,7 +31,7 @@ final class Db
             chmod($file, 0600);
         }
         $this->pdo->exec('PRAGMA foreign_keys = ON');
-        $this->pdo->exec('PRAGMA busy_timeout = 5000');
+        $this->pdo->exec('PRAGMA busy_timeout = 15000');
         $this->pdo->exec('PRAGMA journal_mode = WAL');
         $this->pdo->exec('PRAGMA synchronous = NORMAL');
     }
@@ -158,19 +160,26 @@ final class Db
         );
     }
 
+    /**
+     * It takes its turn to write from the start. One that reads first and writes later fails at once, without
+     * waiting, when another visit has written in between.
+     */
     public function transaction(callable $work): mixed
     {
-        if ($this->pdo->inTransaction()) {
+        if ($this->isInTransaction) {
             return $work();
         }
-        $this->pdo->beginTransaction();
+        $this->pdo->exec('BEGIN IMMEDIATE');
+        $this->isInTransaction = true;
         try {
             $result = $work();
-            $this->pdo->commit();
+            $this->pdo->exec('COMMIT');
             return $result;
         } catch (\Throwable $error) {
-            $this->pdo->rollBack();
+            $this->pdo->exec('ROLLBACK');
             throw $error;
+        } finally {
+            $this->isInTransaction = false;
         }
     }
 }

@@ -465,6 +465,16 @@ final class CatalogStore
         return $this->row('SELECT * FROM stations WHERE path = ?', [$path]);
     }
 
+    /** @return array<string, mixed>|null the station with that persistent ID in Music or, without one, with that stream */
+    public function stationOnMac(string $persistentId, string $stream): ?array
+    {
+        return $this->row(
+            "SELECT * FROM stations WHERE path IS NOT NULL AND (uid = ?1 OR (?2 <> '' AND stream = ?2))
+             ORDER BY uid = ?1 DESC LIMIT 1",
+            [$persistentId, $stream]
+        );
+    }
+
     /** @return iterable<string> addresses of every page that exists */
     public function paths(): iterable
     {

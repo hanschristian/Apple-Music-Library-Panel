@@ -201,6 +201,9 @@ edit('agent/', ['action' => 'token']);
 same('the token is replaced', [401, 200], [$state($config['token']), $state(json_decode($zip()[1]['config.json'], true)['token'])]);
 edit('agent/', ['action' => 'job', 'kind' => 'discogs']);
 same('a job is asked for', 'waiting', $store->jobs()['discogs']['state']);
+same('the library is refreshed from the first page', [true, 'waiting'], [
+    str_contains(panel()->body, 'value="refresh"') && edit('', ['action' => 'refresh'])['ok'], $store->jobs()['sync']['state'],
+]);
 same('an unknown job', false, edit('agent/', ['action' => 'job', 'kind' => 'x'])['ok']);
 edit('agent/', ['action' => 'pause']);
 same('pause', true, $store->get('paused'));
@@ -346,6 +349,7 @@ same('playlist deleted', 'archived', $library->value('SELECT state FROM urls WHE
 
 require __DIR__ . '/songs.php';
 require __DIR__ . '/listening.php';
+require __DIR__ . '/lists.php';
 
 // Images
 $picture = imagecreatetruecolor(700, 500);

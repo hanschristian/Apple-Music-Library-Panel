@@ -8,6 +8,7 @@ use MusicLibrary\Panel\Section;
 use MusicLibrary\Panel\StreamCheck;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\LibraryStore;
+use MusicLibrary\Storage\OrderStore;
 use MusicLibrary\Storage\PanelStore;
 use MusicLibrary\Sync\Importer;
 use MusicLibrary\Sync\Text;
@@ -178,6 +179,11 @@ final class Radios extends Section
         }
         $this->desk->db->transaction(function () use ($station, $imported, $own, $values): void {
             $this->desk->library->saveStation($station['uid'], $imported, $own, $station['position']);
+            if ($imported !== null && preg_match('/^[0-9A-F]{16}$/', $station['uid'])) {
+                $new = array_intersect_key($values, array_flip(OrderStore::STATION_FIELDS));
+                $new = array_filter($new, static fn (string $value): bool => $value !== '');
+                (new OrderStore($this->desk->db))->changeStation($station['uid'], $station, $new, $this->desk->now);
+            }
             if (isset($values['name']) || isset($values['enabled'])) {
                 $this->desk->rebuild();
             }

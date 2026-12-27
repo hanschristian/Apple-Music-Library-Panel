@@ -1,4 +1,4 @@
-"""What the panel asks to change in Music: corrections of songs and playlists (docs/corrections.md).
+"""What the panel asks to change in Music: songs, playlists, folders and stations (docs/corrections.md).
 
 A correction is written in the file, and then Music reads the file again. What Music does not take from the
 file is told to Music itself. What there was before goes back to the website, which can ask for it again.
@@ -37,7 +37,7 @@ def run(website):
                 group = items[start:start + GROUP]
                 tried.update(item["id"] for item in group)
                 answers = songs([i for i in group if i["kind"] == "song"])
-                answers += [playlist(i) for i in group if i["kind"] != "song"]
+                answers += [other(i) for i in group if i["kind"] != "song"]
                 website.call("orders", body={"items": answers}, seconds=120)
                 # What failed in the middle can be asked for again, and its first values are the good ones.
                 forget([a["id"] for a in answers if "code" not in a or "old" not in a])
@@ -80,7 +80,7 @@ def songs(orders):
     known = settings.load("ids", {})
     answers, asked = [], []
     for order in orders:
-        song = known.get(order["song"])
+        song = known.get(order["uid"])
         values = order["values"]
         try:
             if song is None:
@@ -104,7 +104,7 @@ def songs(orders):
                                                   message=result["error"]), old))
             continue
         try:
-            _check(known[order["song"]]["path"], values)
+            _check(known[order["uid"]]["path"], values)
             answers.append({"id": order["id"], "old": old})
         except Problem as problem:
             answers.append(failure(order, problem, old))
@@ -137,16 +137,54 @@ def _check(path, values):
         raise Problem("music", message=", ".join(wrong))
 
 
-# Playlists
+# Playlists, folders and stations
+
+def other(order):
+    if order["kind"] in ("list", "station"):
+        return change(order)
+    return playlist(order)
+
+
+def change(order):
+    """A playlist, a folder or a station that is already in Music."""
+    old = None
+    try:
+        tool = music.change_list if order["kind"] == "list" else music.change_station
+        old, error = tool(order["uid"], order["values"])
+        old = remember(order["id"], old)
+        if error == "top_level":
+            raise Problem("top_level")
+        if error:
+            raise Problem("unexpected", message=error)
+        return {"id": order["id"], "old": old}
+    except Problem as problem:
+        return failure(order, problem, old)
+
+
+def folder(order, made):
+    pid = _journal().get(str(order["id"]), {}).get("pid")
+    if pid is None or not music.has_playlist(pid):
+        pid = music.make_folder(order["values"]["name"])
+        settings.save("playlists-made", made + [pid])
+        remember(order["id"], {"pid": pid})
+    error = music.change_list(pid, {"folder": order["values"]["folder"]})[1]
+    if error:
+        raise Problem("unexpected", message=error)
+    return pid
+
 
 def playlist(order):
     values = order["values"]
     pid = None
     try:
         made = settings.load("playlists-made", [])
+        if order["kind"] == "folder":
+            return {"id": order["id"], "old": {"pid": folder(order, made)}}
         if order["kind"] == "playlist-removal":
             # Only the ones that the agent made.
             if values["pid"] in made:
+                if values.get("kind") == "folder" and not music.is_empty(values["pid"]):
+                    raise Problem("not_empty")
                 music.delete_playlist(values["pid"])
                 settings.save("playlists-made", [p for p in made if p != values["pid"]])
             return {"id": order["id"], "old": {}}

@@ -123,6 +123,27 @@ same('old address redirects', 'song/the-lanterns/slow-tide/', $urls->find('song/
 same('old album is archived', 'archived', $urls->find('album/the-forgotten-few/old-album/')['state']);
 same('unknown address', null, $urls->find('album/nothing/'));
 
+// Two visits write at the same time
+$shared = tempnam(sys_get_temp_dir(), 'music-library-');
+$first = new Db($shared);
+$second = new Db($shared);
+$first->run('CREATE TABLE notes (text)');
+$second->run('PRAGMA busy_timeout = 0');
+$first->transaction(static function () use ($first, $second): void {
+    $first->rows('SELECT * FROM notes');
+    try {
+        $second->run("INSERT INTO notes VALUES ('second')");
+        $isTurnKept = false;
+    } catch (PDOException) {
+        $isTurnKept = true;
+    }
+    same('a transaction has its turn from the start', true, $isTurnKept);
+    $first->transaction(static fn () => $first->run("INSERT INTO notes VALUES ('first')"));
+});
+$second->run("INSERT INTO notes VALUES ('second')");
+same('nobody loses what is written', ['first', 'second'], array_column($second->rows('SELECT text FROM notes'), 'text'));
+array_map(unlink(...), glob("$shared*"));
+
 // The same package again changes nothing
 $before = contents($db);
 $importer->import($root . '/sample');

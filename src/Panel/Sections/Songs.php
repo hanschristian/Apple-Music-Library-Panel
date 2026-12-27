@@ -57,7 +57,7 @@ final class Songs extends Section
     private const SHOWN = 30;
 
     /** First version of the agent that takes orders. */
-    private const AGENT = '0.6.0';
+    private const AGENT = '0.8.0';
 
     public function show(Request $request): array
     {
@@ -74,6 +74,7 @@ final class Songs extends Section
             return [
                 'tab' => 'changes', 'batches' => $store->batches(self::CHANGES, ($number - 1) * self::CHANGES, self::SHOWN),
                 'pager' => ['number' => $number, 'total' => $pages, 'base' => 'songs/?tab=changes'],
+                'folders' => array_column($this->desk->view->catalog->playlists(), 'name', 'uid'),
             ] + $common;
         }
         [$scope, $name, $isSong] = $this->scope($request);

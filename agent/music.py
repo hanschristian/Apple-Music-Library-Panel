@@ -13,6 +13,7 @@ import subprocess
 import time
 import unicodedata
 
+import playlist_covers
 import settings
 from settings import Problem
 
@@ -40,8 +41,12 @@ PLAYING = r"""
 var music = Application("Music");
 if (!music.running() || music.playerState() !== "playing") { "null"; } else {
     var song = music.currentTrack;
-    JSON.stringify({pid: song.persistentID(), title: song.name(), artist: song.artist(), album: song.album(),
-                    length: Math.round(song.duration() || 0)});
+    var said = {pid: song.persistentID(), title: song.name(), artist: song.artist(), album: song.album(),
+                length: Math.round(song.duration() || 0)};
+    // A radio station says what it plays, or nothing.
+    try { said.stream = music.currentStreamURL() || ""; } catch (error) { said.stream = ""; }
+    try { said.on_air = said.stream ? music.currentStreamTitle() || "" : ""; } catch (error) { said.on_air = ""; }
+    JSON.stringify(said);
 }
 """
 
@@ -141,6 +146,9 @@ def load():
             "description": known["descriptions"].get(pid),
             "items": [_id(i.persistentID()) for i in item.items() if i.mediaKind() == SONG],
         })
+    covers = playlist_covers.hashes([p["id"] for p in playlists])
+    for playlist in playlists:
+        playlist["cover"] = covers.get(playlist["id"])
     return {"songs": songs, "stations": stations, "playlists": playlists}
 
 
@@ -214,9 +222,10 @@ var list = music.make({new: "userPlaylist", withProperties: {name: input.name}})
 list.persistentID();
 """
 
+# Folders are not among the user playlists.
 FIND = r"""
 function playlist(pid) {
-    return music.userPlaylists.whose({persistentID: pid})()[0] || null;
+    return music.playlists.whose({persistentID: pid})()[0] || null;
 }
 """
 
@@ -241,6 +250,79 @@ if (list) music.delete(list);
 "true";
 """
 
+# What a playlist or a folder had before, and then its new values.
+CHANGE_LIST = INPUT + FIND + r"""
+var list = playlist(input.playlist), values = input.values, old = {}, error = "";
+if (!list) { "null"; } else {
+    try {
+        ["name", "description"].forEach(function (field) {
+            if (!(field in values)) return;
+            old[field] = list[field]() || null;
+            if (old[field] !== values[field]) list[field] = values[field] || "";
+        });
+        if ("folder" in values) {
+            var parent = function () {
+                try { return playlist(input.playlist).parent().persistentID(); } catch (nothing) { return null; }
+            };
+            var before = parent();
+            if (before !== values.folder) {
+                // Music has no command to take a playlist out of its folder, only to take it to another one.
+                if (!values.folder) throw new Error("top_level");
+                var folder = playlist(values.folder);
+                if (!folder) throw new Error("no_folder");
+                music.move(list, {to: folder});
+                // It can do nothing without an error.
+                if (parent() !== values.folder) throw new Error("not_moved");
+            }
+            old.folder = before;
+        }
+    } catch (problem) { error = String(problem.message || problem); }
+    JSON.stringify({old: old, error: error});
+}
+"""
+
+MAKE_FOLDER = INPUT + r"""
+var folder = music.make({new: "folderPlaylist", withProperties: {name: input.name}});
+folder.persistentID();
+"""
+
+# A folder that has something inside stays.
+IS_EMPTY = INPUT + FIND + r"""
+var count = 0, id = input.playlist;
+music.playlists().forEach(function (list) {
+    try { if (list.parent().persistentID() === id) count++; } catch (nothing) { }
+});
+JSON.stringify(count === 0);
+"""
+
+SONGS_OF = INPUT + FIND + r"""
+var list = playlist(input.playlist);
+// Without songs, asking for all of their IDs is an error.
+JSON.stringify(list ? (list.tracks.length ? list.tracks.persistentID() : []) : null);
+"""
+
+# Takes the last ones out of a playlist, never out of the library.
+CUT = INPUT + FIND + r"""
+var list = playlist(input.playlist);
+if (list.smart() || list.specialKind() !== "none") throw new Error("not a normal playlist");
+for (var i = list.tracks.length - 1; i >= input.from; i--) music.delete(list.tracks[i]);
+"true";
+"""
+
+CHANGE_STATION = INPUT + r"""
+var track = music.libraryPlaylists[0].urlTracks.whose({persistentID: input.station})()[0] || null, old = {}, error = "";
+if (!track) { "null"; } else {
+    try {
+        Object.keys(input.values).forEach(function (field) {
+            if (["name", "genre", "description"].indexOf(field) < 0) return;
+            old[field] = track[field]() || null;
+            if (old[field] !== input.values[field]) track[field] = input.values[field] || "";
+        });
+    } catch (problem) { error = String(problem.message || problem); }
+    JSON.stringify({old: old, error: error});
+}
+"""
+
 SONGS_AT_ONCE = 50
 
 
@@ -261,6 +343,10 @@ def open_hidden():
         if script("Application('Music').libraryPlaylists[0].name()", 30)[0]:
             return False
     raise Problem("no_music", message="")
+
+
+def is_open():
+    return _ask(STATE, 30) != "closed"
 
 
 def close_hidden():
@@ -293,3 +379,47 @@ def fill_playlist(pid, songs):
 
 def delete_playlist(pid):
     _ask(DELETE, 60, {"playlist": pid})
+
+
+# Playlists, folders and stations
+
+def _changed(answer):
+    """What there was before, and the error or nothing."""
+    data = json.loads(answer)
+    if data is None:
+        raise Problem("no_list")
+    return data["old"], data["error"]
+
+
+def change_list(pid, values):
+    """values: name, description and folder, which is the persistent ID of a folder or None.
+
+    The error is top_level when it is in a folder and has to be in none: only a person can do that in Music.
+    """
+    return _changed(_ask(CHANGE_LIST, 60, {"playlist": pid, "values": values}))
+
+
+def change_station(pid, values):
+    return _changed(_ask(CHANGE_STATION, 60, {"station": pid, "values": values}))
+
+
+def make_folder(name):
+    return _ask(MAKE_FOLDER, 60, {"name": name})
+
+
+def is_empty(pid):
+    return json.loads(_ask(IS_EMPTY, 120, {"playlist": pid}))
+
+
+def set_songs(pid, songs):
+    """Leaves a playlist with these songs in this order. Returns whether it has changed."""
+    there = json.loads(_ask(SONGS_OF, 60, {"playlist": pid}))
+    if there is None:
+        raise Problem("no_list")
+    if there == songs:
+        return False
+    same = next((i for i, (a, b) in enumerate(zip(there, songs)) if a != b), min(len(there), len(songs)))
+    if same < len(there):
+        _ask(CUT, 60 + len(there), {"playlist": pid, "from": same})
+    fill_playlist(pid, songs)
+    return True

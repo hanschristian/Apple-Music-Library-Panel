@@ -32,10 +32,13 @@ final class Api
     /** Bytes of one batch once it is uncompressed. */
     private const LARGEST_BATCH = 16 * 1024 * 1024;
 
-    private const TASKS = ['covers', 'countries', 'photos', 'links', 'album-links', 'discogs'];
+    private const TASKS = ['covers', 'playlist-covers', 'countries', 'photos', 'links', 'album-links', 'discogs'];
 
     /** Orders that the agent gets at a time. */
     private const ORDERS = 100;
+
+    /** What the website is told of the song or the station that plays. */
+    private const PLAYING = ['pid', 'title', 'artist', 'album', 'stream', 'on_air'];
 
     private readonly AgentStore $store;
 
@@ -68,6 +71,8 @@ final class Api
                 $path === 'work' && !$isPost => $this->work($request),
                 $path === 'orders' && !$isPost => self::json(['items' => (new OrderStore($this->db))->waiting(self::ORDERS)]),
                 $path === 'orders' && $isPost => $this->answers(self::body($request)),
+                $path === 'lists' && !$isPost => $this->lists(),
+                $path === 'lists' && $isPost => $this->listed(self::body($request)),
                 $path === 'batch' && $isPost => $this->batch($request),
                 $path === 'commit' && $isPost => $this->commit($request),
                 $path === 'image' && $isPost => $this->image($request),
@@ -95,6 +100,7 @@ final class Api
             'jobs' => array_keys($waiting),
             'orders' => (new OrderStore($this->db))->counts()['waiting'],
             'listen' => $this->listening->isOn(),
+            'lists' => AgentStore::mark($this->store->lists()),
             'fanart_key' => $this->store->get('fanart_key'),
         ]);
     }
@@ -108,6 +114,7 @@ final class Api
         }
         return self::json(['items' => match ($task) {
             'covers' => $this->store->missingCovers($limit),
+            'playlist-covers' => $this->store->missingPlaylistCovers($limit),
             'countries', 'photos' => $this->store->missingArtists($task, $limit, $this->now),
             'links' => $this->store->missingLinks($limit, $this->now),
             'album-links' => $this->store->missingAlbumLinks($limit, $this->now),
@@ -132,6 +139,24 @@ final class Api
                 $old = is_array($item['old'] ?? null)
                     ? array_filter($item['old'], static fn (mixed $v): bool => $v === null || is_scalar($v)) : null;
                 $store->answer((int) $item['id'], $old, $problem, $this->now);
+            }
+        });
+        return self::json([]);
+    }
+
+    /** The playlists of rules that have to be in Music. */
+    private function lists(): Response
+    {
+        $lists = $this->store->lists();
+        return self::json(['mark' => AgentStore::mark($lists), 'items' => $lists]);
+    }
+
+    /** @param array<string, mixed> $order items: uid and pid, the persistent ID that each playlist has in Music */
+    private function listed(array $order): Response
+    {
+        $this->db->transaction(function () use ($order): void {
+            foreach ((array) ($order['items'] ?? []) as $item) {
+                $this->store->setList((string) $item['uid'], preg_match('/^[0-9A-F]{16}$/', (string) ($item['pid'] ?? '')) ? $item['pid'] : null);
             }
         });
         return self::json([]);
@@ -181,12 +206,19 @@ final class Api
         return self::json(['revision' => $revision]);
     }
 
-    /** One size of the cover of an album or of the photo of an artist. The size 300 is the last one to be sent. */
+    /** One size of the cover of an album or a playlist, or of the photo of an artist. The size 300 is the last one to be sent. */
     private function image(Request $request): Response
     {
         $size = (int) $request->text('size');
         $hash = $request->text('hash');
-        if ($hash !== '') {
+        $playlist = $request->text('playlist');
+        if ($playlist !== '') {
+            $path = $this->store->playlistPath($playlist);
+            $isSaved = $path !== null && $this->images->saveCover($path, $size, $request->body());
+            if ($isSaved && $size === 300) {
+                $this->store->setPlaylistCover($playlist, $hash);
+            }
+        } elseif ($hash !== '') {
             $album = (int) $request->text('album');
             $path = $this->store->album($album)['path'] ?? null;
             $isSaved = $path !== null && $this->images->saveCover($path, $size, $request->body());
@@ -210,7 +242,7 @@ final class Api
         $old = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
         $song = is_array($order['song'] ?? null) ? array_map(
             static fn (string $field): string => mb_substr((string) ($order['song'][$field] ?? ''), 0, 500),
-            ['pid' => 'pid', 'title' => 'title', 'artist' => 'artist', 'album' => 'album']
+            array_combine(self::PLAYING, self::PLAYING)
         ) : null;
         // The time is that of the server, as the clock of the Mac can be another one.
         $last = !empty($old['playing']) ? array_diff_key($old, ['playing' => 0, 'last' => 0]) : ($old['last'] ?? null);

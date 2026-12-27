@@ -1,8 +1,18 @@
 <?php
 /** Blocks of the page of a folder of playlists. */
 return [
-    'header' => function (array $page): void { ?>
-<section <?= $this->highlight() ?> aria-labelledby="page-h"><div class="htext"><p class="kicker"><?= $this->t('kind.folder') ?></p><h1 id="page-h" class="cl2"><?= self::e($page['name']) ?></h1><p class="m"><?= $this->n('units.playlist', count($page['playlists'])) ?></p></div></section>
+    'header' => function (array $page): void {
+        $folder = $page['playlist'];
+        $cover = $this->playlistImage($folder); ?>
+<section <?= $this->highlight() ?> aria-labelledby="page-h">
+<?php if ($cover !== null || $this->editor !== null): ?>
+<div class="cvn show"><?= $this->replaceable($cover === null
+    ? '<span class="cover nocover small"></span>'
+    : "<img class=\"cover small\" src=\"{$this->url($cover)}\" alt=\"{$this->t('alt.playlist', ['name' => $folder['name']])}\" width=\"300\" height=\"300\">", $folder['own_image'] !== null) ?></div>
+<?php endif ?>
+<div class="htext"><p class="kicker"><?= $this->t('kind.folder') ?></p><h1 id="page-h" class="cl2"><?= self::e($page['name']) ?></h1>
+<?= $folder['description'] ? '<div class="lead">' . $this->paragraphs($folder['description']) . '</div>' : '' ?>
+<p class="m"><?= $this->n('units.playlist', count($page['playlists'])) ?></p></div></section>
 <?php },
 
     'playlists' => function (array $page): void { ?>

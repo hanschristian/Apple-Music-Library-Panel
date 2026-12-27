@@ -239,7 +239,7 @@ same('unknown job', 422, agent('report', ['kind' => 'x', 'state' => 'done'])['st
 $file = "$folder/agent-cache/nowplaying.json";
 $playing = static fn (): array => json_decode((string) file_get_contents($file), true);
 agent('now-playing', ['song' => ['pid' => 'A1', 'title' => 'One', 'artist' => 'X', 'album' => 'Y', 'other' => 'z']]);
-same('now playing', ['playing' => true, 'ts' => $agentTime, 'pid' => 'A1', 'title' => 'One', 'artist' => 'X', 'album' => 'Y'], $playing());
+same('now playing', ['playing' => true, 'ts' => $agentTime, 'pid' => 'A1', 'title' => 'One', 'artist' => 'X', 'album' => 'Y', 'stream' => '', 'on_air' => ''], $playing());
 agent('now-playing', ['song' => null]);
 agent('now-playing', ['song' => null]);
 same('last song', [false, 'One'], [$playing()['playing'], $playing()['last']['title']]);

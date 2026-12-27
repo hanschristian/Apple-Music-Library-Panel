@@ -6,6 +6,8 @@
  * @var int $photos artists with a photo
  * @var array<string, int> $discogs
  * @var int $updated
+ * @var bool $isConnected whether there is an agent
+ * @var bool $isWaiting whether it has not started yet
  * @var MusicLibrary\Panel\Access $access
  */
 use MusicLibrary\Panel\Sections\Dashboard;
@@ -20,6 +22,12 @@ $addresses = ['songs' => 'songs/', 'albums' => 'albums/', 'album_artists' => 'ar
 <?php endforeach ?>
 </ul>
 <p class="hint"><?= $updated ? $form->t('updated', ['date' => $this->text->dateTime($updated)]) : $form->t('never_updated') ?></p>
+<?php if ($isConnected): ?>
+<?= $form->open('refresh', 'data-live') . $form->button('sync', 'small primary') ?></form>
+<?php if ($isWaiting): ?>
+<p class="hint"><?= $form->t('agent.waiting') ?></p>
+<?php endif ?>
+<?php endif ?>
 </section>
 <div class="duo">
 <section class="card" aria-labelledby="attention-h"><?= $form->head('attention') ?>

@@ -1,6 +1,6 @@
 # Corrections from the panel to Music
 
-The tags of the songs are corrected once, in **Correct songs** of the [panel](panel.md). The website shows them at once, and the [Mac agent](agent.md) writes them in the audio file and in the Music app. The same way makes a playlist in Music with the songs of any list.
+The tags of the songs are corrected once, in **Correct songs** of the [panel](panel.md). The website shows them at once, and the [Mac agent](agent.md) writes them in the audio file and in the Music app. The same way makes a playlist in Music with the songs of any list, and changes the [playlists, folders and radio stations](#playlists-folders-and-stations).
 
 ## In the panel
 
@@ -36,6 +36,36 @@ Until step 6, the correction goes before what the agent sends, so no synchronisa
 
 The plays of Last.fm are matched by name. When a song has another name, the plays that it had stay with it.
 
+## Playlists, folders and stations
+
+| What is changed in the panel | In Music |
+|---|---|
+| Name, folder and description of a playlist, also of a smart one | Yes |
+| Name and place of a folder, and new folders | Yes |
+| Description of a folder | No: Music has no place for it |
+| Name, genre and description of a radio station | Yes |
+| Address, website, city, country and language of a station | No: they are only on the website |
+
+They are orders, as the corrections of songs, and they are undone in **Changes** too. A new folder is only deleted if it is empty. No playlist or folder that was made in Music is ever deleted.
+
+Music has no command to take a playlist or a folder out of all the folders, only to take it to another one. The website changes, and **Changes** says that it has to be dragged in Music. After that, **Try again** ends the order. New stations are also made by hand in Music. The image of a playlist that is chosen on the website stays on the website.
+
+### Playlists of rules in Music
+
+Music does not let other programs make smart playlists. The rules are written in the panel, in **Playlists**, and **Keep it in Music too** makes the agent keep a normal playlist there with the songs that meet them:
+
+- It is changed when its songs, its name, its description or its folder change on the website, only while Music is open.
+- What is changed by hand in that playlist is lost the next time. The songs themselves are never touched.
+- When it is taken out of its folder, the agent makes it again.
+- When it is turned off, or the playlist of rules is deleted, the agent deletes the playlist that it made.
+- The website does not show it twice.
+
+### Images of the playlists
+
+The image that a playlist or a folder has in Music is shown on the website, unless another one is chosen there. Music has no command for it: the agent reads it in the cache of `AMPArtworkAgent`, which Apple does not document. If a version of macOS changes it, the website keeps the images that it has, and new playlists get one made of their covers.
+
+macOS does not let the login item read that cache, and does not ask. Option 6 of the menu of the agent reads it in Terminal, where macOS asks the person. It is done by hand, again when an image changes.
+
 ## Copies of the tags
 
 They are ZIP files in `~/Library/Application Support/Apple Music Library Panel/backups/`, with one file per song and an index. The agent makes the first one by itself, and deletes none.
@@ -54,6 +84,9 @@ The second one puts back all the tags of the copy, after making another copy. Th
 |---|---|
 | `src/Panel/Sections/Songs.php` | The list, the forms and the changes |
 | `src/Storage/OrderStore.php` | Orders, how they are undone, and what goes before the agent |
+| `src/Panel/Sections/Playlists.php`, `Radios.php` | The forms of the playlists, folders and stations |
 | `agent/orders.py` | Does the orders and keeps the old values |
+| `agent/lists.py` | Keeps the playlists of rules in Music |
+| `agent/playlist_covers.py` | Images of the playlists of Music |
 | `agent/tag_writer.py` | Writes, checks, copies and restores tags |
 | `agent/music.py` | What is asked to Music |

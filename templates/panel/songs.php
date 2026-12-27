@@ -7,7 +7,11 @@
  */
 use MusicLibrary\Panel\Sections\Songs;
 
-$label = fn (string $field): string => $this->text->t($this->text->has("fields.$field.label") ? "fields.$field.label" : "panel.songs.$field");
+$label = fn (string $field): string => $this->text->t(match (true) {
+    $field === 'folder' => 'panel.playlist.folder',
+    $this->text->has("fields.$field.label") => "fields.$field.label",
+    default => "panel.songs.$field",
+});
 ?>
 <nav class="seg wrap" aria-label="<?= $form->t('lists_label') ?>">
 <a href="<?= $this->url('admin/songs/') ?>" title="<?= $form->t('nav_titles.songs') ?>"<?= $tab === 'songs' ? ' aria-current="page"' : '' ?>><?= $form->t('nav.songs') ?></a>
@@ -19,7 +23,7 @@ $label = fn (string $field): string => $this->text->t($this->text->has("fields.$
 <p class="card error"><?= $form->t($this->text->has("panel.songs.problems.{$problem['detail']['code']}") ? "songs.problems.{$problem['detail']['code']}" : 'songs.problems.unexpected', ['message' => (string) ($problem['detail']['message'] ?? $problem['detail']['code'])]) ?></p>
 <?php endif ?>
 <?php if ($tab === 'changes'): ?>
-<?= $this->render('panel/song-changes', ['form' => $form, 'batches' => $batches, 'pager' => $pager, 'label' => $label]) ?>
+<?= $this->render('panel/song-changes', ['form' => $form, 'batches' => $batches, 'pager' => $pager, 'label' => $label, 'folders' => $folders]) ?>
 <?php return; endif ?>
 <section class="card" aria-labelledby="song_filter-h"><?= $form->head('song_filter') ?>
 <form method="get" class="inline">

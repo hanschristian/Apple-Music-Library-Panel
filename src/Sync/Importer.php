@@ -216,7 +216,7 @@ final class Importer
             'id' => 'uid', 'artist' => 'artist_tag', 'album_artist' => 'album_artist_tag', 'album' => 'album_tag',
             'genre' => 'genre_tag', 'grouping' => 'grouping_tag', 'language' => 'language_tag',
         ];
-        $corrected = (new OrderStore($this->db))->pending();
+        $corrected = (new OrderStore($this->db))->pending('song');
         foreach ($package->records('songs') as $record) {
             foreach (['id', 'title', 'artist', 'album_artist', 'album'] as $field) {
                 if (($record[$field] ?? '') === '') {
@@ -346,17 +346,19 @@ final class Importer
     {
         $playlists = $items = [];
         $deleted = $this->settings->get(self::DELETED_PLAYLISTS, []);
+        $changed = (new OrderStore($this->db))->pending('list');
         foreach ($package->records('playlists') as $record) {
             if (in_array($record['id'], $deleted, true)) {
                 continue;
             }
-            $playlists[] = [
+            $playlists[] = ($changed[$record['id']] ?? []) + [
                 'uid' => $record['id'],
                 'parent_uid' => $record['parent'] ?? null,
                 'kind' => $record['kind'],
                 'name' => $record['name'],
                 'sort' => Text::sortKey($record['name']),
                 'description' => $record['description'] ?? null,
+                'music_cover' => $record['cover'] ?? null,
                 'sent' => $record['sent'] ?? null,
             ] + self::json($record + ['rules' => null], ['rules']);
             $items[$record['id']] = $record['items'] ?? [];

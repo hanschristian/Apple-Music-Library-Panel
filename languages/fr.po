@@ -3119,9 +3119,9 @@ msgstr "Couleurs, dégradés, lumières, verre et tailles reprennent leurs valeu
 msgid "panel.cards.playlists.title"
 msgstr "Playlists"
 
-#. The playlists of Music can have an image and a description here. The web ones are made of rules and are only on the website.
+#. The names, the folders and the descriptions of the playlists of Music are changed here and in Music. The web ones are made of rules, and they can be in Music too. Images are only on the website.
 msgid "panel.cards.playlists.help"
-msgstr "Les playlists de Musique peuvent avoir ici une image et une description. Celles du site sont faites de règles et n’existent que sur le site."
+msgstr "Les noms, les dossiers et les descriptions des playlists de Musique changent ici et dans Musique. Celles du site suivent des règles et peuvent aussi être dans Musique. Les images ne sont que sur le site."
 
 #. Playlist of rules
 msgid "panel.cards.rules.title"
@@ -3130,14 +3130,6 @@ msgstr "Playlist à règles"
 #. It has the songs that meet every rule that is filled in, and it changes with the library.
 msgid "panel.cards.rules.help"
 msgstr "Elle contient les morceaux qui respectent toutes les règles remplies et suit la bibliothèque."
-
-#. Description
-msgid "panel.cards.description.title"
-msgstr "Description"
-
-#. Text under the name of the playlist. When it is empty, the one of Music is shown.
-msgid "panel.cards.description.help"
-msgstr "Texte sous le nom de la playlist. S’il est vide, celui de Musique s’affiche."
 
 #. Image
 msgid "panel.cards.playlist_image.title"
@@ -4282,10 +4274,6 @@ msgstr "Aucun dossier"
 msgid "panel.playlist.description"
 msgstr "Description"
 
-#. Description
-msgid "panel.playlist.own_description"
-msgstr "Description"
-
 #. Genres
 msgid "panel.playlist.genre"
 msgstr "Genres"
@@ -5101,10 +5089,10 @@ msgid "panel.agent.problems.unexpected"
 msgstr "Arrêté à cause d’une erreur : {message}"
 
 msgid "panel.buttons.sync"
-msgstr "Synchroniser maintenant"
+msgstr "Actualiser la bibliothèque"
 
 msgid "panel.buttons.sync_title"
-msgstr "Comparer maintenant la bibliothèque avec le site"
+msgstr "Récupérer maintenant les derniers changements de Music sur le Mac"
 
 msgid "panel.buttons.pause"
 msgstr "Mettre en pause"
@@ -5336,7 +5324,7 @@ msgid "panel.guide.how.1"
 msgstr "Il regarde le morceau en cours toutes les 15 secondes, la bibliothèque chaque minute et les fichiers toutes les 5 minutes."
 
 msgid "panel.guide.how.2"
-msgstr "Après 5 minutes sans changement, il compare la bibliothèque avec le site et n’envoie que les différences. Si des morceaux ont seulement été écoutés, il le fait une fois par heure."
+msgstr "Après une minute sans changement, il compare la bibliothèque avec le site et n’envoie que les différences. Si des morceaux ont seulement été écoutés, il le fait une fois par heure."
 
 msgid "panel.guide.how.3"
 msgstr "Il ne modifie les fichiers et Musique que sur demande : une correction ou une playlist de « Corriger les chansons », ou l’option 4 du menu. Avant la première correction, il garde une copie de toutes les étiquettes, et il vérifie chaque fichier après l’avoir écrit."
@@ -6343,3 +6331,111 @@ msgstr "Retirer l’image derrière l’en-tête"
 #. Author, license and source appear on the credits page.
 msgid "panel.background.hint"
 msgstr "L’auteur, la licence et la source apparaissent sur la page des crédits."
+
+#. Playlist
+msgid "panel.cards.playlist.title"
+msgstr "Playlist"
+
+#. What is changed here is also changed in Music, on the Mac.
+msgid "panel.cards.playlist.help"
+msgstr "Ce qui change ici change aussi dans Musique, sur le Mac."
+
+#. Folder
+msgid "panel.cards.folder.title"
+msgstr "Dossier"
+
+#. The name and the place are also changed in Music, on the Mac. The description is only on the website.
+msgid "panel.cards.folder.help"
+msgstr "Le nom et l’emplacement changent aussi dans Musique, sur le Mac. La description n’est que sur le site."
+
+#. New folder in Music
+msgid "panel.cards.new_folder.title"
+msgstr "Nouveau dossier dans Musique"
+
+#. The Mac makes it, and then it appears in this list.
+msgid "panel.cards.new_folder.help"
+msgstr "Le Mac le crée, puis il apparaît dans cette liste."
+
+#. Description
+msgid "panel.playlist.folder_description"
+msgstr "Description"
+
+#. Music has no place for it, so it is only on the website.
+msgid "panel.playlist.folder_description_hint"
+msgstr "Musique n’a pas de place pour elle : elle n’est que sur le site."
+
+#. Keep it in Music too
+msgid "panel.playlist.in_music"
+msgstr "La garder aussi dans Musique"
+
+#. The agent makes a playlist and changes its songs when the ones that meet the rules change. What is changed by hand in that playlist is lost.
+msgid "panel.playlist.in_music_hint"
+msgstr "L’agent crée une playlist et change ses morceaux quand changent ceux qui suivent les règles. Ce qui est changé à la main dans cette playlist est perdu."
+
+#. It is in Music. When this is turned off, that playlist is deleted there. The songs stay.
+msgid "panel.playlist.is_in_music"
+msgstr "Elle est dans Musique. Si l’option est désactivée, cette playlist y est supprimée. Les morceaux restent."
+
+#. There are changes for the Mac that have not been made yet
+msgid "panel.playlist.changes"
+msgstr "Des changements pour le Mac ne sont pas encore faits"
+
+#. Playlist changed: {name}
+msgid "panel.songs.list"
+msgstr "Playlist modifiée : {name}"
+
+#. Radio station changed: {name}
+msgid "panel.songs.station"
+msgstr "Station de radio modifiée : {name}"
+
+#. New folder in Music: {name}
+msgid "panel.songs.folder"
+msgstr "Nouveau dossier dans Musique : {name}"
+
+#. Name
+msgid "panel.songs.name"
+msgstr "Nom"
+
+#. Description
+msgid "panel.songs.description"
+msgstr "Description"
+
+#. Music does not have it any more.
+msgid "panel.songs.problems.no_list"
+msgstr "Musique ne l’a plus."
+
+#. The folder has playlists now, so it has not been deleted.
+msgid "panel.songs.problems.not_empty"
+msgstr "Le dossier contient maintenant des playlists : il n’a pas été supprimé."
+
+#. Asked: {name}. The Mac makes it in about a minute, if it is on.
+msgid "panel.done.folder_asked"
+msgstr "Demandé : {name}. Le Mac le crée en une minute environ, s’il est allumé."
+
+#. Folder
+msgid "panel.playlist.folder_inside"
+msgstr "Dossier"
+
+#. To take it out of all the folders, drag it in Music too: other programs cannot do that.
+msgid "panel.playlist.folder_inside_hint"
+msgstr "Pour la sortir de tous les dossiers, faites-la aussi glisser dans Musique : les autres programmes ne peuvent pas le faire."
+
+#. Drag it out of its folder in Music, and then try again here: Music does not let other programs do it.
+msgid "panel.songs.problems.top_level"
+msgstr "Faites-la glisser hors de son dossier dans Musique, puis réessayez ici : Musique ne laisse pas d’autres programmes le faire."
+
+#. Bring the images of the playlists
+msgid "panel.program.covers"
+msgstr "Importer les images des playlists"
+
+#. Reading the images. macOS can ask whether Terminal can see data from other apps: it has to be allowed.
+msgid "panel.program.reading_covers"
+msgstr "Lecture des images. macOS peut demander si Terminal peut accéder aux données d’autres apps : il faut l’autoriser."
+
+#. The images could not be read or sent. The reason is above, or macOS did not allow it: then allow Terminal in System Settings > Privacy & Security > Full Disk Access.
+msgid "panel.program.no_covers"
+msgstr "Les images n’ont pas pu être lues ou envoyées. La raison est ci-dessus, ou macOS ne l’a pas permis : autorisez alors Terminal dans Réglages Système > Confidentialité et sécurité > Accès complet au disque."
+
+#. Option 6 brings the images that the playlists have in Music. macOS only lets Terminal read them, so it is done by hand, again when an image changes.
+msgid "panel.guide.use.8"
+msgstr "L’option 6 importe les images que les playlists ont dans Musique. macOS ne laisse que Terminal les lire : cela se fait à la main, et de nouveau quand une image change."

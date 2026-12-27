@@ -5,20 +5,23 @@
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import unittest
 from unittest import mock
 
 import agent
+import lists
 import music
 import orders
+import playlist_covers
 import settings
 import song_ids
 import tag_writer
 import tags
 from mutagen.id3 import COMM, ID3, TPOS, TRCK, TXXX, TYER
 from mutagen.mp4 import MP4
-from test_agent import ROOT, Case, WithTheWebsite
+from test_agent import ROOT, Case, WithTheWebsite, picture
 from test_song_ids import UID, make_aiff, make_mp3
 
 VALUES = {
@@ -111,13 +114,15 @@ class InventedMusic:
 
     def __init__(self):
         self.own, self.lists, self.refreshed = {}, {}, []
+        self.values = {}                         # of playlists, folders and stations
 
     def patch(self, case):
-        for name in ("change", "make_playlist", "has_playlist", "fill_playlist", "delete_playlist"):
+        for name in ("change", "make_playlist", "has_playlist", "delete_playlist", "make_folder", "is_empty",
+                     "change_list", "change_station", "set_songs", "fill_playlist"):
             patch = mock.patch.object(music, name, getattr(self, name))
             patch.start()
             case.addCleanup(patch.stop)
-        for name, answer in (("open_hidden", True), ("close_hidden", None)):
+        for name, answer in (("open_hidden", True), ("close_hidden", None), ("is_open", True)):
             patch = mock.patch.object(music, name, return_value=answer)
             patch.start()
             case.addCleanup(patch.stop)
@@ -143,6 +148,26 @@ class InventedMusic:
 
     def delete_playlist(self, pid):
         del self.lists[pid]
+
+    def set_songs(self, pid, songs):
+        old, self.lists[pid] = self.lists[pid], songs
+        return old != songs
+
+    def make_folder(self, name):
+        return self.make_playlist(name)
+
+    def is_empty(self, pid):
+        return all(v.get("folder") != pid for v in self.values.values())
+
+    def change_list(self, pid, values):
+        own = self.values.setdefault(pid, {"name": "Old", "description": None, "folder": None})
+        if own["folder"] and "folder" in values and not values["folder"]:
+            return {}, "top_level"
+        old = {k: own.get(k) for k in values}
+        own.update(values)
+        return old, ""
+
+    change_station = change_list
 
 
 CORRECT = """require '%s/src/autoload.php';
@@ -251,6 +276,106 @@ class OrdersOfTheWebsite(WithTheWebsite):
         self.panel("undo", self.panel("batches", 1, 0, 10)[0]["id"], 6)
         orders.run(self.website)
         self.assertEqual({}, self.music.lists)
+
+    def test_playlists_folders_and_stations(self):
+        self.library["playlists"] = [{"id": "00000000000000AA", "parent": None, "kind": "smart", "name": "Old",
+                                      "description": None, "items": ["A"]}]
+        agent.synchronise(self.website, force=True)
+        self.panel("changeList", "00000000000000AA", {"name": "New", "description": "Text"}, 5)
+        self.panel("makeFolder", "Folder", None, 5)
+        self.panel("changeStation", "S", {"genre": "Jazz"}, {"genre": "Pop"}, 5)
+        self.assertEqual(3, orders.run(self.website))
+        self.assertEqual("New", self.music.values["00000000000000AA"]["name"])
+        self.assertEqual("Pop", self.music.values["S"]["genre"])
+        folder = next(iter(self.music.lists))
+        self.music.values["inside"] = {"folder": folder}
+        batches = self.panel("batches", 3, 0, 10)
+        for batch in batches:
+            self.panel("undo", batch["id"], 6)
+        self.assertEqual(1, orders.run(self.website))
+        self.assertEqual("Old", self.music.values["00000000000000AA"]["name"])
+        self.assertEqual("not_empty", next(o["problem"]["code"] for b in self.panel("batches", 9, 0, 1)
+                                           for o in b["orders"] if o["problem"]))
+        self.assertIn(folder, self.music.lists)
+
+    def test_playlist_out_of_its_folder(self):
+        self.library["playlists"] = [{"id": "00000000000000AB", "parent": None, "kind": "folder", "name": "In",
+                                      "description": None, "items": []},
+                                     {"id": "00000000000000AA", "parent": "00000000000000AB", "kind": "smart",
+                                      "name": "Old", "description": None, "items": ["A"]}]
+        agent.synchronise(self.website, force=True)
+        self.music.values["00000000000000AA"] = {"name": "Old", "description": None, "folder": "00000000000000AB"}
+        self.panel("changeList", "00000000000000AA", {"folder": None}, 5)
+        self.assertEqual(0, orders.run(self.website))
+        batch = self.panel("batches", 1, 0, 1)[0]
+        self.assertEqual("top_level", batch["orders"][0]["problem"]["code"])
+        self.music.values["00000000000000AA"]["folder"] = None          # by hand, in Music
+        self.panel("retry", batch["id"], 6)
+        self.assertEqual(1, orders.run(self.website))
+
+    def test_playlist_of_rules(self):
+        sql = """$db = new PDO('sqlite:' . getenv('MUSIC_STORAGE_DATABASE')); $db->exec(getenv('SQL'));"""
+
+        def on_the_website(text):
+            subprocess.run(["php", "-r", sql], check=True, env=dict(
+                os.environ, MUSIC_STORAGE_DATABASE=os.path.join(self.folder, "library.db"), SQL=text))
+        self.assertEqual(0, lists.run(self.website))
+        on_the_website("""INSERT INTO playlists (uid, kind, name, sort, rules, edited, in_music)
+                          VALUES ('web:mine', 'web', 'Mine', 'mine', '{"sort": "title"}', 1, 1)""")
+        agent.synchronise(self.website, force=True)
+        self.library["songs"][0]["play_count"] = 7
+        agent.synchronise(self.website, force=True)
+        self.assertNotEqual(lists.saved()["mark"], self.website.state()["lists"])
+        with mock.patch.object(music, "is_open", lambda: False):
+            self.assertIsNone(lists.run(self.website))
+        self.assertEqual(1, lists.run(self.website))
+        self.assertEqual({"L0": ["C", "A", "B"]}, self.music.lists)
+        self.assertEqual(lists.saved()["mark"], self.website.state()["lists"])
+        self.assertEqual(0, lists.run(self.website))
+        # Music has it now, and the website does not get it back.
+        self.library["playlists"] = [{"id": "L0", "parent": None, "kind": "manual", "name": "Mine", "description": None,
+                                      "items": ["C", "A", "B"]}]
+        agent.synchronise(self.website, force=True)
+        self.assertEqual({}, self.manifest()["playlists"])
+        # Out of its folder, where Music does not let it go: there is another one.
+        self.music.values["L0"]["folder"] = "F"
+        self.music.lists["other"] = []
+        on_the_website("UPDATE playlists SET name = 'Other'")
+        lists.run(self.website)
+        self.assertEqual({"other": [], "L1": ["C", "A", "B"]}, self.music.lists)
+        self.assertEqual({"web:mine": "L1"}, lists.saved()["made"])
+        del self.music.lists["other"]
+        on_the_website("UPDATE playlists SET in_music = 0")
+        self.assertEqual(1, lists.run(self.website))
+        self.assertEqual({}, self.music.lists)
+
+    def test_covers_of_playlists(self):
+        folder = os.path.join(self.folder, "agent")
+        os.makedirs(os.path.join(folder, "artwork"))
+        with open(os.path.join(folder, "artwork", "ABC_sk_60_cid_1.png"), "wb") as fh:
+            fh.write(picture("red"))
+        database = sqlite3.connect(os.path.join(folder, playlist_covers.DATABASE))
+        database.executescript("""
+            CREATE TABLE ZDATABASEITEMINFO (Z_PK, ZPERSISTENTID, ZSOURCEINFO); CREATE TABLE ZSOURCEINFO (Z_PK, ZIMAGEINFO);
+            CREATE TABLE ZIMAGEINFO (Z_PK, ZHASHSTRING); CREATE TABLE ZCACHEITEM (Z_PK, ZIMAGEINFO, ZWIDTH);
+            INSERT INTO ZDATABASEITEMINFO VALUES (1, -2, 5); INSERT INTO ZSOURCEINFO VALUES (5, 6);
+            INSERT INTO ZIMAGEINFO VALUES (6, 'ABC'); INSERT INTO ZCACHEITEM VALUES (1, 6, 600);""")
+        database.close()
+        pid = "FFFFFFFFFFFFFFFE"
+        with mock.patch.object(playlist_covers, "FOLDER", folder):
+            self.assertEqual({pid: "ABC"}, playlist_covers.hashes([pid, "00000000000000AA"]))
+            self.library["playlists"] = [{"id": pid, "parent": None, "kind": "folder", "name": "Mine", "cover": "ABC",
+                                          "description": None, "items": []}]
+            agent.synchronise(self.website, force=True)
+        file = os.path.join(self.images, "playlist/mine/cover.jpg")
+        self.assertTrue(os.path.exists(file))
+        self.assertEqual([], self.website.work("playlist-covers"))
+        with mock.patch.object(playlist_covers, "FOLDER", os.path.join(folder, "none")), \
+                mock.patch.object(playlist_covers, "log", lambda text: None):
+            self.assertEqual({pid: "ABC"}, playlist_covers.hashes([pid]))
+        del self.library["playlists"][0]["cover"]
+        agent.synchronise(self.website, force=True)
+        self.assertFalse(os.path.exists(file))
 
     def test_copy_before_the_first_change(self):
         kinds = {p: tag_writer.copy(self.path(p)) for p in "ABC"}

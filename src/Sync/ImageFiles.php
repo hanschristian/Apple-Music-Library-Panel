@@ -80,13 +80,17 @@ final class ImageFiles
         }
     }
 
-    /** Deletes the covers of the albums whose files have none any more. */
+    /** Deletes the covers of the albums whose files have none any more, and of the playlists without one in Music. */
     public function forgetLostCovers(): void
     {
         foreach ($this->store->lostCovers() as $id => $path) {
             $this->saveCover($path, 600, '');
             $this->saveCover($path, 300, '');
             $this->store->setCover($id, null);
+        }
+        foreach ($this->store->lostPlaylistCovers() as $uid => $path) {
+            $this->forget($path);
+            $this->store->setPlaylistCover((string) $uid, null);
         }
     }
 

@@ -2,6 +2,24 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.18.0 · 27 Dec 2026
+
+### Added
+- **Refresh library**, on the first page of the panel: the Mac agent brings the latest changes of Music within a minute.
+- When a radio station plays, "Now playing" has its image, country, genres and description, a link to its page, and what the station says that it plays.
+- The names, the folders and the descriptions of the playlists of Music are changed in the panel, and the Mac changes them in Music. The same for the name, genre and description of the radio stations, and for new folders. Everything can be undone in **Changes**.
+- **Keep it in Music too:** the agent keeps the playlists of rules in Music, and changes their songs when the ones that meet the rules change.
+- Folders have a description and an image on the website.
+- The images that the playlists and the folders have in Music come to the website with option 6 of the menu of the agent. macOS does not let the login item read them.
+- Agent 0.8.0. It has to be downloaded again from the panel.
+
+### Changed
+- The agent sends the changes after one minute without more of them, or five at most, instead of 5 and 15.
+- A radio station is not a song that was listened to.
+
+### Fixed
+- "Database is locked" when two visits wrote at the same time, which could make a synchronisation fail until the next attempt.
+
 ## 0.17.0 · 27 Dec 2026
 
 ### Added

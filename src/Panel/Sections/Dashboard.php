@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Panel\Sections;
 
+use MusicLibrary\Panel\Outcome;
 use MusicLibrary\Panel\Section;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\DiscogsStore;
@@ -48,7 +49,18 @@ final class Dashboard extends Section
             'discogs' => (new DiscogsStore($this->desk->db))->counts(),
             'updated' => (int) ($this->desk->view->settings['library.updated_at'] ?? 0),
             'access' => $this->desk->access,
+            'isConnected' => $this->desk->agent->get('seen') !== null,
+            'isWaiting' => ($this->desk->agent->jobs()['sync']['state'] ?? '') === 'waiting',
         ];
+    }
+
+    public function act(string $action, Request $request): Outcome
+    {
+        if ($action !== 'refresh') {
+            return Outcome::error('form');
+        }
+        $this->desk->agent->ask('sync', $this->desk->now);
+        return Outcome::done('asked');
     }
 
     /** @return list<string> */

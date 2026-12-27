@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Storage;
 
+use MusicLibrary\Sync\Text;
+
 /**
- * What the Mac is asked to change in Music: corrections of songs, and playlists (docs/corrections.md).
+ * What the Mac is asked to change in Music: songs, playlists, folders and radio stations (docs/corrections.md).
  *
  * A correction is seen on the website at once. It goes before what the agent sends until the agent says
  * that the file has it: from then on, the file has the last word again.
@@ -26,7 +28,16 @@ final class OrderStore
     /** Fields that a song cannot be without. */
     public const REQUIRED = ['title', 'artist', 'album_artist', 'album'];
 
+    /** The same for a playlist or a folder. */
+    public const LIST_COLUMNS = ['name' => 'name', 'description' => 'description', 'folder' => 'parent_uid'];
+
+    /** Fields of a station that Music has too. */
+    public const STATION_FIELDS = ['name', 'genre', 'description'];
+
     private const SWITCHES = ['loved', 'album_loved'];
+
+    /** Orders that change what there was before. The others make something new. */
+    private const CORRECTIONS = ['song', 'list', 'station'];
 
     public function __construct(private readonly Db $db)
     {
@@ -46,7 +57,7 @@ final class OrderStore
         }
         return $this->db->rows(
             "SELECT s.id, s.uid, s.path, b.path AS album_path,
-                 (SELECT o.state FROM orders o WHERE o.song_uid = s.uid AND o.state IN ('waiting', 'failed')
+                 (SELECT o.state FROM orders o WHERE o.uid = s.uid AND o.state IN ('waiting', 'failed')
                   ORDER BY o.id DESC LIMIT 1) AS state $columns
              FROM songs s JOIN albums b ON b.id = s.album_id
              JOIN artists a ON a.id = b.artist_id WHERE $scope->condition
@@ -95,7 +106,7 @@ final class OrderStore
                 }
                 if ($new) {
                     $batch = $this->add($batch, 'song', $uid, $old, $new, $now);
-                    $this->write($uid, $new);
+                    $this->write('song', $uid, $new);
                     $count++;
                 }
             }
@@ -107,6 +118,49 @@ final class OrderStore
     public function makePlaylist(string $name, array $songs, int $now): void
     {
         $this->add(null, 'playlist', null, [], ['name' => $name, 'songs' => $songs], $now);
+    }
+
+    /**
+     * Changes a playlist or a folder of Music, on the website at once and then in Music.
+     *
+     * @param array<string, string|null> $new values by field: name, description and folder
+     */
+    public function changeList(string $uid, array $new, int $now): bool
+    {
+        return $this->change('list', $uid, $new, $now);
+    }
+
+    /**
+     * Asks the Mac to write in Music what has been changed of a station. The website already has it.
+     *
+     * @param array<string, string|null> $old
+     * @param array<string, string|null> $new values by field, of STATION_FIELDS
+     */
+    public function changeStation(string $uid, array $old, array $new, int $now): void
+    {
+        $new = array_diff_assoc($new, $old);
+        if ($new) {
+            $this->add(null, 'station', $uid, array_intersect_key($old, $new), $new, $now);
+        }
+    }
+
+    /** @param string|null $folder ID of the one that it is inside of */
+    public function makeFolder(string $name, ?string $folder, int $now): void
+    {
+        $this->add(null, 'folder', null, [], ['name' => $name, 'folder' => $folder], $now);
+    }
+
+    /** @param array<string, string|null> $new */
+    private function change(string $kind, string $uid, array $new, int $now): bool
+    {
+        $old = array_intersect_key($this->values($kind, $uid), $new);
+        $new = array_filter($new, static fn (?string $v, string $k): bool => ($old[$k] ?? null) !== $v, ARRAY_FILTER_USE_BOTH);
+        if (!$new) {
+            return false;
+        }
+        $this->add(null, $kind, $uid, array_intersect_key($old, $new), $new, $now);
+        $this->write($kind, $uid, $new);
+        return true;
     }
 
     /**
@@ -124,22 +178,22 @@ final class OrderStore
                 if ($order['undone'] || $order['state'] === 'cancelled') {
                     continue;
                 }
-                if ($order['kind'] === 'song') {
+                if (in_array($order['kind'], self::CORRECTIONS, true)) {
                     $back = $this->stillThere($order);
                     if ($order['is_changed']) {
                         if ($back) {
                             $now_there = array_intersect_key($order['new'], $back);
-                            $next = $this->add($next, 'song', $order['song_uid'], $now_there, $back, $now);
+                            $next = $this->add($next, $order['kind'], $order['uid'], $now_there, $back, $now);
                         }
                         $this->setUndone($order, $now);
                     } else {
                         $this->setState($order['id'], 'cancelled', null, $now);
                     }
-                    $this->write($order['song_uid'], $back);
-                } elseif ($order['kind'] === 'playlist') {
+                    $this->write($order['kind'], $order['uid'], $back);
+                } elseif ($order['kind'] !== 'playlist-removal') {
                     if (isset($order['old']['pid'])) {
                         $next = $this->add($next, 'playlist-removal', null, $order['new'], [
-                            'name' => $order['new']['name'], 'pid' => $order['old']['pid'],
+                            'name' => $order['new']['name'], 'pid' => $order['old']['pid'], 'kind' => $order['kind'],
                         ], $now);
                         $this->setUndone($order, $now);
                     } else {
@@ -204,10 +258,10 @@ final class OrderStore
     {
         return array_map(
             static fn (array $row): array => [
-                'id' => $row['id'], 'kind' => $row['kind'], 'song' => $row['song_uid'],
+                'id' => $row['id'], 'kind' => $row['kind'], 'uid' => $row['uid'],
                 'values' => (object) self::decode($row['new']),
             ],
-            $this->db->rows("SELECT id, kind, song_uid, new FROM orders WHERE state = 'waiting' ORDER BY id LIMIT ?", [$limit])
+            $this->db->rows("SELECT id, kind, uid, new FROM orders WHERE state = 'waiting' ORDER BY id LIMIT ?", [$limit])
         );
     }
 
@@ -230,7 +284,7 @@ final class OrderStore
         }
         $known = self::decode($order['old']);
         $new = self::decode($order['new']);
-        $found = $order['kind'] === 'song' ? array_intersect_key($old ?? [], $new) : $old ?? [];
+        $found = in_array($order['kind'], self::CORRECTIONS, true) ? array_intersect_key($old ?? [], $new) : $old ?? [];
         // An order can fail in the middle: when it is undone, the Mac has to put back what it changed.
         $this->db->run('UPDATE orders SET old = ?, is_changed = MAX(is_changed, ?) WHERE id = ?', [
             self::json($found + $known), (int) ($problem === null || $found), $id,
@@ -242,27 +296,33 @@ final class OrderStore
     private function reverse(array $order, ?array $old, int $now): void
     {
         $new = self::decode($order['new']);
-        if ($order['kind'] === 'song') {
+        if (in_array($order['kind'], self::CORRECTIONS, true)) {
             $back = array_intersect_key($old ?? [], $new) + self::decode($order['old']);
-            $this->add(null, 'song', $order['song_uid'], $new, $back, $now);
-        } elseif ($order['kind'] === 'playlist' && isset($old['pid'])) {
-            $this->add(null, 'playlist-removal', null, $new, ['name' => $new['name'], 'pid' => $old['pid']], $now);
+            $this->add(null, $order['kind'], $order['uid'], $new, $back, $now);
+        } elseif ($order['kind'] !== 'playlist-removal' && isset($old['pid'])) {
+            $this->add(null, 'playlist-removal', null, $new, [
+                'name' => $new['name'], 'pid' => $old['pid'], 'kind' => $order['kind'],
+            ], $now);
         }
     }
 
     /**
-     * Corrections that go before what the agent sends, because their files do not have them yet.
+     * Corrections that go before what the agent sends, because their files or Music do not have them yet.
      *
-     * @return array<string, array<string, scalar|null>> values by column, by ID (uid) of the song
+     * @param string $kind song or list
+     * @return array<string, array<string, scalar|null>> values by column, by ID (uid)
      */
-    public function pending(): array
+    public function pending(string $kind): array
     {
         $pending = [];
         $rows = $this->db->rows(
-            "SELECT song_uid, new FROM orders WHERE kind = 'song' AND state IN ('waiting', 'failed') ORDER BY id"
+            "SELECT uid, new FROM orders WHERE kind = ? AND state IN ('waiting', 'failed') ORDER BY id",
+            [$kind]
         );
         foreach ($rows as $row) {
-            $pending[$row['song_uid']] = self::columns(self::known(self::decode($row['new']))) + ($pending[$row['song_uid']] ?? []);
+            $new = self::decode($row['new']);
+            $values = $kind === 'song' ? self::columns(self::known($new)) : self::listColumns($new);
+            $pending[$row['uid']] = $values + ($pending[$row['uid']] ?? []);
         }
         return $pending;
     }
@@ -275,19 +335,45 @@ final class OrderStore
      */
     private function stillThere(array $order): array
     {
-        $song = $this->db->rows('SELECT * FROM songs WHERE uid = ?', [$order['song_uid']])[0] ?? [];
-        $new = self::columns($order['new']);
+        $values = $this->values($order['kind'], $order['uid']);
         return array_filter(
             $order['old'],
             static fn (string $field): bool => array_key_exists($field, $order['new'])
-                && ($song[self::COLUMNS[$field]] ?? null) === $new[self::COLUMNS[$field]],
+                && ($values[$field] ?? null) === $order['new'][$field],
             ARRAY_FILTER_USE_KEY
         );
     }
 
-    /** @param array<string, mixed> $values by field */
-    private function write(string $uid, array $values): void
+    /** @return array<string, mixed> what the website shows now, by field */
+    private function values(string $kind, string $uid): array
     {
+        $table = ['song' => 'songs', 'list' => 'playlists', 'station' => 'stations'][$kind];
+        $columns = match ($kind) {
+            'song' => self::COLUMNS,
+            'list' => self::LIST_COLUMNS,
+            default => array_combine(self::STATION_FIELDS, self::STATION_FIELDS),
+        };
+        $row = $this->db->rows("SELECT * FROM $table WHERE uid = ?", [$uid])[0] ?? [];
+        $values = $row ? array_map(static fn (string $column): mixed => $row[$column], $columns) : [];
+        foreach ($kind === 'song' && $row ? self::SWITCHES : [] as $field) {
+            $values[$field] = (bool) $values[$field];
+        }
+        return $values;
+    }
+
+    /** @param array<string, mixed> $values by field */
+    private function write(string $kind, string $uid, array $values): void
+    {
+        if ($kind === 'list') {
+            foreach (self::listColumns($values) as $column => $value) {
+                $this->db->run("UPDATE playlists SET $column = ? WHERE uid = ?", [$value, $uid]);
+            }
+            return;
+        }
+        if ($kind === 'station') {
+            (new LibraryStore($this->db))->changeStation($uid, $values);
+            return;
+        }
         if (array_key_exists('album_artist', $values) && $values['album_artist'] === null) {
             $values['album_artist'] = $values['artist'] ?? $this->db->value('SELECT artist_tag FROM songs WHERE uid = ?', [$uid]);
         }
@@ -316,8 +402,12 @@ final class OrderStore
     private function orders(int $batch, int $limit = -1): array
     {
         $orders = $this->db->rows(
-            'SELECT o.*, s.title, s.artist_tag AS artist, s.path FROM orders o LEFT JOIN songs s ON s.uid = o.song_uid
-             WHERE o.batch = ? ORDER BY o.state <> \'failed\', o.id LIMIT ?',
+            "SELECT o.*, COALESCE(s.title, p.name, r.name) AS title, s.artist_tag AS artist,
+                 COALESCE(s.path, p.path, r.path) AS path
+             FROM orders o LEFT JOIN songs s ON o.kind = 'song' AND s.uid = o.uid
+             LEFT JOIN playlists p ON o.kind = 'list' AND p.uid = o.uid
+             LEFT JOIN stations r ON o.kind = 'station' AND r.uid = o.uid
+             WHERE o.batch = ? ORDER BY o.state <> 'failed', o.id LIMIT ?",
             [$batch, $limit]
         );
         foreach ($orders as $i => $order) {
@@ -336,7 +426,7 @@ final class OrderStore
     private function add(?int $batch, string $kind, ?string $uid, array $old, array $new, int $now): int
     {
         $this->db->run(
-            'INSERT INTO orders (batch, kind, song_uid, old, new, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO orders (batch, kind, uid, old, new, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
             [$batch ?? 0, $kind, $uid, self::json($old), self::json($new), $now, $now]
         );
         if ($batch === null) {
@@ -372,6 +462,16 @@ final class OrderStore
             $columns[self::COLUMNS[$field]] = in_array($field, self::SWITCHES, true) ? (int) $value : $value;
         }
         return $columns;
+    }
+
+    /** @param array<string, string|null> $values by field @return array<string, string|null> */
+    private static function listColumns(array $values): array
+    {
+        $columns = [];
+        foreach ($values as $field => $value) {
+            $columns[self::LIST_COLUMNS[$field]] = $value;
+        }
+        return isset($columns['name']) ? $columns + ['sort' => Text::sortKey($columns['name'])] : $columns;
     }
 
     /** @return array<string, mixed> */

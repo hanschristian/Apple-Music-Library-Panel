@@ -150,6 +150,21 @@ class Plays(Case):
         self.assertEqual([], plays.waiting())
 
 
+class Playing(Case):
+    def test_station(self):
+        """What it plays is told when it changes, and it does not count as a song."""
+        worker = agent.Agent.__new__(agent.Agent)
+        worker.website, worker.playing, worker.told = mock.Mock(), None, 0
+        station = {"pid": "R", "title": "Night Bus", "artist": "", "album": "", "length": 0,
+                   "stream": "https://example.com/live"}
+        for now, on_air in ((1000, "One"), (1015, "One"), (1030, "Two"), (1300, "Two")):
+            with mock.patch.object(music, "playing", lambda on_air=on_air: dict(station, on_air=on_air)):
+                worker.play(now)
+        self.assertEqual(["One", "Two", "Two"],
+                         [call.args[0]["on_air"] for call in worker.website.now_playing.call_args_list])
+        self.assertEqual([], plays.waiting())
+
+
 class Lookups(Case):
     song = {"title": "Slow Tide (Remastered 2011)", "artist": "The Lanterns feat. X", "length": 200, "song": "u"}
 

@@ -2387,19 +2387,13 @@ msgid "panel.cards.playlists.title"
 msgstr "Playlists"
 
 msgid "panel.cards.playlists.help"
-msgstr "The playlists of Music can have an image and a description here. The web ones are made of rules and are only on the website."
+msgstr "The names, the folders and the descriptions of the playlists of Music are changed here and in Music. The web ones are made of rules, and they can be in Music too. Images are only on the website."
 
 msgid "panel.cards.rules.title"
 msgstr "Playlist of rules"
 
 msgid "panel.cards.rules.help"
 msgstr "It has the songs that meet every rule that is filled in, and it changes with the library."
-
-msgid "panel.cards.description.title"
-msgstr "Description"
-
-msgid "panel.cards.description.help"
-msgstr "Text under the name of the playlist. When it is empty, the one of Music is shown."
 
 msgid "panel.cards.playlist_image.title"
 msgstr "Image"
@@ -3259,9 +3253,6 @@ msgstr "No folder"
 msgid "panel.playlist.description"
 msgstr "Description"
 
-msgid "panel.playlist.own_description"
-msgstr "Description"
-
 msgid "panel.playlist.genre"
 msgstr "Genres"
 
@@ -3911,10 +3902,10 @@ msgid "panel.agent.problems.unexpected"
 msgstr "It stopped because of an error: {message}"
 
 msgid "panel.buttons.sync"
-msgstr "Synchronise now"
+msgstr "Refresh library"
 
 msgid "panel.buttons.sync_title"
-msgstr "Compare the library with the website now"
+msgstr "Bring the latest changes of Music on the Mac now"
 
 msgid "panel.buttons.pause"
 msgstr "Pause"
@@ -4142,7 +4133,7 @@ msgid "panel.guide.how.1"
 msgstr "It looks at the song that plays every 15 seconds, at the library every minute and at the files every 5 minutes."
 
 msgid "panel.guide.how.2"
-msgstr "After 5 minutes without changes, it compares the library with the website and sends only the differences. If songs were only played, it does so once an hour."
+msgstr "After one minute without changes, it compares the library with the website and sends only the differences. If songs were only played, it does so once an hour."
 
 msgid "panel.guide.how.3"
 msgstr "It only changes the files and Music when it is asked to: a correction or a playlist of “Correct songs”, or option 4 of the menu. Before the first correction it keeps a copy of all the tags, and it checks each file after writing it."
@@ -5014,3 +5005,84 @@ msgstr "Remove the image behind the heading"
 
 msgid "panel.background.hint"
 msgstr "Author, license and source appear on the credits page."
+
+msgid "panel.cards.playlist.title"
+msgstr "Playlist"
+
+msgid "panel.cards.playlist.help"
+msgstr "What is changed here is also changed in Music, on the Mac."
+
+msgid "panel.cards.folder.title"
+msgstr "Folder"
+
+msgid "panel.cards.folder.help"
+msgstr "The name and the place are also changed in Music, on the Mac. The description is only on the website."
+
+msgid "panel.cards.new_folder.title"
+msgstr "New folder in Music"
+
+msgid "panel.cards.new_folder.help"
+msgstr "The Mac makes it, and then it appears in this list."
+
+msgid "panel.playlist.folder_description"
+msgstr "Description"
+
+msgid "panel.playlist.folder_description_hint"
+msgstr "Music has no place for it, so it is only on the website."
+
+msgid "panel.playlist.in_music"
+msgstr "Keep it in Music too"
+
+msgid "panel.playlist.in_music_hint"
+msgstr "The agent makes a playlist and changes its songs when the ones that meet the rules change. What is changed by hand in that playlist is lost."
+
+msgid "panel.playlist.is_in_music"
+msgstr "It is in Music. When this is turned off, that playlist is deleted there. The songs stay."
+
+msgid "panel.playlist.changes"
+msgstr "There are changes for the Mac that have not been made yet"
+
+msgid "panel.songs.list"
+msgstr "Playlist changed: {name}"
+
+msgid "panel.songs.station"
+msgstr "Radio station changed: {name}"
+
+msgid "panel.songs.folder"
+msgstr "New folder in Music: {name}"
+
+msgid "panel.songs.name"
+msgstr "Name"
+
+msgid "panel.songs.description"
+msgstr "Description"
+
+msgid "panel.songs.problems.no_list"
+msgstr "Music does not have it any more."
+
+msgid "panel.songs.problems.not_empty"
+msgstr "The folder has playlists now, so it has not been deleted."
+
+msgid "panel.done.folder_asked"
+msgstr "Asked: {name}. The Mac makes it in about a minute, if it is on."
+
+msgid "panel.playlist.folder_inside"
+msgstr "Folder"
+
+msgid "panel.playlist.folder_inside_hint"
+msgstr "To take it out of all the folders, drag it in Music too: other programs cannot do that."
+
+msgid "panel.songs.problems.top_level"
+msgstr "Drag it out of its folder in Music, and then try again here: Music does not let other programs do it."
+
+msgid "panel.program.covers"
+msgstr "Bring the images of the playlists"
+
+msgid "panel.program.reading_covers"
+msgstr "Reading the images. macOS can ask whether Terminal can see data from other apps: it has to be allowed."
+
+msgid "panel.program.no_covers"
+msgstr "The images could not be read or sent. The reason is above, or macOS did not allow it: then allow Terminal in System Settings > Privacy & Security > Full Disk Access."
+
+msgid "panel.guide.use.8"
+msgstr "Option 6 brings the images that the playlists have in Music. macOS only lets Terminal read them, so it is done by hand, again when an image changes."
