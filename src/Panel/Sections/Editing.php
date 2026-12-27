@@ -297,7 +297,7 @@ final class Editing extends Section
             $settings->edit(Footer::SETTING, null);
             return Outcome::done('reset');
         }
-        $footer = new Footer($this->desk->view, App::menu($this->desk->view));
+        $footer = new Footer($this->desk->view, App::MENU);
         $editor = new FooterEditor($footer->data(), $this->desk->view->text->language);
         if ($action === 'footer-column') {
             $isDone = $editor->addColumn($request->field('title', 100));

@@ -7203,7 +7203,7 @@ msgstr "票の入った曲がないため、プレイリストが空になりま
 msgid "panel.page_types.votes"
 msgstr "投票ページ"
 
-# Recommendations, reactions and comparisons of the visitors
+# Recommendations and reactions of the visitors
 
 #. {n} reactions
 msgid "units.reaction"
@@ -7217,14 +7217,6 @@ msgstr "おすすめする"
 #. Recommend me a song
 msgid "nav_titles.recommend"
 msgstr "私に曲をすすめる"
-
-#. Compare Last.fm
-msgid "nav.compare"
-msgstr "Last.fmを比べる"
-
-#. Compare your Last.fm with mine
-msgid "nav_titles.compare"
-msgstr "あなたのLast.fmと私のLast.fmを比べる"
 
 #. Recommended by visitors
 msgid "modules.accepted.title"
@@ -7350,103 +7342,6 @@ msgstr "今日のリアクションの上限に達しました。明日またお
 msgid "react.results.none"
 msgstr "リアクションは数えられませんでした。もう一度お試しください。"
 
-#. Compare your Last.fm with mine
-msgid "compare.title"
-msgstr "あなたのLast.fmと私のLast.fmを比べる"
-
-#. See which artists we have in common, how alike our plays are and what each of us could discover.
-msgid "compare.description"
-msgstr "共通のアーティスト、再生の近さ、お互いに発見できそうな音楽がわかります。"
-
-#. Write your Last.fm user name to see the artists that we have in common and what each of us could discover.
-msgid "compare.intro"
-msgstr "Last.fmのユーザー名を入力すると、共通のアーティストと、お互いに発見できそうな音楽が表示されます。"
-
-#. Last.fm user name
-msgid "compare.user"
-msgstr "Last.fmのユーザー名"
-
-#. Compare
-msgid "compare.button"
-msgstr "比べる"
-
-#. Send the name to Last.fm and compare
-msgid "compare.button_title"
-msgstr "名前をLast.fmに送信して比べる"
-
-#. The name is sent to Last.fm to ask for your most played artists, and is not kept here. Its answer is kept for a short time, without the name.
-msgid "compare.privacy"
-msgstr "名前は、よく聴くアーティストを調べるためにLast.fmへ送信され、ここには保存されません。回答は名前なしで短い間だけ保存されます。"
-
-#. {percent} affinity
-msgid "compare.affinity"
-msgstr "相性 {percent}"
-
-#. How alike our plays are, artist by artist. It would be 100% if each artist had the same part of the plays of both.
-msgid "compare.affinity_help"
-msgstr "アーティストごとに見た再生の近さです。どのアーティストの割合も二人で同じなら100%になります。"
-
-#. {n} artists in common
-msgid "compare.common"
-msgid_plural "compare.common"
-msgstr[0] "共通のアーティスト：{n}組"
-
-#. I have not played any of your most played artists.
-msgid "compare.none"
-msgstr "あなたがよく聴くアーティストを、私はまだ聴いたことがありません。"
-
-#. Your plays
-msgid "compare.yours"
-msgstr "あなたの再生"
-
-#. My plays
-msgid "compare.mine"
-msgstr "私の再生"
-
-#. You could discover
-msgid "compare.for_you"
-msgstr "あなたが発見できそうな音楽"
-
-#. Artists that I play the most and are not among your 500 most played ones.
-msgid "compare.for_you_help"
-msgstr "私がよく聴くアーティストのうち、あなたの上位500組に入っていないものです。"
-
-#. I could discover
-msgid "compare.for_me"
-msgstr "私が発見できそうな音楽"
-
-#. Artists that you play the most and I have never played.
-msgid "compare.for_me_help"
-msgstr "あなたがよく聴くアーティストのうち、私が一度も聴いたことのないものです。"
-
-#. Nothing new here.
-msgid "compare.nothing"
-msgstr "新しいものはありません。"
-
-#. Last.fm has no user with that name.
-msgid "compare.problems.user"
-msgstr "その名前のユーザーはLast.fmにいません。"
-
-#. That account keeps its plays private.
-msgid "compare.problems.private"
-msgstr "そのアカウントの再生履歴は非公開です。"
-
-#. That account has no plays yet.
-msgid "compare.problems.empty"
-msgstr "そのアカウントにはまだ再生履歴がありません。"
-
-#. There are too many comparisons right now. Try again in an hour.
-msgid "compare.problems.many"
-msgstr "現在、比較が多すぎます。1時間後にもう一度お試しください。"
-
-#. Last.fm does not answer right now. Try again later.
-msgid "compare.problems.down"
-msgstr "現在、Last.fmから応答がありません。しばらくしてからお試しください。"
-
-#. The comparison has not been made. Press Compare again.
-msgid "compare.problems.again"
-msgstr "比較できませんでした。もう一度「比べる」を押してください。"
-
 #. Recommendations
 msgid "panel.nav.recommendations"
 msgstr "おすすめ"
@@ -7463,17 +7358,9 @@ msgstr "リアクション"
 msgid "panel.blocks.accepted"
 msgstr "承認したおすすめ"
 
-#. Result of the comparison
-msgid "panel.blocks.comparison"
-msgstr "比較の結果"
-
 #. Page of the recommendations
 msgid "panel.page_types.recommend"
 msgstr "おすすめのページ"
-
-#. Page that compares Last.fm
-msgid "panel.page_types.compare"
-msgstr "Last.fmを比べるページ"
 
 #. Songs that visitors recommend
 msgid "panel.cards.recommendations.title"

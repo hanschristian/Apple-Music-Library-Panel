@@ -7228,7 +7228,7 @@ msgstr "Ninguna canción tiene votos, así que la lista quedaría vacía."
 msgid "panel.page_types.votes"
 msgstr "Página de votaciones"
 
-# Recommendations, reactions and comparisons of the visitors
+# Recommendations and reactions of the visitors
 
 #. {n} reactions
 msgid "units.reaction"
@@ -7243,14 +7243,6 @@ msgstr "Recomendar"
 #. Recommend me a song
 msgid "nav_titles.recommend"
 msgstr "Recomiéndame una canción"
-
-#. Compare Last.fm
-msgid "nav.compare"
-msgstr "Comparar Last.fm"
-
-#. Compare your Last.fm with mine
-msgid "nav_titles.compare"
-msgstr "Compara tu Last.fm con el mío"
 
 #. Recommended by visitors
 msgid "modules.accepted.title"
@@ -7376,104 +7368,6 @@ msgstr "No te quedan reacciones hoy. Mañana tendrás más."
 msgid "react.results.none"
 msgstr "La reacción no se ha contado. Inténtalo otra vez."
 
-#. Compare your Last.fm with mine
-msgid "compare.title"
-msgstr "Compara tu Last.fm con el mío"
-
-#. See which artists we have in common, how alike our plays are and what each of us could discover.
-msgid "compare.description"
-msgstr "Mira qué artistas tenemos en común, cuánto se parecen nuestras escuchas y qué podría descubrir cada uno."
-
-#. Write your Last.fm user name to see the artists that we have in common and what each of us could discover.
-msgid "compare.intro"
-msgstr "Escribe tu usuario de Last.fm para ver qué artistas tenemos en común y qué podría descubrir cada uno."
-
-#. Last.fm user name
-msgid "compare.user"
-msgstr "Usuario de Last.fm"
-
-#. Compare
-msgid "compare.button"
-msgstr "Comparar"
-
-#. Send the name to Last.fm and compare
-msgid "compare.button_title"
-msgstr "Enviar el nombre a Last.fm y comparar"
-
-#. The name is sent to Last.fm to ask for your most played artists, and is not kept here. Its answer is kept for a short time, without the name.
-msgid "compare.privacy"
-msgstr "El nombre se envía a Last.fm para pedir tus artistas más escuchados, y no se guarda aquí. La respuesta se guarda durante poco tiempo, sin el nombre."
-
-#. {percent} affinity
-msgid "compare.affinity"
-msgstr "{percent} de afinidad"
-
-#. How alike our plays are, artist by artist. It would be 100% if each artist had the same part of the plays of both.
-msgid "compare.affinity_help"
-msgstr "Cuánto se parecen nuestras escuchas, artista por artista. Sería del 100 % si cada artista tuviera la misma parte de las escuchas de ambos."
-
-#. {n} artists in common
-msgid "compare.common"
-msgid_plural "compare.common"
-msgstr[0] "{n} artista en común"
-msgstr[1] "{n} artistas en común"
-
-#. I have not played any of your most played artists.
-msgid "compare.none"
-msgstr "No he escuchado a ninguno de tus artistas más escuchados."
-
-#. Your plays
-msgid "compare.yours"
-msgstr "Tus escuchas"
-
-#. My plays
-msgid "compare.mine"
-msgstr "Mis escuchas"
-
-#. You could discover
-msgid "compare.for_you"
-msgstr "Podrías descubrir"
-
-#. Artists that I play the most and are not among your 500 most played ones.
-msgid "compare.for_you_help"
-msgstr "Los artistas que más escucho y que no están entre tus 500 más escuchados."
-
-#. I could discover
-msgid "compare.for_me"
-msgstr "Yo podría descubrir"
-
-#. Artists that you play the most and I have never played.
-msgid "compare.for_me_help"
-msgstr "Los artistas que más escuchas y que yo no he escuchado nunca."
-
-#. Nothing new here.
-msgid "compare.nothing"
-msgstr "Nada nuevo por aquí."
-
-#. Last.fm has no user with that name.
-msgid "compare.problems.user"
-msgstr "Last.fm no tiene ningún usuario con ese nombre."
-
-#. That account keeps its plays private.
-msgid "compare.problems.private"
-msgstr "Esa cuenta tiene sus escuchas en privado."
-
-#. That account has no plays yet.
-msgid "compare.problems.empty"
-msgstr "Esa cuenta aún no tiene escuchas."
-
-#. There are too many comparisons right now. Try again in an hour.
-msgid "compare.problems.many"
-msgstr "Hay demasiadas comparaciones ahora mismo. Inténtalo dentro de una hora."
-
-#. Last.fm does not answer right now. Try again later.
-msgid "compare.problems.down"
-msgstr "Last.fm no responde ahora mismo. Inténtalo más tarde."
-
-#. The comparison has not been made. Press Compare again.
-msgid "compare.problems.again"
-msgstr "La comparación no se ha hecho. Pulsa Comparar otra vez."
-
 #. Recommendations
 msgid "panel.nav.recommendations"
 msgstr "Recomendaciones"
@@ -7490,17 +7384,9 @@ msgstr "Reacciones"
 msgid "panel.blocks.accepted"
 msgstr "Recomendaciones aceptadas"
 
-#. Result of the comparison
-msgid "panel.blocks.comparison"
-msgstr "Resultado de la comparación"
-
 #. Page of the recommendations
 msgid "panel.page_types.recommend"
 msgstr "Página de recomendaciones"
-
-#. Page that compares Last.fm
-msgid "panel.page_types.compare"
-msgstr "Página que compara Last.fm"
 
 #. Songs that visitors recommend
 msgid "panel.cards.recommendations.title"

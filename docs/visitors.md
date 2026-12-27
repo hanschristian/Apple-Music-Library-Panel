@@ -1,6 +1,6 @@
 # What the visitors do
 
-Visitors can write comments on any page, vote for the songs that they want the owner to listen to, recommend others, react to songs and albums, and compare their Last.fm account with the plays of the owner. They need no account, and everything works without JavaScript.
+Visitors can write comments on any page, vote for the songs that they want the owner to listen to, recommend others, and react to songs and albums. They need no account, and everything works without JavaScript.
 
 It needs a random value of 32 characters or more in `session_secret`, in `config.ini`, as [the panel](panel.md#the-first-visit) does. Until then there are no forms.
 
@@ -30,14 +30,6 @@ The same song is only saved once, also when it was removed. The words that are n
 
 The page of each song and album has four reactions, with how many of each there are. A connection has one a day of each kind for each song or album, and 60 a day in total. They are turned off in **Votes**, in the panel.
 
-## Comparison with Last.fm
-
-`compare/` asks for the name of an account of Last.fm. It shows the artists in common, the affinity and what each one could discover. The page is only there with a key of Last.fm, which is free: [ask for one](https://www.last.fm/api/account/create) and write it in `api_key`, in the section `[lastfm]` of `config.ini`.
-
-The affinity is the Bhattacharyya coefficient of the plays by artist: the sum, for each artist in common, of the square root of its part of the plays of one multiplied by its part of the plays of the other. It uses the 500 most played artists of the visitor and all of those of the owner.
-
-A visitor can compare 10 times an hour, and all of them together 200 times.
-
 ## How spam is stopped
 
 This is for the comments and the recommendations.
@@ -56,15 +48,13 @@ A visitor can send 6 comments and 6 recommendations an hour, and all of them tog
 - **Of a comment:** the name, the text, the page and the date.
 - **Of a recommendation:** the song, the artist, the reason and the date.
 - **Of a vote or a reaction:** the song or the album, the kind and the date.
-- **Of a comparison:** the most played artists that Last.fm answers, with a code instead of the name of the account. They are used again for 10 minutes, and deleted after an hour, by the next comparison or by the daily task of the [analytics](analytics.md).
 - **Of the visitor:** a code worked out from the address of the connection, the day and `session_secret`. It is another one every day, nobody can work out the address from it without `session_secret`, and it is forgotten after 2 days.
 
-What the owner removes is deleted after 30 days, or at once with the button of the panel. There are no cookies and no email addresses. Nothing is sent to other companies, except the name of the account that a visitor writes to compare it, which the server sends to Last.fm. That name is not in the address of the page, so it is not in the access log either.
+What the owner removes is deleted after 30 days, or at once with the button of the panel. There are no cookies and no email addresses, and nothing is sent to other companies.
 
 ## Code
 
 - `src/Render/FormGuard.php` has the mark of the forms and the rules against spam, which `Comments.php` and `Recommendations.php` use. `Visitors.php` has the code of the visitor and the limits of the votes and the reactions.
-- `src/Render/Lastfm.php` asks Last.fm, and `Comparison.php` compares.
-- `src/Storage/CommentStore.php`, `RecommendationStore.php`, `VoteStore.php`, `ReactionStore.php` and `ComparisonStore.php` have a table each. The first two extend `ModeratedStore.php`, and `CommentSource.php` gives the comments to the search.
+- `src/Storage/CommentStore.php`, `RecommendationStore.php`, `VoteStore.php` and `ReactionStore.php` have a table each. The first two extend `ModeratedStore.php`, and `CommentSource.php` gives the comments to the search.
 - `src/Panel/Sections/Comments.php`, `Votes.php` and `Recommendations.php` are the sections of the panel.
 - `tests/visitors.php` and `tests/taking_part.php` have the tests.

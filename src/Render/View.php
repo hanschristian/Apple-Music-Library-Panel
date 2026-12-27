@@ -47,9 +47,6 @@ final class View
     /** Whether the visitors can comment and vote. The settings can still turn off each thing: see takes(). */
     public bool $hasVisitors = false;
 
-    /** Whether there is a key of Last.fm, to compare accounts. */
-    public bool $hasLastfm = false;
-
     /** How the songs of the Mac are, as in Listening::state(). Null for who cannot listen to them. */
     public ?string $listening = null;
 
@@ -244,10 +241,10 @@ final class View
         return $page + $version + ['lang' => $language === $this->text->language ? null : $language];
     }
 
-    /** Whether the visitors can take part with comments, votes, recommend, reactions or compare. */
+    /** Whether the visitors can take part with comments, votes, recommend or reactions. */
     public function takes(string $what): bool
     {
-        return $this->hasVisitors && ($what !== 'compare' || $this->hasLastfm) && ($this->settings["$what.on"] ?? true);
+        return $this->hasVisitors && ($this->settings["$what.on"] ?? true);
     }
 
     // Texts

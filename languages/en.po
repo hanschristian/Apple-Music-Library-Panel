@@ -5680,7 +5680,7 @@ msgstr "No song has votes, so the playlist would be empty."
 msgid "panel.page_types.votes"
 msgstr "Page of the votes"
 
-# Recommendations, reactions and comparisons of the visitors
+# Recommendations and reactions of the visitors
 
 msgid "units.reaction"
 msgid_plural "units.reaction"
@@ -5692,12 +5692,6 @@ msgstr "Recommend"
 
 msgid "nav_titles.recommend"
 msgstr "Recommend me a song"
-
-msgid "nav.compare"
-msgstr "Compare Last.fm"
-
-msgid "nav_titles.compare"
-msgstr "Compare your Last.fm with mine"
 
 msgid "modules.accepted.title"
 msgstr "Recommended by visitors"
@@ -5792,80 +5786,6 @@ msgstr "You have no reactions left today. There will be more tomorrow."
 msgid "react.results.none"
 msgstr "The reaction has not been counted. Try again."
 
-msgid "compare.title"
-msgstr "Compare your Last.fm with mine"
-
-msgid "compare.description"
-msgstr "See which artists we have in common, how alike our plays are and what each of us could discover."
-
-msgid "compare.intro"
-msgstr "Write your Last.fm user name to see the artists that we have in common and what each of us could discover."
-
-msgid "compare.user"
-msgstr "Last.fm user name"
-
-msgid "compare.button"
-msgstr "Compare"
-
-msgid "compare.button_title"
-msgstr "Send the name to Last.fm and compare"
-
-msgid "compare.privacy"
-msgstr "The name is sent to Last.fm to ask for your most played artists, and is not kept here. Its answer is kept for a short time, without the name."
-
-msgid "compare.affinity"
-msgstr "{percent} affinity"
-
-msgid "compare.affinity_help"
-msgstr "How alike our plays are, artist by artist. It would be 100% if each artist had the same part of the plays of both."
-
-msgid "compare.common"
-msgid_plural "compare.common"
-msgstr[0] "{n} artist in common"
-msgstr[1] "{n} artists in common"
-
-msgid "compare.none"
-msgstr "I have not played any of your most played artists."
-
-msgid "compare.yours"
-msgstr "Your plays"
-
-msgid "compare.mine"
-msgstr "My plays"
-
-msgid "compare.for_you"
-msgstr "You could discover"
-
-msgid "compare.for_you_help"
-msgstr "Artists that I play the most and are not among your 500 most played ones."
-
-msgid "compare.for_me"
-msgstr "I could discover"
-
-msgid "compare.for_me_help"
-msgstr "Artists that you play the most and I have never played."
-
-msgid "compare.nothing"
-msgstr "Nothing new here."
-
-msgid "compare.problems.user"
-msgstr "Last.fm has no user with that name."
-
-msgid "compare.problems.private"
-msgstr "That account keeps its plays private."
-
-msgid "compare.problems.empty"
-msgstr "That account has no plays yet."
-
-msgid "compare.problems.many"
-msgstr "There are too many comparisons right now. Try again in an hour."
-
-msgid "compare.problems.down"
-msgstr "Last.fm does not answer right now. Try again later."
-
-msgid "compare.problems.again"
-msgstr "The comparison has not been made. Press Compare again."
-
 msgid "panel.nav.recommendations"
 msgstr "Recommendations"
 
@@ -5878,14 +5798,8 @@ msgstr "Reactions"
 msgid "panel.blocks.accepted"
 msgstr "Accepted recommendations"
 
-msgid "panel.blocks.comparison"
-msgstr "Result of the comparison"
-
 msgid "panel.page_types.recommend"
 msgstr "Page of the recommendations"
-
-msgid "panel.page_types.compare"
-msgstr "Page that compares Last.fm"
 
 msgid "panel.cards.recommendations.title"
 msgstr "Songs that visitors recommend"

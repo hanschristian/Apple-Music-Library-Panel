@@ -69,7 +69,7 @@ A song with its own address on YouTube Music, which the agent looks for, has in 
 
 ## Visitors
 
-Any page can have comments, `votes/` has the songs that visitors want the owner to listen to, `recommend/` the ones that they recommend, and `compare/` compares their Last.fm: see [What the visitors do](visitors.md).
+Any page can have comments, `votes/` has the songs that visitors want the owner to listen to, and `recommend/` the ones that they recommend: see [What the visitors do](visitors.md).
 
 ## Search
 

@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.22.0 · 27 Dec 2026
+
+### Removed
+- The comparison with Last.fm of 0.21.0: Last.fm only gives keys of its API to paid accounts.
+
 ## 0.21.0 · 27 Dec 2026
 
 ### Added

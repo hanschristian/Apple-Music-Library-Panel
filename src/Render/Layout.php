@@ -119,7 +119,6 @@ final class Layout
         'own' => [[], ['header', 'content']],
         'votes' => [[], ['header', 'ranking', 'listened']],
         'recommend' => [[], ['header', 'accepted']],
-        'compare' => [[], ['header', 'comparison']],
     ];
 
     /** Block at the end of every page, of the whole width. */

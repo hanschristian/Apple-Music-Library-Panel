@@ -14,7 +14,6 @@ use MusicLibrary\Analytics\Collector;
 use MusicLibrary\Analytics\Countries;
 use MusicLibrary\Config;
 use MusicLibrary\Storage\CommentStore;
-use MusicLibrary\Storage\ComparisonStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\ReactionStore;
 use MusicLibrary\Storage\RecommendationStore;
@@ -45,7 +44,7 @@ $now = time();
 $library = new Db($config->get('storage', 'database'));
 $library->migrate("$root/sql/sqlite");
 $settings = (new SettingsStore($library))->all();
-foreach ([CommentStore::class, VoteStore::class, RecommendationStore::class, ReactionStore::class, ComparisonStore::class] as $store) {
+foreach ([CommentStore::class, VoteStore::class, RecommendationStore::class, ReactionStore::class] as $store) {
     (new $store($library))->purge($now);
 }
 $search = new SearchIndex($library);

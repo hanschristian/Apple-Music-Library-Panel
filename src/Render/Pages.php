@@ -89,7 +89,6 @@ final class Pages
             '', 'artists/', 'albums/', 'songs/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/',
             'recent/', 'radio/', 'playlist/', 'votes/', 'recommend/', 'credits/', 'search/', 'combine/', 'history/', 'discover/',
         ];
-        yield from $this->view->takes('compare') ? ['compare/'] : [];
         yield from array_merge($sections, array_values(self::TERMS), array_map(Statistics::path(...), Statistics::CHARTS));
         yield from array_map(Discoveries::path(...), array_keys(Discoveries::LISTS));
         yield from array_map(static fn (int $year): string => "history/$year/", array_keys($this->view->years->totals()));
@@ -162,10 +161,6 @@ final class Pages
             'votes/' => $this->votes() + ['crumbs' => $personal()],
             'recommend/' => [
                 'type' => 'recommend', 'name' => $t('recommend.title'), 'description' => $t('recommend.description'), 'crumbs' => $personal(),
-            ],
-            'compare/' => !$this->view->takes('compare') ? null : [
-                'type' => 'compare', 'name' => $t('compare.title'), 'description' => $t('compare.description'), 'crumbs' => $personal(),
-                'user' => '', 'problem' => null, 'result' => null,
             ],
             'credits/' => [
                 'type' => 'credits', 'name' => $t('credits.title'), 'description' => $t('credits.description'),

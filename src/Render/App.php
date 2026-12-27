@@ -19,7 +19,6 @@ use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\CatalogStore;
 use MusicLibrary\Storage\Combination;
 use MusicLibrary\Storage\CommentStore;
-use MusicLibrary\Storage\ComparisonStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\DiscoveryStore;
 use MusicLibrary\Storage\InsightStore;
@@ -46,7 +45,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.21.0';
+    public const VERSION = '0.22.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -61,7 +60,7 @@ final class App
         'personal' => [
             'personal_overview' => 'personal/', 'charts' => 'charts/', 'history' => 'history/', 'stats' => 'stats/',
             'loved' => 'loved/', 'playlists' => 'playlist/', 'votes' => 'votes/',
-            'recommend' => 'recommend/', 'compare' => 'compare/',
+            'recommend' => 'recommend/',
         ],
     ];
 
@@ -100,16 +99,6 @@ final class App
         $this->devel = $config->get('site', 'environment', 'production') === 'devel';
         // In development, every page shows the last change of the templates.
         $this->cache = new PageCache($this->devel ? '' : $config->get('storage', 'cache'));
-    }
-
-    /** @return array<string, string|array<string, string>> MENU without the pages that are off */
-    public static function menu(View $view): array
-    {
-        $menu = self::MENU;
-        if (!$view->takes('compare')) {
-            unset($menu['personal']['compare']);
-        }
-        return $menu;
     }
 
     public function base(): string
@@ -175,9 +164,6 @@ final class App
         }
         if ($path === 'recommend/' && ($request->method === 'POST' || array_intersect_key($request->query, ['write' => 1, 'sent' => 1]))) {
             return $this->recommend($request);
-        }
-        if ($path === 'compare/' && $request->method === 'POST') {
-            return $this->compare($request);
         }
         if (str_starts_with($path, 'audio/')) {
             $who = $this->who($request);
@@ -490,27 +476,6 @@ final class App
         ], $problem === null ? 200 : 422);
     }
 
-    /** The page of the comparison with the account of the form. Its name is not in the address, so it is not in any log. */
-    private function compare(Request $request): Response
-    {
-        $view = $this->view($this->language($request));
-        $page = (new Pages($view))->find('compare/');
-        if ($page === null) {
-            return $this->answer($request, $this->render($view, $this->notFound($view, 'compare/'), $this->theme($request)), status: 404);
-        }
-        $secret = $this->config->get('security', 'session_secret');
-        $comparison = new Comparison(new ComparisonStore($this->db), $secret, Visitors::code($request, $secret, time()), time());
-        $user = trim($request->field('user', 100));
-        $artists = Visitors::isFromHere($request, $this->origin())
-            ? $comparison->artists($user, $this->config->get('lastfm', 'api_key'))
-            : 'again';
-        $isRight = is_array($artists);
-        return $this->fresh($request, $view, [
-            'user' => $user, 'problem' => $isRight ? null : $artists, 'index' => false,
-            'result' => $isRight ? Comparison::between($view->years, $artists) : null,
-        ] + $page, $isRight ? 200 : 422);
-    }
-
     /** Where the browser goes after a form. */
     private function after(string $path): Response
     {
@@ -600,7 +565,7 @@ final class App
         // The home page has blocks that change every day, and the others can have them too.
         $day = $path === '' || $view->layout->changesDaily() ? date('Y-m-d') : '';
         $votes = $path === '' ? $view->votes->mark() : $view->reactions->mark($path);
-        $key = implode('|', [self::VERSION, $language, $theme, $path, $day, $votes, (int) $view->hasLastfm]);
+        $key = implode('|', [self::VERSION, $language, $theme, $path, $day, $votes]);
         $stored = $isKept ? $this->cache->get($key) : null;
         if ($stored !== null) {
             return $this->answer($request, $stored, static fn (): View => $view);
@@ -761,8 +726,8 @@ final class App
             'content' => $view->render("pages/{$page['template']}", ['page' => $page]),
             'editor' => $editor,
             'site' => [
-                'menu' => self::menu($view),
-                'footer' => new Footer($view, self::menu($view)),
+                'menu' => self::MENU,
+                'footer' => new Footer($view, self::MENU),
                 'theme' => $theme,
                 'languages' => array_intersect_key(Languages::ALL, array_flip($languages)),
                 'has_language_links' => $this->hasLanguageLinks(),
@@ -1009,7 +974,6 @@ final class App
             new ReactionStore($this->db)
         );
         $view->hasVisitors = strlen($this->config->get('security', 'session_secret')) >= 32;
-        $view->hasLastfm = $this->config->get('lastfm', 'api_key') !== '';
         return $view;
     }
 }

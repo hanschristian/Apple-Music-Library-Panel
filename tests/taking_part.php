@@ -1,15 +1,11 @@
 <?php
-/** Tests of the recommendations, the reactions and the comparisons. panel.php loads this file after visitors.php. */
+/** Tests of the recommendations and the reactions. panel.php loads this file after visitors.php. */
 declare(strict_types=1);
 
-use MusicLibrary\Render\Comparison;
-use MusicLibrary\Render\Lastfm;
 use MusicLibrary\Render\Recommendations;
-use MusicLibrary\Storage\ComparisonStore;
 use MusicLibrary\Storage\ReactionStore;
 use MusicLibrary\Storage\RecommendationStore;
 use MusicLibrary\Storage\VoteStore;
-use MusicLibrary\Storage\YearStore;
 
 // Recommendations
 $recommended = new RecommendationStore($library);
@@ -97,52 +93,3 @@ same('nobody knows who reacted', 0, $library->value('SELECT COUNT(*) FROM reacti
 edit('votes/', ['action' => 'settings', 's' => ['reactions.on' => '0']]);
 same('off', ['none', false], [$react($song, 'love'), str_contains(visit($song)->body, 'id="react"')]);
 edit('votes/', ['action' => 'settings', 's' => ['reactions.on' => '1']]);
-
-// The answers of Last.fm
-same('artists of an account', ['Ada' => 5, '1975' => 2], Lastfm::read(json_encode(['topartists' => ['artist' => [
-    ['name' => 'Ada', 'playcount' => '5'], ['name' => '1975', 'playcount' => '2'], ['name' => 'Nobody', 'playcount' => '0'],
-]]])));
-same('only one artist', ['Ada' => 5], Lastfm::read('{"topartists":{"artist":{"name":"Ada","playcount":"5"}}}'));
-same('problems', ['user', 'private', 'down', 'down', 'empty'], [
-    Lastfm::read('{"error":6,"message":""}'), Lastfm::read('{"error":17}'), Lastfm::read('{"error":29}'), Lastfm::read('<html>'),
-    Lastfm::read('{"topartists":{"artist":[]}}'),
-]);
-same('names of accounts', [true, false, false], [Lastfm::isUser('Some_one-1'), Lastfm::isUser('a b'), Lastfm::isUser('a&method=x')]);
-
-// Comparisons
-$compare = static fn (string $user, string $address = '198.51.100.7', string $origin = 'https://example.com') => guest('compare/', ['user' => $user], $address, $origin);
-same('without a key there is no page', [404, 404, false], [visit('compare/')->status, $compare('someone')->status, str_contains(visit('votes/')->body, '/music/compare/')]);
-putenv('MUSIC_LASTFM_API_KEY=key-of-the-tests');
-$page = visit('compare/');
-same('with it there is', [200, true, true], [$page->status, str_contains($page->body, 'name="user"'), str_contains(visit('votes/')->body, '/music/compare/')]);
-$years = new YearStore($library, new DateTimeZone('UTC'));
-$mine = [];
-foreach ($years->artists() as $artists) {
-    foreach ($artists as $key => $plays) {
-        $mine[$years->artist($key)['artist']] = ($mine[$years->artist($key)['artist']] ?? 0) + $plays;
-    }
-}
-same('the same plays', 1.0, round(Comparison::between($years, array_map(static fn (int $n): int => $n * 3, $mine))['affinity'], 6));
-$nobody = Comparison::between($years, ['Nobody Knows' => 9, 'Various Artists' => 100]);
-same('nothing in common', [0.0, 0, ['Nobody Knows']], [$nobody['affinity'], $nobody['total'], array_column($nobody['for_me'], 'artist')]);
-$some = Comparison::between($years, ['the lanterns' => 10, 'Nobody Knows' => 9]);
-same('one in common', [true, ['The Lanterns'], 10], [$some['affinity'] > 0 && $some['affinity'] < 1, array_column($some['common'], 'artist'), $some['common'][0]['yours']]);
-same('the visitor could discover the others', false, in_array('The Lanterns', array_column($some['for_you'], 'artist'), true));
-// The answer is there already, so Last.fm is not asked.
-$comparisons = new ComparisonStore($library);
-$comparisons->add('x', Comparison::account('Some_One', PANEL_SECRET, time()), ['The Lanterns' => 10, 'Nobody <Knows>' => 9], time());
-$response = $compare('some_one');
-same('the page of a comparison', [200, 'no-store', true, true, true], [
-    $response->status, $response->headers['Cache-Control'], str_contains($response->body, '1 artist in common'),
-    str_contains($response->body, 'Nobody &lt;Knows&gt;'), str_contains($response->body, 'content="noindex'),
-]);
-same('the name of the account is not saved', false, stripos(json_encode($library->rows('SELECT * FROM comparisons')), 'some_one'));
-same('a name that cannot be', [422, true], [$compare('a b')->status, str_contains($compare('a b')->body, 'no user with that name')]);
-same('from another website', 422, $compare('some_one', origin: 'https://example.org')->status);
-for ($i = 0; $i < 9; $i++) {
-    $comparisons->add($visitorOf('198.51.100.7'), 'x', null, time());
-}
-same('too many in an hour', true, str_contains($compare('some_one')->body, 'too many comparisons'));
-$comparisons->purge(time() + 3600);
-same('nothing is kept', 0, $library->value('SELECT COUNT(*) FROM comparisons'));
-putenv('MUSIC_LASTFM_API_KEY');
