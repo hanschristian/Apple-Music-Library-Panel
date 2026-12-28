@@ -211,18 +211,28 @@ final class Radios extends Section
         foreach (array_intersect(LibraryStore::STATION_FIELDS, array_keys($request->form)) as $field) {
             $values[$field] = $request->field($field, $field === 'description' ? 2000 : 500);
         }
-        if (is_array($request->form['genre'] ?? null)) {
-            $known = [];
-            foreach ($this->genres(new PanelStore($this->desk->db)) as $name) {
-                $known[Text::fold($name)] = $name;
-            }
-            $genres = Terms::values(implode('/', array_filter($request->form['genre'], is_string(...))));
-            $values['genre'] = mb_substr(implode('/', array_map(
-                static fn (string $genre): string => $known[Text::fold($genre)] ?? $genre,
-                $genres
-            )), 0, 500);
+        if (isset($values['genre'])) {
+            $values['genre'] = implode('/', $this->separate($values['genre']));
         }
         return $values;
+    }
+
+    /** @return list<string> the genres of a text with commas or slashes, as the library writes them. Some of its genres have a comma */
+    private function separate(string $text): array
+    {
+        $known = [];
+        foreach ($this->genres(new PanelStore($this->desk->db)) as $name) {
+            $known[Text::fold($name)] = $name;
+        }
+        $parts = array_values(array_filter(array_map(trim(...), preg_split('~[,、/]~u', $text) ?: []), static fn (string $p): bool => $p !== ''));
+        $genres = [];
+        for ($i = 0; $i < count($parts); $i++) {
+            $pair = $known[Text::fold($parts[$i] . ', ' . ($parts[$i + 1] ?? ''))] ?? null;
+            $name = $pair ?? $known[Text::fold($parts[$i])] ?? $parts[$i];
+            $genres[Text::fold($name)] = $name;
+            $i += $pair === null ? 0 : 1;
+        }
+        return array_values($genres);
     }
 
     /** @return list<string> genres of the library and of the other stations, from A to Z */

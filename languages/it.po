@@ -4667,13 +4667,9 @@ msgstr "Sito web"
 msgid "panel.radio.genre"
 msgstr "Generi"
 
-#. Genre {n}
-msgid "panel.radio.genre_number"
-msgstr "Genere {n}"
-
-#. One in each field. When one is saved, there is a field for another one. Leave a field empty to remove its genre.
+#. One or several, separated by commas.
 msgid "panel.radio.genre_hint"
-msgstr "Uno per campo. Quando se ne salva uno, compare un altro campo. Lascia vuoto un campo per togliere il suo genere."
+msgstr "Uno o più, separati da virgole."
 
 #. City
 msgid "panel.radio.city"

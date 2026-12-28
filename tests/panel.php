@@ -367,12 +367,13 @@ $cities = json_decode(panel('radios/?file=cities&q=mil&country=Italia')->body, t
 same('suggested cities', 'Milan', array_key_first($cities));
 same('with their country', 'New York City, United States', array_key_first(json_decode(panel('radios/?file=cities&q=nueva+york')->body, true)));
 $genre = $library->value("SELECT name FROM terms WHERE kind = 'genre' LIMIT 1");
-edit($address, ['action' => 'save', 'genre' => ['', mb_strtolower($genre), 'Radio drama', $genre]]);
+edit($address, ['action' => 'save', 'genre' => mb_strtolower($genre) . ", Radio drama,$genre, "]);
 same('several genres', "$genre/Radio drama", $place()['genre']);
 edit('edit/', ['page' => 'radio/', 'action' => 'blocks', 'do' => 'add:genre-radio-drama:0:0']);
 same('block of a genre', 1, preg_match('~<h2 id="genre-radio-drama-h">Radio drama</h2>.*?<ul class="stations">(.*?)</ul>~s', visit('radio/')->body, $match));
 same('with its stations only', 1, substr_count($match[1], '<li'));
-edit($address, ['action' => 'save', 'genre' => ['', '']]);
+same('written with commas', true, str_contains(panel($address)->body, 'value="' . htmlspecialchars($genre) . ', Radio drama"'));
+edit($address, ['action' => 'save', 'genre' => '']);
 same('a genre without stations shows nothing', false, str_contains(visit('radio/')->body, 'genre-radio-drama'));
 preg_match_all('~<li class="inner" data-station>.*?class="t"[^>]*>([^<]+)<~s', visit('radio/')->body, $match);
 $names = $match[1];

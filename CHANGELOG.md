@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.41.2 · 28 Dec 2026
+
+### Fixed
+- The genres of a radio station are written in one field, separated by commas, and each one is suggested. With a comma, two genres were saved as one, and nothing was suggested after it.
+
 ## 0.41.1 · 28 Dec 2026
 
 ### Changed

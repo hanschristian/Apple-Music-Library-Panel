@@ -1,7 +1,7 @@
 /* Control panel, after forms.js. Every form works without it.
    1. Forms with data-live: the page changes without being loaded again.
    2. Lists with data-column: the links of the menus are ordered by dragging them.
-   3. Cities that are suggested while one is written.
+   3. What is suggested while a city or several genres are written.
    4. Passkeys. */
 (() => {
   'use strict';
@@ -105,7 +105,23 @@
     send(form, 'do', list.dataset.column ? `place:${id}:${list.dataset.column}:${index}` : `place:${id}:${index}`);
   });
 
-  /* ---- 3. Cities ---- */
+  /* ---- 3. Suggestions ---- */
+  const names = new WeakMap();
+
+  // The browser compares the whole field with each suggestion, so they start with the names that it already has.
+  document.addEventListener('input', ({ target: field }) => {
+    if (!('several' in field.dataset)) return;
+    const { list } = field;
+    if (!names.has(list)) names.set(list, all('option', list).map((o) => o.value));
+    const before = field.value.slice(0, field.value.lastIndexOf(',') + 1);
+    const start = before && `${before} `;
+    if (list.dataset.start === start) return;
+    list.dataset.start = start;
+    const used = before.split(',').map((name) => name.trim().toLowerCase());
+    list.replaceChildren(...names.get(list).filter((name) => !used.includes(name.toLowerCase()))
+      .map((name) => element('option', { value: start + name })));
+  });
+
   let pause = 0;
 
   document.addEventListener('input', ({ target: field }) => {

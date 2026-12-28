@@ -9,6 +9,7 @@
  */
 use MusicLibrary\Panel\Form;
 use MusicLibrary\Panel\Sections\Radios;
+use MusicLibrary\Sync\Terms;
 
 $field = function (string $name, array $attributes = []) use ($form, $station, $imported): string {
     $music = (string) ($imported[$name] ?? '');
@@ -23,11 +24,9 @@ $field = function (string $name, array $attributes = []) use ($form, $station, $
 <?= $field('website', ['type' => 'url']) ?>
 <?= $field('language', ['list' => 'languages']) ?>
 </div>
-<fieldset data-group><legend><?= $form->t('radio.genre') ?></legend><div class="genres">
-<?php foreach ([...$genres, ...array_fill(0, $isNew ? 3 : 1, '')] as $i => $genre): ?>
-<input name="genre[<?= $i ?>]" value="<?= self::e($genre) ?>" list="genres" aria-label="<?= $form->t('radio.genre_number', ['n' => $i + 1]) ?>"<?= $genres || $i ? '' : ' placeholder="' . self::e($imported['genre'] ?? '') . '"' ?>>
-<?php endforeach ?>
-</div><p class="hint"><?= $form->t('radio.genre_hint') ?></p></fieldset>
+<?= $form->input('genre', 'radio.genre', implode(', ', $genres), [
+    'list' => 'genres', 'data-several' => true, 'autocomplete' => 'off', 'placeholder' => implode(', ', Terms::values($imported['genre'] ?? null)),
+]) ?>
 <div class="fields" data-group>
 <?= $field('city', ['list' => 'cities', 'data-cities' => $this->url('admin/radios/?file=cities'), 'autocomplete' => 'off']) ?>
 <?= $form->input('country', 'radio.country', $this->text->term('country', (string) $station['country']), [
