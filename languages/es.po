@@ -4667,9 +4667,9 @@ msgstr "Página web"
 msgid "panel.radio.genre"
 msgstr "Géneros"
 
-#. One or several, separated by commas.
+#. One or several, separated by commas. Empty, the station has no genre.
 msgid "panel.radio.genre_hint"
-msgstr "Uno o varios, separados por comas."
+msgstr "Uno o varios, separados por comas. Vacío, la emisora no tiene género."
 
 #. City
 msgid "panel.radio.city"

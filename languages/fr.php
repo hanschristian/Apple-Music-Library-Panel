@@ -1247,7 +1247,7 @@ return array (
   'panel.radio.stream_hint' => 'En https, elle se lit dans la page. L’adresse d’une liste .pls ou .m3u convient aussi.',
   'panel.radio.website' => 'Site web',
   'panel.radio.genre' => 'Genres',
-  'panel.radio.genre_hint' => 'Un ou plusieurs, séparés par des virgules.',
+  'panel.radio.genre_hint' => 'Un ou plusieurs, séparés par des virgules. Vide, la station n’a pas de genre.',
   'panel.radio.city' => 'Ville',
   'panel.radio.city_hint' => 'Écrivez ses premières lettres et choisissez-la dans la liste : le pays se remplit tout seul.',
   'panel.radio.country' => 'Pays',

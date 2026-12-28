@@ -106,20 +106,101 @@
   });
 
   /* ---- 3. Suggestions ---- */
-  const names = new WeakMap();
+  // A field with several names, separated by commas. The list of the browser would repeat all of them in each line.
+  function several(field) {
+    const names = all('option', field.list).map((o) => o.value);
+    const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
+    const list = element('ul', { id: `${field.id}-list`, className: 'names', role: 'listbox', hidden: true, ariaLabel: field.labels[0].textContent });
+    let options = [];
+    let active = -1;
+    let chosen = false;
+    field.removeAttribute('list');
+    const attributes = { role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': list.id };
+    Object.entries(attributes).forEach(([name, value]) => field.setAttribute(name, value));
+    field.after(list);
 
-  // The browser compares the whole field with each suggestion, so they start with the names that it already has.
-  document.addEventListener('input', ({ target: field }) => {
-    if (!('several' in field.dataset)) return;
-    const { list } = field;
-    if (!names.has(list)) names.set(list, all('option', list).map((o) => o.value));
-    const before = field.value.slice(0, field.value.lastIndexOf(',') + 1);
-    const start = before && `${before} `;
-    if (list.dataset.start === start) return;
-    list.dataset.start = start;
-    const used = before.split(',').map((name) => name.trim().toLowerCase());
-    list.replaceChildren(...names.get(list).filter((name) => !used.includes(name.toLowerCase()))
-      .map((name) => element('option', { value: start + name })));
+    // The name where the cursor is: from the comma before it to the next one.
+    function part() {
+      const { value, selectionStart: at } = field;
+      const start = at ? value.lastIndexOf(',', at - 1) + 1 : 0;
+      const end = value.indexOf(',', at);
+      return { start, end: end < 0 ? value.length : end };
+    }
+
+    function select(i) {
+      active = i;
+      options.forEach((option, j) => option.setAttribute('aria-selected', String(j === i)));
+      if (i < 0) return field.removeAttribute('aria-activedescendant');
+      field.setAttribute('aria-activedescendant', options[i].id);
+      options[i].scrollIntoView({ block: 'nearest' });
+    }
+
+    function close() {
+      list.hidden = true;
+      field.setAttribute('aria-expanded', 'false');
+      select(-1);
+    }
+
+    function open() {
+      const { start, end } = part();
+      const asked = fold(field.value.slice(start, end));
+      const others = `${field.value.slice(0, start)},${field.value.slice(end)}`.split(',').map(fold);
+      const found = names.filter((name) => fold(name).includes(asked) && !others.includes(fold(name)));
+      found.sort((a, b) => fold(b).startsWith(asked) - fold(a).startsWith(asked));
+      options = found.map((name, i) => element('li', {
+        id: `${list.id}-${i}`, role: 'option', textContent: name, onclick: () => choose(name), onmousemove: () => { if (active !== i) select(i); },
+      }));
+      list.replaceChildren(...options);
+      if (!options.length) return close();
+      list.hidden = false;
+      list.scrollTop = 0;
+      field.setAttribute('aria-expanded', 'true');
+      select(-1);
+    }
+
+    function choose(name) {
+      const { start, end } = part();
+      const before = field.value.slice(0, start) + (start ? ' ' : '') + name;
+      const after = field.value.slice(end);
+      field.value = before + (after || ', ');
+      const at = before.length + (after ? 0 : 2);
+      field.setSelectionRange(at, at);
+      chosen = true;
+      close();
+    }
+
+    field.addEventListener('input', open);
+    field.addEventListener('click', () => {
+      const { start, end } = part();
+      if (!field.value.slice(start, end).trim()) open();
+    });
+    field.addEventListener('keydown', (event) => {
+      const isOpen = !list.hidden;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!isOpen) open();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        if (options.length) select(active < 0 && step < 0 ? options.length - 1 : (active + step + options.length) % options.length);
+      } else if (isOpen && event.key === 'Escape') {
+        event.preventDefault();
+        close();
+      } else if (isOpen && event.key === 'Enter' && active >= 0) {
+        event.preventDefault();
+        choose(options[active].textContent);
+      }
+    });
+    // The field keeps the cursor while a name is chosen.
+    list.addEventListener('mousedown', (event) => event.preventDefault());
+    field.addEventListener('change', () => { chosen = false; });
+    field.addEventListener('blur', () => {
+      close();
+      // Browsers do not count a name that a script writes as a change.
+      if (chosen) field.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+
+  document.addEventListener('focusin', ({ target: field }) => {
+    if ('several' in field.dataset && field.list) several(field);
   });
 
   let pause = 0;

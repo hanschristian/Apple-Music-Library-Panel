@@ -9,7 +9,6 @@
  */
 use MusicLibrary\Panel\Form;
 use MusicLibrary\Panel\Sections\Radios;
-use MusicLibrary\Sync\Terms;
 
 $field = function (string $name, array $attributes = []) use ($form, $station, $imported): string {
     $music = (string) ($imported[$name] ?? '');
@@ -25,7 +24,7 @@ $field = function (string $name, array $attributes = []) use ($form, $station, $
 <?= $field('language', ['list' => 'languages']) ?>
 </div>
 <?= $form->input('genre', 'radio.genre', implode(', ', $genres), [
-    'list' => 'genres', 'data-several' => true, 'autocomplete' => 'off', 'placeholder' => implode(', ', Terms::values($imported['genre'] ?? null)),
+    'list' => 'genres', 'data-several' => true, 'autocomplete' => 'off',
 ]) ?>
 <div class="fields" data-group>
 <?= $field('city', ['list' => 'cities', 'data-cities' => $this->url('admin/radios/?file=cities'), 'autocomplete' => 'off']) ?>

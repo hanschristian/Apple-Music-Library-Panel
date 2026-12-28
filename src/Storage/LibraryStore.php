@@ -333,7 +333,12 @@ final class LibraryStore
     public function saveStation(string $uid, ?array $imported, array $own, int $position): void
     {
         $json = static fn (array $values): string => json_encode($values, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        $filled = array_filter($own, static fn (mixed $value): bool => $value !== null && $value !== '');
+        // Without genres is a choice of the owner, and the other fields follow the imported ones when they are empty.
+        $filled = array_filter(
+            $own,
+            static fn (mixed $value, string $field): bool => $value !== null && ($value !== '' || $field === 'genre'),
+            ARRAY_FILTER_USE_BOTH
+        );
         $this->db->upsert('stations', [
             'uid' => $uid, 'imported' => $imported === null ? null : $json($imported),
             'own' => $own ? $json($own) : null, 'position' => $position,
@@ -351,7 +356,7 @@ final class LibraryStore
         $own = json_decode($station['own'] ?? '[]', true, 8, JSON_THROW_ON_ERROR);
         $own = array_filter(
             array_replace($own, $values),
-            static fn (mixed $value, string $field): bool => !in_array($value, [null, '', $imported[$field] ?? null], true),
+            static fn (mixed $value, string $field): bool => !in_array($value, [null, $field === 'genre' ? null : '', $imported[$field] ?? ''], true),
             ARRAY_FILTER_USE_BOTH
         );
         $this->saveStation($uid, $imported, $own, $station['position']);

@@ -153,8 +153,8 @@ final class Radios extends Section
         $imported = json_decode($station['imported'] ?? 'null', true);
         $own = json_decode($station['own'] ?? '{}', true) ?? [];
         foreach ($values as $field => $value) {
-            // An empty field, or one with the value of Music, follows Music.
-            if ($imported !== null && in_array($value, ['', $imported[$field] ?? ''], true)) {
+            // An empty field, or one with the value of Music, follows Music. The genres can be none.
+            if ($imported !== null && in_array($value, [$field === 'genre' ? null : '', $imported[$field] ?? ''], true)) {
                 unset($own[$field]);
             } else {
                 $own[$field] = $value;

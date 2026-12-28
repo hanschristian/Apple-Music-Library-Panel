@@ -1227,7 +1227,7 @@ return array (
   'panel.radio.stream_hint' => 'httpsならページ内で再生できます。.plsや.m3uのアドレスも使えます。',
   'panel.radio.website' => 'ウェブサイト',
   'panel.radio.genre' => 'ジャンル',
-  'panel.radio.genre_hint' => '一つまたは複数をカンマで区切って入力します。',
+  'panel.radio.genre_hint' => '一つまたは複数をカンマで区切って入力します。空の場合、ジャンルはありません。',
   'panel.radio.city' => '都市',
   'panel.radio.city_hint' => '最初の数文字を入力して一覧から選ぶと、国は自動で入ります。',
   'panel.radio.country' => '国',

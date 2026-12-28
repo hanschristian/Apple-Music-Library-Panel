@@ -1247,7 +1247,7 @@ return array (
   'panel.radio.stream_hint' => 'Con https, se escucha en la página. También vale la dirección de una lista .pls o .m3u.',
   'panel.radio.website' => 'Página web',
   'panel.radio.genre' => 'Géneros',
-  'panel.radio.genre_hint' => 'Uno o varios, separados por comas.',
+  'panel.radio.genre_hint' => 'Uno o varios, separados por comas. Vacío, la emisora no tiene género.',
   'panel.radio.city' => 'Ciudad',
   'panel.radio.city_hint' => 'Escribe las primeras letras y elígela en la lista: el país se rellena solo.',
   'panel.radio.country' => 'País',

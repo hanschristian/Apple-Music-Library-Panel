@@ -3550,7 +3550,7 @@ msgid "panel.radio.genre"
 msgstr "Genres"
 
 msgid "panel.radio.genre_hint"
-msgstr "One or several, separated by commas."
+msgstr "One or several, separated by commas. Empty, the station has no genre."
 
 msgid "panel.radio.city"
 msgstr "City"

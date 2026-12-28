@@ -1247,7 +1247,7 @@ return array (
   'panel.radio.stream_hint' => 'With https, it plays on the page. The address of a .pls or .m3u list is also valid.',
   'panel.radio.website' => 'Website',
   'panel.radio.genre' => 'Genres',
-  'panel.radio.genre_hint' => 'One or several, separated by commas.',
+  'panel.radio.genre_hint' => 'One or several, separated by commas. Empty, the station has no genre.',
   'panel.radio.city' => 'City',
   'panel.radio.city_hint' => 'Write its first letters and choose it from the list: the country fills itself in.',
   'panel.radio.country' => 'Country',

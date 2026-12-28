@@ -374,6 +374,17 @@ same('block of a genre', 1, preg_match('~<h2 id="genre-radio-drama-h">Radio dram
 same('with its stations only', 1, substr_count($match[1], '<li'));
 same('written with commas', true, str_contains(panel($address)->body, 'value="' . htmlspecialchars($genre) . ', Radio drama"'));
 edit($address, ['action' => 'save', 'genre' => '']);
+$was = $library->rows('SELECT uid, imported, own, position FROM stations WHERE imported IS NOT NULL LIMIT 1')[0];
+$imported = ['genre' => 'Imported genre'] + json_decode($was['imported'], true);
+$library_store = new MusicLibrary\Storage\LibraryStore($library);
+$library_store->saveStation($was['uid'], $imported, [], $was['position']);
+$imported_address = 'radios/?id=' . $was['uid'];
+edit($imported_address, ['action' => 'save', 'genre' => '']);
+same('the genres of Music can be removed', '', $library->value('SELECT genre FROM stations WHERE uid = ?', [$was['uid']]));
+same('and they are not in the form', false, str_contains(panel($imported_address)->body, 'Imported genre'));
+$library_store->changeStation($was['uid'], ['name' => 'Another name']);
+same('they stay removed', '', $library->value('SELECT genre FROM stations WHERE uid = ?', [$was['uid']]));
+$library_store->saveStation($was['uid'], json_decode($was['imported'], true), json_decode($was['own'] ?? '[]', true), $was['position']);
 same('a genre without stations shows nothing', false, str_contains(visit('radio/')->body, 'genre-radio-drama'));
 preg_match_all('~<li class="inner" data-station>.*?class="t"[^>]*>([^<]+)<~s', visit('radio/')->body, $match);
 $names = $match[1];

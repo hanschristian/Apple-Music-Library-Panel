@@ -2,6 +2,14 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.41.3 · 28 Dec 2026
+
+### Changed
+- The suggestions of the genres of a radio station are one genre in each line, under the field, with only the ones that match what is being written. They can be chosen with the mouse or with the arrows and Enter.
+
+### Fixed
+- Removing all the genres of a radio station leaves it without genre. The one of Music came back.
+
 ## 0.41.2 · 28 Dec 2026
 
 ### Fixed
