@@ -72,6 +72,7 @@ $list = function (Menu $menu, string $list, array $links) use ($groups, $known, 
 <section class="card" aria-labelledby="footer_text-h"><?= $form->head('footer_text') ?>
 <?= $form->open('settings', 'data-autosave') ?>
 <?= $form->setting($footerText, 'settings.site.footer', $this->customText('footer')) ?>
+<p class="hint"><?= $form->t('menus.credits', ['address' => $this->base . 'credits/']) ?></p>
 <?= $form->setting('site.footer_languages') ?><?= $form->setting('site.footer_themes') ?>
 <?= $form->save() ?>
 </section>

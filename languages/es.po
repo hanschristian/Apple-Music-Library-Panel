@@ -7355,7 +7355,7 @@ msgid "panel.cards.footer_text.title"
 msgstr "Texto y opciones del pie"
 
 msgid "panel.cards.footer_text.help"
-msgstr "El texto del final de todas las páginas, en el idioma que tiene ahora el panel. Puede tener enlaces, como el de los créditos de las fotos: credits/."
+msgstr "El texto del final de todas las páginas, en el idioma que tiene ahora el panel. Puede tener enlaces."
 
 msgid "panel.menus.sections"
 msgstr "Secciones"
@@ -7395,3 +7395,120 @@ msgstr "Mostrar el formulario para añadir una columna"
 
 msgid "panel.errors.menu_full"
 msgstr "No caben más en este menú."
+
+msgid "panel.nav.seo"
+msgstr "SEO"
+
+msgid "panel.nav_abbr.seo"
+msgstr "Optimización para buscadores"
+
+msgid "panel.nav_titles.seo"
+msgstr "Mapa del sitio, buscadores y redirecciones"
+
+msgid "panel.menus.home"
+msgstr "Portada"
+
+msgid "panel.cards.site_map.title"
+msgstr "Mapa del sitio"
+
+msgid "panel.cards.site_map.help"
+msgstr "Todas las páginas de la web. Las de canciones, álbumes, artistas y similares se cuentan junto a su lista."
+
+msgid "panel.seo.inside"
+msgstr "Páginas dentro: {count}"
+
+msgid "panel.seo.hidden"
+msgstr "Fuera de los buscadores"
+
+msgid "panel.seo.inside_hidden"
+msgstr "Las páginas de dentro, fuera de los buscadores"
+
+msgid "panel.cards.search_engines.title"
+msgstr "Buscadores"
+
+msgid "panel.cards.search_engines.help"
+msgstr "Lo que cada página dice a los buscadores, en su etiqueta meta robots. Una página excluida sigue en la web, y puede tardar semanas en desaparecer de los resultados."
+
+msgid "panel.settings.site.search_engines"
+msgstr "Los buscadores pueden mostrar la web"
+
+msgid "panel.settings.site.large_images"
+msgstr "Pueden mostrar imágenes grandes"
+
+msgid "panel.settings.site.unindexed"
+msgstr "Páginas que se excluyen"
+
+msgid "panel.settings.site.unindexed_hint"
+msgstr "La página de cada elemento, no la lista de todos."
+
+msgid "panel.cards.verify.title"
+msgstr "Herramientas para webmasters"
+
+msgid "panel.cards.verify.help"
+msgstr "Cada servicio da un código para demostrar que la web es tuya. Se pone en la portada. Se puede pegar solo el código o la etiqueta meta entera."
+
+msgid "panel.settings.site.verify.google"
+msgstr "Google Search Console"
+
+msgid "panel.settings.site.verify.bing"
+msgstr "Bing Webmaster Tools"
+
+msgid "panel.settings.site.verify.yandex"
+msgstr "Yandex Webmaster"
+
+msgid "panel.cards.robots.title"
+msgstr "robots.txt y sitemap.xml"
+
+msgid "panel.cards.robots.help"
+msgstr "Dos archivos para los robots. robots.txt dice qué no deben pedir: también están los robots bloqueados en Analítica. sitemap.xml tiene la dirección de cada página que los buscadores pueden mostrar."
+
+msgid "panel.settings.site.sitemap"
+msgstr "Ofrecer sitemap.xml"
+
+msgid "panel.settings.site.robots_rules"
+msgstr "Más líneas para robots.txt"
+
+msgid "panel.settings.site.robots_rules_hint"
+msgstr "Una regla en cada línea, como «Disallow: /music/song/». Las primeras son para todos los robots, hasta una línea con «User-agent:»."
+
+msgid "panel.seo.open"
+msgstr "Abrir {name}"
+
+msgid "panel.seo.root"
+msgstr "Los robots solo leen {address}, en la raíz del dominio, y la web está en una carpeta. Copia allí estas líneas."
+
+msgid "panel.cards.redirects.title"
+msgstr "Redirecciones"
+
+msgid "panel.cards.redirects.help"
+msgstr "Llevan una dirección que no tiene página a otra, de forma permanente (301). Las páginas cuya dirección cambia en la biblioteca o en Páginas ya tienen la suya, que no está en esta lista."
+
+msgid "panel.seo.goes_to"
+msgstr "va a"
+
+msgid "panel.seo.from"
+msgstr "Dirección antigua"
+
+msgid "panel.seo.to"
+msgstr "Va a"
+
+msgid "panel.seo.remove"
+msgstr "Quitar la redirección de {name}"
+
+msgid "panel.errors.redirect_from"
+msgstr "Escribe una dirección de esta web que se pueda redirigir."
+
+msgid "panel.errors.redirect_page"
+msgstr "En esa dirección hay una página. Solo se redirigen direcciones sin página."
+
+msgid "panel.errors.redirects_full"
+msgstr "No caben más redirecciones."
+
+msgid "panel.errors.robots_rule"
+msgstr "Esto no es una línea de robots.txt: {line}"
+
+msgid "panel.errors.code_meta"
+msgstr "Eso no es un código. Pega el código o la etiqueta meta entera."
+
+msgid "panel.menus.credits"
+msgstr "Para enlazar los créditos de las fotos en este texto, usa la dirección {address}."

@@ -6,6 +6,7 @@ namespace MusicLibrary\Panel;
 use MusicLibrary\I18n\Languages;
 use MusicLibrary\Render\Comments;
 use MusicLibrary\Render\Pages;
+use MusicLibrary\Render\Seo;
 use MusicLibrary\Render\Theme;
 
 /** Every setting that is a field of the panel, by its name in the table settings. */
@@ -66,6 +67,11 @@ final class Fields
             'site.footer_languages' => new Field('switch', true),
             'site.footer_themes' => new Field('switch', true),
             'site.blocked_bots' => new Field('bots', []),
+            'site.search_engines' => new Field('switch', true),
+            'site.large_images' => new Field('switch', false),
+            'site.unindexed' => new Field('choices', [], options: array_keys(Seo::KINDS)),
+            'site.sitemap' => new Field('switch', true),
+            'site.robots_rules' => new Field('rules', null, 0, 5000),
             'nowplaying.idle_minutes' => new Field('choice', 30, options: ['30', '120', '0']),
             'layouts.artist.album_order' => new Field('choice', 'year_asc', options: ['year_asc', 'year_desc', 'plays']),
             'layouts.artist.song_order' => new Field('choice', 'title', options: ['title', 'plays']),
@@ -98,6 +104,9 @@ final class Fields
             'recommend.on' => new Field('switch', true),
             'analytics.retention_months' => new Field('choice', 12, options: ['6', '12', '24']),
         ];
+        foreach (Seo::SERVICES as $service => $name) {
+            $fields["site.verify.$service"] = new Field('code');
+        }
         foreach ($texts as $name => $field) {
             $fields += ["site.$name" => $field];
             foreach ($languages as $language) {

@@ -18,6 +18,7 @@ use MusicLibrary\Panel\Sections\OwnPages;
 use MusicLibrary\Panel\Sections\Playlists;
 use MusicLibrary\Panel\Sections\Radios;
 use MusicLibrary\Panel\Sections\Recommendations;
+use MusicLibrary\Panel\Sections\Seo;
 use MusicLibrary\Panel\Sections\Site;
 use MusicLibrary\Panel\Sections\Songs;
 use MusicLibrary\Panel\Sections\Theme;
@@ -40,7 +41,7 @@ final class Panel
     public const MENU = [
         'library' => ['dashboard' => '', 'songs' => 'songs/', 'playlists' => 'playlists/', 'radios' => 'radios/', 'names' => 'names/',
             'discogs' => 'discogs/'],
-        'website' => ['own_pages' => 'pages/', 'menus' => 'menus/', 'site' => 'site/', 'theme' => 'theme/', 'analytics' => 'analytics/'],
+        'website' => ['own_pages' => 'pages/', 'menus' => 'menus/', 'site' => 'site/', 'theme' => 'theme/', 'seo' => 'seo/', 'analytics' => 'analytics/'],
         'mac' => ['agent' => 'agent/', 'listeners' => 'listeners/', 'help' => 'help/'],
         'visitors' => ['comments' => 'comments/', 'votes' => 'votes/', 'recommendations' => 'recommendations/'],
     ];
@@ -209,6 +210,7 @@ final class Panel
             'names/' => new Names($this->desk),
             'discogs/' => new Discogs($this->desk),
             'menus/' => new Menus($this->desk),
+            'seo/' => new Seo($this->desk),
             'site/' => new Site($this->desk),
             'edit/' => new Editing($this->desk),
             'pages/' => new OwnPages($this->desk),

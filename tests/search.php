@@ -100,8 +100,8 @@ $marked = database();
 )));
 same('one song with the mark is enough', ['Harbour Lights', 'Summer Tape Vol. 1'],
     array_column($marked->rows('SELECT title FROM albums WHERE compilation = 1 ORDER BY title'), 'title'));
-// The address that it had before 0.24.0.
-$library->run("INSERT INTO urls (path, key, state) VALUES ('artist/various-artists/', 'artist:various artists', 'moved')");
+// The address that it had before 0.24.0 is a redirect of the owner.
+$set('site.redirects', ['artist/various-artists/' => 'albums/compilations/']);
 $set('paging.list_rows', null);
 same('only its modules', [true, false], [str_contains($body($compilations), 'All compilations'), str_contains($body($compilations), 'top_albums')]);
 foreach (['artist/various-artists/', 'artist/various-artists/page/2/', 'albums/compilations'] as $path) {
@@ -128,8 +128,9 @@ $old->run("INSERT INTO artists (id, key, name, sort, is_various, path) VALUES (1
 $old->run("INSERT INTO albums (key, artist_id, title, sort) VALUES ('x', 1, 'X', 'x')");
 $old->run("INSERT INTO urls (path, key, state) VALUES ('artist/various-artists/', 'artist:various artists', 'current')");
 $old->migrate("$root/sql/sqlite");
-same('its page moves with the update', ['albums/compilations/', 'albums/compilations/', 1], [
-    (new MusicLibrary\Storage\UrlStore($old))->find('artist/various-artists/')['path'],
+same('its page moves with the update', ['{"artist/various-artists/":"albums/compilations/"}', 0, 'albums/compilations/', 1], [
+    str_replace('\\/', '/', (string) $old->value("SELECT value FROM settings WHERE name = 'site.redirects'")),
+    $old->value("SELECT count(*) FROM urls WHERE state = 'moved'"),
     $old->value('SELECT path FROM artists'), $old->value('SELECT compilation FROM albums'),
 ]);
 

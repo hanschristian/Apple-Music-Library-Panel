@@ -17,8 +17,10 @@ use MusicLibrary\Panel\Panel;
 
 $item = function (string $name, string $address) use ($path, $waiting, $form): string {
     $count = empty($waiting[$name]) ? '' : " <span class=\"count\">{$this->number($waiting[$name])}</span>";
+    $text = $form->t("nav.$name");
+    $text = $this->text->has("panel.nav_abbr.$name") ? "<abbr title=\"{$form->t("nav_abbr.$name")}\">$text</abbr>" : $text;
     return "<a href=\"{$this->url("admin/$address")}\" title=\"{$form->t("nav_titles.$name")}\""
-        . ($path === $address ? ' aria-current="page"' : '') . ">{$form->t("nav.$name")}$count</a>";
+        . ($path === $address ? ' aria-current="page"' : '') . ">$text$count</a>";
 };
 ?>
 <!doctype html>

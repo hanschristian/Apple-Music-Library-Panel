@@ -37,6 +37,7 @@ final class Desk
         public readonly string $analytics,
         public readonly string $language,
         public readonly int $now,
+        public readonly string $origin,
     ) {
         $this->settings = new SettingsStore($db);
         $this->library = new LibraryStore($db);

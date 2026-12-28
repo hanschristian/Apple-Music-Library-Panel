@@ -44,7 +44,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.31.0';
+    public const VERSION = '0.32.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -121,6 +121,11 @@ final class App
         if ($redirect = $this->mainHost($request)) {
             return $redirect;
         }
+        // The search engines read the one of the domain, which only arrives here when the website is not in a folder.
+        if (in_array($request->path, ['/robots.txt', "{$this->base}robots.txt"], true)) {
+            $this->open();
+            return $this->answer($request, $this->seo()->robots($this->address('sitemap.xml')), type: 'text/plain');
+        }
         if (!str_starts_with($request->path, $this->base)) {
             return $request->path . '/' === $this->base || $this->devel
                 ? Response::redirect($this->base, $this->devel ? 302 : 301)
@@ -182,7 +187,7 @@ final class App
                 // Asked for once a day, so that the access log has the language of each visitor (docs/analytics.md).
                 cache: $this->devel ? 'no-cache' : 'public, max-age=' . (strtotime('tomorrow') - time())
             ),
-            'sitemap.xml' => $this->sitemap($request),
+            'sitemap.xml' => $this->seo()->hasSitemap() ? $this->sitemap($request) : new Response('', 404),
             'nowplaying' => $this->answer($request, $this->nowPlaying($this->view($this->language($request)))),
             'search.php' => Response::redirect("{$this->base}search/?q=" . rawurlencode($request->text('q'))),
             'search/' => $this->search($request),
@@ -280,7 +285,8 @@ final class App
             $this->access($request),
             $this->config->get('storage', 'analytics'),
             $this->languages()[0],
-            time()
+            time(),
+            rtrim($this->config->get('site', 'base_url'), '/')
         );
         return (new Panel($desk, [
             'base' => $this->base, 'origin' => $this->origin(), 'secret' => $secret, 'devel' => $this->devel,
@@ -583,6 +589,11 @@ final class App
      */
     private function oldPage(View $view, string $path): Response|array|null
     {
+        $chosen = $this->seo()->redirect($path);
+        $link = $chosen === null ? null : (new Menu($view, self::MENU, Menu::HEADER))->links([['to' => $chosen, 'texts' => []]])[0] ?? null;
+        if ($link !== null && $link['path'] !== $path) {
+            return Response::redirect($link['address']);
+        }
         preg_match('~^(.+/)(page/\d+/)?$~U', $path, $match);
         if (isset(self::ALBUM_ORDERS[$match[1] ?? ''])) {
             return Response::redirect(
@@ -695,7 +706,9 @@ final class App
     private function render(View $view, array $page, string $theme, ?PageEditor $editor = null): string
     {
         $language = $view->text->language;
-        $isIndexed = $page['index'];
+        $seo = $this->seo();
+        $isIndexed = $page['index'] && $seo->isIndexed($page['path']);
+        $page['metas'] = $seo->metas($page['path'], $isIndexed);
         $address = $isIndexed || isset($page['canonical']) ? $this->address($page['canonical'] ?? $page['path']) : null;
         $languages = $this->languages();
         $page['canonical'] = $address;
@@ -727,6 +740,11 @@ final class App
         ]));
     }
 
+    private function seo(): Seo
+    {
+        return new Seo($this->settings, $this->base);
+    }
+
     private function sitemap(Request $request): Response
     {
         $key = self::VERSION . '|sitemap';
@@ -734,7 +752,11 @@ final class App
         if ($stored === null) {
             $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
                 . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-            foreach ((new Pages($this->view($this->languages()[0])))->all() as $path) {
+            $paths = (new Pages($this->view($this->languages()[0])))->all();
+            foreach ($paths as $path) {
+                if (!$this->seo()->isIndexed($path)) {
+                    continue;
+                }
                 $xml .= '<url><loc>' . View::e($this->address($path)) . "</loc></url>\n";
             }
             $stored = (string) gzencode($xml . "</urlset>\n", 9);

@@ -2,7 +2,7 @@
 /**
  * Frame of every page.
  *
- * @var array<string, mixed> $page title, description, path, canonical, index and pager
+ * @var array<string, mixed> $page title, description, path, canonical, metas and pager
  * @var string $content
  * @var array<string, mixed> $site header, footer, theme, languages, stylesheet and script
  * @var MusicLibrary\Panel\PageEditor|null $editor tools of the owner. Nobody else receives them
@@ -41,9 +41,9 @@ foreach ($data['columns'] as $column) {
 <?php foreach ($page['languages'] as $code => $address): ?>
 <link rel="alternate" hreflang="<?= $code ?>" href="<?= self::e($address) ?>">
 <?php endforeach ?>
-<?php if (!$page['index']): ?>
-<meta name="robots" content="noindex, follow">
-<?php endif ?>
+<?php foreach ($page['metas'] as $name => $value): ?>
+<meta name="<?= $name ?>" content="<?= self::e($value) ?>">
+<?php endforeach ?>
 <?php foreach (['prev' => 'previous', 'next' => 'next'] as $rel => $side): ?>
 <?php if (isset($page['pager'][$side])): ?>
 <link rel="<?= $rel ?>" href="<?= $this->url($page['pager'][$side]) ?>">

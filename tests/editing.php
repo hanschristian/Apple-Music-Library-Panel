@@ -5,6 +5,7 @@ declare(strict_types=1);
 use MusicLibrary\I18n\Languages;
 use MusicLibrary\Panel\Access;
 use MusicLibrary\Render\Layout;
+use MusicLibrary\Render\Request;
 use MusicLibrary\Render\Response;
 use MusicLibrary\Storage\OwnStore;
 
@@ -439,6 +440,12 @@ $page('about/', 'page-delete');
 same('a deleted page', [404, false], [visit('about/')->status, in_array('about/', $links($foot()), true)]);
 panel('pages/', ['action' => 'restore', 'id' => (string) $id, 'token' => token()]);
 same('it is restored', [200, true], [visit('about/')->status, in_array('about/', $links($foot()), true)]);
+$text = $settings->get('site.footer');
+same('the credits in the text of the footer', [303, true], [
+    $footer('settings', ['s' => ['site.footer' => '<a href="/music/credits/" title="Credits">Photos</a>']]),
+    str_contains($foot(), '<a href="/music/credits/" title="Credits">Photos</a>'),
+]);
+$settings->edit('site.footer', $text);
 $settings->edit('site.footer_links', null);
 (new MusicLibrary\Render\PageCache("$folder/cache"))->clear();
 same('original footer', $before, $foot());
@@ -458,6 +465,65 @@ same('the footer is another menu', true, in_array('combine/', $links($foot()), t
 $settings->edit('site.header_links', null);
 (new MusicLibrary\Render\PageCache("$folder/cache"))->clear();
 same('original header', $before, $head());
+
+// Search engines and redirects
+$seo = static fn (array $form): Response => panel('seo/', $form + ['token' => token()]);
+$set = static fn (string $name, mixed $value): int => $seo(['action' => 'settings', 's' => [$name => $value]])->status;
+$robots = static fn (string $path = '/music/robots.txt', string $agent = ''): Response => $app->handle(
+    new Request($path, [], 'GET', [], [], ['host' => 'example.com', 'user-agent' => $agent])
+);
+$map = static fn (): string => visit('sitemap.xml')->body;
+same('robots.txt', "User-agent: *\nDisallow:\n\nSitemap: https://example.com/music/sitemap.xml\n", $robots()->body);
+$settings->edit('site.blocked_bots', ['GPTBot']);
+same('a bot that is blocked can read it', [200, true], [
+    $robots('/robots.txt', 'GPTBot/1.0')->status, str_contains($robots()->body, "User-agent: GPTBot\nDisallow: /music/\n"),
+]);
+$settings->edit('site.blocked_bots', null);
+same('more lines', [303, true], [$set('site.robots_rules', "Disallow: /music/song/\r\nCrawl-delay: 5"),
+    str_contains($robots()->body, "Disallow:\nDisallow: /music/song/\nCrawl-delay: 5\n\nSitemap")]);
+same('not a line of robots.txt', 422, $set('site.robots_rules', '<b>no</b>'));
+$set('site.robots_rules', '');
+$song = (string) $library->value('SELECT path FROM songs WHERE path IS NOT NULL ORDER BY id LIMIT 1');
+$isLeftOut = static fn (string $path): bool => str_contains(visit($path)->body, '<meta name="robots" content="noindex');
+same('a song in the search engines', [false, true], [$isLeftOut($song), str_contains($map(), "/music/$song<")]);
+$set('site.unindexed', ['', 'song']);
+same('songs left out', [true, false, false], [$isLeftOut($song), $isLeftOut('songs/'), str_contains($map(), "/music/$song<")]);
+$set('site.unindexed', ['']);
+$set('site.sitemap', '0');
+same('without a site map', [404, false], [visit('sitemap.xml')->status, str_contains($robots()->body, 'Sitemap')]);
+$set('site.sitemap', '1');
+$set('site.search_engines', '0');
+same('nothing for the search engines', [true, true, 404], [$isLeftOut(''), $isLeftOut($song), visit('sitemap.xml')->status]);
+$set('site.search_engines', '1');
+$set('site.large_images', '1');
+same('large images', true, str_contains(visit($song)->body, '<meta name="robots" content="max-image-preview:large">'));
+$set('site.large_images', '0');
+$set('site.verify.google', '<meta name="google-site-verification" content="Ab_c-123=" />');
+same('the code is only in the home page', [true, false], array_map(
+    static fn (string $path): bool => str_contains(visit($path)->body, '<meta name="google-site-verification" content="Ab_c-123=">'),
+    ['', 'songs/']
+));
+same('not a code', 422, $set('site.verify.google', 'a b'));
+$set('site.verify.google', '');
+$goes = static fn (string $path): array => [visit($path)->status, visit($path)->headers['Location'] ?? null];
+$redirect = static fn (string $from, string $to, string $address = ''): int => $seo(
+    ['action' => 'redirect', 'from' => $from, 'to' => $to, 'address' => $address]
+)->status;
+same('a new redirect', [303, [301, '/music/albums/']], [$redirect('https://example.com/music/old/list/', 'albums/'), $goes('old/list/')]);
+same('without its last slash, and its other pages', [[301, '/music/albums/'], [301, '/music/albums/']], [$goes('old/list'), $goes('old/list/page/3/')]);
+same('to another website', [303, [301, 'https://example.org/x']], [$redirect('/music/blog.html', 'other', 'https://example.org/x'), $goes('blog.html')]);
+same('to a page of the owner', [303, [301, '/music/about/']], [$redirect('me/', "own:$id"), $goes('me/')]);
+same('what cannot be redirected', [422, 422, 422, 422], [
+    $redirect('songs/', 'albums/'), $redirect('', 'albums/'), $redirect('admin/x/', 'albums/'), $redirect('gone/', 'other', 'javascript:alert(1)'),
+]);
+$html = panel('seo/')->body;
+same('the panel has them, and the map', [true, true, true], [
+    str_contains($html, '<code>/music/old/list/</code>'), str_contains($html, '>About'), str_contains($html, 'href="/music/combine/"'),
+]);
+foreach (['old/list/', 'blog.html', 'me/'] as $from) {
+    $seo(['action' => 'redirect-remove', 'from' => $from]);
+}
+same('without the redirects', [404, false], [visit('old/list/')->status, str_contains(panel('seo/')->body, 'old/list/')]);
 
 // Texts of the general pages, in the search
 foreach (['', 'stats/', 'combine/'] as $path) {

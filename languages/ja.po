@@ -7330,7 +7330,7 @@ msgid "panel.cards.footer_text.title"
 msgstr "フッターの文章と選択肢"
 
 msgid "panel.cards.footer_text.help"
-msgstr "各ページの最後の文章です。現在の管理画面の言語で表示されます。写真のクレジット（credits/）などへのリンクも入れられます。"
+msgstr "各ページの最後の文章です。現在の管理画面の言語で表示されます。リンクも入れられます。"
 
 msgid "panel.menus.sections"
 msgstr "セクション"
@@ -7370,3 +7370,120 @@ msgstr "列を追加するフォームを表示"
 
 msgid "panel.errors.menu_full"
 msgstr "このメニューにはこれ以上追加できません。"
+
+msgid "panel.nav.seo"
+msgstr "SEO"
+
+msgid "panel.nav_abbr.seo"
+msgstr "検索エンジン最適化"
+
+msgid "panel.nav_titles.seo"
+msgstr "サイトマップ、検索エンジン、リダイレクト"
+
+msgid "panel.menus.home"
+msgstr "ホーム"
+
+msgid "panel.cards.site_map.title"
+msgstr "サイトマップ"
+
+msgid "panel.cards.site_map.help"
+msgstr "サイトのすべてのページです。曲、アルバム、アーティストなどのページは、一覧の横に数を表示します。"
+
+msgid "panel.seo.inside"
+msgstr "中のページ数：{count}"
+
+msgid "panel.seo.hidden"
+msgstr "検索エンジンの対象外"
+
+msgid "panel.seo.inside_hidden"
+msgstr "中のページは検索エンジンの対象外"
+
+msgid "panel.cards.search_engines.title"
+msgstr "検索エンジン"
+
+msgid "panel.cards.search_engines.help"
+msgstr "各ページが robots メタタグで検索エンジンに伝える内容です。対象外にしたページもサイトには残り、検索結果から消えるまで数週間かかることがあります。"
+
+msgid "panel.settings.site.search_engines"
+msgstr "検索エンジンにサイトの表示を許可する"
+
+msgid "panel.settings.site.large_images"
+msgstr "大きな画像の表示を許可する"
+
+msgid "panel.settings.site.unindexed"
+msgstr "対象外にするページ"
+
+msgid "panel.settings.site.unindexed_hint"
+msgstr "個々のページだけが対象で、一覧ページは含みません。"
+
+msgid "panel.cards.verify.title"
+msgstr "ウェブマスターツール"
+
+msgid "panel.cards.verify.help"
+msgstr "各サービスがサイトの所有者を確認するために発行するコードです。ホームページに入ります。コードだけでも、メタタグ全体でも貼り付けられます。"
+
+msgid "panel.settings.site.verify.google"
+msgstr "Google Search Console"
+
+msgid "panel.settings.site.verify.bing"
+msgstr "Bing Webmaster Tools"
+
+msgid "panel.settings.site.verify.yandex"
+msgstr "Yandex Webmaster"
+
+msgid "panel.cards.robots.title"
+msgstr "robots.txt と sitemap.xml"
+
+msgid "panel.cards.robots.help"
+msgstr "ロボット向けの 2 つのファイルです。robots.txt は取得してほしくないものを伝え、アクセス解析でブロックしたボットも含みます。sitemap.xml には検索エンジンが表示できる各ページのアドレスが入ります。"
+
+msgid "panel.settings.site.sitemap"
+msgstr "sitemap.xml を提供する"
+
+msgid "panel.settings.site.robots_rules"
+msgstr "robots.txt に追加する行"
+
+msgid "panel.settings.site.robots_rules_hint"
+msgstr "1 行に 1 つの規則を書きます（例：「Disallow: /music/song/」）。「User-agent:」の行までは、すべてのロボットが対象です。"
+
+msgid "panel.seo.open"
+msgstr "{name} を開く"
+
+msgid "panel.seo.root"
+msgstr "ロボットが読むのはドメイン直下の {address} だけで、このサイトはフォルダーの中にあります。これらの行をそこにコピーしてください。"
+
+msgid "panel.cards.redirects.title"
+msgstr "リダイレクト"
+
+msgid "panel.cards.redirects.help"
+msgstr "ページのないアドレスを別のアドレスへ恒久的に転送します（301）。ライブラリや「ページ」でアドレスが変わったページには自動の転送があり、この一覧には表示されません。"
+
+msgid "panel.seo.goes_to"
+msgstr "転送先："
+
+msgid "panel.seo.from"
+msgstr "古いアドレス"
+
+msgid "panel.seo.to"
+msgstr "転送先"
+
+msgid "panel.seo.remove"
+msgstr "{name} のリダイレクトを削除"
+
+msgid "panel.errors.redirect_from"
+msgstr "転送できるこのサイトのアドレスを入力してください。"
+
+msgid "panel.errors.redirect_page"
+msgstr "そのアドレスにはページがあります。転送できるのはページのないアドレスだけです。"
+
+msgid "panel.errors.redirects_full"
+msgstr "リダイレクトはこれ以上追加できません。"
+
+msgid "panel.errors.robots_rule"
+msgstr "robots.txt の行ではありません：{line}"
+
+msgid "panel.errors.code_meta"
+msgstr "コードではありません。コードまたはメタタグ全体を貼り付けてください。"
+
+msgid "panel.menus.credits"
+msgstr "この文章に写真のクレジットへのリンクを入れるには、アドレス {address} を使ってください。"

@@ -8,7 +8,7 @@
 .panel main{min-width:0}
 .panel .cards{max-width:none;gap:20px}
 .panel td,.panel .card a:not(.btn,.pill,[aria-current]){overflow-wrap:anywhere}
-.panel .card p a:not(.btn,.pill),.panel td a,.panel .lines a,.panel .tiles a,.panel .name a,.panel .bl a{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--muted) 55%,transparent);text-underline-offset:2px}
+.panel .card p a:not(.btn,.pill),.panel td a,.panel .lines a,.site-map a,.panel .tiles a,.panel .name a,.panel .bl a{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--muted) 55%,transparent);text-underline-offset:2px}
 .panel small{font-size:.8125rem;color:var(--muted)}
 .up{margin:0 0 6px}
 
@@ -188,3 +188,10 @@ meter::-moz-meter-bar{border-radius:999px;background:var(--meter)}
 :is(.links li,.links-title)>span{display:flex;gap:4px}
 .links-title input{font-weight:600}
 @media (max-width:600px){.links li{grid-template-columns:minmax(0,1fr) auto}.links li>span{grid-area:1/2/3/3}}
+
+/* Site map */
+.site-map{columns:260px;column-gap:24px}
+.site-map>div{break-inside:avoid;margin-bottom:18px}
+.site-map h3{margin-top:0}
+.site-map ul{margin:0;padding-left:18px}
+.panel pre{white-space:pre-wrap;overflow-wrap:anywhere}

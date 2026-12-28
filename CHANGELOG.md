@@ -2,6 +2,19 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.32.0 · 28 Dec 2026
+
+### Added
+- **SEO**, in the group Website of the panel:
+  - A map of the website, with a link to every page.
+  - What the search engines can show: the whole website or not, the kinds of pages that are left out, and large images.
+  - The codes of Google Search Console, Bing Webmaster Tools and Yandex Webmaster.
+  - `robots.txt`, with the lines that the owner adds and the bots that are blocked, and a switch for `sitemap.xml`.
+  - Redirects from old addresses to a page or to another website.
+
+### Changed
+- The redirect from `artist/various-artists/` to the page of the compilations is in that list, and the owner can change it. It was made by the program.
+
 ## 0.31.0 · 28 Dec 2026
 
 ### Added
@@ -13,7 +26,7 @@ All notable changes to Apple Music Library Panel. Versions follow [semantic vers
 - **Account** is at the top on the right of the panel, with the link to the website and **Sign out**. **Analytics** is in the group Website, and the group "Activity and access" is gone.
 
 ### Removed
-- The link to the photo credits is no longer added to the footer by itself. The owner links `credits/` in a menu or in the text of the footer.
+- The link to the photo credits is no longer added to the footer by itself. The owner links it in a menu or in the text of the footer.
 
 ## 0.30.0 · 28 Dec 2026
 
