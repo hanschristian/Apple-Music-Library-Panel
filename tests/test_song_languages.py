@@ -98,7 +98,7 @@ class SongLanguages(unittest.TestCase):
             writer = csv.writer(fh, delimiter=";")
             writer.writerow(tool.COLUMNS)
             writer.writerows([*row, "", "", "", "", path] for row, path in zip(rows, paths))
-        settings.save("ids", {"a": {"path": paths[0], "pid": "P1"}})
+        settings.save("ids", {str(n): {"path": path, "pid": "P%d" % n} for n, path in enumerate(paths)})
         languages = lambda: [tags.read(p).get("language") for p in paths]  # noqa: E731
         first = languages()
         out = io.StringIO()
@@ -115,6 +115,26 @@ class SongLanguages(unittest.TestCase):
                 tool.undo()
         self.assertEqual(first, languages())
         self.assertIn("another language now", out.getvalue())
+
+    def test_only_what_is_in_the_copy(self):
+        path = make_mp3(os.path.join(self.folder, "a.mp3"))
+        settings.save("ids", {})
+        with open(tool.LIST, "w", encoding="utf-8", newline="") as fh:
+            csv.writer(fh).writerows([tool.COLUMNS, ["", "", "eng", "", "", "", "", path]])
+        with redirect_stdout(io.StringIO()), mock.patch("builtins.input", return_value="yes"):
+            tool.write(tool.LIST)
+        self.assertIsNone(tags.read(path).get("language"))
+
+    def test_path_without_its_invisible_characters(self):
+        paths = [os.path.join(self.folder, name) for name in ("A \u200e\u2013 b.mp3", "C\u200e.mp3", "C\u200f.mp3")]
+        for path in paths:
+            make_mp3(path)
+        settings.save("tags", {path: {} for path in paths})
+        lost = [path.replace("\u200e", "").replace("\u200f", "") for path in paths[:2]]
+        with open(tool.LIST, "w", encoding="utf-8", newline="") as fh:
+            csv.writer(fh).writerows([tool.COLUMNS, *(["", "", "srd", "", "", "", "", path] for path in lost)])
+        # Two files would be the second one, so it is left as it is, and it does not exist.
+        self.assertEqual([(paths[0], "", "srd"), (lost[1], "", "srd")], tool.read_list(tool.LIST))
 
     def test_unknown_code(self):
         with open(tool.LIST, "w", encoding="utf-8") as fh:

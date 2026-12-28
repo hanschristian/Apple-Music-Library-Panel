@@ -2,6 +2,14 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.39.1 · 28 Dec 2026
+
+### Added
+- Sardinian and Neapolitan are known as languages, with their name in every language of the interface.
+
+### Changed
+- `Song Languages.command` finds the files whose path lost its invisible characters in Numbers or Excel, says every unknown code of the list at once, changes only songs that are in the copy of the tags, and can undo what it did even if it was stopped half way.
+
 ## 0.39.0 · 28 Dec 2026
 
 ### Added

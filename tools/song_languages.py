@@ -23,6 +23,8 @@ import os
 import re
 import sys
 import time
+import unicodedata
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "agent"))
@@ -44,7 +46,7 @@ CODES = {
     "kor": ("ko", "korean"), "rus": ("ru", "russian"), "ell": ("el", "gre", "greek"), "tur": ("tr", "turkish"),
     "heb": ("he", "hebrew"), "yor": ("yo", "yoruba"), "lin": ("ln", "lingala"), "swa": ("sw", "swahili"),
     "zul": ("zu", "zulu"), "xho": ("xh", "xhosa"), "dan": ("da", "danish"), "nor": ("no", "nb", "norwegian"),
-    "fin": ("fi", "finnish"), "pol": ("pl", "polish"),
+    "fin": ("fi", "finnish"), "pol": ("pl", "polish"), "srd": ("sc", "sardinian"), "nap": ("neapolitan",),
     INSTRUMENTAL: ("instrumental", "no linguistic content", "not applicable", "no linguistic content; not applicable"),
     SEVERAL: ("multiple languages",),
 }
@@ -238,7 +240,8 @@ def read_list(file):
     with open(file, encoding="utf-8-sig", newline="") as fh:
         text = fh.read()
     mark = max(",;\t", key=text.split("\n", 1)[0].count)
-    changes = []
+    known = None
+    changes, wrong = [], []
     for number, row in enumerate(csv.DictReader(text.splitlines(True), delimiter=mark), 2):
         try:
             path, old, new = (row[c].strip() if c != "File" else row[c] for c in ("File", "Current language", "New language"))
@@ -246,17 +249,35 @@ def read_list(file):
             raise SystemExit("Line %d does not have the columns of the list." % number) from None
         if new and new != old:
             if new not in CODES and new != NONE:
-                raise SystemExit("Line %d: %s is not a code that this program knows." % (number, new))
+                wrong.append("Line %d: %s is not a code that this program knows." % (number, new))
+            if not os.path.exists(path):
+                known = known or by_plain_path()
+                path = known.get(plain(path)) or path
             if old or new != NONE:
                 changes.append((path, old, "" if new == NONE else new))
+    if wrong:
+        raise SystemExit("\n".join(wrong))
     return changes
 
 
-def change(changes):
-    """Writes each language when the file still has the one of the list. Returns what was done, to undo it."""
+def plain(path):
+    """A path without its invisible characters, which Numbers and Excel can lose."""
+    return "".join(c for c in unicodedata.normalize("NFC", path) if unicodedata.category(c) != "Cf")
+
+
+def by_plain_path():
+    """The files that the agent knows, by plain(). None when two of them would be the same."""
+    found = {}
+    for path in settings.load("tags", {}):
+        found[plain(path)] = None if plain(path) in found else path
+    return found
+
+
+def change(changes, done):
+    """Writes each language when the file still has the one of the list. Adds what was done to done, to undo it."""
     import tag_writer
     import tags
-    done, left = [], collections.Counter()
+    left = collections.Counter()
     for number, (path, old, new) in enumerate(changes, 1):
         try:
             before = tags.read(path)
@@ -268,12 +289,12 @@ def change(changes):
                 tag_writer.write(path, {"language": new or None})
                 done.append([path, before.get("language") or "", new])
         except Exception as error:  # noqa: BLE001  one file does not stop the others
-            left[str(error)[:100]] += 1
+            left["%s: %s" % (type(error).__name__, str(error)[:100])] += 1
+            print("Not changed: %s" % path)
         print("%d of %d" % (number, len(changes)), end="\r", flush=True)
     print("%d files changed.        " % len(done))
     for reason, count in left.items():
         print("%d not changed: %s" % (count, reason))
-    return done
 
 
 def keep(done):
@@ -306,8 +327,18 @@ def write(file):
         return
     import orders
     print("Copying the tags of every song…")
-    print(orders.back_up(force=True))
-    keep(change(changes))
+    copy = orders.back_up(force=True)
+    print(copy)
+    with zipfile.ZipFile(copy) as fh:
+        copied = set(json.loads(fh.read("index.json")).values())
+    without = [path for path, _, _ in changes if path not in copied]
+    for path in without:
+        print("Not changed, because it is not in the copy: %s" % path)
+    done = []
+    try:
+        change([c for c in changes if c[0] in copied], done)
+    finally:
+        keep(done)                               # also when it is stopped half way
 
 
 def undo():
@@ -319,7 +350,7 @@ def undo():
     with open(file, encoding="utf-8") as fh:
         done = json.load(fh)
     if is_agreed("%d files will have again the language that they had before %s." % (len(done), files[-1][5:-5])):
-        change([(path, new, old) for path, old, new in done])
+        change([(path, new, old) for path, old, new in done], [])
         os.replace(file, file + ".done")
 
 
