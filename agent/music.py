@@ -296,20 +296,6 @@ music.playlists().forEach(function (list) {
 JSON.stringify(count === 0);
 """
 
-SONGS_OF = INPUT + FIND + r"""
-var list = playlist(input.playlist);
-// Without songs, asking for all of their IDs is an error.
-JSON.stringify(list ? (list.tracks.length ? list.tracks.persistentID() : []) : null);
-"""
-
-# Takes the last ones out of a playlist, never out of the library.
-CUT = INPUT + FIND + r"""
-var list = playlist(input.playlist);
-if (list.smart() || list.specialKind() !== "none") throw new Error("not a normal playlist");
-for (var i = list.tracks.length - 1; i >= input.from; i--) music.delete(list.tracks[i]);
-"true";
-"""
-
 CHANGE_STATION = INPUT + r"""
 var track = music.libraryPlaylists[0].urlTracks.whose({persistentID: input.station})()[0] || null, old = {}, error = "";
 if (!track) { "null"; } else {
@@ -344,10 +330,6 @@ def open_hidden():
         if script("Application('Music').libraryPlaylists[0].name()", 30)[0]:
             return False
     raise Problem("no_music", message="")
-
-
-def is_open():
-    return _ask(STATE, 30) != "closed"
 
 
 def close_hidden():
@@ -410,17 +392,3 @@ def make_folder(name):
 
 def is_empty(pid):
     return json.loads(_ask(IS_EMPTY, 120, {"playlist": pid}))
-
-
-def set_songs(pid, songs):
-    """Leaves a playlist with these songs in this order. Returns whether it has changed."""
-    there = json.loads(_ask(SONGS_OF, 60, {"playlist": pid}))
-    if there is None:
-        raise Problem("no_list")
-    if there == songs:
-        return False
-    same = next((i for i, (a, b) in enumerate(zip(there, songs)) if a != b), min(len(there), len(songs)))
-    if same < len(there):
-        _ask(CUT, 60 + len(there), {"playlist": pid, "from": same})
-    fill_playlist(pid, songs)
-    return True

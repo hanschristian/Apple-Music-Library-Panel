@@ -1,9 +1,8 @@
 <?php
-/** Tests of the recommendations and the reactions. panel.php loads this file after visitors.php. */
+/** Tests of the recommendations. panel.php loads this file after visitors.php. */
 declare(strict_types=1);
 
 use MusicLibrary\Render\Recommendations;
-use MusicLibrary\Storage\ReactionStore;
 use MusicLibrary\Storage\RecommendationStore;
 use MusicLibrary\Storage\VoteStore;
 
@@ -64,32 +63,3 @@ same('off: the accepted ones stay, without the form', [true, false, 404], [
     visit('recommend/', query: ['write' => ''])->status,
 ]);
 edit('recommendations/', ['action' => 'settings', 's' => ['recommend.on' => '1']]);
-
-// Reactions
-$song = 'song/the-lanterns/paper-boats/';
-$album = 'album/the-lanterns/harbour-lights/';
-$react = static fn (string $on, string $kind, string $address = '198.51.100.7', string $origin = 'https://example.com'): string =>
-    guest('react/', ['on' => $on, 'kind' => $kind], $address, $origin)->headers['Location'] ?? 'none';
-visit($song);
-same('a reaction', "/music/$song?reacted=done#react", $react($song, 'love'));
-same('the page that was in the cache has it', true, str_contains(visit($song)->body, 'aria-label="I love it (1 reaction)"'));
-same('once a day', "/music/$song?reacted=again#react", $react($song, 'love'));
-same('another kind, and another visitor', [true, true], [str_contains($react($song, 'dance'), 'done'), str_contains($react($song, 'love', '198.51.100.8'), 'done')]);
-same('an album too', [true, true], [str_contains($react($album, 'moved'), 'done'), str_contains(visit($album)->body, 'aria-label="It moves me (1 reaction)"')]);
-$page = visit($song, query: ['reacted' => 'done'])->body;
-same('the page thanks for it', [true, true, true], [
-    str_contains($page, 'I love it (2 reactions)'), str_contains($page, 'Thank you for your reaction.'), str_contains($page, 'content="noindex'),
-]);
-same('a kind that is not there', "/music/$song?reacted=none#react", $react($song, 'hate'));
-same('from another website', "/music/$song?reacted=none#react", $react($song, 'moved', origin: 'https://example.org'));
-same('only songs and albums', 'none', $react('albums/', 'love'));
-for ($i = 0; $i < 60; $i++) {
-    $library->run('INSERT INTO reactions (page, kind, visitor, created_at) VALUES (?, ?, ?, ?)', ["x$i", 'love', $visitorOf('198.51.100.60'), time()]);
-}
-same('reactions of a day', "/music/$song?reacted=many#react", $react($song, 'love', '198.51.100.60'));
-$library->run('UPDATE reactions SET created_at = ?', [time() - VoteStore::MEMORY - 1]);
-(new ReactionStore($library))->purge(time());
-same('nobody knows who reacted', 0, $library->value('SELECT COUNT(*) FROM reactions WHERE visitor IS NOT NULL'));
-edit('votes/', ['action' => 'settings', 's' => ['reactions.on' => '0']]);
-same('off', ['none', false], [$react($song, 'love'), str_contains(visit($song)->body, 'id="react"')]);
-edit('votes/', ['action' => 'settings', 's' => ['reactions.on' => '1']]);

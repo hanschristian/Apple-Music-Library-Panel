@@ -6979,10 +6979,6 @@ msgstr "コメントを読む、公開する、返信する"
 msgid "panel.nav_titles.votes"
 msgstr "訪問者が投票した曲"
 
-#. Comments
-msgid "panel.blocks.comments"
-msgstr "コメント"
-
 #. Vote for the song
 msgid "panel.blocks.vote"
 msgstr "この曲に投票"
@@ -7022,14 +7018,6 @@ msgstr "待っている曲"
 #. A song leaves the list by itself when you listen to it after a vote.
 msgid "panel.cards.votes.help"
 msgstr "投票のあとに曲を聴くと、自動的に一覧から外れます。"
-
-#. Playlist in Music
-msgid "panel.cards.voted_playlist.title"
-msgstr "ミュージックのプレイリスト"
-
-#. The most voted songs go to a playlist, on the website and in Music. Pressing the button again replaces its songs with the ones of that moment.
-msgid "panel.cards.voted_playlist.help"
-msgstr "票の多い曲を、サイトとミュージックのプレイリストに入れます。もう一度ボタンを押すと、その時点の曲に入れ替わります。"
 
 #. Listened to after the votes
 msgid "panel.cards.voted_played.title"
@@ -7155,22 +7143,6 @@ msgstr "今は票の入った曲がありません。"
 msgid "panel.votes.forget_title"
 msgstr "{title}の票を消す"
 
-#. The playlist is:
-msgid "panel.votes.playlist_is"
-msgstr "プレイリスト："
-
-#. Its songs come from the votes of the visitors, and are updated in:
-msgid "panel.votes.playlist_from"
-msgstr "曲は訪問者の投票で決まります。更新はこちら："
-
-#. Name of the playlist
-msgid "panel.votes.playlist_name"
-msgstr "プレイリストの名前"
-
-#. Songs at most
-msgid "panel.votes.playlist_most"
-msgstr "曲数の上限"
-
 #. Publish
 msgid "panel.buttons.publish"
 msgstr "公開"
@@ -7211,22 +7183,6 @@ msgstr "すべて削除"
 msgid "panel.buttons.empty_bin_title"
 msgstr "削除済みのコメントを完全に消す"
 
-#. Create the playlist
-msgid "panel.buttons.voted_create"
-msgstr "プレイリストを作成"
-
-#. Create it on the website and in Music
-msgid "panel.buttons.voted_create_title"
-msgstr "サイトとミュージックに作成する"
-
-#. Update the playlist
-msgid "panel.buttons.voted_update"
-msgstr "プレイリストを更新"
-
-#. Replace its songs with the most voted now
-msgid "panel.buttons.voted_update_title"
-msgstr "現在票の多い曲に入れ替える"
-
 #. Deleted
 msgid "panel.done.emptied"
 msgstr "削除しました"
@@ -7247,20 +7203,11 @@ msgstr "{name}さんのコメントを削除しました"
 msgid "panel.done.comment_answered"
 msgstr "{name}さんに返信しました"
 
-#. No song has votes, so the playlist would be empty.
-msgid "panel.errors.no_votes"
-msgstr "票の入った曲がないため、プレイリストが空になります。"
-
 #. Page of the votes
 msgid "panel.page_types.votes"
 msgstr "投票ページ"
 
-# Recommendations and reactions of the visitors
-
-#. {n} reactions
-msgid "units.reaction"
-msgid_plural "units.reaction"
-msgstr[0] "{n}件のリアクション"
+# Recommendations of the visitors
 
 #. Recommend
 msgid "nav.recommend"
@@ -7358,42 +7305,6 @@ msgstr "現在、おすすめが多すぎます。しばらくしてからお試
 msgid "votes.other"
 msgstr "私のライブラリにない曲ですか？おすすめとして送る"
 
-#. What do you think?
-msgid "react.title"
-msgstr "いかがですか？"
-
-#. I love it
-msgid "react.kinds.love"
-msgstr "大好き"
-
-#. It makes me dance
-msgid "react.kinds.dance"
-msgstr "踊りたくなる"
-
-#. It moves me
-msgid "react.kinds.moved"
-msgstr "感動する"
-
-#. It surprises me
-msgid "react.kinds.surprise"
-msgstr "驚いた"
-
-#. Thank you for your reaction.
-msgid "react.results.done"
-msgstr "リアクションをありがとうございます。"
-
-#. You have already reacted like that today.
-msgid "react.results.again"
-msgstr "今日はすでに同じリアクションをしています。"
-
-#. You have no reactions left today. There will be more tomorrow.
-msgid "react.results.many"
-msgstr "今日のリアクションの上限に達しました。明日またお試しください。"
-
-#. The reaction has not been counted. Try again.
-msgid "react.results.none"
-msgstr "リアクションは数えられませんでした。もう一度お試しください。"
-
 #. Recommendations
 msgid "panel.nav.recommendations"
 msgstr "おすすめ"
@@ -7401,10 +7312,6 @@ msgstr "おすすめ"
 #. Read and accept the songs that visitors recommend
 msgid "panel.nav_titles.recommendations"
 msgstr "訪問者がすすめる曲を読んで承認する"
-
-#. Reactions
-msgid "panel.blocks.react"
-msgstr "リアクション"
 
 #. Accepted recommendations
 msgid "panel.blocks.accepted"
@@ -7433,10 +7340,6 @@ msgstr "ブロックする言葉はコメントと共通です。"
 #. Visitors can recommend songs
 msgid "panel.settings.recommend.on"
 msgstr "訪問者が曲をすすめられるようにする"
-
-#. Visitors can react to songs and albums
-msgid "panel.settings.reactions.on"
-msgstr "訪問者が曲とアルバムにリアクションできるようにする"
 
 #. Waiting
 msgid "panel.recommendations.waiting"

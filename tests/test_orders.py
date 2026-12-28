@@ -11,7 +11,6 @@ import unittest
 from unittest import mock
 
 import agent
-import lists
 import music
 import orders
 import playlist_covers
@@ -118,11 +117,11 @@ class InventedMusic:
 
     def patch(self, case):
         for name in ("change", "make_playlist", "has_playlist", "delete_playlist", "make_folder", "is_empty",
-                     "change_list", "change_station", "set_songs", "fill_playlist"):
+                     "change_list", "change_station", "fill_playlist"):
             patch = mock.patch.object(music, name, getattr(self, name))
             patch.start()
             case.addCleanup(patch.stop)
-        for name, answer in (("open_hidden", True), ("close_hidden", None), ("is_open", True)):
+        for name, answer in (("open_hidden", True), ("close_hidden", None)):
             patch = mock.patch.object(music, name, return_value=answer)
             patch.start()
             case.addCleanup(patch.stop)
@@ -148,10 +147,6 @@ class InventedMusic:
 
     def delete_playlist(self, pid):
         del self.lists[pid]
-
-    def set_songs(self, pid, songs):
-        old, self.lists[pid] = self.lists[pid], songs
-        return old != songs
 
     def make_folder(self, name):
         return self.make_playlist(name)
@@ -312,42 +307,6 @@ class OrdersOfTheWebsite(WithTheWebsite):
         self.music.values["00000000000000AA"]["folder"] = None          # by hand, in Music
         self.panel("retry", batch["id"], 6)
         self.assertEqual(1, orders.run(self.website))
-
-    def test_playlist_of_the_votes(self):
-        sql = """$db = new PDO('sqlite:' . getenv('MUSIC_STORAGE_DATABASE')); $db->exec(getenv('SQL'));"""
-
-        def on_the_website(text):
-            subprocess.run(["php", "-r", sql], check=True, env=dict(
-                os.environ, MUSIC_STORAGE_DATABASE=os.path.join(self.folder, "library.db"), SQL=text))
-        self.assertEqual(0, lists.run(self.website))
-        on_the_website("""INSERT INTO playlists (uid, kind, name, sort, rules, edited)
-                          VALUES ('web:most-voted', 'web', 'Mine', 'mine', '{"sort": "title"}', 1)""")
-        agent.synchronise(self.website, force=True)
-        self.library["songs"][0]["play_count"] = 7
-        agent.synchronise(self.website, force=True)
-        self.assertNotEqual(lists.saved()["mark"], self.website.state()["lists"])
-        with mock.patch.object(music, "is_open", lambda: False):
-            self.assertIsNone(lists.run(self.website))
-        self.assertEqual(1, lists.run(self.website))
-        self.assertEqual({"L0": ["C", "A", "B"]}, self.music.lists)
-        self.assertEqual(lists.saved()["mark"], self.website.state()["lists"])
-        self.assertEqual(0, lists.run(self.website))
-        # Music has it now, and the website does not get it back.
-        self.library["playlists"] = [{"id": "L0", "parent": None, "kind": "manual", "name": "Mine", "description": None,
-                                      "items": ["C", "A", "B"]}]
-        agent.synchronise(self.website, force=True)
-        self.assertEqual({}, self.manifest()["playlists"])
-        # Out of its folder, where Music does not let it go: there is another one.
-        self.music.values["L0"]["folder"] = "F"
-        self.music.lists["other"] = []
-        on_the_website("UPDATE playlists SET name = 'Other'")
-        lists.run(self.website)
-        self.assertEqual({"other": [], "L1": ["C", "A", "B"]}, self.music.lists)
-        self.assertEqual({"web:most-voted": "L1"}, lists.saved()["made"])
-        del self.music.lists["other"]
-        on_the_website("DELETE FROM playlists WHERE uid = 'web:most-voted'")
-        self.assertEqual(1, lists.run(self.website))
-        self.assertEqual({}, self.music.lists)
 
     def test_covers_of_playlists(self):
         folder = os.path.join(self.folder, "agent")

@@ -8,7 +8,7 @@ import os
 import time
 from urllib.parse import urlsplit
 
-VERSION = "0.9.0"
+VERSION = "0.11.0"
 FOLDER = os.environ.get("MUSIC_PANEL_AGENT_FOLDER") or os.path.expanduser(
     "~/Library/Application Support/Apple Music Library Panel")
 LOG = "agent.log"

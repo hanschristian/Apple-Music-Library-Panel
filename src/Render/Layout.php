@@ -75,12 +75,12 @@ final class Layout
 
     /** Narrow column on the left and wide one on the right of each page. Without the first one, each block has its row. */
     public const DEFAULTS = [
-        'album' => [['cover', 'react', 'last_played', 'listen', 'release', 'credits'], ['header', 'tracklist', 'notes', 'more_by']],
+        'album' => [['cover', 'last_played', 'listen', 'release', 'credits'], ['header', 'tracklist', 'notes', 'more_by']],
         'artist' => [
             ['photo', 'last_played', 'listen', 'about'],
             ['header', 'top_songs', 'last_songs', 'albums', 'appears_on', 'songs'],
         ],
-        'song' => [['cover', 'react', 'vote', 'details'], ['header', 'listen', 'lyrics', 'related', 'versions']],
+        'song' => [['cover', 'vote', 'details'], ['header', 'listen', 'lyrics', 'related', 'versions']],
         'genre' => [[], [
             'header', 'last_played', 'radios', 'top_albums', 'top_songs', 'last_albums', 'last_songs', 'albums', 'songs',
         ]],
@@ -123,9 +123,6 @@ final class Layout
         'votes' => [[], ['header', 'ranking', 'listened']],
         'recommend' => [[], ['header', 'accepted']],
     ];
-
-    /** Block at the end of the pages of CommentStore::PAGES, of the whole width. */
-    private const LAST = 'comments';
 
     /** Blocks at the end of the wide column that go below both columns. */
     private const BELOW = ['artist' => ['appears_on', 'songs'], 'album' => ['more_by']];
@@ -236,13 +233,13 @@ final class Layout
     public static function own(string $page): array
     {
         $page = self::type($page);
-        return [...($page === 'home' ? self::HOME : array_merge(...self::DEFAULTS[$page])), ...self::last($page)];
+        return $page === 'home' ? self::HOME : array_merge(...self::DEFAULTS[$page]);
     }
 
-    /** @return list<string> */
-    private static function last(string $page): array
+    /** Whether the comments of the visitors are at the end of the page. */
+    public static function hasComments(string $page): bool
     {
-        return in_array($page, CommentStore::PAGES, true) ? [self::LAST] : [];
+        return in_array(self::type($page), CommentStore::PAGES, true);
     }
 
     /** @return list<string> every block that a page can have */
@@ -264,7 +261,7 @@ final class Layout
     /** Name in the languages of a block of a kind of page. The same name can be another thing on another page. */
     public static function label(string $page, string $block): string
     {
-        return $page === 'stats' && !in_array($block, ['header', self::LAST], true) && in_array($block, self::own($page), true)
+        return $page === 'stats' && $block !== 'header' && in_array($block, self::own($page), true)
             ? "modules.stats.charts.$block.title"
             : "panel.blocks.$block";
     }
@@ -296,7 +293,10 @@ final class Layout
                 }
                 $columns[] = $blocks;
             }
-            $rows[] = ['size' => $size, 'columns' => self::fit($columns, $size)];
+            // A row whose blocks are no longer in the program goes with them.
+            if (array_filter($columns) || !array_filter($row['columns'] ?? [])) {
+                $rows[] = ['size' => $size, 'columns' => self::fit($columns, $size)];
+            }
         }
         return $rows;
     }
@@ -390,7 +390,7 @@ final class Layout
             array_map(static fn (string|array $i): array => is_string($i) ? ['block' => $i] : $i, $items),
             static fn (array $i): bool => $i['enabled'] ?? true
         )), [$columns['left'] ?? [], $columns['right'] ?? []]);
-        $below = [self::LAST, ...($left && $isDefault ? self::BELOW[$page] ?? [] : [])];
+        $below = $left && $isDefault ? self::BELOW[$page] ?? [] : [];
         $isBelow = static fn (array $item): bool => in_array($item['block'], $below, true);
         $groups = [];
         $last = null;
@@ -447,6 +447,6 @@ final class Layout
         } else {
             array_splice($right, (int) ($right && $name($right[0]) === 'header'), 0, $playing);
         }
-        return ['left' => $left, 'right' => [...$right, ...self::last($page)]];
+        return ['left' => $left, 'right' => $right];
     }
 }

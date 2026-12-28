@@ -93,10 +93,12 @@ same('pages being changed', [], $wrong);
 // Blocks
 same('a block goes up', '/music/artist/the-lanterns/?edit#edit-last_songs', change($artist, ['do' => 'up:last_songs']));
 same('it is before the other one', ['header', 'last_songs', 'top_songs'], array_slice(blocks('artist')[0][1], 0, 3));
+$comments = owner($artist, ['edit' => ''])->body;
+same('the comments are at the end and are not a block', [1, false], [substr_count($comments, 'id="comments"'), str_contains($comments, 'edit-comments')]);
 change($artist, ['do' => 'cross:albums']);
 same('a block crosses', ['photo', 'last_played', 'listen', 'about', 'albums'], blocks('artist')[0][0]);
 change($artist, ['do' => 'remove:songs']);
-same('a block is removed, and its row', [false, 3], [str_contains(visit($artist)->body, 'id="songs-h"'), count(blocks('artist'))]);
+same('a block is removed, and its row', [false, 2], [str_contains(visit($artist)->body, 'id="songs-h"'), count(blocks('artist'))]);
 change($artist, ['do' => 'place:songs:0:0:0']);
 same('and it is added', 'songs', blocks('artist')[0][0][0]);
 change($artist, ['do' => 'add:decades']);
@@ -111,7 +113,7 @@ same('an option of the page', '/music/artist/the-lanterns/?edit', change($artist
 same('it is saved', 'plays', $settings->get('layouts.artist.song_order'));
 change($artist, ['action' => 'settings', 's' => ['layouts.artist.song_order' => 'title']]);
 change($artist, ['action' => 'reset']);
-same('original blocks', [null, [Layout::DEFAULTS['artist'][0], ['header', 'top_songs', 'last_songs', 'albums']], ['left', 'full', 'full', 'full']], [
+same('original blocks', [null, [Layout::DEFAULTS['artist'][0], ['header', 'top_songs', 'last_songs', 'albums']], ['left', 'full', 'full']], [
     $settings->get('blocks.artist'), blocks('artist')[0], sizes('artist'),
 ]);
 change('', ['do' => 'remove:header']);

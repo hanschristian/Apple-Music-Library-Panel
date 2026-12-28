@@ -8,7 +8,6 @@ $waiting = static fn (): array => array_map(
     static fn (array $order): array => [$order['kind'], $order['uid'], (array) $order['values']],
     $orders->waiting(100)
 );
-$agentStore = new MusicLibrary\Storage\AgentStore($library);
 $answer([]);
 
 // A playlist of Music
@@ -58,10 +57,9 @@ $answer([]);
 edit("radios/?id=$station[uid]", ['action' => 'save', 'city' => $station['city']]);
 
 // A playlist of rules is only on the website
-$mark = $agentStore::mark($agentStore->lists());
 edit('playlists/?id=new', [
     'action' => 'create', 'name' => 'Old Songs', 'parent_uid' => $moods, 'rules' => ['year_to' => '1990', 'sort' => 'year'],
 ]);
 same('playlist of rules', [200, 'web'], [visit($list('web:old-songs')['path'])->status, $list('web:old-songs')['kind']]);
-same('it is not for Music', [$mark, []], [$agentStore::mark($agentStore->lists()), $waiting()]);
+same('it is not for Music', [], $waiting());
 edit('playlists/?id=web:old-songs', ['action' => 'delete']);

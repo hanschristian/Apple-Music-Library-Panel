@@ -25,7 +25,6 @@ use MusicLibrary\Storage\InsightStore;
 use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\RelatedStore;
 use MusicLibrary\Storage\SearchIndex;
-use MusicLibrary\Storage\ReactionStore;
 use MusicLibrary\Storage\RecommendationStore;
 use MusicLibrary\Storage\SearchStore;
 use MusicLibrary\Storage\SettingsStore;
@@ -45,7 +44,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.25.1';
+    public const VERSION = '0.27.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -158,9 +157,6 @@ final class App
         }
         if ($path === 'votes/' && $request->method === 'POST') {
             return $this->vote($request);
-        }
-        if ($path === 'react/' && $request->method === 'POST') {
-            return $this->react($request);
         }
         if ($path === 'recommend/' && ($request->method === 'POST' || array_intersect_key($request->query, ['write' => 1, 'sent' => 1]))) {
             return $this->recommend($request);
@@ -385,7 +381,7 @@ final class App
         $isSent = $request->method === 'POST';
         $path = $isSent ? $request->field('on', 1000) : $request->text('on', 1000);
         $on = (new Pages($view))->find($path);
-        if (!isset($on['type']) || !$view->layout->has($on['type'], 'comments') || !$view->takes('comments')) {
+        if (!isset($on['type']) || !Layout::hasComments($on['type']) || !$view->takes('comments')) {
             return $this->answer($request, $this->render($view, $this->notFound($view, 'comments/'), $this->theme($request)), status: 404);
         }
         // Only the comments of that page that answer no other one can be answered.
@@ -435,21 +431,6 @@ final class App
         $query = array_filter(['vote' => $result, 'q' => $request->field('q', 100)]);
         $address = "{$this->base}votes/?" . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
         return new Response('', 303, Response::redirect($address, 303)->headers + ['Cache-Control' => 'no-store']);
-    }
-
-    /** A reaction to a song or an album, which goes back to its page. */
-    private function react(Request $request): Response
-    {
-        $view = $this->view($this->language($request));
-        $page = (new Pages($view))->find($request->field('on', 1000));
-        $secret = $this->config->get('security', 'session_secret');
-        if (!in_array($page['type'] ?? null, ['song', 'album'], true) || !$view->takes('reactions')) {
-            return $this->answer($request, $this->render($view, $this->notFound($view, 'react/'), $this->theme($request)), status: 404);
-        }
-        $result = Visitors::isFromHere($request, $this->origin())
-            ? Visitors::react($this->db, $page['key'], $request->field('kind'), Visitors::code($request, $secret, time()), time())
-            : 'none';
-        return $this->after("{$page['path']}?reacted=$result#react");
     }
 
     /** The form of a recommendation, and what is sent with it. */
@@ -557,14 +538,14 @@ final class App
         $theme = $this->theme($request);
         // A list in another order and a combination have too many addresses to keep them, and the votes change often.
         $listener = isset($request->cookies[Listening::COOKIE]) ? $this->who($request) : null;
-        $isKept = $listener === null && $path !== 'votes/' && !array_intersect_key($request->query, array_flip(['sort', 'view', 'add', 'reacted', ...Combination::KINDS]));
+        $isKept = $listener === null && $path !== 'votes/' && !array_intersect_key($request->query, array_flip(['sort', 'view', 'add', ...Combination::KINDS]));
         $view = $this->view($language);
         if ($listener !== null) {
             $this->allowListening($view, $request, $listener);
         }
         // The home page has blocks that change every day, and the others can have them too.
         $day = $path === '' || $view->layout->changesDaily() ? date('Y-m-d') : '';
-        $votes = $path === '' ? $view->votes->mark() : $view->reactions->mark($path);
+        $votes = $path === '' ? $view->votes->mark() : '';
         $key = implode('|', [self::VERSION, $language, $theme, $path, $day, $votes]);
         $stored = $isKept ? $this->cache->get($key) : null;
         if ($stored !== null) {
@@ -975,8 +956,7 @@ final class App
             new DiscoveryStore($this->db),
             new CommentStore($this->db),
             new VoteStore($this->db),
-            new RecommendationStore($this->db),
-            new ReactionStore($this->db)
+            new RecommendationStore($this->db)
         );
         $view->hasVisitors = strlen($this->config->get('security', 'session_secret')) >= 32;
         return $view;

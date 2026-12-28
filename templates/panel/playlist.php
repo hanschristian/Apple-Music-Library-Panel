@@ -30,9 +30,7 @@ foreach (Playlists::SORTS as $sort) {
 <?= $form->select('parent_uid', 'playlist.folder', $folderNames, $playlist['parent_uid'] ?? '') ?>
 </div>
 <?= $form->area('description', 'playlist.description', $playlist['description'], ['maxlength' => 2000]) ?>
-<?php if (isset($rules['songs'])): ?>
-<p class="hint"><?= $form->t('votes.playlist_from') ?> <a href="<?= $this->url('admin/votes/') ?>" title="<?= $form->t('nav_titles.votes') ?>"><?= $form->t('nav.votes') ?></a></p>
-<?php else: ?>
+<?php if (!isset($rules['songs'])): ?>
 <div class="fields">
 <?php foreach ($terms as $kind => $names): ?>
 <div data-group><input type="hidden" name="rules[<?= $kind ?>][]" value=""><?= $form->select("rules[$kind][]", "playlist.$kind", $options($names), $rules[$kind] ?? [], ['multiple' => true, 'size' => 7]) ?></div>

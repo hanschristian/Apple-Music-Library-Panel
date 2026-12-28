@@ -20,7 +20,6 @@ import sys
 import time
 
 import listen
-import lists
 import music
 import settings
 from settings import Problem, log
@@ -35,7 +34,6 @@ USAGE_EVERY = 3600                               # when songs were only listened
 LISTED = 50                                      # songs left out that the log names, when they change
 PLAYING_EVERY = 240                              # the website forgets a song after 10 minutes
 RETRY = (300, 900, 3600)                         # after a failure
-CLOSED = 600                                     # between two looks at whether Music is open, for the playlists
 DAY = 86400
 
 LOOKUPS = ("countries", "photos", "links")
@@ -164,14 +162,10 @@ def song_ids(action):
 
 
 def orders(website):
-    """Returns False when the playlist of the votes waits until Music is open."""
-    import lists
     import orders as tool
     count = tool.run(website)
-    kept = lists.run(website)
-    website.report("orders", "done", changed=count + (kept or 0))
-    log("Changed in Music: %d" % (count + (kept or 0)))
-    return kept is not None
+    website.report("orders", "done", changed=count)
+    log("Changed in Music: %d" % count)
 
 
 def tag_copies(action, file):
@@ -209,8 +203,7 @@ class Agent:
         self.usage_at = None                     # when songs that were only listened to are sent
         self.looked_up = settings.load("looked-up", 0)
         self.problems = {}
-        self.has_orders = self.has_lists = False
-        self.lists_after = 0                     # not before, when Music was closed
+        self.has_orders = False
         self.orders_after = 0                    # not before, when the last time failed
         self.order_failures = 0
         self.listening = listen.Listening()
@@ -250,7 +243,6 @@ class Agent:
             self.stop()
             return
         self.has_orders = bool(state.get("orders"))
-        self.has_lists = state.get("lists") != lists.saved()["mark"]
         for kind in state["jobs"]:
             if kind not in self.waiting and self.children.get("sync" if kind == "sync" else "job", ("",))[0] != kind:
                 self.waiting.insert(0, kind)
@@ -287,9 +279,8 @@ class Agent:
     def start(self, now):
         """Starts what has to be done, as other processes that let the rest of the Mac go first."""
         # Orders go before the rest, and never at the same time as a synchronisation: both look at the files.
-        has_work = self.has_orders or (self.has_lists and now >= self.lists_after)
-        if has_work and now >= self.orders_after and not {"orders", "sync"} & set(self.children):
-            self.has_orders = self.has_lists = False
+        if self.has_orders and now >= self.orders_after and not {"orders", "sync"} & set(self.children):
+            self.has_orders = False
             self.launch("orders", "orders", "orders")
         if not {"orders", "sync"} & set(self.children):
             is_asked = "sync" in self.waiting
@@ -317,9 +308,7 @@ class Agent:
                 continue
             del self.children[place]
             if place == "orders":
-                if code == POSTPONED:
-                    self.lists_after = now + CLOSED
-                if code in (0, POSTPONED):
+                if code == 0:
                     self.order_failures = 0
                     if "sync" not in self.waiting:
                         self.waiting.append("sync")          # the website gets what the files have now
@@ -401,7 +390,7 @@ def main(argv=None):
         elif args.command == "listen":
             listen.Listening(is_on=True).run()
         elif args.command == "orders":
-            return 0 if orders(Website(settings.config())) else POSTPONED
+            orders(Website(settings.config()))
         elif args.command == "covers":
             import playlist_covers
             if not playlist_covers.can_be_read():

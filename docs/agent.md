@@ -47,7 +47,7 @@ The files of Discogs are read in the Mac, only when the panel asks for it, and d
 | `music.py` | Everything that is asked to Music |
 | `tags.py`, `pictures.py` | Tags and covers of the files |
 | `orders.py`, `tag_writer.py` | What the panel asks to change, and the tags of one file |
-| `lists.py`, `playlist_covers.py` | The playlist of the votes in Music, and images of the ones of Music |
+| `playlist_covers.py` | Images of the playlists of Music |
 | `library.py` | The records, their IDs and the differences |
 | `plays.py`, `lastfm.py` | What was played: on the Mac, and in an export of Last.fm |
 | `listen.py` | The songs that someone listens to on the website |
@@ -68,8 +68,6 @@ It is at `api/`, inside the address of the website. Every request has the token 
 | `POST commit` | `sync`, number of `parts`, and IDs `removed`. Applies everything in one transaction |
 | `GET orders` | The oldest orders that wait: `id`, `kind` (`song`, `list`, `station`, `folder`, `playlist` or `playlist-removal`), `uid` of what is changed, and `values` |
 | `POST orders` | `items` with the `id` of each order and what there was before, `old`, or the `code` and `message` of the problem |
-| `GET lists` | `items`: the playlist of the votes, if there is one, with its `songs` in order and the `pid` that it has in Music; and `mark`, which changes with it and is also `lists` in the state |
-| `POST lists` | `items` with `uid` and `pid`, the persistent ID in Music |
 | `GET listen` | `songs` that someone waits for, and `awake` when there can be more soon |
 | `POST audio?song=&type=&part=&parts=` | One part of a song, of 1 MB, or `problem` when it cannot be sent |
 | `POST image` | One size of a cover of an album or a playlist, or of a photo |

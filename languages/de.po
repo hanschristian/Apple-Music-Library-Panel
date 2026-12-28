@@ -7004,10 +7004,6 @@ msgstr "Kommentare lesen, veröffentlichen und beantworten"
 msgid "panel.nav_titles.votes"
 msgstr "Titel, für die Besucher stimmen"
 
-#. Comments
-msgid "panel.blocks.comments"
-msgstr "Kommentare"
-
 #. Vote for the song
 msgid "panel.blocks.vote"
 msgstr "Für den Titel stimmen"
@@ -7047,14 +7043,6 @@ msgstr "Wartende Titel"
 #. A song leaves the list by itself when you listen to it after a vote.
 msgid "panel.cards.votes.help"
 msgstr "Ein Titel verschwindet von selbst aus der Liste, wenn du ihn nach einer Stimme hörst."
-
-#. Playlist in Music
-msgid "panel.cards.voted_playlist.title"
-msgstr "Playlist in Music"
-
-#. The most voted songs go to a playlist, on the website and in Music. Pressing the button again replaces its songs with the ones of that moment.
-msgid "panel.cards.voted_playlist.help"
-msgstr "Die meistgewählten Titel kommen in eine Playlist, auf der Website und in Music. Ein erneuter Druck auf die Taste ersetzt sie durch die aktuellen."
 
 #. Listened to after the votes
 msgid "panel.cards.voted_played.title"
@@ -7180,22 +7168,6 @@ msgstr "Im Moment hat kein Titel Stimmen."
 msgid "panel.votes.forget_title"
 msgstr "Die Stimmen für {title} entfernen"
 
-#. The playlist is:
-msgid "panel.votes.playlist_is"
-msgstr "Die Playlist ist:"
-
-#. Its songs come from the votes of the visitors, and are updated in:
-msgid "panel.votes.playlist_from"
-msgstr "Die Titel stammen aus den Stimmen der Besucher und werden hier aktualisiert:"
-
-#. Name of the playlist
-msgid "panel.votes.playlist_name"
-msgstr "Name der Playlist"
-
-#. Songs at most
-msgid "panel.votes.playlist_most"
-msgstr "Titel höchstens"
-
 #. Publish
 msgid "panel.buttons.publish"
 msgstr "Veröffentlichen"
@@ -7236,22 +7208,6 @@ msgstr "Alle löschen"
 msgid "panel.buttons.empty_bin_title"
 msgstr "Die entfernten Kommentare endgültig löschen"
 
-#. Create the playlist
-msgid "panel.buttons.voted_create"
-msgstr "Playlist erstellen"
-
-#. Create it on the website and in Music
-msgid "panel.buttons.voted_create_title"
-msgstr "Auf der Website und in Music erstellen"
-
-#. Update the playlist
-msgid "panel.buttons.voted_update"
-msgstr "Playlist aktualisieren"
-
-#. Replace its songs with the most voted now
-msgid "panel.buttons.voted_update_title"
-msgstr "Die Titel durch die aktuell meistgewählten ersetzen"
-
 #. Deleted
 msgid "panel.done.emptied"
 msgstr "Gelöscht"
@@ -7272,21 +7228,11 @@ msgstr "Entfernt: der Kommentar von {name}"
 msgid "panel.done.comment_answered"
 msgstr "Beantwortet: {name}"
 
-#. No song has votes, so the playlist would be empty.
-msgid "panel.errors.no_votes"
-msgstr "Kein Titel hat Stimmen, die Playlist wäre leer."
-
 #. Page of the votes
 msgid "panel.page_types.votes"
 msgstr "Seite der Abstimmung"
 
-# Recommendations and reactions of the visitors
-
-#. {n} reactions
-msgid "units.reaction"
-msgid_plural "units.reaction"
-msgstr[0] "{n} Reaktion"
-msgstr[1] "{n} Reaktionen"
+# Recommendations of the visitors
 
 #. Recommend
 msgid "nav.recommend"
@@ -7384,42 +7330,6 @@ msgstr "Im Moment gibt es zu viele Empfehlungen. Versuche es später noch einmal
 msgid "votes.other"
 msgstr "Der Titel ist nicht in meiner Mediathek? Empfiehl ihn mir"
 
-#. What do you think?
-msgid "react.title"
-msgstr "Wie findest du das?"
-
-#. I love it
-msgid "react.kinds.love"
-msgstr "Ich liebe es"
-
-#. It makes me dance
-msgid "react.kinds.dance"
-msgstr "Da muss ich tanzen"
-
-#. It moves me
-msgid "react.kinds.moved"
-msgstr "Es berührt mich"
-
-#. It surprises me
-msgid "react.kinds.surprise"
-msgstr "Es überrascht mich"
-
-#. Thank you for your reaction.
-msgid "react.results.done"
-msgstr "Danke für deine Reaktion."
-
-#. You have already reacted like that today.
-msgid "react.results.again"
-msgstr "So hast du heute schon reagiert."
-
-#. You have no reactions left today. There will be more tomorrow.
-msgid "react.results.many"
-msgstr "Du hast heute keine Reaktionen mehr übrig. Morgen gibt es neue."
-
-#. The reaction has not been counted. Try again.
-msgid "react.results.none"
-msgstr "Die Reaktion wurde nicht gezählt. Versuche es noch einmal."
-
 #. Recommendations
 msgid "panel.nav.recommendations"
 msgstr "Empfehlungen"
@@ -7427,10 +7337,6 @@ msgstr "Empfehlungen"
 #. Read and accept the songs that visitors recommend
 msgid "panel.nav_titles.recommendations"
 msgstr "Die von Besuchern empfohlenen Titel lesen und annehmen"
-
-#. Reactions
-msgid "panel.blocks.react"
-msgstr "Reaktionen"
 
 #. Accepted recommendations
 msgid "panel.blocks.accepted"
@@ -7459,10 +7365,6 @@ msgstr "Die gesperrten Wörter sind die der Kommentare."
 #. Visitors can recommend songs
 msgid "panel.settings.recommend.on"
 msgstr "Besucher können Titel empfehlen"
-
-#. Visitors can react to songs and albums
-msgid "panel.settings.reactions.on"
-msgstr "Besucher können auf Titel und Alben reagieren"
 
 #. Waiting
 msgid "panel.recommendations.waiting"

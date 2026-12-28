@@ -11,7 +11,6 @@ use MusicLibrary\Storage\DiscoveryStore;
 use MusicLibrary\Storage\InsightStore;
 use MusicLibrary\Storage\Order;
 use MusicLibrary\Storage\OwnStore;
-use MusicLibrary\Storage\ReactionStore;
 use MusicLibrary\Storage\RecommendationStore;
 use MusicLibrary\Storage\RelatedStore;
 use MusicLibrary\Storage\Scope;
@@ -75,7 +74,6 @@ final class View
         public readonly CommentStore $comments,
         public readonly VoteStore $votes,
         public readonly RecommendationStore $recommendations,
-        public readonly ReactionStore $reactions,
     ) {
     }
 
@@ -112,8 +110,10 @@ final class View
                 $rows[$number]['html'][$n] = $this->stack($type, $page, $row['size'], $n, $blocks);
             }
         }
+        $comments = $isFirst && Layout::hasComments($type)
+            ? $this->partial('comments', ['page' => $page, 'comments' => $this->comments->of($page['key'])]) : '';
         if ($this->editor !== null) {
-            return $this->editor->page($rows);
+            return $this->editor->page($rows) . $comments;
         }
         $html = '';
         foreach ($rows as $row) {
@@ -127,7 +127,7 @@ final class View
             $class = count($columns) < count($row['columns']) ? 'half' : $row['size'];
             $html .= "<div class=\"row $class" . ($isLed ? ' led' : '') . '"><div>' . implode('</div><div>', $columns) . '</div></div>';
         }
-        return $html;
+        return $html . $comments;
     }
 
     /** @param array<string, mixed> $page @param list<array<string, mixed>> $blocks of a column */
@@ -176,12 +176,6 @@ final class View
         return $this->functions[$file] ??= (require dirname(__DIR__, 2) . "/templates/blocks/$file.php") + [
             'nowplaying' => static function (): void {
                 echo NowPlaying::MARK;
-            },
-            'react' => function (array $page): void {
-                echo $this->partial('reactions', ['page' => $page, 'counts' => $this->reactions->of($page['key'])]);
-            },
-            'comments' => function (array $page): void {
-                echo $this->partial('comments', ['page' => $page, 'comments' => $this->comments->of($page['key'])]);
             },
         ] + array_map(fn (string $list): \Closure => function (array $page, array $block) use ($list): void {
             echo $this->tops($list, $page, $block);
@@ -242,7 +236,7 @@ final class View
         return $page + $version + ['lang' => $language === $this->text->language ? null : $language];
     }
 
-    /** Whether the visitors can take part with comments, votes, recommend or reactions. */
+    /** Whether the visitors can take part with comments, votes or recommend. */
     public function takes(string $what): bool
     {
         return $this->hasVisitors && ($this->settings["$what.on"] ?? true);

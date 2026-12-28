@@ -2,6 +2,15 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.27.0 · 28 Dec 2026
+
+### Removed
+- **Reactions** to songs and albums, of 0.21.0.
+- The playlist of the most voted songs, which the agent kept in Music. The Mac agent 0.11.0 keeps no playlist there for the website. A playlist of the votes that was already made stays on the website with its songs, and can be deleted in **Playlists**.
+
+### Changed
+- The comments are always at the end of their pages: they are no longer a block that can be moved or removed.
+
 ## 0.26.0 · 27 Dec 2026
 
 ### Removed

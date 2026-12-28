@@ -71,8 +71,6 @@ final class Api
                 $path === 'work' && !$isPost => $this->work($request),
                 $path === 'orders' && !$isPost => self::json(['items' => (new OrderStore($this->db))->waiting(self::ORDERS)]),
                 $path === 'orders' && $isPost => $this->answers(self::body($request)),
-                $path === 'lists' && !$isPost => $this->lists(),
-                $path === 'lists' && $isPost => $this->listed(self::body($request)),
                 $path === 'batch' && $isPost => $this->batch($request),
                 $path === 'commit' && $isPost => $this->commit($request),
                 $path === 'image' && $isPost => $this->image($request),
@@ -100,7 +98,8 @@ final class Api
             'jobs' => array_keys($waiting),
             'orders' => (new OrderStore($this->db))->counts()['waiting'],
             'listen' => $this->listening->isOn(),
-            'lists' => AgentStore::mark($this->store->lists()),
+            // The agents before 0.11.0 asked for the playlist of the votes when this was another text.
+            'lists' => '',
             'fanart_key' => $this->store->get('fanart_key'),
         ]);
     }
@@ -139,24 +138,6 @@ final class Api
                 $old = is_array($item['old'] ?? null)
                     ? array_filter($item['old'], static fn (mixed $v): bool => $v === null || is_scalar($v)) : null;
                 $store->answer((int) $item['id'], $old, $problem, $this->now);
-            }
-        });
-        return self::json([]);
-    }
-
-    /** The playlist of the votes, if it has to be in Music. */
-    private function lists(): Response
-    {
-        $lists = $this->store->lists();
-        return self::json(['mark' => AgentStore::mark($lists), 'items' => $lists]);
-    }
-
-    /** @param array<string, mixed> $order items: uid and pid, the persistent ID that each playlist has in Music */
-    private function listed(array $order): Response
-    {
-        $this->db->transaction(function () use ($order): void {
-            foreach ((array) ($order['items'] ?? []) as $item) {
-                $this->store->setList((string) $item['uid'], preg_match('/^[0-9A-F]{16}$/', (string) ($item['pid'] ?? '')) ? $item['pid'] : null);
             }
         });
         return self::json([]);

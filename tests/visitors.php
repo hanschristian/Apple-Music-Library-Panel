@@ -222,29 +222,6 @@ for ($i = 0; $i < 20; $i++) {
 same('votes of a day', '?vote=many', $vote($boats, '198.51.100.60'));
 $library->run("DELETE FROM votes WHERE song_uid LIKE 'x%'");
 
-// Their playlist
-$playlist = static fn (): array => array_column($library->rows(
-    "SELECT s.uid FROM playlist_items i JOIN playlists p ON p.id = i.playlist_id JOIN songs s ON s.id = i.song_id
-     WHERE p.uid = 'web:most-voted' ORDER BY i.position"
-), 'uid');
-same('the playlist is made', true, edit('votes/', ['action' => 'voted_playlist', 'name' => 'Voted', 'most' => '10'])['ok']);
-same('with the songs in their order', [$boats, $tide], $playlist());
-$agentStore = new MusicLibrary\Storage\AgentStore($library);
-$inMusic = $agentStore->lists();
-same('for Music', [['web:most-voted', null, 'Voted', null, [$boats, $tide]]], array_map(
-    static fn (array $l): array => [$l['uid'], $l['pid'], $l['name'], $l['folder'], $l['songs']],
-    $inMusic
-));
-$agentStore->setList('web:most-voted', 'C0000000000000AA');
-same('its ID changes nothing', $agentStore::mark($inMusic), $agentStore::mark($agentStore->lists()));
-$import();
-same('an import keeps it', [$boats, $tide], $playlist());
-same('its form of rules sends to the votes', true, str_contains(panel('playlists/?id=web:most-voted')->body, 'admin/votes/"'));
-edit('playlists/?id=web:most-voted', ['action' => 'save', 'name' => 'Voted songs']);
-same('a new name keeps the songs', [$boats, $tide], $playlist());
-edit('votes/', ['action' => 'voted_playlist', 'name' => 'Voted', 'most' => '1']);
-same('made again', [$boats], $playlist());
-
 // Played after the vote
 $heard = $library->value('SELECT h.id FROM heard h JOIN songs s ON s.id = h.song_id WHERE s.uid = ?', [$boats]);
 $library->run('UPDATE votes SET created_at = created_at - 100');
@@ -258,8 +235,6 @@ $library->run('UPDATE votes SET created_at = ?', [time() - VoteStore::MEMORY - 1
 $votes->purge(time());
 same('nobody knows who voted', 0, $library->value('SELECT COUNT(*) FROM votes WHERE visitor IS NOT NULL'));
 edit('votes/', ['action' => 'forget', 'id' => $boats]);
-same('without votes there is no playlist', false, edit('votes/', ['action' => 'voted_playlist', 'name' => 'Voted', 'most' => '1'])['ok']);
-edit('playlists/?id=web:most-voted', ['action' => 'delete']);
 edit('votes/', ['action' => 'settings', 's' => ['votes.on' => '0']]);
 same('off', ['?vote=none', false], [$vote($boats), str_contains(visit('song/the-lanterns/paper-boats/')->body, 'name="song"')]);
 edit('votes/', ['action' => 'settings', 's' => ['votes.on' => '1']]);
@@ -286,11 +261,11 @@ $names = static fn (string $type): array => array_map(
     $after->arrangement($type)
 );
 same('saved home page', [['header'], ['votes']], $names('home'));
-same('saved song page', [['cover', 'react', 'vote', 'header'], ['comments']], $names('song'));
-same('saved album page, before 0.11.0', ['cover', 'react'], array_slice($names('album')[0], 0, 2));
+same('saved song page', [['cover', 'vote', 'header']], $names('song'));
+same('saved album page, before 0.11.0', ['cover', 'header'], array_slice($names('album')[0], 0, 2));
 same('saved in the older format', ['header'], array_merge(...$names('albums')));
 same('comments leave the pages that have none, and nothing else changes', [
-    '{"rows":[{"size":"full","columns":[[{"block":"header"},{"block":"table"}]]}]}', '{"left":[],"right":[{"block":"header"}]}', [['content'], ['comments']],
+    '{"rows":[{"size":"full","columns":[[{"block":"header"},{"block":"table"}]]}]}', '{"left":[],"right":[{"block":"header"}]}', [['content']],
 ], [
     $before->value("SELECT value FROM settings WHERE name = 'blocks.songs'"), $before->value("SELECT value FROM settings WHERE name = 'blocks.albums'"), $names('own'),
 ]);

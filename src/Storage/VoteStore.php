@@ -10,9 +10,6 @@ namespace MusicLibrary\Storage;
  */
 final class VoteStore
 {
-    /** ID of the playlist of the most voted songs. The same one always, so its songs are replaced. */
-    public const PLAYLIST = 'web:most-voted';
-
     /** Seconds that the code of a visitor is kept. */
     public const MEMORY = 2 * 86400;
 

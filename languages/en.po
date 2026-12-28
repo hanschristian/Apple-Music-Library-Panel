@@ -5512,9 +5512,6 @@ msgstr "Read, publish and answer the comments"
 msgid "panel.nav_titles.votes"
 msgstr "Songs that the visitors vote for"
 
-msgid "panel.blocks.comments"
-msgstr "Comments"
-
 msgid "panel.blocks.vote"
 msgstr "Vote for the song"
 
@@ -5544,12 +5541,6 @@ msgstr "Songs that wait"
 
 msgid "panel.cards.votes.help"
 msgstr "A song leaves the list by itself when you listen to it after a vote."
-
-msgid "panel.cards.voted_playlist.title"
-msgstr "Playlist in Music"
-
-msgid "panel.cards.voted_playlist.help"
-msgstr "The most voted songs go to a playlist, on the website and in Music. Pressing the button again replaces its songs with the ones of that moment."
 
 msgid "panel.cards.voted_played.title"
 msgstr "Listened to after the votes"
@@ -5644,18 +5635,6 @@ msgstr "No song has votes now."
 msgid "panel.votes.forget_title"
 msgstr "Remove the votes of {title}"
 
-msgid "panel.votes.playlist_is"
-msgstr "The playlist is:"
-
-msgid "panel.votes.playlist_from"
-msgstr "Its songs come from the votes of the visitors, and are updated in:"
-
-msgid "panel.votes.playlist_name"
-msgstr "Name of the playlist"
-
-msgid "panel.votes.playlist_most"
-msgstr "Songs at most"
-
 msgid "panel.buttons.publish"
 msgstr "Publish"
 
@@ -5686,18 +5665,6 @@ msgstr "Delete all of them"
 msgid "panel.buttons.empty_bin_title"
 msgstr "Delete the removed comments for good"
 
-msgid "panel.buttons.voted_create"
-msgstr "Create the playlist"
-
-msgid "panel.buttons.voted_create_title"
-msgstr "Create it on the website and in Music"
-
-msgid "panel.buttons.voted_update"
-msgstr "Update the playlist"
-
-msgid "panel.buttons.voted_update_title"
-msgstr "Replace its songs with the most voted now"
-
 msgid "panel.done.emptied"
 msgstr "Deleted"
 
@@ -5713,18 +5680,10 @@ msgstr "Removed: the comment of {name}"
 msgid "panel.done.comment_answered"
 msgstr "Answered: {name}"
 
-msgid "panel.errors.no_votes"
-msgstr "No song has votes, so the playlist would be empty."
-
 msgid "panel.page_types.votes"
 msgstr "Page of the votes"
 
-# Recommendations and reactions of the visitors
-
-msgid "units.reaction"
-msgid_plural "units.reaction"
-msgstr[0] "{n} reaction"
-msgstr[1] "{n} reactions"
+# Recommendations of the visitors
 
 msgid "nav.recommend"
 msgstr "Recommend"
@@ -5798,41 +5757,11 @@ msgstr "There are too many recommendations right now. Try again later."
 msgid "votes.other"
 msgstr "Is the song not in my library? Recommend it"
 
-msgid "react.title"
-msgstr "What do you think?"
-
-msgid "react.kinds.love"
-msgstr "I love it"
-
-msgid "react.kinds.dance"
-msgstr "It makes me dance"
-
-msgid "react.kinds.moved"
-msgstr "It moves me"
-
-msgid "react.kinds.surprise"
-msgstr "It surprises me"
-
-msgid "react.results.done"
-msgstr "Thank you for your reaction."
-
-msgid "react.results.again"
-msgstr "You have already reacted like that today."
-
-msgid "react.results.many"
-msgstr "You have no reactions left today. There will be more tomorrow."
-
-msgid "react.results.none"
-msgstr "The reaction has not been counted. Try again."
-
 msgid "panel.nav.recommendations"
 msgstr "Recommendations"
 
 msgid "panel.nav_titles.recommendations"
 msgstr "Read and accept the songs that visitors recommend"
-
-msgid "panel.blocks.react"
-msgstr "Reactions"
 
 msgid "panel.blocks.accepted"
 msgstr "Accepted recommendations"
@@ -5854,9 +5783,6 @@ msgstr "The blocked words are the ones of the comments."
 
 msgid "panel.settings.recommend.on"
 msgstr "Visitors can recommend songs"
-
-msgid "panel.settings.reactions.on"
-msgstr "Visitors can react to songs and albums"
 
 msgid "panel.recommendations.waiting"
 msgstr "Waiting"

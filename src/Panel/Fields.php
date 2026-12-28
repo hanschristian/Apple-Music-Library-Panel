@@ -97,7 +97,6 @@ final class Fields
             'comments.name' => new Field('text', null, 0, Comments::NAME),
             'comments.blocked' => new Field('words', [], 0, 300),
             'votes.on' => new Field('switch', true),
-            'reactions.on' => new Field('switch', true),
             'recommend.on' => new Field('switch', true),
             'analytics.retention_months' => new Field('choice', 12, options: ['6', '12', '24']),
         ];
