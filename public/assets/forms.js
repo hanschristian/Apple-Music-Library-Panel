@@ -7,6 +7,7 @@ const Forms = (() => {
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
   const message = document.getElementById('message');
   let timer = 0;
+  let writing = null;
   // One thing at a time, in order.
   let queue = Promise.resolve();
 
@@ -56,12 +57,16 @@ const Forms = (() => {
     const { ok, message: text } = await answer.json();
     mark(field, ok ? '' : text);
     say(text, ok ? 'good' : 'bad');
-    if (ok && 'refresh' in form.dataset) await show(await fetch(location.href), text);
+    // While another field is being written, the page waits for it: its change will bring the rest.
+    if (ok && 'refresh' in form.dataset && !writing?.isConnected) await show(await fetch(location.href), text);
   }
 
   /** @param show changes the page with an answer of the server */
   function autosave(show) {
+    document.addEventListener('input', ({ target }) => { writing = target; });
+    document.addEventListener('focusout', () => { writing = null; });
     document.addEventListener('change', (event) => {
+      writing = null;
       const field = event.target;
       const form = field.form;
       if (form && 'autosave' in form.dataset && field.name) later(() => save(form, field, show));

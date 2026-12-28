@@ -2,6 +2,20 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.41.0 · 28 Dec 2026
+
+### Added
+- The page of the radios has a map with the stations, by their city. It is a block that can be moved or removed, works without JavaScript and asks nothing of any other service. [How it works](docs/website.md#radio-stations).
+- Each genre of the stations is a block of that page, with its stations.
+- The city, the country and the genres of a station are suggested in the panel while they are written. The list of stations says which ones are not on the map, and why.
+- A station can have several genres, each one in its own field.
+
+### Changed
+- The radio stations are always in alphabetical order, on the website and in the panel. The buttons to order them are gone.
+- The country of a station can be written in any language of the website.
+
+A page of radios whose blocks had been changed keeps them as they were: the map is in **Add**.
+
 ## 0.40.0 · 28 Dec 2026
 
 ### Added

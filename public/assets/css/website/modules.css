@@ -688,6 +688,58 @@ section:has(> .months) {
 
 /* @end */
 
+/* @group Map of the radio stations */
+
+.map .cols {
+	margin-top: 18px;
+	}
+
+.map .cols li {
+	white-space: normal;
+	}
+
+.map .cols li:target {
+	font-weight: 600;
+	}
+
+.map > .m {
+	font-size: .8125rem;
+	margin: 14px 0 0;
+	}
+
+.map svg {
+	aspect-ratio: 2;
+	background: color-mix(in srgb, var(--inner) calc(var(--inner-a) * .5), transparent);
+	border-radius: var(--r-inner);
+	display: block;
+	margin-top: 14px;
+	width: 100%;
+	}
+
+.map svg a {
+	filter: drop-shadow(0 0 1.5px var(--glass));
+	stroke: var(--accent);
+	stroke-linecap: round;
+	stroke-width: 13px;
+	}
+
+.map svg a:is(:focus-visible, :hover) {
+	outline: 0;
+	stroke: var(--love);
+	stroke-width: 20px;
+	}
+
+.map svg path {
+	vector-effect: non-scaling-stroke;
+	}
+
+.map use {
+	fill: color-mix(in srgb, var(--muted) 38%, transparent);
+	stroke: color-mix(in srgb, var(--glass) 70%, transparent);
+	}
+
+/* @end */
+
 /* @group Radio stations */
 
 .player {

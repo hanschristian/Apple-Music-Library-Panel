@@ -475,11 +475,11 @@ final class CatalogStore
         );
     }
 
-    /** @return list<array<string, mixed>> all the stations, or those of a playlist */
+    /** @return list<array<string, mixed>> all the stations, from A to Z, or those of a playlist, in its order */
     public function stations(?int $playlist = null): array
     {
         return $playlist === null
-            ? $this->db->rows('SELECT * FROM stations WHERE path IS NOT NULL ORDER BY position')
+            ? Text::byName($this->db->rows('SELECT * FROM stations WHERE path IS NOT NULL'))
             : $this->db->rows(
                 'SELECT s.* FROM playlist_items i JOIN stations s ON s.id = i.station_id
                  WHERE i.playlist_id = ? AND s.path IS NOT NULL ORDER BY i.position',

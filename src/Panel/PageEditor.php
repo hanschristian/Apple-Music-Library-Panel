@@ -93,7 +93,7 @@ final class PageEditor
             'columns' => $this->columns($type, $block['block']), 'orders' => $this->orders($type, $block['block']), 'most' => Editing::most($block['block']),
             'options' => $block['block'] === 'nowplaying' ? ['nowplaying.idle_minutes'] : Fields::BLOCK_OPTIONS[$type][$block['block']] ?? [],
             'name' => $text === null
-                ? $this->view->text->t(Layout::label($this->page['type'], $block['block']))
+                ? $this->blockName($this->page['type'], $block['block'])
                 : $this->form->text('blocks.text'),
             'others' => array_diff_key(array_intersect_key(Languages::ALL, $text['versions'] ?? []), [
                 $this->view->text->language => '',
@@ -206,9 +206,19 @@ final class PageEditor
         $names = [];
         $used = $this->view->layout->names($type);
         foreach (array_diff(Layout::catalogue($type), $used) as $block) {
-            $names[$block] = $this->view->text->t(Layout::label($type, $block));
+            $names[$block] = $this->blockName($type, $block);
+        }
+        foreach ($type === 'radios' ? array_diff(array_keys($this->view->radioGenres()), $used) : [] as $block) {
+            $names[$block] = $this->blockName($type, $block);
         }
         return $names;
+    }
+
+    private function blockName(string $type, string $block): string
+    {
+        return Layout::isGenreBlock($type, $block)
+            ? $this->view->text->t('blocks.genre_radios', ['name' => $this->view->radioGenres()[$block] ?? $block])
+            : $this->view->text->t(Layout::label($type, $block));
     }
 
     /** @param array<string, mixed> $text @return array{id: int, name: string} title of a text, or how it starts */

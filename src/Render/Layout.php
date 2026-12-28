@@ -5,6 +5,7 @@ namespace MusicLibrary\Render;
 
 use MusicLibrary\Storage\CommentStore;
 use MusicLibrary\Storage\Order;
+use MusicLibrary\Sync\Text;
 
 /**
  * Which blocks each kind of page has, and in which place.
@@ -171,7 +172,7 @@ final class Layout
         ]],
         'loved' => [[], ['header', 'albums', 'songs']],
         'recent' => [[], ['header', 'plays']],
-        'radios' => [[], ['header', 'stations']],
+        'radios' => [[], ['header', 'map', 'stations']],
         'statistic' => [[], ['header', 'values']],
         'radio' => [[], ['header', 'details']],
         'playlists' => [[], ['header', 'tree']],
@@ -215,6 +216,9 @@ final class Layout
 
     /** Blocks that are not the same the next day. */
     private const DAILY = ['listening_year', 'on_this_day', 'rediscover', 'random_album'];
+
+    /** On the page of the radios, each genre of the stations is a block. This goes before its slug. */
+    private const GENRE = 'genre-';
 
     /** Pages that share the blocks of another one. */
     private const BLOCKS = [
@@ -308,6 +312,18 @@ final class Layout
         $page = self::type($page);
         $without = isset(self::SCOPED[$page]) ? [...self::SCOPED[$page], ...self::WHOLE] : [];
         return array_values(array_unique([...self::own($page), ...array_diff(self::GENERAL, $without)]));
+    }
+
+    /** Name of the block with the stations of a genre. */
+    public static function genreBlock(string $genre): string
+    {
+        return self::GENRE . Text::slug($genre);
+    }
+
+    /** Whether a block of a page has the stations of a genre, even if no station has it now. */
+    public static function isGenreBlock(string $page, string $block): bool
+    {
+        return $page === 'radios' && preg_match('/^' . self::GENRE . '[\p{L}\p{M}\p{N}-]+$/u', $block) === 1;
     }
 
     /** @return list<string> columns of the table of a block that can be hidden, or nothing */
@@ -416,6 +432,7 @@ final class Layout
         $page = self::type($page);
         $saved = $this->settings["blocks.$page"] ?? null;
         $known = array_flip(self::catalogue($page));
+        $genres = [];
         $rows = [];
         foreach (array_slice($saved['rows'] ?? $this->earlierRows($page, $saved), 0, self::MOST_ROWS) as $row) {
             $size = isset(self::ROWS[$row['size'] ?? '']) ? $row['size'] : self::FULL;
@@ -423,8 +440,10 @@ final class Layout
             foreach ($row['columns'] ?? [] as $items) {
                 $blocks = [];
                 foreach (array_merge(...array_map(static fn (array $i): array => self::renamed($page, $i), $items), ...[[]]) as $item) {
-                    if (isset($known[$item['block']])) {
+                    $isNewGenre = self::isGenreBlock($page, $item['block']) && !isset($genres[$item['block']]);
+                    if (isset($known[$item['block']]) || $isNewGenre) {
                         unset($known[$item['block']]);
+                        $genres[$item['block']] = true;
                         $blocks[] = $this->withOptions($page, $item);
                     }
                 }

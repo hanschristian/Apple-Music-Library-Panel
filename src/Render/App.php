@@ -44,7 +44,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.40.0';
+    public const VERSION = '0.41.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -179,6 +179,12 @@ final class App
         }
         return match ($path) {
             'favicon.svg' => $this->file($request, Assets::path($path), 'image/svg+xml', 'public, max-age=2592000'),
+            'map.svg' => $this->answer(
+                $request,
+                (string) gzencode(Assets::read([$path]), 9),
+                type: 'image/svg+xml',
+                cache: $this->devel ? 'no-cache' : self::FOREVER
+            ),
             'style.css' => $this->text($request, $this->stylesheet(), 'text/css'),
             'site.js' => $this->answer(
                 $request,
@@ -555,7 +561,7 @@ final class App
         $theme = $this->theme($request);
         // A list in another order and a combination have too many addresses to keep them, and the votes change often.
         $listener = isset($request->cookies[Listening::COOKIE]) ? $this->who($request) : null;
-        $isKept = $listener === null && $path !== 'votes/' && !array_intersect_key($request->query, array_flip(['sort', 'view', 'add', ...Pages::LISTS, ...Combination::KINDS]));
+        $isKept = $listener === null && $path !== 'votes/' && !array_intersect_key($request->query, array_flip(['sort', 'view', 'add', 'map', ...Pages::LISTS, ...Combination::KINDS]));
         $view = $this->view($language);
         if ($listener !== null) {
             $this->allowListening($view, $request, $listener);

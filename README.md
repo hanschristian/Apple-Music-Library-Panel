@@ -104,6 +104,6 @@ Designed and developed by [Hans Christian](https://hanschristian.net/). The reas
 
 ## Licence
 
-[MIT](LICENSE). The covers in the screenshots belong to their owners and are not part of the licence.
+[MIT](LICENSE). The covers in the screenshots belong to their owners and are not part of the licence. The list of cities is from [GeoNames](https://www.geonames.org/), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and the map from [Natural Earth](https://www.naturalearthdata.com/), in the public domain.
 
 This project is independent. It is not affiliated with Apple, Last.fm or Discogs. Apple Music and macOS are trademarks of Apple Inc.

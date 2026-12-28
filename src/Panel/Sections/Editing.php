@@ -56,7 +56,7 @@ final class Editing extends Section
         if ($request->field('view') === '1') {
             return $outcome->at(PageEditor::path($page));
         }
-        $place = preg_match('/^[a-z_]+$|^text-\d+$/', $block) ? "#edit-$block" : (ctype_digit($block) ? "#edit-row-$block" : '');
+        $place = preg_match('/^[a-z_]+$|^text-\d+$|^genre-[\p{L}\p{M}\p{N}-]+$/u', $block) ? "#edit-$block" : (ctype_digit($block) ? "#edit-row-$block" : '');
         return $outcome->at(PageEditor::path($page) . "?edit$place");
     }
 
@@ -78,7 +78,7 @@ final class Editing extends Section
         $before = $this->desk->view->layout->arrangement($type);
         $texts = $this->desk->own->texts($page['key']);
         $editor = new LayoutEditor(Layout::withTexts($before, $texts));
-        $known = Layout::catalogue($type);
+        $known = [...Layout::catalogue($type), ...($type === 'radios' ? array_keys($this->desk->view->radioGenres()) : [])];
 
         $limits = $request->form['limit'] ?? [];
         foreach (is_array($limits) ? array_intersect_key($limits, array_flip($known)) : [] as $block => $limit) {

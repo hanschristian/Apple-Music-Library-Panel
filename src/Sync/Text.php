@@ -114,6 +114,18 @@ final class Text
         return $key;
     }
 
+    /**
+     * Puts in alphabetical order what has a name.
+     *
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<string, mixed>>
+     */
+    public static function byName(array $rows): array
+    {
+        usort($rows, static fn (array $a, array $b): int => strcmp(self::sortKey($a['name']), self::sortKey($b['name'])));
+        return $rows;
+    }
+
     /** Same rules as WordPress, with Japanese script preserved. */
     public static function slug(?string $text): string
     {

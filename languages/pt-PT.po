@@ -1662,6 +1662,70 @@ msgstr "Rádios deste género"
 msgid "modules.genre_radios.help"
 msgstr "Estações de rádio na internet deste género."
 
+#. Stations on the map
+msgid "modules.radio_map.title"
+msgstr "Estações no mapa"
+
+#. Each point is a city. It opens its station or, when it has several, the list below. The stations without a city are not here.
+msgid "modules.radio_map.help"
+msgstr "Cada ponto é uma cidade. Abre a sua estação ou, se tiver várias, a lista em baixo. As estações sem cidade não estão aqui."
+
+#. All
+msgid "radio_map.all"
+msgstr "Todas"
+
+#. Part of the map
+msgid "radio_map.parts"
+msgstr "Parte do mapa"
+
+#. Show on the map: {name}
+msgid "radio_map.part_title"
+msgstr "Mostrar no mapa: {name}"
+
+#. Map: {map}. Cities: {cities}, {license}.
+msgid "radio_map.credit"
+msgstr "Mapa: {map}. Cidades: {cities}, {license}."
+
+#. Source of the map
+msgid "radio_map.map_title"
+msgstr "Origem do mapa"
+
+#. Source of the cities
+msgid "radio_map.cities_title"
+msgstr "Origem das cidades"
+
+#. Licence: Creative Commons Attribution 4.0
+msgid "radio_map.license_title"
+msgstr "Licença: Creative Commons Atribuição 4.0"
+
+#. Africa
+msgid "continents.AF"
+msgstr "África"
+
+#. Antarctica
+msgid "continents.AN"
+msgstr "Antártida"
+
+#. Asia
+msgid "continents.AS"
+msgstr "Ásia"
+
+#. Europe
+msgid "continents.EU"
+msgstr "Europa"
+
+#. North America
+msgid "continents.NA"
+msgstr "América do Norte"
+
+#. Oceania
+msgid "continents.OC"
+msgstr "Oceânia"
+
+#. South America
+msgid "continents.SA"
+msgstr "América do Sul"
+
 #. Radios
 msgid "modules.radios.title"
 msgstr "Rádios"
@@ -3421,9 +3485,9 @@ msgstr "O seu endereço fica com uma página que diz que já não está na bibli
 msgid "panel.cards.radios.title"
 msgstr "Estações de rádio"
 
-#. Drag them, or use the arrows: this is their order on the website. A hidden station has no page.
+#. They are in alphabetical order, here and on the website. The ones with a city are on its map. A hidden station has no page.
 msgid "panel.cards.radios.help"
-msgstr "Arraste-as ou use as setas: esta é a sua ordem no site. Uma estação oculta não tem página."
+msgstr "Estão por ordem alfabética, aqui e no site. As que têm cidade aparecem no mapa. Uma estação oculta não tem página."
 
 #. Station
 msgid "panel.cards.station.title"
@@ -4116,6 +4180,10 @@ msgstr "Reproduções"
 msgid "panel.blocks.stations"
 msgstr "Rádios"
 
+#. Map of the stations
+msgid "panel.blocks.map"
+msgstr "Mapa das estações"
+
 msgid "panel.blocks.tree"
 msgstr "Playlists por pasta"
 
@@ -4607,21 +4675,33 @@ msgstr "Com https, ouve-se na página. O endereço de uma lista .pls ou .m3u tam
 msgid "panel.radio.website"
 msgstr "Site"
 
-#. Genre
+#. Genres
 msgid "panel.radio.genre"
-msgstr "Género"
+msgstr "Géneros"
+
+#. Genre {n}
+msgid "panel.radio.genre_number"
+msgstr "Género {n}"
+
+#. One in each field. When one is saved, there is a field for another one. Leave a field empty to remove its genre.
+msgid "panel.radio.genre_hint"
+msgstr "Um em cada campo. Ao guardar um, aparece outro campo. Deixe um campo vazio para tirar o seu género."
 
 #. City
 msgid "panel.radio.city"
 msgstr "Cidade"
 
+#. Write its first letters and choose it from the list: the country fills itself in.
+msgid "panel.radio.city_hint"
+msgstr "Escreva as primeiras letras e escolha-a na lista: o país preenche-se sozinho."
+
 #. Country
 msgid "panel.radio.country"
 msgstr "País"
 
-#. Its name in English.
+#. In any language of the website.
 msgid "panel.radio.country_hint"
-msgstr "O nome em inglês."
+msgstr "Em qualquer língua do site."
 
 #. Language
 msgid "panel.radio.language"
@@ -4642,6 +4722,42 @@ msgstr "Visível no site"
 #. Not secure: only a link
 msgid "panel.radio.http"
 msgstr "Não segura: só ligação"
+
+#. On the map: {name}.
+msgid "panel.radio.place.found"
+msgstr "No mapa: {name}."
+
+#. Not on the map yet: there are several cities with this name.
+msgid "panel.radio.place.several"
+msgstr "Ainda não está no mapa: há várias cidades com este nome."
+
+#. Not on the map: {name} is not in the list of cities of that country.
+msgid "panel.radio.place.unknown"
+msgstr "Não está no mapa: {name} não consta da lista de cidades desse país."
+
+#. Without a city, it is not on the map.
+msgid "panel.radio.place.none"
+msgstr "Sem cidade, não aparece no mapa."
+
+#. Which city is it?
+msgid "panel.radio.which_city"
+msgstr "Que cidade é?"
+
+#. The station is in {name}
+msgid "panel.radio.choose_city"
+msgstr "A estação fica em {name}"
+
+#. Not on the map: several cities with its name
+msgid "panel.radio.off_map.several"
+msgstr "Fora do mapa: várias cidades com esse nome"
+
+#. Not on the map: unknown city
+msgid "panel.radio.off_map.unknown"
+msgstr "Fora do mapa: cidade desconhecida"
+
+#. Not on the map: no city
+msgid "panel.radio.off_map.none"
+msgstr "Fora do mapa: sem cidade"
 
 #. Unified names
 msgid "panel.names.aliases"
@@ -4990,6 +5106,10 @@ msgstr "Nenhum artista de álbum tem este nome."
 #. It is not the English name of a country.
 msgid "panel.errors.country"
 msgstr "Não é o nome em inglês de um país."
+
+#. There is no country with this name. Choose it from the list.
+msgid "panel.errors.country_unknown"
+msgstr "Não há nenhum país com esse nome. Escolha-o na lista."
 
 #. It is not the address of a master or a release of Discogs.
 msgid "panel.errors.discogs_address"

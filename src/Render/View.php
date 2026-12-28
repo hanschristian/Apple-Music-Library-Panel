@@ -163,8 +163,11 @@ final class View
         if (isset($block['text'])) {
             return $this->ownText($block['text']);
         }
-        $function = (in_array($name, Layout::own($type), true) ? $this->functions(Layout::blocks($type))[$name] ?? null : null)
-            ?? $this->functions('home')[$name];
+        $function = match (true) {
+            Layout::isGenreBlock($type, $name) => $this->functions($type)['genre'],
+            in_array($name, Layout::own($type), true) => $this->functions(Layout::blocks($type))[$name] ?? null,
+            default => null,
+        } ?? $this->functions('home')[$name];
         ob_start();
         $function($page + ['without' => $block['without'] ?? []], $block);
         return (string) ob_get_clean();
@@ -923,6 +926,19 @@ final class View
             fn (string $name): array => $this->catalog->termNamed('genre', $name),
             Terms::values($station['genre'])
         );
+    }
+
+    /** @return array<string, string> names of the genres of the stations, from A to Z, by the name of their block */
+    public function radioGenres(): array
+    {
+        $genres = [];
+        foreach ($this->catalog->stations() as $station) {
+            foreach (Terms::values($station['genre']) as $genre) {
+                $genres[Layout::genreBlock($genre)] ??= $genre;
+            }
+        }
+        asort($genres, SORT_FLAG_CASE | SORT_STRING);
+        return $genres;
     }
 
     // Texts written by the owner

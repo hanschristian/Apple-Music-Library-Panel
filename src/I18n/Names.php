@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace MusicLibrary\I18n;
 
 use Locale;
+use MusicLibrary\Sync\Text;
 
 /** Names of countries and languages, from CLDR. The library keeps them in English. */
 final class Names
@@ -21,6 +22,9 @@ final class Names
 
     /** @var array<string, array<string, string>> */
     private static array $codes = [];
+
+    /** @var array<string, string> English names by any other one, ready to compare */
+    private static array $countries = [];
 
     /** Name in one language of the interface, or the English one when it is not known. */
     public static function in(string $language, string $kind, string $name): string
@@ -49,6 +53,24 @@ final class Names
             return null;
         }
         return self::COUNTRIES[$code] ?? (array_search($code, self::codes('country'), true) ?: null);
+    }
+
+    /** English name of a country that is written in any language of the interface, or as a code. */
+    public static function countryCalled(string $text): ?string
+    {
+        if (self::$countries === []) {
+            foreach (array_unique(self::codes('country')) as $code) {
+                if ($name = self::country($code)) {
+                    foreach ([$code, ...self::everywhere('country', $name)] as $other) {
+                        self::$countries[Text::words($other)] ??= $name;
+                    }
+                }
+            }
+            foreach (self::codes('country') as $other => $code) {
+                self::$countries[Text::words($other)] ??= (string) self::country($code);
+            }
+        }
+        return self::$countries[Text::words($text)] ?? null;
     }
 
     /** @return list<string> the different names in all the languages of the interface */

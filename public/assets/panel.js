@@ -1,10 +1,11 @@
 /* Control panel, after forms.js. Every form works without it.
    1. Forms with data-live: the page changes without being loaded again.
-   2. Lists with data-column: stations and links of the menus are ordered by dragging them.
-   3. Passkeys. */
+   2. Lists with data-column: the links of the menus are ordered by dragging them.
+   3. Cities that are suggested while one is written.
+   4. Passkeys. */
 (() => {
   'use strict';
-  const { all, say, later, message } = Forms;
+  const { all, element, say, later, message } = Forms;
 
   // Inside the panel there is only the owner, whose visits to the website do not count (docs/analytics.md).
   if (document.querySelector('form[action$="admin/logout"]')) {
@@ -104,7 +105,23 @@
     send(form, 'do', list.dataset.column ? `place:${id}:${list.dataset.column}:${index}` : `place:${id}:${index}`);
   });
 
-  /* ---- 3. Passkeys ---- */
+  /* ---- 3. Cities ---- */
+  let pause = 0;
+
+  document.addEventListener('input', ({ target: field }) => {
+    if (!('cities' in field.dataset)) return;
+    clearTimeout(pause);
+    pause = setTimeout(async () => {
+      const asked = field.value.trim();
+      if (asked.length < 2 || all('option', field.list).some((o) => o.value === asked)) return;
+      const query = new URLSearchParams({ q: asked, country: field.form.elements.country.value });
+      const answer = await fetch(`${field.dataset.cities}&${query}`);
+      if (!answer.ok || field.value.trim() !== asked) return;
+      field.list.replaceChildren(...Object.entries(await answer.json()).map(([value, label]) => element('option', { value, label })));
+    }, 150);
+  });
+
+  /* ---- 4. Passkeys ---- */
   const bytes = (text) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
   const code = (buffer) => btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 

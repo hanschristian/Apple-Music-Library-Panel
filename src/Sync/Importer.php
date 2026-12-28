@@ -25,8 +25,7 @@ final class Importer
     public const OWN_ALIASES = 'names.own_aliases';
     public const OWN_CREDITS = 'names.own_credits';
 
-    /** Setting with the order of the stations of the panel, and settings with the IDs of what it deleted. */
-    public const STATION_ORDER = 'radios.order';
+    /** Settings with the IDs of what the panel deleted. */
     public const DELETED_STATIONS = 'radios.deleted';
     public const DELETED_PLAYLISTS = 'playlists.deleted';
 
@@ -339,7 +338,7 @@ final class Importer
             $stations[] = ['uid' => $record['id']] + self::stationRow($record)
                 + array_fill_keys([...LibraryStore::STATION_FIELDS, 'image'], null) + ['enabled' => 1];
         }
-        $this->library->replaceStations($stations, $this->settings->get(self::STATION_ORDER, []));
+        $this->library->replaceStations($stations);
     }
 
     /**

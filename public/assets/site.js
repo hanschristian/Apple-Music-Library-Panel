@@ -437,12 +437,16 @@
   });
   document.addEventListener('click', async (event) => {
     // The other pages of a list in an order that is not in the address. The rest have their own address.
-    // And the change between covers and table.
-    const link = event.target.closest('.list .pager a[href*="?"], .list .sort a');
+    // And the change between covers and table, and the parts of the map.
+    const link = event.target.closest('.list .pager a[href*="?"], .list .sort a, .map .seg a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    const result = await change(`#${link.closest('.list').id}`, link.href);
+    const result = await change(`#${link.closest('.list, .map').id}`, link.href);
     if (!result) return;
+    if (link.closest('.map')) {
+      result.part.querySelector('.seg [aria-current]')?.focus({ preventScroll: true });
+      return;
+    }
     if (link.closest('.sort')) {
       result.part.querySelector('.sort a')?.focus({ preventScroll: true });
       return;

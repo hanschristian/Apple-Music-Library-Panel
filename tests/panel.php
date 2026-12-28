@@ -341,8 +341,43 @@ same('station found by its new name', [1, 0], array_map(static fn (string $word)
     "SELECT COUNT(*) FROM search_entries e JOIN stations s ON s.id = e.item_id WHERE e.kind = 'radio' AND s.uid = ? AND e.key LIKE '%' || ? || '%'", [$new['uid'], $word]
 ), ['vega', 'nova']));
 edit("radios/?id={$new['uid']}", ['action' => 'save', 'name' => 'Radio Nova']);
-edit('radios/', ['action' => 'order', 'do' => "place:{$new['uid']}:0"]);
-same('order of the stations', $new['uid'], $library->value('SELECT uid FROM stations ORDER BY position LIMIT 1'));
+
+// The city, the country and the genres of a station
+$address = "radios/?id={$new['uid']}";
+$place = static fn (): array => $library->rows('SELECT city, country, genre FROM stations WHERE uid = ?', [$new['uid']])[0];
+$save = static fn (string $city, string $country): array => edit($address, ['action' => 'save', 'city' => $city, 'country' => $country]);
+$map = static fn (): string => preg_match('~<section class="card map".*?</section>~s', visit('radio/')->body, $match) ? $match[0] : '';
+$save('Milan', 'Italia');
+same('country in another language', ['Milan', 'Italy'], array_slice(array_values($place()), 0, 2));
+same('on the map', true, str_contains($map(), '<title>Milan, Italy: Radio Nova</title>'));
+$save('Milan, Italy', '');
+same('city with its country', ['Milan', 'Italy'], array_slice(array_values($place()), 0, 2));
+$save('La Clusaz', '');
+same('the only city with that name', ['La Clusaz', 'France'], array_slice(array_values($place()), 0, 2));
+same('country that does not exist', 'country', $save('Milan', 'Narnia')['field']);
+$save('Springfield', 'United States');
+same('several cities with that name', [false, true], [
+    str_contains($map(), 'Springfield'), str_contains(panel($address)->body, 'name="city" value="Springfield, Missouri, United States"'),
+]);
+$save('Springfield, Missouri, United States', 'United States');
+same('one of them', ['Springfield, Missouri', true], [$place()['city'], str_contains($map(), 'Springfield, Missouri, United States: Radio Nova')]);
+$save('Nowhere at all', 'France');
+same('unknown city', ['Nowhere at all', false], [$place()['city'], str_contains($map(), 'Nowhere')]);
+$cities = json_decode(panel('radios/?file=cities&q=mil&country=Italia')->body, true);
+same('suggested cities', 'Milan', array_key_first($cities));
+same('with their country', 'New York City, United States', array_key_first(json_decode(panel('radios/?file=cities&q=nueva+york')->body, true)));
+$genre = $library->value("SELECT name FROM terms WHERE kind = 'genre' LIMIT 1");
+edit($address, ['action' => 'save', 'genre' => ['', mb_strtolower($genre), 'Radio drama', $genre]]);
+same('several genres', "$genre/Radio drama", $place()['genre']);
+edit('edit/', ['page' => 'radio/', 'action' => 'blocks', 'do' => 'add:genre-radio-drama:0:0']);
+same('block of a genre', 1, preg_match('~<h2 id="genre-radio-drama-h">Radio drama</h2>.*?<ul class="stations">(.*?)</ul>~s', visit('radio/')->body, $match));
+same('with its stations only', 1, substr_count($match[1], '<li'));
+edit($address, ['action' => 'save', 'genre' => ['', '']]);
+same('a genre without stations shows nothing', false, str_contains(visit('radio/')->body, 'genre-radio-drama'));
+preg_match_all('~<li class="inner" data-station>.*?class="t"[^>]*>([^<]+)<~s', visit('radio/')->body, $match);
+$names = $match[1];
+sort($names, SORT_FLAG_CASE | SORT_STRING);
+same('stations from A to Z', $names, $match[1]);
 edit('radios/?id=' . rawurlencode($new['uid']), ['action' => 'delete']);
 same('station deleted', 0, $library->value("SELECT COUNT(*) FROM stations WHERE name = 'Radio Nova'"));
 

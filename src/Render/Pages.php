@@ -178,7 +178,7 @@ final class Pages
             ],
             'loved/' => $this->loved() + ['crumbs' => $personal()],
             'recent/' => $this->recent() + ['crumbs' => $personal()],
-            'radio/' => [
+            'radio/' => $this->mapView() + [
                 'type' => 'radios', 'name' => $t('nav.radios'),
                 'description' => $t('pages.radios_description', [
                     'stations' => $this->text->n('units.radio_station', count($this->catalog->stations())),
@@ -194,6 +194,13 @@ final class Pages
             ],
             default => null,
         };
+    }
+
+    /** @return array<string, mixed> the part of the map of the radios that the address asks for */
+    private function mapView(): array
+    {
+        $continent = $this->query['map'] ?? null;
+        return is_string($continent) && $continent !== '' ? ['continent' => $continent, 'index' => false] : [];
     }
 
     /** @return list<array<string, mixed>> every term of a kind. The names go in the order of the language of the page */

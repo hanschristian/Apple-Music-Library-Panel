@@ -111,6 +111,10 @@
 		padding: 6px 8px 6px 6px;
 		}
 
+	.map svg a:not(:focus-visible, :hover) {
+		stroke-width: 9px;
+		}
+
 	.stations li {
 		grid-template-columns: 46px minmax(0, 1fr);
 		}

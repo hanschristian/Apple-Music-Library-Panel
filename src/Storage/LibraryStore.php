@@ -309,12 +309,11 @@ final class LibraryStore
     }
 
     /**
-     * Saves the stations of an import. The values and the order of the panel stay, and so do its own stations.
+     * Saves the stations of an import. The values of the panel stay, and so do its own stations.
      *
-     * @param list<array<string, scalar|null>> $stations in order, with uid
-     * @param list<string> $order IDs in the order of the panel. The others go after them
+     * @param list<array<string, scalar|null>> $stations with uid
      */
-    public function replaceStations(array $stations, array $order = []): void
+    public function replaceStations(array $stations): void
     {
         $added = array_column($this->db->rows('SELECT uid FROM stations WHERE imported IS NULL'), 'uid');
         $this->deleteMissing('stations', [...array_column($stations, 'uid'), ...$added]);
@@ -325,7 +324,6 @@ final class LibraryStore
             $this->saveStation($uid, $station, $own ? json_decode($own, true, 8, JSON_THROW_ON_ERROR) : [], $position);
         }
         $this->db->run('UPDATE stations SET sent = NULL');
-        $this->orderStations($order);
     }
 
     /**
@@ -394,21 +392,12 @@ final class LibraryStore
         }
     }
 
-    /** @param list<string> $order IDs. The stations that are not in it go last */
-    public function orderStations(array $order): void
-    {
-        $uids = array_column($this->stations(), 'uid');
-        foreach ([...array_intersect($order, $uids), ...array_diff($uids, $order)] as $position => $uid) {
-            $this->db->run('UPDATE stations SET position = ? WHERE uid = ?', [$position, $uid]);
-        }
-    }
-
     public function deleteStation(string $uid): void
     {
         $this->db->run('DELETE FROM stations WHERE uid = ?', [$uid]);
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return list<array<string, mixed>> as they arrived: the first one keeps the address of its name */
     public function stations(): array
     {
         return $this->db->rows('SELECT * FROM stations ORDER BY position');

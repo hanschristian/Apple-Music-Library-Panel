@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Panel\Sections;
 
+use Collator;
+use MusicLibrary\I18n\Cities;
+use MusicLibrary\I18n\Languages;
+use MusicLibrary\I18n\Names;
 use MusicLibrary\Panel\Outcome;
 use MusicLibrary\Panel\Section;
 use MusicLibrary\Panel\StreamCheck;
@@ -11,19 +15,29 @@ use MusicLibrary\Storage\LibraryStore;
 use MusicLibrary\Storage\OrderStore;
 use MusicLibrary\Storage\PanelStore;
 use MusicLibrary\Sync\Importer;
+use MusicLibrary\Sync\Terms;
 use MusicLibrary\Sync\Text;
 
-/** Radio stations: order, data, logo, and the ones that are not in Music. */
+/** Radio stations: data, logo, and the ones that are not in Music. */
 final class Radios extends Section
 {
     public const LOGO_SIZE = 300;
+
+    /** Cities that are suggested, or that can be chosen among the ones with the same name. */
+    private const MOST_CITIES = 12;
+
+    private ?Cities $cities = null;
 
     public function show(Request $request): array
     {
         $id = $request->text('id');
         if ($id === '') {
             return [
-                'template' => 'radios', 'title' => $this->t('nav.radios'), 'stations' => $this->desk->library->stations(),
+                'template' => 'radios', 'title' => $this->t('nav.radios'),
+                'stations' => array_map(
+                    fn (array $s): array => $s + ['place' => $this->place($s)],
+                    Text::byName($this->desk->library->stations())
+                ),
             ];
         }
         $store = new PanelStore($this->desk->db);
@@ -34,15 +48,15 @@ final class Radios extends Section
         $isNew = $station === null;
         $station ??= array_fill_keys(LibraryStore::STATION_FIELDS, null)
             + ['uid' => 'new', 'enabled' => 1, 'own_image' => null, 'path' => null, 'imported' => null, 'own' => null];
-        foreach ($isNew && $request->method === 'POST' ? LibraryStore::STATION_FIELDS : [] as $field) {
-            $station[$field] = $request->field($field, 2000);
+        if ($isNew && $request->method === 'POST') {
+            $station = $this->written($request) + $station;
         }
         return [
             'template' => 'radio', 'title' => $isNew ? $this->t('radio.new') : $station['name'], 'station' => $station,
             'isNew' => $isNew, 'imported' => json_decode($station['imported'] ?? 'null', true) ?? [],
+            'genres' => Terms::values($station['genre']), 'place' => $this->place($station),
             'suggested' => [
-                'genre' => $store->terms('genre'), 'country' => $store->terms('country'),
-                'language' => $store->terms('language'),
+                'genre' => $this->genres($store), 'country' => $this->countries(), 'language' => $store->terms('language'),
             ],
             'parent' => ['radios/', $this->t('nav.radios')],
         ];
@@ -50,9 +64,6 @@ final class Radios extends Section
 
     public function act(string $action, Request $request): Outcome
     {
-        if ($action === 'order') {
-            return $this->order($request->field('do'));
-        }
         $id = $request->text('id') ?: $request->field('id');
         if ($id === 'new') {
             return $action === 'create' ? $this->create($request) : Outcome::error('form');
@@ -105,29 +116,6 @@ final class Radios extends Section
     public static function isDeletable(array $station): bool
     {
         return str_starts_with($station['uid'], 'web-');
-    }
-
-    /** @param string $do up, down or place, and ID and index, separated by colons */
-    private function order(string $do): Outcome
-    {
-        [$do, $id, $index] = explode(':', $do) + ['', '', ''];
-        $order = array_column($this->desk->library->stations(), 'uid');
-        $place = array_search($id, $order, true);
-        if ($place === false) {
-            return Outcome::error('form');
-        }
-        array_splice($order, $place, 1);
-        $place = match ($do) {
-            'up' => $place - 1,
-            'down' => $place + 1,
-            default => (int) $index,
-        };
-        array_splice($order, max(0, min($place, count($order))), 0, [$id]);
-        $this->desk->db->transaction(function () use ($order): void {
-            $this->desk->library->orderStations($order);
-            $this->desk->settings->edit(Importer::STATION_ORDER, $order);
-        });
-        return Outcome::done();
     }
 
     private function create(Request $request): Outcome
@@ -194,9 +182,13 @@ final class Radios extends Section
     /** @return array{0: array<string, string|int>, 1: ?Outcome} the fields that the form has, or what is wrong */
     private function values(Request $request): array
     {
-        $values = [];
-        foreach (array_intersect(LibraryStore::STATION_FIELDS, array_keys($request->form)) as $field) {
-            $values[$field] = $request->field($field, $field === 'description' ? 2000 : 500);
+        $values = $this->written($request);
+        if (isset($values['country'], $values['city'])) {
+            $country = Names::countryCalled($values['country']) ?? '';
+            if ($country === '' && $values['country'] !== '') {
+                return [[], Outcome::error('country_unknown', field: 'country')];
+            }
+            [$values['city'], $values['country']] = $this->cities()->split($values['city'], $country);
         }
         foreach (['stream', 'website'] as $field) {
             if (($values[$field] ?? '') !== '' && !preg_match('~^https?://[^\s/]+~i', $values[$field])) {
@@ -210,6 +202,90 @@ final class Radios extends Section
             $values['enabled'] = (int) ($request->field('enabled') === '1');
         }
         return [$values, null];
+    }
+
+    /** @return array<string, string> the fields that the form has. The genres go in one, separated by slashes */
+    private function written(Request $request): array
+    {
+        $values = [];
+        foreach (array_intersect(LibraryStore::STATION_FIELDS, array_keys($request->form)) as $field) {
+            $values[$field] = $request->field($field, $field === 'description' ? 2000 : 500);
+        }
+        if (is_array($request->form['genre'] ?? null)) {
+            $known = [];
+            foreach ($this->genres(new PanelStore($this->desk->db)) as $name) {
+                $known[Text::fold($name)] = $name;
+            }
+            $genres = Terms::values(implode('/', array_filter($request->form['genre'], is_string(...))));
+            $values['genre'] = mb_substr(implode('/', array_map(
+                static fn (string $genre): string => $known[Text::fold($genre)] ?? $genre,
+                $genres
+            )), 0, 500);
+        }
+        return $values;
+    }
+
+    /** @return list<string> genres of the library and of the other stations, from A to Z */
+    private function genres(PanelStore $store): array
+    {
+        $names = [];
+        foreach ([...$store->terms('genre'), ...array_merge(...array_map(
+            static fn (array $s): array => Terms::values($s['genre']),
+            $this->desk->library->stations()
+        ), ...[[]])] as $name) {
+            $names[Text::fold($name)] ??= $name;
+        }
+        ksort($names);
+        return array_values($names);
+    }
+
+    /** @return list<string> names of all the countries in the language of the panel, from A to Z */
+    private function countries(): array
+    {
+        $names = [];
+        foreach (array_unique(Names::codes('country')) as $code) {
+            if ($name = Names::country($code)) {
+                $names[] = $this->desk->view->text->term('country', $name);
+            }
+        }
+        (new Collator(Languages::locale($this->desk->view->text->language)))->sort($names);
+        return $names;
+    }
+
+    private function cities(): Cities
+    {
+        return $this->cities ??= new Cities();
+    }
+
+    /**
+     * Where a station is on the map, or why it is not there.
+     *
+     * @param array<string, mixed> $station
+     * @return array{state: string, names: list<string>} found, several, unknown or none, and the cities that it can be
+     */
+    private function place(array $station): array
+    {
+        $language = $this->desk->view->text->language;
+        $found = $this->cities()->find((string) $station['city'], (string) $station['country']);
+        return [
+            'state' => match (true) {
+                ($station['city'] ?? '') === '' => 'none',
+                !$found => 'unknown',
+                default => count($found) === 1 ? 'found' : 'several',
+            },
+            'names' => array_map(fn (array $c): string => $this->cities()->write($c, $language), array_slice($found, 0, self::MOST_CITIES)),
+        ];
+    }
+
+    /** The cities that start with ?q=, for the field of the form. */
+    public function file(Request $request): ?array
+    {
+        if ($request->text('file') !== 'cities') {
+            return null;
+        }
+        $country = Names::countryCalled($request->text('country')) ?? '';
+        $cities = $this->cities()->suggest($request->text('q'), $country, $this->desk->view->text->language, self::MOST_CITIES);
+        return ['name' => 'cities.json', 'type' => 'application/json', 'content' => json_encode((object) $cities, JSON_THROW_ON_ERROR)];
     }
 
     private function forgetImage(PanelStore $store, ?string $name): void

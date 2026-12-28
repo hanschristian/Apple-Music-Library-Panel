@@ -67,6 +67,16 @@ One list of each kind of page has its pages in the address, such as `songs/page/
 
 These lists and both tables by year are also blocks that other pages can have. On the page of a genre, a country or a playlist, among others, they are only about its songs.
 
+## Radio stations
+
+`radio/` has every station from A to Z, and a map with the ones whose city is known. Each point is a city: it opens the page of its station or, when it has several, takes to them in the list below the map, which says the same as text. When there are stations in several continents, each one can be seen closer, with `?map=<continent>`. The map needs no service of anybody else and no JavaScript: it is one drawing, `map.svg`, that the browser keeps, and the server chooses the part that has the points.
+
+Each genre of the stations is also a block, **Radios of …**, that the owner can [add to that page](editing.md#blocks). It has the stations of that genre. A station can have several genres.
+
+In the panel, the city and the country are suggested while they are written, and the country can be in any language of the website. A city is on the map when there is only one with its name in its country. When there are several, the panel asks which one it is, and its region goes after its name, as in "Springfield, Missouri". The list of stations says which ones are not on the map, and why. Nothing is guessed.
+
+`src/I18n/cities/` has the cities of the world with more than 1,000 people, from [GeoNames](https://www.geonames.org/), under the licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The names in other languages are only there for the cities with more than 30,000. The coasts and borders are from [Natural Earth](https://www.naturalearthdata.com/), in the public domain. The map says both. `tools/places.php` prepares them again from newer files.
+
 ## Combinations
 
 `combine/` joins a genre, a decade, a country and a language, or some of them, and shows their songs with their statistics: `combine/?genre=house&decade=1990s`. Each choice only offers what has songs with the others. `src/Storage/Combination.php` reads the address, and its method `scope()` gives the songs to any query of `CatalogStore` and `InsightStore`.
