@@ -83,7 +83,7 @@ php tools/db_import.php sample
 
 On a Mac, a double click on `Start Website.command` does the same without Terminal.
 
-With `environment = "devel"` no page is kept in the cache, so each change is seen at once. After a change in a `.po` file, run `php tools/i18n.php`. [How the website works](docs/website.md).
+With `environment = "devel"` no page is kept in the cache, so each change is seen at once. After a change in a `.po` file, run `php tools/i18n.php`. [How the website works](docs/website.md). [How the styles are written](docs/styles.md).
 
 To run the tests:
 

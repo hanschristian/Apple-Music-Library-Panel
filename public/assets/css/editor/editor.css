@@ -1,0 +1,302 @@
+/* @group Bar */
+
+aside #message:is(.good, .bad) {
+	margin: 0;
+	position: static;
+	}
+
+aside.own {
+	display: grid;
+	gap: 10px;
+	inset: auto 0 16px;
+	justify-items: center;
+	pointer-events: none;
+	position: fixed;
+	z-index: 40;
+	}
+
+aside.own > * {
+	pointer-events: auto;
+	}
+
+body {
+	padding-bottom: 110px;
+	}
+
+.own-add > div {
+	background: var(--glass);
+	border-radius: var(--r-inner);
+	bottom: calc(100% + 10px);
+	box-shadow: var(--hilite), var(--depth);
+	left: 50%;
+	max-height: 60vh;
+	overflow-y: auto;
+	padding: 18px 20px;
+	position: absolute;
+	translate: -50%;
+	width: min(34rem, calc(100vw - 24px));
+	}
+
+.own-add .fields, .own-add form p {
+	margin: 10px 0;
+	}
+
+.own-add h2 {
+	font-size: .875rem;
+	margin: 16px 0 10px;
+	}
+
+.own-add img {
+	border-radius: 12px;
+	height: 90px;
+	}
+
+.own-add p {
+	margin: 0;
+	}
+
+.own-add summary {
+	list-style: none;
+	}
+
+.own-add summary::-webkit-details-marker {
+	display: none;
+	}
+
+.own-bar {
+	align-items: center;
+	-webkit-backdrop-filter: var(--glass-filter);
+	backdrop-filter: var(--glass-filter);
+	background: color-mix(in srgb, var(--glass) 88%, transparent);
+	border-radius: var(--r-ctl);
+	box-shadow: var(--hilite), var(--depth);
+	display: flex;
+	gap: 8px;
+	padding: 8px;
+	position: relative;
+	}
+
+/* @end */
+
+/* @group New blocks and options */
+
+.edit-add {
+	justify-self: start;
+	margin-top: 8px;
+	}
+
+.edit-add button.pill {
+	border: 0;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	font-size: .875rem;
+	}
+
+.edit-add .pills {
+	margin: 12px 0;
+	}
+
+.edit-add summary {
+	list-style: none;
+	width: fit-content;
+	}
+
+.edit-add summary::-webkit-details-marker {
+	display: none;
+	}
+
+.edit-options {
+	font-size: .875rem;
+	margin: 0 0 10px;
+	padding: 0 6px;
+	}
+
+.edit-options :is(fieldset, .fields, .hint) {
+	margin-top: 10px;
+	}
+
+.edit-options[open] {
+	background: var(--glass);
+	border-radius: var(--r-inner);
+	padding: 10px 14px;
+	}
+
+.edit-options summary {
+	cursor: pointer;
+	width: fit-content;
+	}
+
+/* @end */
+
+/* @group Blocks */
+
+[data-nowplaying]:not([hidden]) + .edit-nothing {
+	display: none;
+	}
+
+.duo > .edit.before {
+	box-shadow: -7px 0 0 -2px var(--accent);
+	}
+
+.duo > .edit.after {
+	box-shadow: 7px 0 0 -2px var(--accent);
+	}
+
+.edit {
+	border-radius: var(--r-inner);
+	min-width: 0;
+	outline: 1.5px dashed color-mix(in srgb, var(--muted) 60%, transparent);
+	outline-offset: 5px;
+	}
+
+.edit.before {
+	box-shadow: 0 -7px 0 -2px var(--accent);
+	}
+
+.edit.after {
+	box-shadow: 0 7px 0 -2px var(--accent);
+	}
+
+.edit .hint {
+	margin: 12px 0 0;
+	}
+
+.edit.moving {
+	opacity: .4;
+	}
+
+.edit-note {
+	color: var(--text2);
+	font-size: .875rem;
+	margin: 0 4px;
+	}
+
+.edit-nothing {
+	color: var(--muted);
+	font-size: .875rem;
+	margin: 0;
+	padding: 14px 18px;
+	}
+
+.edit-tools {
+	align-items: center;
+	cursor: grab;
+	display: flex;
+	flex-wrap: wrap;
+	font-size: .8125rem;
+	gap: 6px 12px;
+	margin: 0 0 8px;
+	padding: 4px 6px;
+	}
+
+.edit-tools span {
+	display: flex;
+	gap: 4px;
+	}
+
+.edit-tools strong {
+	flex: 1 1 auto;
+	}
+
+/* @end */
+
+/* @group Rows */
+
+.dragging [data-column].here {
+	background: color-mix(in srgb, var(--accent) 18%, transparent);
+	}
+
+.dragging .edit-gap {
+	border-radius: var(--r-inner);
+	outline: 1.5px dashed var(--accent);
+	}
+
+.edit-gap {
+	display: grid;
+	justify-items: center;
+	margin: calc(var(--gap) * -.5) 0;
+	}
+
+.edit-row {
+	background: color-mix(in srgb, var(--glass) 25%, transparent);
+	border-radius: var(--r-panel);
+	min-width: 0;
+	outline: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+	padding: 8px;
+	}
+
+.edit-row [aria-pressed=true] {
+	background: var(--button);
+	color: #fff;
+	}
+
+.edit-row > .edit-tools {
+	padding: 2px 6px;
+	}
+
+.edit-row [data-column] {
+	border-radius: var(--r-inner);
+	gap: 22px;
+	min-height: 70px;
+	padding: 8px 4px;
+	}
+
+/* Its natural height, to share out the blocks of a row */
+.measuring > div > * {
+	flex: none !important;
+	}
+
+/* @end */
+
+/* @group Images */
+
+.edit-image label {
+	cursor: pointer;
+	display: block;
+	min-width: 100px;
+	position: relative;
+	width: fit-content;
+	}
+
+.edit-image label:focus-within {
+	border-radius: var(--r-inner);
+	outline: 3px solid var(--accent);
+	outline-offset: 3px;
+	}
+
+.edit-image label:has(> .nocover) {
+	width: auto;
+	}
+
+.edit-image label:is(:hover, :focus-within) span:not(.cover) {
+	background: var(--button);
+	color: #fff;
+	}
+
+.edit-image .nocover.small {
+	width: 160px;
+	}
+
+.edit-image span:not(.cover) {
+	background: color-mix(in srgb, var(--glass) 88%, transparent);
+	border-radius: var(--r-ctl);
+	bottom: 14px;
+	box-shadow: var(--depth);
+	left: 50%;
+	padding: 6px 14px;
+	position: absolute;
+	translate: -50%;
+	white-space: nowrap;
+	}
+
+.own .edit-image input[type=file] {
+	cursor: pointer;
+	height: 100%;
+	inset: 0;
+	opacity: 0;
+	position: absolute;
+	width: 100%;
+	}
+
+/* @end */

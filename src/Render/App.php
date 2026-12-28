@@ -44,7 +44,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.32.0';
+    public const VERSION = '0.33.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -178,7 +178,7 @@ final class App
             return $this->file($request, $image['file'], $image['type'], str_starts_with($path, Images::OWN) ? self::FOREVER : 'public, max-age=2592000');
         }
         return match ($path) {
-            'favicon.svg' => $this->file($request, $this->asset($path), 'image/svg+xml', 'public, max-age=2592000'),
+            'favicon.svg' => $this->file($request, Assets::path($path), 'image/svg+xml', 'public, max-age=2592000'),
             'style.css' => $this->text($request, $this->stylesheet(), 'text/css'),
             'site.js' => $this->answer(
                 $request,
@@ -256,9 +256,9 @@ final class App
         $this->open();
         $language = $this->language($request);
         $script = $this->script($language, ['forms.js', 'panel.js'], 'panel.js.');
-        $stylesheet = $this->stylesheet(true) . $this->files('forms.css', 'panel.css');
+        $stylesheet = $this->stylesheet(Assets::PANEL, true);
         if ($path === 'edit.css') {
-            return $this->text($request, $this->files('forms.css', 'edit.css'), 'text/css');
+            return $this->text($request, Assets::read(Assets::EDITOR), 'text/css');
         }
         if ($path === 'edit.js') {
             return $this->text($request, $this->script($request->text('lang'), self::EDITOR, 'panel.js.'), 'text/javascript');
@@ -733,7 +733,7 @@ final class App
                 'stylesheet' => "{$this->base}style.css?" . self::version($this->stylesheet()),
                 'script' => "{$this->base}site.js?lang=$language&" . self::version($this->script($language)),
             ] + ($editor === null ? [] : [
-                'edit_stylesheet' => "{$this->base}admin/edit.css?" . self::version($this->files('forms.css', 'edit.css')),
+                'edit_stylesheet' => "{$this->base}admin/edit.css?" . self::version(Assets::read(Assets::EDITOR)),
                 'edit_script' => "{$this->base}admin/edit.js?lang=$language&"
                     . self::version($this->script($language, self::EDITOR, 'panel.js.')),
             ]),
@@ -845,10 +845,13 @@ final class App
 
     // Files
 
-    /** @param bool $withAllFonts also the ones that no element has, to show them in the panel */
-    private function stylesheet(bool $withAllFonts = false): string
+    /**
+     * @param list<string> $files
+     * @param bool $withAllFonts also the ones that no element has, to show them in the panel
+     */
+    private function stylesheet(array $files = Assets::WEBSITE, bool $withAllFonts = false): string
     {
-        return Theme::css($this->settings, $this->base, $withAllFonts) . file_get_contents($this->asset('style.css'));
+        return Theme::css($this->settings, $this->base, $withAllFonts) . Assets::read($files);
     }
 
     /** The script with its texts in one language. @param list<string> $files */
@@ -858,23 +861,13 @@ final class App
         $texts = (new Translator($language))->section($texts);
         // Inside a block, so that a page can have two of them.
         return '{const TEXTS=' . json_encode($texts, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . ";\n"
-            . $this->files(...$files) . '}';
-    }
-
-    private function files(string ...$names): string
-    {
-        return implode('', array_map(fn (string $name): string => (string) file_get_contents($this->asset($name)), $names));
+            . Assets::read($files) . '}';
     }
 
     /** Part of the address of a file that changes with it. */
     private static function version(string $content): string
     {
         return 'v=' . substr(sha1($content), 0, 10);
-    }
-
-    private function asset(string $name): string
-    {
-        return dirname(__DIR__, 2) . "/public/assets/$name";
     }
 
     private function file(Request $request, string $file, string $type, string $cache): Response

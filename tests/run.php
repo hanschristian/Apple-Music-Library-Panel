@@ -199,6 +199,7 @@ foreach (['no artist' => [['id' => 'x', 'title' => 'x']], 'no songs' => []] as $
     same("$case: nothing changes", $before, contents($db));
 }
 
+require __DIR__ . '/styles.php';
 require __DIR__ . '/website.php';
 require __DIR__ . '/search.php';
 require __DIR__ . '/panel.php';

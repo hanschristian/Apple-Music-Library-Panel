@@ -1,0 +1,123 @@
+/* @group Visits */
+
+/* Lists and charts */
+
+.chart {
+	--c1: #5b4ee8;
+	--c2: #d0630a;
+	--c3: #0092a8;
+	margin: 22px 0 14px;
+	}
+
+.chart circle.s1 {
+	fill: var(--c1);
+	}
+
+.chart circle.s2 {
+	fill: var(--c2);
+	}
+
+.chart circle.s3 {
+	fill: var(--c3);
+	}
+
+.chart .day circle {
+	opacity: 0;
+	stroke: var(--glass);
+	stroke-width: 2;
+	}
+
+.chart .day:hover circle {
+	opacity: 1;
+	}
+
+.chart .day:hover rect {
+	fill: color-mix(in srgb, var(--muted) 12%, transparent);
+	}
+
+.chart figcaption {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: .8125rem;
+	gap: 6px 18px;
+	margin-bottom: 8px;
+	}
+
+.chart .grid {
+	display: inline;
+	stroke: color-mix(in srgb, var(--muted) 24%, transparent);
+	stroke-width: 1;
+	}
+
+.chart .line {
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2;
+	}
+
+.chart rect {
+	fill: transparent;
+	}
+
+.chart .s1 {
+	stroke: var(--c1);
+	}
+
+.chart .s2 {
+	stroke: var(--c2);
+	}
+
+.chart .s3 {
+	stroke: var(--c3);
+	}
+
+.chart svg {
+	display: block;
+	height: auto;
+	overflow: visible;
+	width: 100%;
+	}
+
+.chart text {
+	fill: var(--muted);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	}
+
+.key::before {
+	background: var(--c1);
+	border-radius: 2px;
+	content: "";
+	display: inline-block;
+	height: 3px;
+	margin-right: 6px;
+	vertical-align: middle;
+	width: 14px;
+	}
+
+.key.s2::before {
+	background: var(--c2);
+	}
+
+.key.s3::before {
+	background: var(--c3);
+	}
+
+.lists {
+	column-gap: 20px;
+	columns: 2 340px;
+	}
+
+.lists .card {
+	break-inside: avoid;
+	margin: 0 0 20px;
+	}
+
+:root[data-theme=dark] .chart {
+	--c1: #8b7cf6;
+	--c2: #d9822b;
+	--c3: #12a5a0;
+	}
+
+/* @end */

@@ -8,6 +8,7 @@ use MusicLibrary\I18n\Translator;
 use MusicLibrary\Panel\Access;
 use MusicLibrary\Panel\Passkey;
 use MusicLibrary\Panel\Sections\Account;
+use MusicLibrary\Render\Assets;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Render\Response;
 use MusicLibrary\Render\Theme;
@@ -61,9 +62,7 @@ final class Installer
     public function handle(Request $request): Response
     {
         if ($request->path === "{$this->base}install/style.css") {
-            $style = Theme::css([], $this->base) . file_get_contents("$this->root/public/assets/style.css")
-                . file_get_contents("$this->root/public/assets/forms.css")
-                . file_get_contents("$this->root/public/assets/panel.css");
+            $style = Theme::css([], $this->base) . Assets::read(Assets::PANEL);
             return new Response($style, 200, ['Content-Type' => 'text/css; charset=utf-8', 'Cache-Control' => 'no-cache']);
         }
         if ($request->path !== "{$this->base}install/") {

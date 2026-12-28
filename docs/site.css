@@ -1,22 +1,128 @@
-/* Website of the project, on GitHub Pages. The one of the library is in public/assets. */
-:root{color-scheme:light dark;--fg:light-dark(#1d1b2e,#f2f0fa);--bg:light-dark(#fff,#1d1b2a);--soft:light-dark(#f1effb,#2b2745);--link:light-dark(#4a3bd0,#c4bbff)}
-body{max-width:60rem;margin:auto;padding:1.5rem;color:var(--fg);background:var(--bg);font:1rem/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif}
-a{color:var(--link)}
-a:focus-visible{outline:3px solid;outline-offset:2px}
-.skip:not(:focus){position:absolute;left:-99rem}
-header,header ul,footer{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
-header{justify-content:space-between}
-header ul{margin:0;padding:0;list-style:none}
-header a:not(:hover){text-decoration:none}
-[aria-current]{font-weight:bold}
-footer{margin-top:3rem;padding-top:1rem;border-top:1px solid}
-h1,h2,h3{line-height:1.2}
-h1{font-size:2.25rem}
-h2{margin-top:2.5rem}
-img{max-width:100%;height:auto;border-radius:1rem}
-code,pre{border-radius:.4rem;background:var(--soft)}
-code{padding:.1em .3em;overflow-wrap:anywhere}
-pre{padding:1rem;overflow-x:auto}
-pre code{padding:0}
-table{display:block;overflow-x:auto;border-collapse:collapse}
-th,td{padding:.5rem .75rem;border-bottom:1px solid var(--soft);text-align:left;vertical-align:top}
+/* Website of the project, on GitHub Pages. The styles of the library are in public/assets/css. */
+
+/* @group Variables */
+
+:root {
+	--bg: light-dark(#fff, #1d1b2a);
+	--fg: light-dark(#1d1b2e, #f2f0fa);
+	--link: light-dark(#4a3bd0, #c4bbff);
+	--soft: light-dark(#f1effb, #2b2745);
+	color-scheme: light dark;
+	}
+
+/* @end */
+
+/* @group Elements */
+
+a {
+	color: var(--link);
+	}
+
+a:focus-visible {
+	outline: 3px solid;
+	outline-offset: 2px;
+	}
+
+body {
+	background: var(--bg);
+	color: var(--fg);
+	font: 1rem/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+	margin: auto;
+	max-width: 60rem;
+	padding: 1.5rem;
+	}
+
+h1, h2, h3 {
+	line-height: 1.2;
+	}
+
+h1 {
+	font-size: 2.25rem;
+	}
+
+h2 {
+	margin-top: 2.5rem;
+	}
+
+img {
+	border-radius: 1rem;
+	height: auto;
+	max-width: 100%;
+	}
+
+/* @end */
+
+/* @group Header and footer */
+
+[aria-current] {
+	font-weight: bold;
+	}
+
+footer, header, header ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem 1.25rem;
+	}
+
+footer {
+	border-top: 1px solid;
+	margin-top: 3rem;
+	padding-top: 1rem;
+	}
+
+header {
+	justify-content: space-between;
+	}
+
+header a:not(:hover) {
+	text-decoration: none;
+	}
+
+header ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	}
+
+.skip:not(:focus) {
+	left: -99rem;
+	position: absolute;
+	}
+
+/* @end */
+
+/* @group Tables and code */
+
+code, pre {
+	background: var(--soft);
+	border-radius: .4rem;
+	}
+
+code {
+	overflow-wrap: anywhere;
+	padding: .1em .3em;
+	}
+
+pre {
+	overflow-x: auto;
+	padding: 1rem;
+	}
+
+pre code {
+	padding: 0;
+	}
+
+table {
+	border-collapse: collapse;
+	display: block;
+	overflow-x: auto;
+	}
+
+td, th {
+	border-bottom: 1px solid var(--soft);
+	padding: .5rem .75rem;
+	text-align: left;
+	vertical-align: top;
+	}
+
+/* @end */

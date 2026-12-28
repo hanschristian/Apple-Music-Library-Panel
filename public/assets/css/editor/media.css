@@ -1,0 +1,15 @@
+/* @group Scripts off */
+
+@media (scripting: none) {
+	.edit-image span:not(.cover) {
+		display: none;
+		}
+
+	.own .edit-image input[type=file] {
+		height: auto;
+		opacity: 1;
+		position: static;
+		}
+	}
+
+/* @end */

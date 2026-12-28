@@ -59,7 +59,7 @@ A page is not in any menu until it has a link: **Menus**, in the [panel](panel.m
 
 - `src/Render/Layout.php` has the blocks of each kind of page and puts the texts among them. The setting is `blocks.<page>`, with a list of `rows`. `without`, in a block, has the columns that its table does not show. The columns `left` and `right` that it had until 0.16.0 are still read. The settings before 0.11.0 (`home_layout`, `layouts.<page>.left`, `layouts.<page>.right` and `nowplaying.pages`) still count on the pages that have not been changed since.
 - `templates/blocks/` has the HTML of the blocks. `$page['scope']`, from `Pages.php`, says which songs a page is about.
-- `style.css` has the look of the blocks by their width, with container queries.
+- `public/assets/css/website/media.css` has the look of the blocks by their width, with container queries. [How the styles are written](styles.md).
 - `src/Panel/LayoutEditor.php` changes the rows.
 - `src/Panel/PageEditor.php` and `templates/edit/` write the tools, and `src/Panel/Sections/Editing.php` gets their forms, at `admin/edit/`. They need the session and its token, like the ones of the panel.
 - `src/Storage/OwnStore.php` keeps the texts in the tables `texts` and `text_versions`. An import does not touch them, and the [backups](publishing.md) have them.

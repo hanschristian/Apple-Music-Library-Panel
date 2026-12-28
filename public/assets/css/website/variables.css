@@ -1,0 +1,62 @@
+/* @group Variables */
+
+/* MusicLibrary\Render\Theme writes the colours, gradients, lights, glass, radius and font size before this file. The ones that end in -a or -b are the opacities of the glass */
+
+:root {
+	--btn-a: 82%;
+	--btn-b: 42%;
+	--btn-glow: 55%;
+	--btn-hi: 100%;
+	--depth: 0 34px 60px -32px color-mix(in srgb, var(--shadow) 50%, transparent), 0 12px 24px -16px color-mix(in srgb, var(--shadow) 28%, transparent);
+	--field-a: 55%;
+	--gap: 26px;
+	--glass-filter: blur(var(--blur)) saturate(var(--saturate));
+	--gloss: linear-gradient(color-mix(in srgb, #fff var(--gloss-a), transparent), transparent);
+	--gloss-a: 75%;
+	--glow-a: 34%;
+	--h-ctl: 46px;
+	--h-dense: 38px;
+	--hi-a: 95%;
+	--hilite: inset 0 1px 1px color-mix(in srgb, #fff var(--hi-a), transparent), inset 0 -1px 2px color-mix(in srgb, #fff 30%, transparent);
+	--inner-a: 55%;
+	--inner-bg: linear-gradient(180deg, color-mix(in srgb, var(--inner) var(--inner-a), transparent), color-mix(in srgb, var(--inner) calc(var(--inner-a) * .5), transparent));
+	--lift: 0 16px 26px -16px color-mix(in srgb, var(--shadow) 65%, transparent);
+	--meter: linear-gradient(90deg, var(--teal-mid), var(--accent-mid));
+	--pad: 30px;
+	--panel: linear-gradient(160deg, color-mix(in srgb, var(--glass) var(--glass-a), transparent), color-mix(in srgb, var(--glass) calc(var(--glass-a) * .35), transparent));
+	--pill: linear-gradient(180deg, color-mix(in srgb, var(--inner) var(--pill-a), transparent), color-mix(in srgb, var(--inner) var(--pill-b), transparent));
+	--pill-a: 78%;
+	--pill-b: 38%;
+	--primary: linear-gradient(180deg, var(--button2) 0%, var(--button-mid) 46%, var(--button) 100%);
+	--r-cov: 12px;
+	--r-ctl: 999px;
+	--r-hero: calc(var(--r-panel) + 2px);
+	--r-inner: 22px;
+	--r-row: 18px;
+	--rim: linear-gradient(150deg, color-mix(in srgb, #fff var(--rim-a), transparent), color-mix(in srgb, #fff 20%, transparent) 32%, transparent 55%, color-mix(in srgb, #fff 65%, transparent) 100%);
+	--rim-a: 98%;
+	--row-a: 32%;
+	--search-a: 50%;
+	--secondary: linear-gradient(180deg, var(--teal2) 0%, var(--teal-mid) 46%, var(--teal) 100%);
+	--seg-a: 28%;
+	}
+
+:root[data-theme=dark] {
+	--btn-a: 14%;
+	--btn-b: 6%;
+	--btn-glow: 8%;
+	--btn-hi: 30%;
+	--field-a: 8%;
+	--gloss-a: 10%;
+	--glow-a: 7%;
+	--hi-a: 30%;
+	--inner-a: 10%;
+	--pill-a: 14%;
+	--pill-b: 6%;
+	--rim-a: 35%;
+	--row-a: 7%;
+	--search-a: 8%;
+	--seg-a: 8%;
+	}
+
+/* @end */

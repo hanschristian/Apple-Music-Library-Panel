@@ -1,0 +1,337 @@
+/* @group Message */
+
+/* Result of the last action */
+
+#message {
+	margin: 0;
+	}
+
+#message.bad, #message.good {
+	background: color-mix(in srgb, var(--teal) 22%, var(--glass));
+	border-radius: var(--r-inner);
+	box-shadow: var(--depth);
+	color: var(--fg);
+	font-size: .9375rem;
+	font-weight: 600;
+	margin: 0 0 16px;
+	max-width: 100%;
+	padding: 10px 18px;
+	position: sticky;
+	top: 12px;
+	width: fit-content;
+	z-index: 5;
+	}
+
+#message.bad {
+	background: color-mix(in srgb, var(--love) 24%, var(--glass));
+	}
+
+#message.good::before {
+	content: "✓ ";
+	}
+
+#message.bad::before {
+	content: "! ";
+	}
+
+/* @end */
+
+/* @group Fields */
+
+.editor, .own textarea {
+	line-height: 1.45;
+	resize: vertical;
+	}
+
+.error {
+	color: var(--love);
+	font-size: .875rem;
+	font-weight: 600;
+	margin: 6px 0 0;
+	}
+
+.field {
+	min-width: 0;
+	}
+
+.field + .field {
+	margin-top: 18px;
+	}
+
+.field > label {
+	display: block;
+	margin: 0 0 6px;
+	}
+
+.field + p:not(.hint, .error) {
+	margin: 18px 0 0;
+	}
+
+.fields {
+	align-items: start;
+	display: grid;
+	gap: 18px 24px;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+	margin: 0 0 18px;
+	}
+
+.fields > .field {
+	margin-top: 0;
+	}
+
+.fields > p {
+	grid-column: 1/-1;
+	margin: 0;
+	}
+
+.hint {
+	color: var(--muted);
+	font-size: .8125rem;
+	margin: 6px 0 0;
+	}
+
+.inline {
+	align-items: flex-start;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	}
+
+.inline .field {
+	flex: 1 1 220px;
+	max-width: 22rem;
+	}
+
+.inline .field + .btn {
+	margin-top: 24px;
+	}
+
+.inline .field + .field {
+	margin-top: 0;
+	}
+
+.own [aria-invalid=true] {
+	border-color: var(--love);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--love) 40%, transparent);
+	}
+
+.own .check {
+	font-size: .9375rem;
+	font-weight: 400;
+	}
+
+.own fieldset {
+	border: 0;
+	margin: 0;
+	min-width: 0;
+	padding: 0;
+	}
+
+.own input[type=color] {
+	background: transparent;
+	border: 1px solid color-mix(in srgb, var(--muted) 62%, transparent);
+	border-radius: 10px;
+	cursor: pointer;
+	height: 34px;
+	padding: 3px;
+	vertical-align: middle;
+	width: 46px;
+	}
+
+.own :is(input:not([type=checkbox], [type=radio], [type=color], [type=file], [type=hidden]), select, textarea, .editor) {
+	background: color-mix(in srgb, var(--inner) var(--field-a), transparent);
+	border: 1px solid color-mix(in srgb, var(--muted) 62%, transparent);
+	border-radius: 14px;
+	color: var(--fg);
+	font: inherit;
+	font-size: .9375rem;
+	min-height: 42px;
+	padding: 9px 14px;
+	width: 100%;
+	}
+
+.own input[type=file] {
+	font: inherit;
+	font-size: .875rem;
+	max-width: 100%;
+	}
+
+.own label, .own legend {
+	font-size: .875rem;
+	font-weight: 600;
+	}
+
+.own legend {
+	margin: 0 0 8px;
+	padding: 0;
+	}
+
+.own .limit input {
+	min-height: 34px;
+	padding: 4px 8px;
+	width: 76px;
+	}
+
+.own ::placeholder {
+	color: var(--muted);
+	opacity: 1;
+	}
+
+.own select[multiple] {
+	padding: 6px;
+	}
+
+.own select[multiple] option {
+	background: none;
+	}
+
+.own select option {
+	background: var(--glass);
+	color: var(--fg);
+	}
+
+/* @end */
+
+/* @group Choices */
+
+.check {
+	align-items: flex-start;
+	cursor: pointer;
+	display: flex;
+	gap: 10px;
+	padding: 5px 0;
+	}
+
+.check input {
+	accent-color: var(--button);
+	flex: none;
+	height: 20px;
+	margin: 1px 0 0;
+	width: 20px;
+	}
+
+.check small, .name small {
+	display: block;
+	}
+
+.checks {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 20px;
+	}
+
+.checks > .hint {
+	margin: -4px 0 4px;
+	width: 100%;
+	}
+
+.checks legend {
+	float: left;
+	width: 100%;
+	}
+
+.limit {
+	align-items: center;
+	display: flex;
+	font-weight: 400;
+	gap: 6px;
+	}
+
+/* @end */
+
+/* @group Buttons */
+
+.btn.danger {
+	background: #a81d4c;
+	color: #fff;
+	text-shadow: none;
+	}
+
+.btn.danger::after {
+	display: none;
+	}
+
+.save {
+	margin: 18px 0 0;
+	}
+
+/* @end */
+
+/* @group Editor of texts */
+
+.editor a {
+	text-decoration: underline;
+	}
+
+.editor blockquote {
+	border-left: 3px solid var(--accent-mid);
+	margin: 0 0 10px;
+	padding-left: 16px;
+	}
+
+.editor :is(h2, h3) {
+	margin: 14px 0 8px;
+	}
+
+.editor p {
+	margin: 0 0 8px;
+	}
+
+.mini {
+	background: var(--pill);
+	border: 0;
+	border-radius: 10px;
+	box-shadow: inset 0 1px 1px color-mix(in srgb, #fff var(--hi-a), transparent), 0 4px 8px -5px color-mix(in srgb, var(--shadow) 60%, transparent);
+	color: var(--fg);
+	cursor: pointer;
+	font: inherit;
+	font-size: .9375rem;
+	height: 32px;
+	line-height: 1;
+	min-width: 32px;
+	padding: 0 8px;
+	}
+
+.mini:hover {
+	color: var(--accent-ink);
+	}
+
+.mini.wide {
+	font-size: .8125rem;
+	}
+
+.own div.editor {
+	border-radius: 0 0 14px 14px;
+	min-height: 110px;
+	overflow: auto;
+	}
+
+.own .tools input {
+	flex: 1 1 160px;
+	min-height: 32px;
+	padding: 4px 10px;
+	width: auto;
+	}
+
+.tools {
+	border: 1px solid color-mix(in srgb, var(--muted) 62%, transparent);
+	border-bottom: 0;
+	border-radius: 14px 14px 0 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	padding: 6px;
+	}
+
+.tools-link {
+	display: flex;
+	flex: 1 1 100%;
+	flex-wrap: wrap;
+	gap: 4px;
+	}
+
+.tools-link[hidden] {
+	display: none;
+	}
+
+/* @end */

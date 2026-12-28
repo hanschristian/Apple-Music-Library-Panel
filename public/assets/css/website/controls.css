@@ -1,0 +1,647 @@
+/* @group Buttons */
+
+/* Primary violet, secondary teal, white glass; gloss on top, inner glow, coloured drop shadow */
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 16px;
+	}
+
+.btn {
+	align-items: center;
+	background: linear-gradient(180deg, color-mix(in srgb, var(--inner) var(--btn-a), transparent), color-mix(in srgb, var(--inner) var(--btn-b), transparent));
+	border: 0;
+	border-radius: var(--r-ctl);
+	box-shadow: inset 0 1px 1px color-mix(in srgb, #fff var(--btn-hi), transparent), inset 0 -3px 6px color-mix(in srgb, #fff var(--btn-glow), transparent), 0 16px 28px -16px color-mix(in srgb, var(--shadow) 60%, transparent), 0 4px 10px -5px color-mix(in srgb, var(--shadow) 28%, transparent);
+	color: var(--fg);
+	cursor: pointer;
+	display: inline-flex;
+	font: inherit;
+	font-size: .9375rem;
+	gap: 8px;
+	height: var(--h-ctl);
+	justify-content: center;
+	overflow: hidden;
+	padding: 0 22px;
+	position: relative;
+	white-space: nowrap;
+	}
+
+.btn::after, .pill::after, .pills a::after {
+	background: var(--gloss);
+	border-radius: 999px;
+	content: "";
+	height: 46%;
+	left: 12%;
+	pointer-events: none;
+	position: absolute;
+	right: 12%;
+	top: 2px;
+	}
+
+.btn.icon {
+	padding: 0;
+	width: var(--h-ctl);
+	}
+
+.btn.primary {
+	background: var(--primary);
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -4px 10px rgba(255, 255, 255, .3), 0 20px 32px -12px color-mix(in srgb, var(--accent) 85%, transparent), 0 5px 12px -5px color-mix(in srgb, var(--accent) 50%, transparent);
+	color: #fff;
+	font-weight: 600;
+	text-shadow: 0 1px 2px rgba(40, 20, 120, .35);
+	}
+
+.btn.primary::after {
+	background: linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, 0));
+	height: 30%;
+	}
+
+.btn.primary:hover, .btn.secondary:hover {
+	color: #fff;
+	filter: brightness(1.05);
+	}
+
+.btn.secondary {
+	background: var(--secondary);
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -4px 10px rgba(255, 255, 255, .3), 0 20px 32px -12px color-mix(in srgb, var(--teal) 85%, transparent), 0 5px 12px -5px color-mix(in srgb, var(--teal) 45%, transparent);
+	color: #fff;
+	font-weight: 600;
+	text-shadow: 0 1px 2px rgba(10, 90, 80, .35);
+	}
+
+.btn.secondary::after {
+	background: linear-gradient(rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
+	}
+
+.btn.small {
+	font-size: .875rem;
+	height: var(--h-dense);
+	padding: 0 16px;
+	}
+
+/* @end */
+
+/* @group Pills and chips */
+
+/* Pills are links. Chips: genres violet, languages and countries teal */
+
+.chip, .chips a {
+	background: linear-gradient(180deg, color-mix(in srgb, var(--accent2) 45%, transparent), color-mix(in srgb, var(--accent) 18%, transparent));
+	border-radius: var(--r-ctl);
+	box-shadow: inset 0 1px 1px color-mix(in srgb, #fff 75%, transparent);
+	color: var(--accent-ink);
+	display: inline-block;
+	font-size: .8125rem;
+	font-weight: 600;
+	padding: 4px 11px;
+	white-space: nowrap;
+	}
+
+.chip.teal, .chips a[href*="/country/"], .chips a[href*="/language/"] {
+	background: linear-gradient(180deg, color-mix(in srgb, var(--teal-mid) 42%, transparent), color-mix(in srgb, var(--teal) 20%, transparent));
+	color: var(--teal-ink);
+	}
+
+.chips {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 12px;
+	}
+
+.chips a:hover {
+	filter: brightness(1.06);
+	}
+
+.chips a[href*="/date/"] {
+	background: var(--pill);
+	color: var(--fg);
+	font-weight: 400;
+	}
+
+.more .pill, .sechead .pill {
+	font-size: .8125rem;
+	padding: 6px 13px;
+	}
+
+.pager a, .pager span, .pill, .pills a {
+	background: var(--pill);
+	border-radius: var(--r-ctl);
+	box-shadow: inset 0 1px 1px color-mix(in srgb, #fff var(--hi-a), transparent), 0 10px 18px -12px color-mix(in srgb, var(--shadow) 55%, transparent);
+	display: inline-block;
+	font-size: .875rem;
+	line-height: 1.3;
+	overflow: hidden;
+	padding: 7px 15px;
+	position: relative;
+	white-space: nowrap;
+	}
+
+.pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	}
+
+.pills .m {
+	font-size: .75rem;
+	margin-left: 2px;
+	}
+
+/* @end */
+
+/* @group Segmented control and orders */
+
+[aria-busy=true] {
+	opacity: .55;
+	transition: opacity .15s .15s;
+	}
+
+.bars button, th button {
+	background: none;
+	border: 0;
+	cursor: pointer;
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	}
+
+.bars button {
+	color: inherit;
+	padding: 4px 0;
+	text-align: left;
+	}
+
+.bars button:hover, th button:hover {
+	color: var(--link);
+	}
+
+.seg {
+	background: color-mix(in srgb, var(--inner) var(--seg-a), transparent);
+	border-radius: var(--r-ctl);
+	box-shadow: inset 0 2px 5px color-mix(in srgb, var(--shadow) 18%, transparent), inset 0 -1px 0 color-mix(in srgb, #fff 80%, transparent);
+	display: inline-flex;
+	font-size: .8125rem;
+	gap: 2px;
+	list-style: none;
+	margin: 0;
+	max-width: 100%;
+	overflow-x: auto;
+	padding: 4px;
+	}
+
+.seg :is(a, label, button) {
+	background: none;
+	border: 0;
+	border-radius: var(--r-ctl);
+	color: var(--text2);
+	cursor: pointer;
+	display: block;
+	font: inherit;
+	padding: 7px 15px;
+	white-space: nowrap;
+	}
+
+.seg :is([aria-current], [aria-pressed=true]) {
+	background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .88));
+	box-shadow: inset 0 1px 1px #fff, 0 6px 14px -6px color-mix(in srgb, var(--shadow) 55%, transparent);
+	color: #1d1b2e;
+	font-weight: 600;
+	}
+
+.seg.wrap {
+	border-radius: var(--r-inner);
+	flex-wrap: wrap;
+	overflow: visible;
+	}
+
+.sort {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 0 0 20px;
+	}
+
+.sort button[data-order]::after, th[aria-sort] button::after {
+	content: "\2193" / "";
+	margin-left: 4px;
+	}
+
+.sort button[data-order=asc]::after, th[aria-sort=ascending] button::after {
+	content: "\2191" / "";
+	}
+
+/* Direction of the column that sorts */
+th[aria-sort] button {
+	color: var(--fg);
+	}
+
+th button {
+	color: inherit;
+	padding: 4px 0;
+	}
+
+/* The pill goes to the option under the pointer and comes back. A browser without anchors keeps it on the chosen one. */
+@supports (left: anchor(--pill left)) {
+	.seg:not(.tablist) {
+		isolation: isolate;
+		position: relative;
+		}
+
+	.seg:not(.tablist)::before {
+		background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .88));
+		border-radius: var(--r-ctl);
+		box-shadow: inset 0 1px 1px #fff, 0 6px 14px -6px color-mix(in srgb, var(--shadow) 55%, transparent);
+		content: "";
+		inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+		position: absolute;
+		position-anchor: --pill;
+		z-index: -1;
+		}
+
+	.seg:not(.tablist) :is([aria-current], [aria-pressed=true]) {
+		anchor-name: --pill;
+		background: none;
+		box-shadow: none;
+		}
+
+	@media (hover: hover) {
+		.seg:not(.tablist):has(:is(a, button):hover) :is([aria-current], [aria-pressed=true]):not(:hover) {
+			anchor-name: none;
+			color: var(--text2);
+			}
+
+		.seg:not(.tablist) :is(a, button):hover {
+			anchor-name: --pill;
+			color: #1d1b2e;
+			}
+		}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.seg:not(.tablist)::before {
+			transition: inset .28s cubic-bezier(.3, .9, .35, 1);
+			}
+
+		.seg:not(.tablist) :is(a, button) {
+			transition: color .2s;
+			}
+		}
+	}
+
+/* @end */
+
+/* @group Pager */
+
+.pager a[aria-current] {
+	background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 80%, #000));
+	color: #fff;
+	font-weight: 600;
+	}
+
+.pager ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	list-style: none;
+	margin: 18px 0 0;
+	padding: 0;
+	}
+
+/* @end */
+
+/* @group Tabs */
+
+/* Top songs of the home page, without JavaScript */
+
+#tab-all:checked ~ .panel-all, #tab-month:checked ~ .panel-month, #tab-week:checked ~ .panel-week, #tab-year:checked ~ .panel-year {
+	display: block;
+	}
+
+#tab-all:checked ~ .tablist [for=tab-all], #tab-month:checked ~ .tablist [for=tab-month], #tab-week:checked ~ .tablist [for=tab-week], #tab-year:checked ~ .tablist [for=tab-year] {
+	background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .88));
+	box-shadow: inset 0 1px 1px #fff, 0 6px 14px -6px color-mix(in srgb, var(--shadow) 55%, transparent);
+	color: #1d1b2e;
+	font-weight: 600;
+	}
+
+#tab-all:focus-visible ~ .tablist [for=tab-all], #tab-month:focus-visible ~ .tablist [for=tab-month], #tab-week:focus-visible ~ .tablist [for=tab-week], #tab-year:focus-visible ~ .tablist [for=tab-year] {
+	outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+	outline-offset: 2px;
+	}
+
+.tabs .panel {
+	display: none;
+	}
+
+.tabs .tablist {
+	margin-bottom: 14px;
+	}
+
+/* @end */
+
+/* @group Search field */
+
+/* Inset pill with a round primary button */
+
+.search {
+	align-items: center;
+	background: color-mix(in srgb, var(--inner) var(--search-a), transparent);
+	border-radius: var(--r-ctl);
+	box-shadow: inset 0 2px 6px color-mix(in srgb, var(--shadow) 16%, transparent), inset 0 -1px 0 color-mix(in srgb, #fff 95%, transparent), 0 1px 0 color-mix(in srgb, #fff 70%, transparent);
+	display: flex;
+	height: 50px;
+	padding: 4px 4px 4px 18px;
+	position: relative;
+	}
+
+.search.big {
+	height: 56px;
+	margin: 14px 0;
+	max-width: 40rem;
+	}
+
+.search.big input {
+	width: 0;
+	}
+
+.search .btn.icon {
+	height: 42px;
+	width: 42px;
+	}
+
+.search.big .btn {
+	height: 46px;
+	}
+
+.search:focus-within {
+	outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+	outline-offset: 3px;
+	}
+
+.search input {
+	background: transparent;
+	border: 0;
+	color: var(--fg);
+	flex: 1;
+	font: inherit;
+	font-size: .9375rem;
+	height: 40px;
+	min-width: 0;
+	padding: 0;
+	width: 230px;
+	}
+
+.search input:focus-visible {
+	outline: 0;
+	}
+
+.search input::placeholder {
+	color: var(--text2);
+	opacity: 1;
+	}
+
+/* @end */
+
+/* @group Search palette */
+
+/* Made by site.js */
+
+.allres {
+	color: var(--accent-ink);
+	display: block;
+	padding: 12px;
+	}
+
+.linkbtn, .palette-extra li button {
+	background: none;
+	border: 0;
+	border-radius: 12px;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+	padding: 8px 12px;
+	}
+
+.overline {
+	color: var(--muted);
+	display: block;
+	font-size: .6875rem;
+	font-weight: 600;
+	letter-spacing: .08em;
+	margin: 0;
+	padding: 4px 12px;
+	text-transform: uppercase;
+	}
+
+.palette {
+	-webkit-backdrop-filter: var(--glass-filter);
+	backdrop-filter: var(--glass-filter);
+	background: color-mix(in srgb, var(--glass) 92%, transparent);
+	border: 0;
+	border-radius: var(--r-panel);
+	box-shadow: var(--hilite), var(--depth);
+	color: var(--fg);
+	max-height: 80vh;
+	padding: 0;
+	width: min(640px, 92vw);
+	}
+
+.palette [aria-selected=true] {
+	background: color-mix(in srgb, var(--accent) 14%, transparent);
+	}
+
+.palette::backdrop {
+	-webkit-backdrop-filter: blur(4px);
+	backdrop-filter: blur(4px);
+	background: color-mix(in srgb, var(--shadow) 30%, transparent);
+	}
+
+.palette-body {
+	max-height: 56vh;
+	overflow: auto;
+	padding: 8px;
+	}
+
+.palette-extra .empty {
+	padding: 12px;
+	}
+
+.palette-extra ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	}
+
+.palette-form {
+	align-items: center;
+	border-bottom: 1px solid color-mix(in srgb, var(--muted) 20%, transparent);
+	display: flex;
+	gap: 10px;
+	padding: 14px 18px;
+	}
+
+.palette-form input {
+	background: transparent;
+	border: 0;
+	color: var(--fg);
+	flex: 1;
+	font: inherit;
+	font-size: 1.125rem;
+	height: 44px;
+	min-width: 0;
+	}
+
+.palette-form input:focus-visible {
+	outline: 0;
+	}
+
+.palette-group {
+	padding: 6px 0;
+	}
+
+.palette kbd {
+	background: color-mix(in srgb, var(--inner) var(--field-a), transparent);
+	border-radius: 6px;
+	color: var(--text2);
+	font: inherit;
+	font-size: .6875rem;
+	padding: 1px 6px;
+	}
+
+.palette-keys {
+	border-top: 1px solid color-mix(in srgb, var(--muted) 20%, transparent);
+	color: var(--muted);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: .75rem;
+	gap: 6px 16px;
+	margin: 0;
+	padding: 10px 18px;
+	}
+
+.palette [role=option] {
+	border-radius: 14px;
+	cursor: pointer;
+	display: flex;
+	gap: 10px;
+	justify-content: space-between;
+	padding: 10px 12px;
+	}
+
+.palette [role=option] .m {
+	font-size: .8125rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	}
+
+/* @end */
+
+/* @group Combinations */
+
+/* One field for each kind */
+
+.combine {
+	align-items: end;
+	display: grid;
+	gap: 14px;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+	margin: 18px 0;
+	}
+
+.combine label {
+	color: var(--text2);
+	display: grid;
+	font-size: .8125rem;
+	gap: 6px;
+	min-width: 0;
+	}
+
+.combine option {
+	background: #fff;
+	color: #1d1b2e;
+	}
+
+.combine select {
+	background: color-mix(in srgb, var(--inner) var(--search-a), transparent);
+	border: 0;
+	border-radius: var(--r-ctl);
+	box-shadow: inset 0 2px 6px color-mix(in srgb, var(--shadow) 16%, transparent), inset 0 -1px 0 color-mix(in srgb, #fff var(--hi-a), transparent);
+	color: var(--fg);
+	font: inherit;
+	font-size: .9375rem;
+	height: var(--h-ctl);
+	padding: 0 16px;
+	width: 100%;
+	}
+
+.head form:not(.search) {
+	margin-top: 14px;
+	}
+
+/* @end */
+
+/* @group Help */
+
+.card > .help, .head > .help {
+	position: absolute;
+	right: 18px;
+	top: 18px;
+	}
+
+.help {
+	background: color-mix(in srgb, var(--inner) var(--field-a), transparent);
+	border: 0;
+	border-radius: 50%;
+	box-shadow: inset 0 1px 1px color-mix(in srgb, #fff 90%, transparent);
+	color: var(--text2);
+	cursor: pointer;
+	flex: none;
+	font-family: inherit;
+	font-size: .8125rem;
+	font-weight: 600;
+	height: 26px;
+	line-height: 1;
+	padding: 0;
+	width: 26px;
+	}
+
+.help:hover {
+	color: var(--accent-ink);
+	}
+
+.pop {
+	background: color-mix(in srgb, var(--glass) 94%, transparent);
+	border: 0;
+	border-radius: var(--r-inner);
+	box-shadow: var(--hilite), var(--depth);
+	color: var(--fg);
+	font-size: .875rem;
+	line-height: 1.45;
+	max-width: min(22rem, 90vw);
+	padding: 16px 18px;
+	}
+
+.pop p:last-child {
+	margin: 0;
+	}
+
+/* Over its button, to the left from its right edge, or where it fits. site.js does it for the browsers without anchors. */
+@supports (position-area: top) {
+	.pop {
+		inset: auto;
+		margin: 8px 0;
+		position-area: top span-left;
+		position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+		}
+	}
+
+/* @end */

@@ -23,6 +23,7 @@ defaults:
   - {scope: {path: song-ids.md}, values: {title: Song IDs, description: "An ID in the tags of each audio file, so that a song keeps its address and its listening history."}}
   - {scope: {path: import-format.md}, values: {title: Import format, description: "How to load a music library from a package, a CSV file or a Last.fm export."}}
   - {scope: {path: website.md}, values: {title: The website, description: "How the PHP website answers each address: settings, images, cache, bots and texts."}}
+  - {scope: {path: styles.md}, values: {title: How the styles are written, description: "Files, groups and alphabetical order of the CSS of the website and of the control panel."}}
   - {scope: {path: search.md}, values: {title: Search, description: "What the search looks into, how it orders the results and how to add another kind of content."}}
   - {scope: {path: publishing.md}, values: {title: Publishing on a server, description: "How to publish the website from a clone of the repository, over SSH, with backups and a way back."}}
   - {scope: {path: definition-of-done.md}, values: {title: Definition of Done, description: "What each change has to meet: accessibility, translations, privacy and tests."}}

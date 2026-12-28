@@ -2,6 +2,14 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.33.0 · 28 Dec 2026
+
+### Changed
+- The sources of the styles are written to be read and changed by hand: one property per line, in alphabetical order, in groups that Espresso for Mac shows as folders, and in separate files by concept in `public/assets/css/`. The website and the control panel look as before, and each page still asks for one file of styles.
+
+### Added
+- [How the styles are written](docs/styles.md), and tests that check it.
+
 ## 0.32.0 · 28 Dec 2026
 
 ### Added

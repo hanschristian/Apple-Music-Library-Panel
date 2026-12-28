@@ -1,0 +1,106 @@
+/* @group Dark theme */
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme=light]) .chart {
+		--c1: #8b7cf6;
+		--c2: #d9822b;
+		--c3: #12a5a0;
+		}
+	}
+
+/* @end */
+
+/* @group Wide screens */
+
+@media (min-width: 901px) {
+	.me {
+		margin-bottom: -44px;
+		z-index: 1;
+		}
+
+	.me + main h1 {
+		padding-right: 22rem;
+		}
+	}
+
+/* @end */
+
+/* @group Up to 900 px */
+
+@media (max-width: 900px) {
+	.me {
+		grid-column: 1;
+		margin: 0 0 12px;
+		}
+
+	.panel:not(.door) {
+		display: block;
+		}
+
+	.side {
+		border-radius: var(--r-inner);
+		grid-row: auto;
+		margin-bottom: 18px;
+		max-height: none;
+		padding: 14px;
+		position: static;
+		}
+
+	.side .brand {
+		margin: 0 6px 8px;
+		}
+
+	.side h2 {
+		clip: rect(0 0 0 0);
+		font-family: inherit;
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		width: 1px;
+		}
+
+	.side li a {
+		white-space: nowrap;
+		}
+
+	.side nav {
+		display: flex;
+		gap: 2px;
+		overflow-x: auto;
+		}
+
+	.side ul {
+		display: flex;
+		}
+	}
+
+/* @end */
+
+/* @group Up to 600 px */
+
+@media (max-width: 600px) {
+	.panel {
+		--pad: 18px;
+		padding: 14px;
+		}
+
+	.panel .card {
+		padding: 18px 16px;
+		}
+
+	.panel h1 {
+		font-size: 1.75rem;
+		}
+	}
+
+@media (max-width: 600px) {
+	.links li {
+		grid-template-columns: minmax(0, 1fr) auto;
+		}
+
+	.links li > span {
+		grid-area: 1/2/3/3;
+		}
+	}
+
+/* @end */

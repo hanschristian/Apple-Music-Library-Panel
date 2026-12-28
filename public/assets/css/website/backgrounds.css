@@ -1,0 +1,56 @@
+/* @group Images of the owner */
+
+/* Behind the page, where it fades out downwards, and behind the first card */
+
+.backed::before {
+	background: var(--back) top/cover no-repeat;
+	content: "";
+	height: clamp(560px, 62vw, 100vh);
+	inset: 0 0 auto;
+	-webkit-mask: linear-gradient(#000, transparent);
+	mask: linear-gradient(#000, transparent);
+	pointer-events: none;
+	position: absolute;
+	z-index: -1;
+	}
+
+.backed .crumbs {
+	background: color-mix(in srgb, var(--glass) 80%, transparent);
+	border-radius: var(--r-ctl);
+	justify-self: start;
+	margin: 0;
+	max-width: 100%;
+	padding: 6px 14px;
+	}
+
+.photo {
+	--accent-ink: #fff;
+	--btn-a: 26%;
+	--btn-b: 14%;
+	--btn-glow: 10%;
+	--btn-hi: 35%;
+	--fg: #fff;
+	--gloss-a: 12%;
+	--inner-bg: rgba(20, 14, 40, .45);
+	--link: #fff;
+	--muted: #e2dfef;
+	--pill: rgba(255, 255, 255, .18);
+	--search-a: 24%;
+	--teal-ink: #fff;
+	--text2: #f0eef8;
+	align-items: flex-end;
+	background: linear-gradient(to top, rgba(16, 11, 34, .86), rgba(16, 11, 34, .5) 60%, rgba(16, 11, 34, .25)), var(--photo) center/cover no-repeat;
+	color: var(--fg);
+	min-height: clamp(260px, 32vw, 400px);
+	}
+
+.photo .cvn.show .cover {
+	height: auto;
+	width: clamp(140px, 20vw, 230px);
+	}
+
+.photo .htext {
+	text-shadow: 0 1px 10px rgba(10, 6, 24, .6);
+	}
+
+/* @end */

@@ -1,0 +1,92 @@
+/* @group Elements */
+
+.panel .bl a, .panel .card p a:not(.btn, .pill), .panel .lines a, .panel .name a, .panel td a, .panel .tiles a, .site-map a {
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent);
+	text-underline-offset: 2px;
+	}
+
+.panel .card a:not(.btn, .pill, [aria-current]), .panel td {
+	overflow-wrap: anywhere;
+	}
+
+.panel code {
+	font-size: .8125rem;
+	}
+
+.panel details {
+	border-top: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+	}
+
+.panel details form {
+	padding: 6px 0 18px;
+	}
+
+.panel h1 {
+	font-size: 2.125rem;
+	line-height: 1.15;
+	margin: 6px 4px 14px;
+	overflow-wrap: anywhere;
+	}
+
+.panel h2 {
+	font-size: 1.1875rem;
+	}
+
+.panel pre {
+	overflow: auto;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+	}
+
+.panel small {
+	color: var(--muted);
+	font-size: .8125rem;
+	}
+
+.panel summary {
+	cursor: pointer;
+	font-size: .9375rem;
+	overflow-wrap: anywhere;
+	padding: 12px 2px;
+	}
+
+.panel summary .m {
+	font-size: .8125rem;
+	margin-left: 6px;
+	}
+
+.up {
+	margin: 0 0 6px;
+	}
+
+/* @end */
+
+/* @group Meters */
+
+meter {
+	background: color-mix(in srgb, var(--muted) 25%, transparent);
+	border: 0;
+	border-radius: 999px;
+	height: 10px;
+	width: 100%;
+	}
+
+meter::-moz-meter-bar {
+	background: var(--meter);
+	border-radius: 999px;
+	}
+
+meter::-webkit-meter-bar {
+	background: color-mix(in srgb, var(--muted) 25%, transparent);
+	border: 0;
+	border-radius: 999px;
+	height: 10px;
+	}
+
+meter::-webkit-meter-optimum-value {
+	background: var(--meter);
+	border-radius: 999px;
+	}
+
+/* @end */

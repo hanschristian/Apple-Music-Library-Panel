@@ -1,0 +1,9 @@
+/* @group Scripts on */
+
+@media (scripting: enabled) {
+	.block .save, .save {
+		display: none;
+		}
+	}
+
+/* @end */

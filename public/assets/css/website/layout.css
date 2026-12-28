@@ -1,0 +1,326 @@
+/* @group Rows and columns */
+
+/* A page is made of rows, whose columns can be of different widths. What a module looks like depends on the width that it has, and not on the one of the screen: see "Narrow modules" and "Wide modules" in media.css */
+
+.card, .card :is(.duo, .quad) > * {
+	container: card/inline-size;
+	}
+
+.card .duo, .card .quad {
+	align-items: start;
+	gap: 20px 28px;
+	}
+
+.cards {
+	container: column/inline-size;
+	margin: 0 auto;
+	max-width: var(--measure);
+	}
+
+.cards, .row > div {
+	align-content: start;
+	display: grid;
+	gap: var(--gap);
+	grid-template-columns: minmax(0, 1fr);
+	}
+
+.cvn {
+	display: none;
+	}
+
+.cvn.show {
+	display: block;
+	}
+
+.duo {
+	display: grid;
+	gap: var(--gap);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+	}
+
+.duo > *, .quad > * {
+	min-width: 0;
+	}
+
+/* The last module of each column reaches the end of the row, so there are no holes. */
+:is(.half, .third) > div {
+	display: flex;
+	flex-direction: column;
+	}
+
+:is(.half, .third) > div > * {
+	flex: none;
+	}
+
+:is(.half, .third) > div > :last-child {
+	flex: 1 0 auto;
+	}
+
+.quad {
+	align-items: start;
+	display: grid;
+	gap: 24px;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+	}
+
+.row {
+	display: grid;
+	gap: var(--gap);
+	}
+
+.row > div {
+	container: column/inline-size;
+	min-width: 0;
+	}
+
+.row.full {
+	grid-template-columns: minmax(0, 1fr);
+	}
+
+.row.half {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+.row.left {
+	grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+	}
+
+.row.right {
+	grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+	}
+
+.row.third {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+/* @end */
+
+/* @group Header */
+
+/* A glass pill on wide screens */
+
+.brand {
+	align-items: center;
+	display: inline-flex;
+	font-size: 1.125rem;
+	font-weight: 700;
+	gap: 10px;
+	letter-spacing: -.01em;
+	min-width: 0;
+	}
+
+.footnav, .side, .subnav, .top {
+	font-family: var(--font-menu);
+	}
+
+.logo {
+	background: linear-gradient(135deg, var(--accent2), var(--teal-mid));
+	border-radius: 11px;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, .8), 0 6px 12px -6px color-mix(in srgb, var(--accent) 60%, transparent);
+	flex: none;
+	height: 34px;
+	width: 34px;
+	}
+
+.logo.own {
+	background: none;
+	border-radius: 0;
+	box-shadow: none;
+	object-fit: contain;
+	}
+
+.mainnav {
+	flex: 1 1 auto;
+	}
+
+.mainnav a[aria-current], .mainnav summary[aria-current] {
+	color: var(--accent-ink);
+	font-weight: 600;
+	}
+
+.mainnav .hub {
+	display: none;
+	}
+
+.mainnav > ul {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	font-size: .9375rem;
+	gap: 4px 20px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	}
+
+.masthead {
+	display: contents;
+	}
+
+.menu {
+	position: relative;
+	}
+
+.menu[open] summary svg {
+	transform: rotate(180deg);
+	}
+
+.menu summary {
+	align-items: center;
+	cursor: pointer;
+	display: inline-flex;
+	gap: 5px;
+	list-style: none;
+	}
+
+.menu summary::-webkit-details-marker {
+	display: none;
+	}
+
+.menu ul {
+	-webkit-backdrop-filter: var(--glass-filter);
+	backdrop-filter: var(--glass-filter);
+	background: color-mix(in srgb, var(--glass) 88%, transparent);
+	border-radius: var(--r-inner);
+	box-shadow: var(--hilite), var(--depth);
+	left: -14px;
+	list-style: none;
+	margin: 0;
+	min-width: 200px;
+	padding: 8px;
+	position: absolute;
+	top: calc(100% + 14px);
+	z-index: 20;
+	}
+
+.menu ul a {
+	border-radius: 14px;
+	display: block;
+	padding: 9px 14px;
+	}
+
+.menu ul a[aria-current], .menu ul a:hover {
+	background: color-mix(in srgb, var(--inner) var(--inner-a), transparent);
+	}
+
+.subnav {
+	display: none;
+	}
+
+.top {
+	align-items: center;
+	border-radius: var(--r-ctl);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 26px;
+	margin: 0 auto var(--gap);
+	max-width: var(--measure);
+	padding: 8px 8px 8px 14px;
+	z-index: 10;
+	}
+
+.top .search-link {
+	display: none;
+	}
+
+/* @end */
+
+/* @group Footer */
+
+/* No box, aligned with the content */
+
+.foot {
+	color: var(--text2);
+	display: grid;
+	font-size: .875rem;
+	gap: 22px;
+	grid-template-columns: minmax(0, 1fr);
+	margin: 40px auto 0;
+	max-width: var(--measure);
+	padding: 0 4px;
+	}
+
+.foot a {
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent);
+	}
+
+.foot .footnav a {
+	text-decoration: none;
+	}
+
+.foot-line {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 14px;
+	}
+
+.foot-line p, .foot-text p {
+	margin: 0;
+	}
+
+.foot .seg a {
+	text-decoration: none;
+	}
+
+.footnav {
+	display: grid;
+	gap: 18px;
+	grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+	}
+
+.footnav h2 {
+	color: var(--muted);
+	font-family: inherit;
+	font-size: .75rem;
+	letter-spacing: .08em;
+	margin: 0 0 10px;
+	text-transform: uppercase;
+	}
+
+.footnav ul {
+	display: grid;
+	gap: 6px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	}
+
+.prefs {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 24px;
+	}
+
+.themes {
+	display: flex;
+	gap: 2px;
+	margin-left: auto;
+	}
+
+.themes [aria-pressed=true] {
+	background: color-mix(in srgb, var(--inner) var(--field-a), transparent);
+	box-shadow: inset 0 1px 1px color-mix(in srgb, #fff var(--hi-a), transparent);
+	color: var(--accent-ink);
+	}
+
+.themes button {
+	background: none;
+	border: 0;
+	border-radius: 50%;
+	color: var(--muted);
+	cursor: pointer;
+	display: grid;
+	height: 32px;
+	padding: 0;
+	place-items: center;
+	width: 32px;
+	}
+
+.themes button:hover {
+	color: var(--fg);
+	}
+
+/* @end */
