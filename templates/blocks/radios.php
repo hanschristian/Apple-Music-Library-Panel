@@ -32,16 +32,21 @@ return [
 <?php endforeach ?>
 </ul></nav>
 <?php endif ?>
-<svg viewBox="<?= implode(' ', $view) ?>" role="group" aria-labelledby="map-h"><use href="<?= $this->url('map.svg?' . App::VERSION) ?>#land"/>
+<div class="world"><svg viewBox="<?= implode(' ', $view) ?>" role="group" aria-labelledby="map-h"><use href="<?= $this->url('map.svg?' . App::VERSION) ?>#land"/>
 <?php foreach ($map->cities as $n => $city): ?>
 <a href="<?= count($city['stations']) > 1 ? '#city-' . $n + 1 : $this->url($city['stations'][0]['path']) ?>"><title><?= self::e("{$name($city)}: {$names($city)}") ?></title><path d="M<?= "$city[x] $city[y]" ?>h.1"/></a>
 <?php endforeach ?>
 </svg>
-<ul class="cols">
 <?php foreach ($map->cities as $n => $city): ?>
-<li id="city-<?= $n + 1 ?>"><?= self::e($name($city)) ?>: <?= implode(', ', array_map(fn (array $s): string => $this->link($s['path'], $s['name'], $s['name']), $city['stations'])) ?>
+<?php if (count($city['stations']) > 1): ?>
+<div id="city-<?= $n + 1 ?>" class="inner"><strong><?= self::e($name($city)) ?></strong><ul>
+<?php foreach ($city['stations'] as $station): ?>
+<li><?= $this->link($station['path'], $station['name'], $this->text->t('titles.radio')) ?>
 <?php endforeach ?>
-</ul>
+</ul><a class="btn small" href="#map" title="<?= $this->t('radio_map.close_title') ?>"><?= $this->t('radio_map.close') ?></a></div>
+<?php endif ?>
+<?php endforeach ?>
+</div>
 <p class="m"><?= strtr($this->t('radio_map.credit'), [
     '{map}' => $this->external('https://www.naturalearthdata.com/', 'Natural Earth', $this->text->t('radio_map.map_title')),
     '{cities}' => $this->external('https://www.geonames.org/', 'GeoNames', $this->text->t('radio_map.cities_title')),

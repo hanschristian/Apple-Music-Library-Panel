@@ -1666,9 +1666,9 @@ msgstr "Stations de radio en ligne de ce genre."
 msgid "modules.radio_map.title"
 msgstr "Les stations sur la carte"
 
-#. Each point is a city. It opens its station or, when it has several, the list below. The stations without a city are not here.
+#. Each point is a city. It opens its station or, when it has several, their names. The stations without a city are not here.
 msgid "modules.radio_map.help"
-msgstr "Chaque point est une ville. Il ouvre sa station ou, si elle en a plusieurs, la liste ci-dessous. Les stations sans ville ne sont pas ici."
+msgstr "Chaque point est une ville. Il ouvre sa station ou, si elle en a plusieurs, leurs noms. Les stations sans ville ne sont pas ici."
 
 #. All
 msgid "radio_map.all"
@@ -1697,6 +1697,14 @@ msgstr "Source des villes"
 #. Licence: Creative Commons Attribution 4.0
 msgid "radio_map.license_title"
 msgstr "Licence : Creative Commons Attribution 4.0"
+
+#. Close
+msgid "radio_map.close"
+msgstr "Fermer"
+
+#. Close the stations of this city
+msgid "radio_map.close_title"
+msgstr "Fermer les stations de cette ville"
 
 #. Africa
 msgid "continents.AF"
@@ -3745,6 +3753,14 @@ msgstr "Tester le flux"
 msgid "panel.buttons.test_title"
 msgstr "Vérifier que l’adresse renvoie du son"
 
+#. Write them all in Music
+msgid "panel.buttons.stations_copy"
+msgstr "Toutes les écrire dans Musique"
+
+#. Ask the Mac to write in Music the data of every station
+msgid "panel.buttons.stations_copy_title"
+msgstr "Demander au Mac d’écrire dans Musique les données de toutes les stations"
+
 #. Add
 msgid "panel.buttons.add"
 msgstr "Ajouter"
@@ -4655,9 +4671,9 @@ msgstr "Nom"
 msgid "panel.radio.stream"
 msgstr "Adresse du flux"
 
-#. With https, it plays on the page. The address of a .pls or .m3u list is also valid.
+#. With https, it plays on the page. It can also be a .pls or .m3u list, or the page of the station on TuneIn, Radio Garden, Streema or MyRadioBox.
 msgid "panel.radio.stream_hint"
-msgstr "En https, elle se lit dans la page. L’adresse d’une liste .pls ou .m3u convient aussi."
+msgstr "En https, elle se lit dans la page. Une liste .pls ou .m3u convient aussi, ou la page de la station sur TuneIn, Radio Garden, Streema ou MyRadioBox."
 
 #. Website
 msgid "panel.radio.website"
@@ -4702,6 +4718,10 @@ msgstr "Description"
 #. Shown on the website
 msgid "panel.radio.shown"
 msgstr "Visible sur le site"
+
+#. Each change goes to Music by itself. This is for what was written before. Music does not let its image or its address be changed.
+msgid "panel.radio.copy_hint"
+msgstr "Chaque modification va d’elle-même dans Musique. Ceci sert pour ce qui a été écrit avant. Musique ne permet pas de changer l’image ni l’adresse."
 
 #. Not secure: only a link
 msgid "panel.radio.http"
@@ -5007,6 +5027,10 @@ msgstr "Les valeurs d’origine sont rétablies"
 msgid "panel.done.stream_ok"
 msgstr "Le flux renvoie du son"
 
+#. The Mac will write them in Music: {stations}
+msgid "panel.done.stations_copied"
+msgstr "Le Mac va les écrire dans Musique : {stations}"
+
 #. Password changed. The other sessions are closed.
 msgid "panel.done.password"
 msgstr "Mot de passe modifié. Les autres sessions sont fermées."
@@ -5158,6 +5182,18 @@ msgstr "Le flux renvoie l’erreur {code}."
 #. The address answers, but not with audio: {type}
 msgid "panel.errors.stream_type"
 msgstr "L’adresse répond, mais pas avec du son : {type}"
+
+#. {site} does not give the address of this station. Copy the link of the page of one station, or look for its address on its own website.
+msgid "panel.errors.link_none"
+msgstr "{site} ne donne pas l’adresse de cette station. Copiez le lien de la page d’une seule station, ou cherchez l’adresse sur son propre site."
+
+#. The address that {site} has for this station does not use https, so it cannot be played on the page: {address}
+msgid "panel.errors.link_http"
+msgstr "L’adresse de cette station sur {site} n’utilise pas https et ne peut donc pas être lue dans la page : {address}"
+
+#. {site} has an address for this station, but it does not answer with audio.
+msgid "panel.errors.link_down"
+msgstr "{site} a une adresse pour cette station, mais elle ne renvoie pas de son."
 
 #. A name only has letters, numbers and spaces.
 msgid "panel.errors.font_name"
@@ -6637,6 +6673,14 @@ msgstr "Playlist modifiée : {name}"
 #. Radio station changed: {name}
 msgid "panel.songs.station"
 msgstr "Station de radio modifiée : {name}"
+
+#. Written in Music: {stations}
+msgid "panel.songs.stations"
+msgstr "Écrites dans Musique : {stations}"
+
+#. The same on the website
+msgid "panel.songs.same"
+msgstr "Identique sur le site"
 
 #. New folder in Music: {name}
 msgid "panel.songs.folder"

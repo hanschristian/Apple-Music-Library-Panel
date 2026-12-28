@@ -105,6 +105,12 @@
 		stroke-width: 9px;
 		}
 
+	.map .world > div {
+		margin-top: 12px;
+		max-width: none;
+		position: static;
+		}
+
 	.stations li {
 		grid-template-columns: 46px minmax(0, 1fr);
 		}

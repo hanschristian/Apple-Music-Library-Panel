@@ -2,6 +2,9 @@
 /** Tests of the corrections of songs. panel.php loads this file, with its session open. */
 declare(strict_types=1);
 
+// The stations that were changed before
+$library->run('DELETE FROM orders');
+
 use MusicLibrary\Storage\OrderStore;
 
 $orders = new OrderStore($library);

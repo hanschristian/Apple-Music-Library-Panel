@@ -43,12 +43,13 @@ The plays of Last.fm are matched by name. When a song has another name, the play
 | Name, folder and description of a playlist, also of a smart one | Yes |
 | Name and place of a folder, and new folders | Yes |
 | Description of a folder | No: Music has no place for it |
-| Name, genre and description of a radio station | Yes |
-| Address, website, city, country and language of a station | No: they are only on the website |
+| Name, genres and description of a radio station | Yes, with the genres from A to Z and separated by a slash, as in the songs |
+| City, country, language and website of a station | In its comments, one in each line: Music has no field for them. What the comments had is replaced |
+| Image and address of a station | No: Music refuses both changes. They are only on the website |
 
 They are orders, as the corrections of songs, and they are undone in **Changes** too. A new folder is only deleted if it is empty. No playlist or folder that was made in Music is ever deleted.
 
-Music has no command to take a playlist or a folder out of all the folders, only to take it to another one. The website changes, and **Changes** says that it has to be dragged in Music. After that, **Try again** ends the order. New stations are also made by hand in Music. The image of a playlist that is chosen on the website stays on the website.
+Music has no command to take a playlist or a folder out of all the folders, only to take it to another one. The website changes, and **Changes** says that it has to be dragged in Music. After that, **Try again** ends the order. New stations are also made by hand in Music. **Write them all in Music**, in **Radios**, asks for all the data of every station that is in Music, for what was written before the agent 0.13.0. The image of a playlist that is chosen on the website stays on the website.
 
 ### The playlist of the votes
 

@@ -2,6 +2,22 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.42.0 · 28 Dec 2026
+
+### Added
+- The address of a radio station can be the link of its page on TuneIn, Radio Garden, Streema or MyRadioBox. The panel takes the stream from it, and says why when it cannot: there is none, it does not answer, or it does not use https. [How it works](docs/website.md#radio-stations).
+- The Mac agent 0.13.0 writes the city, the country, the language and the website of the stations in their comments in Music. It has to be downloaded again.
+- **Write them all in Music**, in **Radios**, does it with the stations that had their data already.
+
+### Changed
+- The genres of the stations go to Music as the ones of the songs, from A to Z and separated by a slash. Removing them removes them there too.
+- The list below the map of the radios is gone. A city with several stations shows them over the map when it is chosen.
+
+### Fixed
+- Undoing a change of a station brought the value that Music had, instead of the one of the website.
+
+Music does not let the image or the address of a station be changed, so they are only on the website.
+
 ## 0.41.3 · 28 Dec 2026
 
 ### Changed

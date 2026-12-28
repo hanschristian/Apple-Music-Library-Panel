@@ -23,7 +23,10 @@ $value = function (string $field, mixed $value) use ($form, $folders): string {
 <?php $first = $batch['orders'][0] ?>
 <section class="card" aria-labelledby="batch-<?= $batch['id'] ?>"><h2 id="batch-<?= $batch['id'] ?>"><?= match ($batch['kind']) {
     'song' => $form->t('songs.corrected', ['songs' => $this->text->n('units.song', $batch['total'])]),
-    'list', 'station' => $form->t("songs.$batch[kind]", ['name' => (string) $first['title']]),
+    'station' => $batch['total'] > 1
+        ? $form->t('songs.stations', ['stations' => $this->text->n('units.radio_station', $batch['total'])])
+        : $form->t('songs.station', ['name' => (string) $first['title']]),
+    'list' => $form->t("songs.$batch[kind]", ['name' => (string) $first['title']]),
     'playlist-removal' => $form->t('songs.playlist_removal', ['name' => $first['new']['name']]),
     default => $form->t("songs.$batch[kind]", ['name' => $first['new']['name']]),
 } ?></h2>
@@ -35,7 +38,7 @@ $value = function (string $field, mixed $value) use ($form, $folders): string {
 <tbody>
 <?php foreach ($batch['orders'] as $order): ?>
 <?php foreach (array_keys($order['new']) as $i => $field): ?>
-<tr><?php if ($i === 0): ?><td rowspan="<?= count($order['new']) ?>"><?= $this->link($order['path'], (string) $order['title'], $this->text->t('panel.view_page')) ?><?php if ($order['problem']): ?><br><span class="error"><?= $form->t($this->text->has("panel.songs.problems.{$order['problem']['code']}") ? "songs.problems.{$order['problem']['code']}" : 'songs.problems.unexpected', ['message' => $order['problem']['message']]) ?></span><?php endif ?></td><?php endif ?><td><?= self::e($label($field)) ?></td><td><?= $value($field, $order['old'][$field] ?? null) ?></td><td><?= $value($field, $order['new'][$field]) ?></td></tr>
+<tr><?php if ($i === 0): ?><td rowspan="<?= count($order['new']) ?>"><?= $this->link($order['path'], (string) $order['title'], $this->text->t('panel.view_page')) ?><?php if ($order['problem']): ?><br><span class="error"><?= $form->t($this->text->has("panel.songs.problems.{$order['problem']['code']}") ? "songs.problems.{$order['problem']['code']}" : 'songs.problems.unexpected', ['message' => $order['problem']['message']]) ?></span><?php endif ?></td><?php endif ?><td><?= self::e($label($field)) ?></td><td><?= $batch['kind'] === 'station' && !array_key_exists($field, $order['old']) ? $form->t('songs.same') : $value($field, $order['old'][$field] ?? null) ?></td><td><?= $value($field, $order['new'][$field]) ?></td></tr>
 <?php endforeach ?>
 <?php endforeach ?>
 </tbody></table></div>

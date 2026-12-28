@@ -28,7 +28,7 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Correct songs | Tags of one or many songs, [written also in Music](corrections.md), and playlists in Music |
 | Pages | New [pages of the owner](editing.md#pages), such as "About", and the deleted ones |
 | Playlists | Playlists made of rules, which are only on the website, and the names, folders, descriptions and images of the ones of Music, [which are changed there too](corrections.md#playlists-folders-and-stations) |
-| Radios | Data and logo of the radio stations, with their [city on the map](website.md#radio-stations) and their genres, and new ones |
+| Radios | Data and logo of the radio stations, with their [city on the map](website.md#radio-stations) and their genres, and new ones, also [from the link of a page](website.md#radio-stations) |
 | Names and countries | Spellings that become one name, joint credits and countries of the artists |
 | Discogs | Which Discogs record each album is, when there are several candidates or none |
 | Menus | [Links of the header and of the footer](#menus), and the text of the footer |

@@ -301,7 +301,7 @@ var track = music.libraryPlaylists[0].urlTracks.whose({persistentID: input.stati
 if (!track) { "null"; } else {
     try {
         Object.keys(input.values).forEach(function (field) {
-            if (["name", "genre", "description"].indexOf(field) < 0) return;
+            if (["name", "genre", "description", "comment"].indexOf(field) < 0) return;
             old[field] = track[field]() || null;
             if (old[field] !== input.values[field]) track[field] = input.values[field] || "";
         });

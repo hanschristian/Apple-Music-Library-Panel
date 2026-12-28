@@ -1646,9 +1646,9 @@ msgstr "このジャンルのインターネットラジオ局。"
 msgid "modules.radio_map.title"
 msgstr "地図で見るラジオ局"
 
-#. Each point is a city. It opens its station or, when it has several, the list below. The stations without a city are not here.
+#. Each point is a city. It opens its station or, when it has several, their names. The stations without a city are not here.
 msgid "modules.radio_map.help"
-msgstr "点は都市を表します。局が一つならその局を、複数あれば下の一覧を開きます。都市のない局は表示されません。"
+msgstr "点は都市を表します。局が一つならその局を、複数あれば局名を開きます。都市のない局は表示されません。"
 
 #. All
 msgid "radio_map.all"
@@ -1677,6 +1677,14 @@ msgstr "都市データの出典"
 #. Licence: Creative Commons Attribution 4.0
 msgid "radio_map.license_title"
 msgstr "ライセンス：クリエイティブ・コモンズ 表示 4.0"
+
+#. Close
+msgid "radio_map.close"
+msgstr "閉じる"
+
+#. Close the stations of this city
+msgid "radio_map.close_title"
+msgstr "この都市の局を閉じる"
 
 #. Africa
 msgid "continents.AF"
@@ -3725,6 +3733,14 @@ msgstr "配信をテスト"
 msgid "panel.buttons.test_title"
 msgstr "アドレスが音声を返すか確認"
 
+#. Write them all in Music
+msgid "panel.buttons.stations_copy"
+msgstr "すべてミュージックに書き込む"
+
+#. Ask the Mac to write in Music the data of every station
+msgid "panel.buttons.stations_copy_title"
+msgstr "全局のデータをミュージックに書き込むようMacに依頼"
+
 #. Add
 msgid "panel.buttons.add"
 msgstr "追加"
@@ -4635,9 +4651,9 @@ msgstr "名前"
 msgid "panel.radio.stream"
 msgstr "配信のアドレス"
 
-#. With https, it plays on the page. The address of a .pls or .m3u list is also valid.
+#. With https, it plays on the page. It can also be a .pls or .m3u list, or the page of the station on TuneIn, Radio Garden, Streema or MyRadioBox.
 msgid "panel.radio.stream_hint"
-msgstr "httpsならページ内で再生できます。.plsや.m3uのアドレスも使えます。"
+msgstr "httpsならページ内で再生できます。.plsや.m3uのリスト、またはTuneIn、Radio Garden、Streema、MyRadioBoxの局のページも使えます。"
 
 #. Website
 msgid "panel.radio.website"
@@ -4682,6 +4698,10 @@ msgstr "説明"
 #. Shown on the website
 msgid "panel.radio.shown"
 msgstr "サイトに表示"
+
+#. Each change goes to Music by itself. This is for what was written before. Music does not let its image or its address be changed.
+msgid "panel.radio.copy_hint"
+msgstr "変更は自動的にミュージックに反映されます。これは以前に書いた内容のためのものです。ミュージックでは画像とアドレスは変更できません。"
 
 #. Not secure: only a link
 msgid "panel.radio.http"
@@ -4987,6 +5007,10 @@ msgstr "初期値に戻しました"
 msgid "panel.done.stream_ok"
 msgstr "配信は音声を返しています"
 
+#. The Mac will write them in Music: {stations}
+msgid "panel.done.stations_copied"
+msgstr "Macがミュージックに書き込みます：{stations}"
+
 #. Password changed. The other sessions are closed.
 msgid "panel.done.password"
 msgstr "パスワードを変更し、他のセッションを終了しました。"
@@ -5138,6 +5162,18 @@ msgstr "配信がエラー{code}を返しました。"
 #. The address answers, but not with audio: {type}
 msgid "panel.errors.stream_type"
 msgstr "応答はありますが音声ではありません：{type}"
+
+#. {site} does not give the address of this station. Copy the link of the page of one station, or look for its address on its own website.
+msgid "panel.errors.link_none"
+msgstr "{site}からこの局のアドレスを取得できません。一つの局のページのリンクをコピーするか、局のウェブサイトでアドレスを探してください。"
+
+#. The address that {site} has for this station does not use https, so it cannot be played on the page: {address}
+msgid "panel.errors.link_http"
+msgstr "{site}にあるこの局のアドレスはhttpsではないため、ページ内で再生できません：{address}"
+
+#. {site} has an address for this station, but it does not answer with audio.
+msgid "panel.errors.link_down"
+msgstr "{site}にこの局のアドレスはありますが、音声を返しません。"
 
 #. A name only has letters, numbers and spaces.
 msgid "panel.errors.font_name"
@@ -6614,6 +6650,14 @@ msgstr "変更したプレイリスト：{name}"
 #. Radio station changed: {name}
 msgid "panel.songs.station"
 msgstr "変更したラジオ局：{name}"
+
+#. Written in Music: {stations}
+msgid "panel.songs.stations"
+msgstr "ミュージックに書き込み：{stations}"
+
+#. The same on the website
+msgid "panel.songs.same"
+msgstr "サイトと同じ"
 
 #. New folder in Music: {name}
 msgid "panel.songs.folder"

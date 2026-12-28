@@ -49,12 +49,53 @@ edit("playlists/?id=$moods", ['action' => 'change', 'description' => '']);
 // A radio station
 $station = $library->rows("SELECT * FROM stations WHERE uid = 'B000000000000001'")[0];
 edit("radios/?id=$station[uid]", ['action' => 'save', 'name' => 'Harbour Radio', 'city' => 'Aveiro']);
-same('only what Music has', [['station', $station['uid'], ['name' => 'Harbour Radio']]], $waiting());
-$answer(['name' => $station['name']]);
+$comment = static fn (string $city): string => implode("\n", array_filter(["$city, $station[country]", $station['language'], $station['website']]));
+same('what Music has no field for goes in the comments', [['station', $station['uid'], [
+    'name' => 'Harbour Radio', 'comment' => $comment('Aveiro'),
+]]], $waiting());
+$answer(['name' => 'Name in Music', 'comment' => null]);
 $undo();
-same('station undone', [$station['name'], 'Aveiro'], array_values($library->rows('SELECT name, city FROM stations WHERE uid = ?', [$station['uid']])[0]));
+same('station undone', [$station['name'], $station['city']], array_values($library->rows('SELECT name, city FROM stations WHERE uid = ?', [$station['uid']])[0]));
+same('in Music too', [['station', $station['uid'], ['name' => $station['name'], 'comment' => $comment((string) $station['city'])]]], $waiting());
 $answer([]);
-edit("radios/?id=$station[uid]", ['action' => 'save', 'city' => $station['city']]);
+edit("radios/?id=$station[uid]", ['action' => 'save', 'genre' => 'Pop, Electronic, Deep House']);
+same('genres of a station as in the songs', ['genre' => 'Deep House/ Electronic/ Pop'], $waiting()[0][2]);
+$undo();
+same('every station in Music', true, edit('radios/', ['action' => 'copy'])['ok']);
+$copied = array_column($waiting(), 2, 1);
+same('all that the website has', [$station['name'], $comment((string) $station['city'])], [$copied[$station['uid']]['name'], $copied[$station['uid']]['comment']]);
+same('the changes say so', 200, panel('songs/?tab=changes')->status);
+$undo();
+same('undoing it changes nothing', [[], $station], [$waiting(), $library->rows('SELECT * FROM stations WHERE uid = ?', [$station['uid']])[0]]);
+
+// The address of the stream, from the link of a page
+$pages = [
+    'https://opml.radiotime.com/Tune.ashx?id=s123&render=json' => ['body' => '{"body":[{"url":"http://a.example/one"},{"url":"https://a.example/two.pls"}]}'],
+    'https://a.example/two.pls' => ['body' => "[playlist]\nFile1=https://a.example/two\n"],
+    'https://a.example/two' => ['type' => 'audio/mpeg'],
+    'https://radio.garden/api/ara/content/listen/abcd1234/channel.mp3' => ['location' => 'https://b.example/live?x=1&listening-from-radio-garden=99'],
+    'https://b.example/live?x=1' => ['type' => 'audio/aac'],
+    'https://streema.com/radios/Some_Radio' => ['body' => '<script type="application/json" id="__NUXT_DATA__">[{"encoded_stream_url":1},"'
+        . base64_encode(gzcompress('http://c.example/live')) . '"]</script>'],
+    'http://c.example/live' => ['type' => 'audio/mpeg'],
+    'https://myradiobox.com/pt/radio/some-radio-7' => ['body' => '{\\"url\\":\\"https://d.example/other\\",\\"countrycode\\":\\"pt\\",\\"urlPath\\":\\"other-8\\"},'
+        . '{\\"url\\":\\"https://d.example/a?b=1\\\\u0026c=2\\",\\"countrycode\\":\\"pt\\",\\"urlPath\\":\\"some-radio-7\\"}'],
+    'https://d.example/a?b=1&c=2' => ['type' => 'audio/mpeg'],
+];
+$link = new MusicLibrary\Panel\StationLink(static fn (string $address): array => ($pages[$address] ?? ['status' => 0])
+    + ['status' => 200, 'type' => 'text/html', 'body' => '', 'location' => '']);
+foreach ([
+    'https://tunein.com/radio/Some-Radio-s123/' => ['https://a.example/two', ''],
+    'https://radio.garden/listen/some-radio/abcd1234' => ['https://b.example/live?x=1', ''],
+    'https://streema.com/radios/Some_Radio' => [null, 'link_http'],
+    'https://myradiobox.com/pt/radio/some-radio-7' => ['https://d.example/a?b=1&c=2', ''],
+    'https://tunein.com/podcasts/Some-Podcast-p123/' => [null, 'link_none'],
+    'https://radio.garden/visit/lisbon/xyz' => [null, 'link_none'],
+] as $page => $expected) {
+    same("stream of $page", $expected, array_slice($link->stream($page), 0, 2));
+}
+same('a stream of Radio Garden is not a page', null, $link::site('https://radio.garden/api/ara/content/listen/abcd1234/channel.mp3'));
+same('another website', null, $link::site('https://nottunein.com/radio/x-s1/'));
 
 // A playlist of rules is only on the website
 edit('playlists/?id=new', [

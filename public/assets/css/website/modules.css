@@ -690,18 +690,6 @@ section:has(> .months) {
 
 /* @group Map of the radio stations */
 
-.map .cols {
-	margin-top: 18px;
-	}
-
-.map .cols li {
-	white-space: normal;
-	}
-
-.map .cols li:target {
-	font-weight: 600;
-	}
-
 .map > .m {
 	font-size: .8125rem;
 	margin: 14px 0 0;
@@ -731,6 +719,34 @@ section:has(> .months) {
 
 .map svg path {
 	vector-effect: non-scaling-stroke;
+	}
+
+.map .world {
+	position: relative;
+	}
+
+/* The stations of a city with several ones, once its point is chosen */
+.map .world > div {
+	background: var(--glass);
+	bottom: 12px;
+	box-shadow: var(--depth);
+	display: none;
+	left: 12px;
+	max-height: calc(100% - 24px);
+	max-width: calc(100% - 24px);
+	overflow: auto;
+	padding: 14px 18px;
+	position: absolute;
+	}
+
+.map .world > div:target {
+	display: block;
+	}
+
+.map .world ul {
+	list-style: none;
+	margin: 6px 0 12px;
+	padding: 0;
 	}
 
 .map use {

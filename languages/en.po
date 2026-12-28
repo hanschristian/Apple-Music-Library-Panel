@@ -1268,7 +1268,7 @@ msgid "modules.radio_map.title"
 msgstr "Stations on the map"
 
 msgid "modules.radio_map.help"
-msgstr "Each point is a city. It opens its station or, when it has several, the list below. The stations without a city are not here."
+msgstr "Each point is a city. It opens its station or, when it has several, their names. The stations without a city are not here."
 
 msgid "radio_map.all"
 msgstr "All"
@@ -1290,6 +1290,12 @@ msgstr "Source of the cities"
 
 msgid "radio_map.license_title"
 msgstr "Licence: Creative Commons Attribution 4.0"
+
+msgid "radio_map.close"
+msgstr "Close"
+
+msgid "radio_map.close_title"
+msgstr "Close the stations of this city"
 
 msgid "continents.AF"
 msgstr "Africa"
@@ -2856,6 +2862,12 @@ msgstr "Test stream"
 msgid "panel.buttons.test_title"
 msgstr "Check that the address answers with audio"
 
+msgid "panel.buttons.stations_copy"
+msgstr "Write them all in Music"
+
+msgid "panel.buttons.stations_copy_title"
+msgstr "Ask the Mac to write in Music the data of every station"
+
 msgid "panel.buttons.add"
 msgstr "Add"
 
@@ -3541,7 +3553,7 @@ msgid "panel.radio.stream"
 msgstr "Address of the stream"
 
 msgid "panel.radio.stream_hint"
-msgstr "With https, it plays on the page. The address of a .pls or .m3u list is also valid."
+msgstr "With https, it plays on the page. It can also be a .pls or .m3u list, or the page of the station on TuneIn, Radio Garden, Streema or MyRadioBox."
 
 msgid "panel.radio.website"
 msgstr "Website"
@@ -3575,6 +3587,9 @@ msgstr "Description"
 
 msgid "panel.radio.shown"
 msgstr "Shown on the website"
+
+msgid "panel.radio.copy_hint"
+msgstr "Each change goes to Music by itself. This is for what was written before. Music does not let its image or its address be changed."
 
 msgid "panel.radio.http"
 msgstr "Not secure: only a link"
@@ -3804,6 +3819,9 @@ msgstr "The original values are back"
 msgid "panel.done.stream_ok"
 msgstr "The stream answers with audio"
 
+msgid "panel.done.stations_copied"
+msgstr "The Mac will write them in Music: {stations}"
+
 msgid "panel.done.password"
 msgstr "Password changed. The other sessions are closed."
 
@@ -3917,6 +3935,15 @@ msgstr "The stream answers with the error {code}."
 
 msgid "panel.errors.stream_type"
 msgstr "The address answers, but not with audio: {type}"
+
+msgid "panel.errors.link_none"
+msgstr "{site} does not give the address of this station. Copy the link of the page of one station, or look for its address on its own website."
+
+msgid "panel.errors.link_http"
+msgstr "The address that {site} has for this station does not use https, so it cannot be played on the page: {address}"
+
+msgid "panel.errors.link_down"
+msgstr "{site} has an address for this station, but it does not answer with audio."
 
 msgid "panel.errors.font_name"
 msgstr "A name only has letters, numbers and spaces."
@@ -5238,6 +5265,12 @@ msgstr "Playlist changed: {name}"
 
 msgid "panel.songs.station"
 msgstr "Radio station changed: {name}"
+
+msgid "panel.songs.stations"
+msgstr "Written in Music: {stations}"
+
+msgid "panel.songs.same"
+msgstr "The same on the website"
 
 msgid "panel.songs.folder"
 msgstr "New folder in Music: {name}"

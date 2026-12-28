@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Storage;
 
+use MusicLibrary\Sync\Terms;
 use MusicLibrary\Sync\Text;
 
 /**
@@ -31,8 +32,10 @@ final class OrderStore
     /** The same for a playlist or a folder. */
     public const LIST_COLUMNS = ['name' => 'name', 'description' => 'description', 'folder' => 'parent_uid'];
 
-    /** Fields of a station that Music has too. */
-    public const STATION_FIELDS = ['name', 'genre', 'description'];
+    /** Fields of a station that go to Music. The ones that it does not have go in its comments. */
+    public const STATION_FIELDS = ['name', 'genre', 'description', ...self::IN_COMMENTS];
+
+    private const IN_COMMENTS = ['city', 'country', 'language', 'website'];
 
     private const SWITCHES = ['loved', 'album_loved'];
 
@@ -133,15 +136,59 @@ final class OrderStore
     /**
      * Asks the Mac to write in Music what has been changed of a station. The website already has it.
      *
-     * @param array<string, string|null> $old
-     * @param array<string, string|null> $new values by field, of STATION_FIELDS
+     * @param array<string, mixed> $old the station
+     * @param array<string, mixed> $new the same one, changed
      */
     public function changeStation(string $uid, array $old, array $new, int $now): void
     {
-        $new = array_diff_assoc($new, $old);
+        $new = array_diff_assoc(array_intersect_key($new, array_flip(self::STATION_FIELDS)), $old);
         if ($new) {
             $this->add(null, 'station', $uid, array_intersect_key($old, $new), $new, $now);
         }
+    }
+
+    /**
+     * Asks the Mac to write in Music all that the website has of some stations. Nothing changes on the website.
+     *
+     * @param list<array<string, mixed>> $stations
+     */
+    public function copyStations(array $stations, int $now): void
+    {
+        $this->db->transaction(function () use ($stations, $now): void {
+            $batch = null;
+            foreach ($stations as $station) {
+                $new = array_filter(
+                    array_intersect_key($station, array_flip(self::STATION_FIELDS)),
+                    static fn (?string $value): bool => $value !== null && $value !== ''
+                );
+                $batch = $this->add($batch, 'station', $station['uid'], [], $new, $now);
+            }
+        });
+    }
+
+    /**
+     * What Music gets of a station: the genres as in the songs, and in the comments what it has no field for.
+     *
+     * @param array<string, string|null> $new fields that change
+     * @return array<string, string|null>
+     */
+    private function forMusic(string $uid, array $new): array
+    {
+        $values = array_diff_key($new, array_flip(self::IN_COMMENTS));
+        if (isset($values['genre'])) {
+            $genres = Terms::values($values['genre']);
+            usort($genres, static fn (string $a, string $b): int => strcmp(Text::sortKey($a), Text::sortKey($b)));
+            $values['genre'] = implode('/ ', $genres);
+        }
+        if (count($values) < count($new)) {
+            $station = $this->values('station', $uid) ?: $new;
+            $lines = [
+                implode(', ', array_filter([$station['city'] ?? null, $station['country'] ?? null])),
+                $station['language'] ?? null, $station['website'] ?? null,
+            ];
+            $values['comment'] = implode("\n", array_filter($lines));
+        }
+        return $values;
     }
 
     /** @param string|null $folder ID of the one that it is inside of */
@@ -257,9 +304,10 @@ final class OrderStore
     public function waiting(int $limit): array
     {
         return array_map(
-            static fn (array $row): array => [
+            fn (array $row): array => [
                 'id' => $row['id'], 'kind' => $row['kind'], 'uid' => $row['uid'],
-                'values' => (object) self::decode($row['new']),
+                'values' => (object) ($row['kind'] === 'station'
+                    ? $this->forMusic($row['uid'], self::decode($row['new'])) : self::decode($row['new'])),
             ],
             $this->db->rows("SELECT id, kind, uid, new FROM orders WHERE state = 'waiting' ORDER BY id LIMIT ?", [$limit])
         );
@@ -287,7 +335,8 @@ final class OrderStore
         $found = in_array($order['kind'], self::CORRECTIONS, true) ? array_intersect_key($old ?? [], $new) : $old ?? [];
         // An order can fail in the middle: when it is undone, the Mac has to put back what it changed.
         $this->db->run('UPDATE orders SET old = ?, is_changed = MAX(is_changed, ?) WHERE id = ?', [
-            self::json($found + $known), (int) ($problem === null || $found), $id,
+            // The website goes before Music in the stations: it is what an order is undone to.
+            self::json($order['kind'] === 'station' ? $known : $found + $known), (int) ($problem === null || $found || ($order['kind'] === 'station' && $old)), $id,
         ]);
         $this->setState($id, $problem === null ? 'done' : 'failed', $problem, $now);
     }
@@ -297,7 +346,10 @@ final class OrderStore
     {
         $new = self::decode($order['new']);
         if (in_array($order['kind'], self::CORRECTIONS, true)) {
-            $back = array_intersect_key($old ?? [], $new) + self::decode($order['old']);
+            $back = ($order['kind'] === 'station' ? [] : array_intersect_key($old ?? [], $new)) + self::decode($order['old']);
+            if (!$back) {
+                return;
+            }
             $this->add(null, $order['kind'], $order['uid'], $new, $back, $now);
         } elseif ($order['kind'] !== 'playlist-removal' && isset($old['pid'])) {
             $this->add(null, 'playlist-removal', null, $new, [

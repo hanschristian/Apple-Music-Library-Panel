@@ -5,6 +5,7 @@ use MusicLibrary\Sync\Terms;
 ?>
 <section class="card" aria-labelledby="radios-h"><?= $form->head('radios') ?>
 <p><a class="btn primary" href="<?= $this->url('admin/radios/?id=new') ?>" title="<?= $form->t('radio.new_title') ?>"><?= $form->t('radio.new') ?></a></p>
+<?= $form->open('copy', 'data-live') ?><p><?= $form->button('stations_copy', 'small') ?></p><p class="hint"><?= $form->t('radio.copy_hint') ?></p></form>
 <ul class="blocks">
 <?php foreach ($stations as $station): ?>
 <li class="inner block<?= $station['enabled'] ? '' : ' off' ?>">

@@ -9,6 +9,7 @@ use MusicLibrary\I18n\Languages;
 use MusicLibrary\I18n\Names;
 use MusicLibrary\Panel\Outcome;
 use MusicLibrary\Panel\Section;
+use MusicLibrary\Panel\StationLink;
 use MusicLibrary\Panel\StreamCheck;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\LibraryStore;
@@ -68,6 +69,9 @@ final class Radios extends Section
         if ($id === 'new') {
             return $action === 'create' ? $this->create($request) : Outcome::error('form');
         }
+        if ($action === 'copy') {
+            return $this->copy();
+        }
         $store = new PanelStore($this->desk->db);
         $station = $store->station($id);
         if ($station === null) {
@@ -116,6 +120,20 @@ final class Radios extends Section
     public static function isDeletable(array $station): bool
     {
         return str_starts_with($station['uid'], 'web-');
+    }
+
+    /** @param array<string, mixed> $station */
+    private static function isInMusic(array $station): bool
+    {
+        return $station['imported'] !== null && preg_match('/^[0-9A-F]{16}$/', $station['uid']);
+    }
+
+    /** Asks the Mac to write in Music what the website has of every station. */
+    private function copy(): Outcome
+    {
+        $stations = array_values(array_filter($this->desk->library->stations(), self::isInMusic(...)));
+        (new OrderStore($this->desk->db))->copyStations($stations, $this->desk->now);
+        return Outcome::done('stations_copied', ['stations' => $this->desk->view->text->n('units.radio_station', count($stations))]);
     }
 
     private function create(Request $request): Outcome
@@ -167,9 +185,8 @@ final class Radios extends Section
         }
         $this->desk->db->transaction(function () use ($station, $imported, $own, $values): void {
             $this->desk->library->saveStation($station['uid'], $imported, $own, $station['position']);
-            if ($imported !== null && preg_match('/^[0-9A-F]{16}$/', $station['uid'])) {
-                $new = array_intersect_key($values, array_flip(OrderStore::STATION_FIELDS));
-                $new = array_filter($new, static fn (string $value): bool => $value !== '');
+            if (self::isInMusic($station)) {
+                $new = (new PanelStore($this->desk->db))->station($station['uid']);
                 (new OrderStore($this->desk->db))->changeStation($station['uid'], $station, $new, $this->desk->now);
             }
             if (isset($values['name']) || isset($values['enabled'])) {
@@ -196,6 +213,13 @@ final class Radios extends Section
             }
         }
         if (($values['stream'] ?? '') !== '') {
+            if (StationLink::site($values['stream']) !== null) {
+                [$stream, $error, $details] = (new StationLink(StreamCheck::ask(...)))->stream($values['stream']);
+                if ($stream === null) {
+                    return [[], Outcome::error($error, $details, 'stream')];
+                }
+                $values['stream'] = $stream;
+            }
             $values['stream'] = StreamCheck::resolve($values['stream']);
         }
         if (isset($request->form['enabled'])) {
@@ -217,7 +241,7 @@ final class Radios extends Section
         return $values;
     }
 
-    /** @return list<string> the genres of a text with commas or slashes, as the library writes them. Some of its genres have a comma */
+    /** @return list<string> the genres of a text with commas or slashes, from A to Z and as the library writes them. Some of its genres have a comma */
     private function separate(string $text): array
     {
         $known = [];
@@ -232,6 +256,7 @@ final class Radios extends Section
             $genres[Text::fold($name)] = $name;
             $i += $pair === null ? 0 : 1;
         }
+        uasort($genres, static fn (string $a, string $b): int => strcmp(Text::sortKey($a), Text::sortKey($b)));
         return array_values($genres);
     }
 
