@@ -540,19 +540,37 @@ final class View
     /**
      * Cover of a row, which plays its song or album when there is a player for it.
      *
-     * It is a link to the page that has that player, and the script plays it without going there.
-     *
      * @param array<string, mixed> $item song or album
      * @param int $size as in thumbnail()
      */
     public function playable(array $item, int $size = ImageCopies::SMALL): string
     {
-        $isAlbum = !array_key_exists('album_path', $item);
-        $folder = $isAlbum ? $item['path'] : $item['album_path'];
+        $folder = array_key_exists('album_path', $item) ? $item['album_path'] : $item['path'];
         $cover = $this->thumbnail($folder === null ? null : $this->images->cover($folder), $size);
+        return $this->player($item, $cover) ?? $cover;
+    }
+
+    /**
+     * Button before the title of a row without a cover. What cannot be played leaves its place, so the titles stay in line.
+     *
+     * @param array<string, mixed> $item song or album
+     */
+    public function playButton(array $item): string
+    {
+        return $this->player($item) ?? '<span class="play"></span>';
+    }
+
+    /**
+     * Link to the page with the player of a song or album, which the script plays without going there. Null when there is none.
+     *
+     * @param array<string, mixed> $item
+     */
+    private function player(array $item, string $cover = ''): ?string
+    {
+        $isAlbum = !array_key_exists('album_path', $item);
         if ($item['path'] === null
             || ($this->listening === null && Services::player($this->catalog->youtube($item['id'], $isAlbum)) === null)) {
-            return $cover;
+            return null;
         }
         $title = $this->t('titles.play', ['title' => $item['title'], 'artist' => $item['artist']]);
         return "<a class=\"play\" href=\"{$this->url($item['path'])}" . ($this->listening === null ? '' : '?play=1')

@@ -115,7 +115,7 @@
 		}
 
 	td:first-child {
-		max-width: 9rem;
+		max-width: 11.5rem;
 		}
 	}
 
@@ -195,7 +195,7 @@
 		transform: scaleY(.7);
 		}
 
-	.play::after, .play::before {
+	a.play::after, a.play::before {
 		transition: none;
 		}
 	}
@@ -205,7 +205,7 @@
 /* @group Pointer that does not hover */
 
 @media (hover: none) {
-	.play::after, .play::before {
+	a.play::after, a.play::before {
 		opacity: 1;
 		}
 	}
@@ -219,6 +219,12 @@
 		align-items: center;
 		display: inline-flex;
 		min-height: 44px;
+		}
+
+	.play:empty {
+		height: 32px;
+		margin-block: -8px;
+		width: 32px;
 		}
 
 	.themes button {

@@ -23,7 +23,7 @@ $cell = fn (string $column, array $song): string => match ($column) {
 <thead><tr><?= $start === null ? '' : $this->column('position', 'table.number', $sort, 'n') ?><?= $this->column('title', 'table.title', $sort) ?><?php foreach ($columns as $column => $class): ?><?= $this->column($column, "table.$column", $sort, $class) ?><?php endforeach ?></tr></thead>
 <tbody>
 <?php foreach ($songs as $i => $song): ?>
-<tr><?= $start === null ? '' : '<td class="n">' . ($song['position'] ?? $start + $i) ?><td><?= $this->song($song) ?><?php foreach ($columns as $column => $class): ?><td<?= $class === '' ? '' : " class=\"$class\"" ?>><?= $cell($column, $song) ?><?php endforeach ?>
+<tr><?= $start === null ? '' : '<td class="n">' . ($song['position'] ?? $start + $i) ?><td><?= $this->playButton($song) . $this->song($song) ?><?php foreach ($columns as $column => $class): ?><td<?= $class === '' ? '' : " class=\"$class\"" ?>><?= $cell($column, $song) ?><?php endforeach ?>
 
 <?php endforeach ?>
 </tbody></table></div>

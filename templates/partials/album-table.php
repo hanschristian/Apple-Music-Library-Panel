@@ -13,7 +13,7 @@ $is = array_fill_keys(array_diff(['artist', 'year', 'genres'], $without), true);
 <thead><tr><?= $this->column('name', 'table.album', $sort) ?><?= isset($is['artist']) ? $this->column('artist', 'table.artist', $sort) : '' ?><?= isset($is['year']) ? $this->column('year', 'table.year', $sort, 'n') : '' ?><?= isset($is['genres']) ? $this->column('genres', 'fields.genres.label', $sort) : '' ?></tr></thead>
 <tbody>
 <?php foreach ($albums as $album): ?>
-<tr><td><?= $this->album($album) ?><?= isset($is['artist']) ? '<td>' . $this->artist($album) : '' ?><?= isset($is['year']) ? '<td class="n">' . $this->year($album['year']) : '' ?><?= isset($is['genres']) ? '<td>' . $this->terms($genres[$album['id']] ?? [], ', ') : '' ?>
+<tr><td><?= $this->playButton($album) . $this->album($album) ?><?= isset($is['artist']) ? '<td>' . $this->artist($album) : '' ?><?= isset($is['year']) ? '<td class="n">' . $this->year($album['year']) : '' ?><?= isset($is['genres']) ? '<td>' . $this->terms($genres[$album['id']] ?? [], ', ') : '' ?>
 
 
 <?php endforeach ?>

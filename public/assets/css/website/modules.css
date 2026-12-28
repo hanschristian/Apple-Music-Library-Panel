@@ -334,6 +334,10 @@
 	font-weight: 500;
 	}
 
+.tracks .play {
+	align-self: center;
+	}
+
 .v {
 	color: var(--muted);
 	font-size: .8125rem;
@@ -797,14 +801,14 @@ section:has(> .months) {
 
 /* @end */
 
-/* @group Images that play */
+/* @group Images and buttons that play */
 
 .play {
 	display: block;
 	position: relative;
 	}
 
-.play::after, .play::before {
+a.play::after, a.play::before {
 	content: "";
 	forced-color-adjust: none;
 	inset: 0;
@@ -828,6 +832,39 @@ section:has(> .months) {
 	box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
 	height: 64%;
 	width: 64%;
+	}
+
+/* The button of a row without an image */
+.play:empty {
+	display: inline-block;
+	flex: none;
+	height: 24px;
+	margin: -4px 8px -4px 0;
+	vertical-align: middle;
+	width: 24px;
+	}
+
+.play:empty::after, .play:empty::before {
+	opacity: 1;
+	}
+
+.play:empty::after {
+	height: 38%;
+	width: 34%;
+	}
+
+.play:empty:not(:focus-visible, :hover)::after {
+	background: var(--accent-ink);
+	}
+
+.play:empty:not(:focus-visible, :hover)::before {
+	background: color-mix(in srgb, var(--accent) 16%, transparent);
+	box-shadow: none;
+	}
+
+.play:empty::before {
+	height: 100%;
+	width: 100%;
 	}
 
 .play:focus-visible::after, .play:focus-visible::before, .play:hover::after, .play:hover::before {

@@ -358,6 +358,13 @@ $found = visit('search/', [], [], ['q' => 'paper boats'])->body;
 same('its image plays it in a list', 1, substr_count($found, $play));
 $album = visit('album/the-lanterns/harbour-lights/')->body;
 same('and its album has a player', [true, true], [str_contains($album, $embed('abcDEF_-123')), str_contains($album, '<template><aside id="player"')]);
+same('a button before the title', true, (bool) preg_match('~<a class="play" href="/music/song/the-lanterns/paper-boats/" title="[^"]+"></a><a href="/music/song/the-lanterns/paper-boats/"~', $album));
+same('the same in the tables', [true, true], array_map(
+    static fn (string $path, array $query): bool => (bool) preg_match('~<td><a class="play" href="[^"]+" title="[^"]+"></a><a ~', visit($path, query: $query)->body),
+    ['songs/', 'albums/'],
+    [[], ['view' => 'list']]
+));
+same('its place stays without a player', true, str_contains(visit('songs/')->body, '<td><span class="play"></span><a '));
 same('an album plays its songs in order', 'https://www.youtube-nocookie.com/embed/aaaaaaaaaaa?autoplay=1&playsinline=1&playlist=aaaaaaaaaaa,bbbbbbbbbbb', MusicLibrary\Render\Services::player([
     'https://music.youtube.com/watch?v=aaaaaaaaaaa', 'https://example.com/watch?v=ccccccccccc', 'https://www.youtube.com/watch?v=bbbbbbbbbbb',
 ]));

@@ -37,7 +37,7 @@ return [
 <tbody>
 <?php foreach ($page['songs'] as $row): ?>
 <?php $song = $row['song'] ?>
-<tr><td><?= $song ? $this->song($song) : self::e($row['title']) ?><?php foreach ($columns as $column): ?><td><?= $cell($column, $row, $song) ?><?php endforeach ?>
+<tr><td><?= $song ? $this->playButton($song) . $this->song($song) : '<span class="play"></span>' . self::e($row['title']) ?><?php foreach ($columns as $column): ?><td><?= $cell($column, $row, $song) ?><?php endforeach ?>
 
 
 <?php endforeach ?>

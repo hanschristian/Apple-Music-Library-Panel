@@ -90,7 +90,7 @@ return [
 <?= count($discs) > 1 ? '<h3>' . $this->t('table.disc', ['n' => $disc]) . '</h3>' : '' ?>
 <ol class="tracks">
 <?php foreach ($songs as $song): ?>
-<li><span class="i n"><?= $song['track'] ?></span><span class="main"><span class="t"><?= $this->song($song) ?></span><?= $artists ? '<span class="s">' . $this->artist($song) . '</span>' : '' ?></span><?php if (isset($is['plays'])): ?><span class="v n" title="<?= $this->t('table.plays') ?>"><?= $song['plays'] ? $this->number($song['plays']) : '' ?></span><?php endif ?><?php if (isset($is['time'])): ?><span class="v n" title="<?= $this->t('table.time') ?>"><?= $this->text->length($song['length']) ?></span><?php endif ?>
+<li><span class="i n"><?= $song['track'] ?></span><span class="main"><span class="t"><?= $this->playButton($song) . $this->song($song) ?></span><?= $artists ? '<span class="s">' . $this->artist($song) . '</span>' : '' ?></span><?php if (isset($is['plays'])): ?><span class="v n" title="<?= $this->t('table.plays') ?>"><?= $song['plays'] ? $this->number($song['plays']) : '' ?></span><?php endif ?><?php if (isset($is['time'])): ?><span class="v n" title="<?= $this->t('table.time') ?>"><?= $this->text->length($song['length']) ?></span><?php endif ?>
 
 <?php endforeach ?>
 </ol>

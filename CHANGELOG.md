@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.36.0 · 28 Dec 2026
+
+### Added
+- The songs and albums of the tables, and the songs of an album, have a small button before their title. It plays them in the corner of the window, as the images of the other lists do.
+
 ## 0.35.0 · 28 Dec 2026
 
 ### Changed
