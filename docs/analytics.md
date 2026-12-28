@@ -36,7 +36,7 @@ Most visits to a website are of bots, and many say that they are Chrome or Firef
 
 | Figure | What it is |
 |---|---|
-| Page views | Pages opened by people. The panel, the API, the images and the redirects do not count, and neither does putting a list in another order |
+| Page views | Pages opened by people. The panel, the API, the images and the redirects do not count, and neither does putting a list in another order or playing something from its image |
 | Visitors | Different visitors of each day, added up |
 | Sessions | Pages of one visitor with less than 30 minutes between them |
 | Not found | Requests for addresses that do not exist |

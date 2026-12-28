@@ -123,6 +123,8 @@ file_put_contents($log, implode('', [
     // Another page of the same results is a page, not a search. Another order of a list is neither.
     logLine($noon + 7, '/music/search/?q=lanterns&in=song&page=2'),
     logLine($noon + 8, '/music/songs/?sort=plays-desc'),
+    // Neither is what is played from a list
+    logLine($noon + 9, '/music/song/the-lanterns/paper-boats/?play=1'),
     logLine($noon + 1700, '/music/songs/', status: 304),
     logLine($noon + 4000, '/music/songs/'),
     logLine($noon + 10, '/music/', PHONE, address: '2001:db8::5'),

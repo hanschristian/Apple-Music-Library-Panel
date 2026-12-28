@@ -2,6 +2,15 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.35.0 · 28 Dec 2026
+
+### Changed
+- The image of a song or an album in a list plays it, in the corner of the window, instead of opening its page. A button appears over the image with the pointer or the keyboard, and it is always there on touch screens. The songs come from the Mac for the owner and the people with a link, and from YouTube for everybody else. The title still opens the page. The image of a song that cannot be played opens its page, as before.
+- What is played from a list does not count as a visit to its page in the analytics.
+
+### Added
+- The page of an album has a button that plays its songs on YouTube, one after another, for who cannot listen to the songs of the Mac or while the Mac is off.
+
 ## 0.34.0 · 28 Dec 2026
 
 ### Changed

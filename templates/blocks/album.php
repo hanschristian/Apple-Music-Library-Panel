@@ -13,10 +13,18 @@ return [
 <section class="card art cvc" aria-label="<?= $this->t('alt.cover', ['title' => $page['album']['title']]) ?>"><?= $this->replaceable($cover($page['album']), $this->images->isChosen($page['album']['path'])) ?></section>
 <?php },
 
+    // The same players as those of a song, with all the songs of the album.
     'listen' => function (array $page): void {
+        $album = $page['album'];
+        $youtube = MusicLibrary\Render\Services::player($this->catalog->youtube($album['id'], true));
         echo $this->partial('listen', [
-            'links' => MusicLibrary\Render\Services::album($page['album']),
-            'player' => $this->listening === null ? '' : $this->partial('queue', ['songs' => $page['album']['tracks'], 'path' => $page['path']]),
+            'links' => MusicLibrary\Render\Services::album($album),
+            'player' => match (true) {
+                $this->listening !== null && ($this->listening === 'on' || $youtube === null)
+                    => $this->partial('queue', ['songs' => $album['tracks'], 'path' => $page['path']]),
+                $youtube !== null => $this->partial('youtube', ['item' => $album, 'address' => $youtube]),
+                default => '',
+            },
         ]);
     },
 

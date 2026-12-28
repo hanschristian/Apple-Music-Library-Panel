@@ -81,12 +81,12 @@ return [
     // Who can listen to the songs of the Mac has that player, or YouTube's while the Mac is off.
     'listen' => function (array $page): void {
         $song = $page['song'];
-        $youtube = MusicLibrary\Render\Services::player($song);
+        $youtube = MusicLibrary\Render\Services::player([$song['links']['youtube'] ?? '']);
         echo $this->partial('listen', [
             'player' => match (true) {
                 $this->listening !== null && ($this->listening === 'on' || $youtube === null)
                     => $this->partial('queue', ['songs' => [$song], 'path' => $song['path']]),
-                $youtube !== null => $this->partial('youtube', ['song' => $song, 'address' => $youtube]),
+                $youtube !== null => $this->partial('youtube', ['item' => $song, 'address' => $youtube]),
                 default => '',
             },
             'links' => MusicLibrary\Render\Services::song($song), 'isWide' => true,
@@ -112,7 +112,7 @@ return [
 <section class="card" aria-labelledby="related-h"><?= $this->head('related-h', $this->text->t('modules.related_songs.title'), null, 'related_songs') ?>
 <ol class="rows">
 <?php foreach ($songs as $song): ?>
-<li><?= $this->cover($song['album_path']) ?><span class="main"><span class="t"><?= $this->song($song) ?></span><span class="s"><?= $this->artist($song) ?></span></span><span class="v why"><?= $why($song['why']) ?></span>
+<li><?= $this->playable($song) ?><span class="main"><span class="t"><?= $this->song($song) ?></span><span class="s"><?= $this->artist($song) ?></span></span><span class="v why"><?= $why($song['why']) ?></span>
 <?php endforeach ?>
 </ol></section>
 <?php endif;
@@ -123,7 +123,7 @@ return [
 <section class="card" aria-labelledby="versions-h"><h2 id="versions-h"><?= $this->t('headings.other_versions') ?></h2>
 <ol class="rows">
 <?php foreach ($page['song']['versions'] as $song): ?>
-<li><?= $this->cover($song['album_path']) ?><span class="main"><span class="t"><?= $this->song($song) ?></span><span class="s"><?= $this->facts($this->album($song), $this->year($song['year'])) ?></span></span><span class="v"><?= $this->text->length($song['length']) ?></span>
+<li><?= $this->playable($song) ?><span class="main"><span class="t"><?= $this->song($song) ?></span><span class="s"><?= $this->facts($this->album($song), $this->year($song['year'])) ?></span></span><span class="v"><?= $this->text->length($song['length']) ?></span>
 <?php endforeach ?>
 </ol></section>
 <?php endif;

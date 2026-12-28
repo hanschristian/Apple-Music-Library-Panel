@@ -40,6 +40,8 @@ same('a wrong code is nobody', false, $has(visit($songPath, $cookie(substr($adaC
 $albumPage = visit('album/the-lanterns/harbour-lights/', $cookie($adaCode), query: ['play' => '2'])->body;
 same('second song of an album', 1, preg_match('/autoplay/', $albumPage));
 same('with the one before', 1, preg_match('/rel="prev" href="[^"]*\?play=1"/', $albumPage));
+$found = visit('search/', $cookie($adaCode), query: ['q' => 'paper boats'])->body;
+same('the image of a list plays the song', true, str_contains($found, '<a class="play" href="/music/song/the-lanterns/paper-boats/?play=1"'));
 same('a playlist has a player', true, $has(visit(
     $library->value("SELECT path FROM playlists p WHERE kind <> 'folder' AND EXISTS (SELECT 1 FROM playlist_items i WHERE i.playlist_id = p.id AND i.song_id IS NOT NULL)"),
     $cookie($adaCode)

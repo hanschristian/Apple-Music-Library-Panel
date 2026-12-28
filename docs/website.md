@@ -79,6 +79,10 @@ While something plays, a link to another page of the website changes everything 
 
 [The rules of YouTube](https://developers.google.com/youtube/terms/required-minimum-functionality) decide part of this: a player has to be visible and measure 200 by 200 pixels or more, with nothing over it. So there is no player with only the sound.
 
+The page of an album has the same button, for all its songs that are on YouTube Music, in their order.
+
+In the lists, the image of a song or an album is a link that plays it in the corner: the script asks for its page and takes the player from there, which is that of [the songs of the Mac](listening.md) for who can listen to them. Without JavaScript the link opens that page. When there is nothing to play, the image is part of the link of the title. `View::playable()` writes these images.
+
 `templates/partials/youtube.php` has the button and the player, and `public/assets/site.js`, in its part 6, what opens the pages around it.
 
 ## Visitors

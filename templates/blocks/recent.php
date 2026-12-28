@@ -23,7 +23,7 @@ return [
 <ol class="rows">
 <?php foreach ($page['plays'] as $play): ?>
 <?php $song = $play['song'] ?>
-<li><?= $this->cover($song['album_path'] ?? null) ?><span class="main"><span class="t"><?= $song ? $this->song($song) : '<span>' . self::e($this->cut($play['title'])) . '</span>' ?></span><span class="s"><?= $song ? $this->facts($this->artist($song), $this->album($song)) : $this->facts(self::e($play['artist']), self::e($play['album'])) ?></span></span><span class="v"><?= $this->time($play['played_at']) ?></span>
+<li><?= $song ? $this->playable($song) : $this->cover(null) ?><span class="main"><span class="t"><?= $song ? $this->song($song) : '<span>' . self::e($this->cut($play['title'])) . '</span>' ?></span><span class="s"><?= $song ? $this->facts($this->artist($song), $this->album($song)) : $this->facts(self::e($play['artist']), self::e($play['album'])) ?></span></span><span class="v"><?= $this->time($play['played_at']) ?></span>
 <?php endforeach ?>
 </ol>
 <?php else: ?>

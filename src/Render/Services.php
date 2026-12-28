@@ -20,16 +20,22 @@ final class Services
     }
 
     /**
-     * The embedded player of a song, or null when its own address on YouTube Music is not known.
+     * The embedded player of some songs, one after another, or null when none has its own address on YouTube Music.
      *
-     * @param array<string, mixed> $song
+     * @param list<string> $addresses
      */
-    public static function player(array $song): ?string
+    public static function player(array $addresses): ?string
     {
         $known = '~^https://(?:music|www)\.youtube\.com/watch\?v=([\w-]{11})(?:&|$)~D';
-        return preg_match($known, $song['links']['youtube'] ?? '', $match)
-            ? "https://www.youtube-nocookie.com/embed/$match[1]?autoplay=1&playsinline=1"
-            : null;
+        $ids = [];
+        foreach ($addresses as $address) {
+            if (preg_match($known, $address, $match)) {
+                $ids[] = $match[1];
+            }
+        }
+        // With a list, the player starts at the first song of the list, not at that of the address.
+        return $ids === [] ? null : "https://www.youtube-nocookie.com/embed/$ids[0]?autoplay=1&playsinline=1"
+            . (count($ids) > 1 ? '&playlist=' . implode(',', $ids) : '');
     }
 
     /**

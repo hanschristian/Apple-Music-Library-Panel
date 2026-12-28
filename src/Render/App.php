@@ -44,7 +44,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.34.0';
+    public const VERSION = '0.35.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -188,7 +188,7 @@ final class App
                 cache: $this->devel ? 'no-cache' : 'public, max-age=' . (strtotime('tomorrow') - time())
             ),
             'sitemap.xml' => $this->seo()->hasSitemap() ? $this->sitemap($request) : new Response('', 404),
-            'nowplaying' => $this->answer($request, $this->nowPlaying($this->view($this->language($request)))),
+            'nowplaying' => $this->answer($request, $this->nowPlaying($this->listeningView($request))),
             'search.php' => Response::redirect("{$this->base}search/?q=" . rawurlencode($request->text('q'))),
             'search/' => $this->search($request),
             default => $this->page($request, $path),
@@ -351,6 +351,17 @@ final class App
     {
         $view->listening = $this->listening()->state($who);
         $view->play = isset($request->query['play']) ? max(1, (int) $request->text('play')) : null;
+    }
+
+    /** For the parts that are never in the page cache. */
+    private function listeningView(Request $request): View
+    {
+        $view = $this->view($this->language($request));
+        $who = $this->who($request);
+        if ($who !== null) {
+            $this->allowListening($view, $request, $who);
+        }
+        return $view;
     }
 
     /** Where a listener enters with their link, and leaves. */
@@ -654,7 +665,7 @@ final class App
     private function search(Request $request): Response
     {
         $query = $request->text('q');
-        $view = $this->view($this->language($request));
+        $view = $this->listeningView($request);
         if ($request->text('format') === 'json') {
             $found = (new SearchStore($this->db))->find($query, $view->catalog, self::SUGGESTIONS);
             return $this->answer(

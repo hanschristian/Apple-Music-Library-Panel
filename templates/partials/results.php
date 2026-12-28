@@ -11,8 +11,8 @@
 <?php
     $songs = isset($item['songs']) ? $this->n('units.song', $item['songs']) : '';
     [$image, $name, $about] = match ($kind) {
-        'song' => [$this->cover($item['album_path']), $this->song($item), [$this->artist($item), $this->album($item), $this->year($item['year'])]],
-        'album' => [$this->cover($item['path']), $this->album($item), [$this->artist($item), $this->year($item['year'])]],
+        'song' => [$this->playable($item), $this->song($item), [$this->artist($item), $this->album($item), $this->year($item['year'])]],
+        'album' => [$this->playable($item), $this->album($item), [$this->artist($item), $this->year($item['year'])]],
         'artist' => [
             $this->thumbnail($this->images->photo($item['artist_path'])['small'] ?? null), $this->artist($item),
             [$item['albums'] ? $this->n('units.album', $item['albums']) : '', $item['path'] === null ? '' : $this->term($item)],

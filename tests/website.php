@@ -353,10 +353,19 @@ $body = $address('https://music.youtube.com/watch?v=abcDEF_-123');
 $embed = static fn (string $id): string => "value=\"https://www.youtube-nocookie.com/embed/$id?autoplay=1&amp;playsinline=1\"";
 same('player of a song', [true, true], [str_contains($body, $embed('abcDEF_-123')), str_contains($body, '<template><aside id="player"')]);
 same('the page asks nothing of YouTube', 0, preg_match('~<iframe[^>]* src=~', $body));
+$play = '<a class="play" href="/music/song/the-lanterns/paper-boats/" title="Play ';
+$found = visit('search/', [], [], ['q' => 'paper boats'])->body;
+same('its image plays it in a list', 1, substr_count($found, $play));
+$album = visit('album/the-lanterns/harbour-lights/')->body;
+same('and its album has a player', [true, true], [str_contains($album, $embed('abcDEF_-123')), str_contains($album, '<template><aside id="player"')]);
+same('an album plays its songs in order', 'https://www.youtube-nocookie.com/embed/aaaaaaaaaaa?autoplay=1&playsinline=1&playlist=aaaaaaaaaaa,bbbbbbbbbbb', MusicLibrary\Render\Services::player([
+    'https://music.youtube.com/watch?v=aaaaaaaaaaa', 'https://example.com/watch?v=ccccccccccc', 'https://www.youtube.com/watch?v=bbbbbbbbbbb',
+]));
 same('it goes before the lyrics', ['listen-h', 'lyrics-h'], preg_match_all('~<h2 id="((?:listen|lyrics)-h)"~', $body, $m) ? $m[1] : []);
 same('an address of another website has no player', false, str_contains($address('https://example.com/watch?v=abcDEF_-123'), '<iframe'));
 same('nor one with something else', false, str_contains($address('https://music.youtube.com/watch?v=abcDEF_-123"x'), '<iframe'));
 $library->run("DELETE FROM song_links WHERE service = 'youtube'");
+same('nothing plays without an address', false, str_contains(visit('search/', [], [], ['q' => 'paper boats'])->body, 'class="play"'));
 
 // The new block goes to the arrangements that the owner had already changed
 $arrange = static function (string $name, mixed $value) use ($library, $root): mixed {

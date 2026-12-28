@@ -194,6 +194,20 @@
 	.eq i:nth-child(3) {
 		transform: scaleY(.7);
 		}
+
+	.play::after, .play::before {
+		transition: none;
+		}
+	}
+
+/* @end */
+
+/* @group Pointer that does not hover */
+
+@media (hover: none) {
+	.play::after, .play::before {
+		opacity: 1;
+		}
 	}
 
 /* @end */

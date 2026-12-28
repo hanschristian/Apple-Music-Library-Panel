@@ -233,7 +233,7 @@
 	text-align: right;
 	}
 
-:is(.rows, .stations, .np) :is(.t > a:first-child, a.t)::before {
+:is(.rows, .stations, .np) .cov + .main :is(.t > a:first-child, a.t)::before {
 	content: "";
 	inset: 0 auto 0 0;
 	position: absolute;
@@ -294,7 +294,7 @@
 	padding: 0;
 	}
 
-/* The image of a row is part of the link of its title */
+/* An image that plays nothing is part of the link of the title */
 .rows {
 	--image: 56px;
 	}
@@ -793,6 +793,45 @@ section:has(> .months) {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+	}
+
+/* @end */
+
+/* @group Images that play */
+
+.play {
+	display: block;
+	position: relative;
+	}
+
+.play::after, .play::before {
+	content: "";
+	forced-color-adjust: none;
+	inset: 0;
+	margin: auto;
+	opacity: 0;
+	position: absolute;
+	transition: opacity .2s ease;
+	z-index: 1;
+	}
+
+.play::after {
+	background: #fff;
+	clip-path: polygon(8% 0, 100% 50%, 8% 100%);
+	height: 26%;
+	width: 24%;
+	}
+
+.play::before {
+	background: var(--primary);
+	border-radius: 50%;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+	height: 64%;
+	width: 64%;
+	}
+
+.play:focus-visible::after, .play:focus-visible::before, .play:hover::after, .play:hover::before {
+	opacity: 1;
 	}
 
 /* @end */

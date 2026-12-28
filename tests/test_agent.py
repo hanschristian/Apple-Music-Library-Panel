@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -272,9 +273,10 @@ class WithTheWebsite(Case):
         token = subprocess.run(["php", "-r", TOKEN], env=environment, capture_output=True, text=True, check=True).stdout
         self.environment = environment
         server = subprocess.Popen(["php", "-S", "localhost:%d" % port, os.path.join(ROOT, "public/index.php")],
-                                  env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                  env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         self.addCleanup(server.wait)
-        self.addCleanup(server.terminate)
+        # The workers of PHP go on when only their server ends.
+        self.addCleanup(lambda: os.killpg(server.pid, signal.SIGTERM))
         self.website = Website({"address": address + "/music/", "token": token})
         for _ in range(50):
             try:

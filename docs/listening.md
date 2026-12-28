@@ -14,6 +14,8 @@ The song, album and playlist pages have the player in the block **Listen**. In a
 
 What plays goes to the corner of the window when another page is opened, and [goes on there](website.md#player-of-a-song).
 
+The image of a song or an album in a list [plays it too](website.md#player-of-a-song).
+
 Without JavaScript the player works too, and the next song is a link.
 
 ## How a song arrives

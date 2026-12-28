@@ -537,6 +537,28 @@ final class View
         return $this->thumbnail($file);
     }
 
+    /**
+     * Cover of a row, which plays its song or album when there is a player for it.
+     *
+     * It is a link to the page that has that player, and the script plays it without going there.
+     *
+     * @param array<string, mixed> $item song or album
+     * @param int $size as in thumbnail()
+     */
+    public function playable(array $item, int $size = ImageCopies::SMALL): string
+    {
+        $isAlbum = !array_key_exists('album_path', $item);
+        $folder = $isAlbum ? $item['path'] : $item['album_path'];
+        $cover = $this->thumbnail($folder === null ? null : $this->images->cover($folder), $size);
+        if ($item['path'] === null
+            || ($this->listening === null && Services::player($this->catalog->youtube($item['id'], $isAlbum)) === null)) {
+            return $cover;
+        }
+        $title = $this->t('titles.play', ['title' => $item['title'], 'artist' => $item['artist']]);
+        return "<a class=\"play\" href=\"{$this->url($item['path'])}" . ($this->listening === null ? '' : '?play=1')
+            . "\" title=\"$title\">$cover</a>";
+    }
+
     /** Address of an image, whose light copy is what the page gets. @param int $size 0: the one that it has */
     public function image(string $file, int $size = 0): string
     {

@@ -246,7 +246,7 @@ return [
 
     'last_played' => function (array $page): void {
         if ($song = $this->insights->lastPlayed(self::scope($page))): ?>
-<section class="card np" aria-labelledby="last-played"><?= $this->thumbnail($this->images->cover($song['album_path']), 0) ?>
+<section class="card np" aria-labelledby="last-played"><?= $this->playable($song, 0) ?>
 <div class="main"><h2 class="kicker" id="last-played"><?= $this->t('nowplaying.last') ?></h2>
 <p class="t"><?= $this->song($song) ?></p>
 <p class="s"><?= $this->facts($this->artist($song), $this->album($song)) ?></p>

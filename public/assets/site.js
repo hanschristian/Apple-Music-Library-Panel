@@ -234,7 +234,7 @@
     all('.np-on:not([data-station])').forEach(unmark);
     if (!path) return;
     all('.rows li, .tracks li, tbody tr').forEach((row) => {
-      const link = all('a[href*="/song/"]', row).find((a) => a.pathname === path);
+      const link = all('a[href*="/song/"]:not(.play)', row).find((a) => a.pathname === path);
       if (link) mark(row, link);
     });
     const header = document.querySelector('[data-song]');
@@ -285,17 +285,22 @@
   // With one byte asked for, the song gets ready on the server.
   const prepare = (address) => fetch(address, { headers: { Range: 'bytes=0-0' } });
 
+  /* Gives the song of a queue to an element that the browser already lets play without being pressed again. */
+  function hand(player, queue) {
+    const next = queue.querySelector('audio');
+    ['src', 'aria-label', 'data-next'].forEach((name) => {
+      if (next.hasAttribute(name)) player.setAttribute(name, next.getAttribute(name));
+      else player.removeAttribute(name);
+    });
+    next.replaceWith(player);
+  }
+
   async function playNext(queue, address) {
     try {
       const page = new DOMParser().parseFromString(await (await fetch(address)).text(), 'text/html');
       const part = document.adoptNode(page.querySelector('.queue'));
-      const [old, next] = [queue.querySelector('audio'), part.querySelector('audio')];
-      // The same element goes on: browsers let it play without being pressed again.
-      ['src', 'aria-label', 'data-next'].forEach((name) => {
-        if (next.hasAttribute(name)) old.setAttribute(name, next.getAttribute(name));
-        else old.removeAttribute(name);
-      });
-      next.replaceWith(old);
+      const old = queue.querySelector('audio');
+      hand(old, part);
       queue.replaceWith(part);
       await old.play();
     } catch (error) {
@@ -502,7 +507,12 @@
   const dock = () => document.getElementById('player');
   const playingHere = () => all('main .queue audio').find((audio) => !audio.paused);
 
-  const close = () => dock()?.remove();
+  let pressed = null;
+  let asking = null;
+  function close() {
+    asking?.abort();
+    dock()?.remove();
+  }
 
   /* Puts a player over the foot, where no page takes it away: a frame that is moved starts again. */
   const place = (player) => document.querySelector('.foot').before(player);
@@ -510,9 +520,40 @@
   function playVideo(button) {
     close();
     all('audio').forEach((audio) => audio.pause());
-    const player = button.parentNode.nextElementSibling.content.firstElementChild.cloneNode(true);
+    const player = document.importNode(button.parentNode.nextElementSibling.content.firstElementChild, true);
     player.querySelector('iframe').src = button.value;
     place(player);
+  }
+
+  const corner = (audio) => element('aside', { id: 'player', ariaLabel: audio.getAttribute('aria-label') });
+
+  /* Plays the song or album of an image, with the player of its page. */
+  async function playImage(link) {
+    pressed = link;
+    asking?.abort();
+    asking = new AbortController();
+    // Safari only lets an element play later if it is loaded while the link is pressed.
+    const audio = element('audio', { controls: true, preload: 'none' });
+    audio.load();
+    const address = new URL(link.href);
+    address.searchParams.set('play', 1);
+    try {
+      const answer = await fetch(address, { signal: asking.signal });
+      const page = new DOMParser().parseFromString(await answer.text(), 'text/html');
+      const queue = page.querySelector('.queue:has(audio)');
+      const button = page.querySelector('.plays button');
+      if (queue) {
+        close();
+        hand(audio, queue);
+        const player = corner(audio);
+        player.append(queue);
+        place(player);
+        await audio.play();
+      } else if (button) playVideo(button);
+      else open(link.href);
+    } catch (error) {
+      if (!['AbortError', 'NotAllowedError', 'NotSupportedError'].includes(error.name)) open(link.href);
+    }
   }
 
   /* Takes what plays in the page to the corner. */
@@ -520,7 +561,7 @@
     const audio = playingHere();
     if (!audio) return;
     close();
-    const player = element('aside', { id: 'player', ariaLabel: audio.getAttribute('aria-label') });
+    const player = corner(audio);
     const queue = audio.closest('.queue');
     place(player);
     if (player.moveBefore) player.moveBefore(queue, null);
@@ -593,10 +634,18 @@
     const button = event.target.closest('.plays button, #player .close');
     if (button?.matches('.close')) {
       close();
-      document.querySelector('.plays button')?.focus({ preventScroll: true });
-    } else if (button) playVideo(button);
+      (pressed?.isConnected ? pressed : document.querySelector('.plays button'))?.focus({ preventScroll: true });
+    } else if (button) {
+      pressed = button;
+      playVideo(button);
+    }
     const link = event.target.closest('a[href]');
     if (!link || event.defaultPrevented || link.target || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.matches('.play')) {
+      event.preventDefault();
+      playImage(link);
+      return;
+    }
     const isPart = link.hash && link.href.split('#')[0] === location.href.split('#')[0];
     if (isPart || !canStay(link.href)) return;
     event.preventDefault();
