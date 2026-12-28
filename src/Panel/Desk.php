@@ -68,6 +68,21 @@ final class Desk
         return new GoogleFonts($this->images);
     }
 
+    /** An address that can be linked. The ones of this website are kept without its domain. */
+    public function address(string $text): ?string
+    {
+        if (filter_var($text, FILTER_VALIDATE_EMAIL)) {
+            return "mailto:$text";
+        }
+        $text = preg_match('~^[\w-]+(\.[\w-]+)+(/|$)~u', $text) ? "https://$text" : $text;
+        if (preg_match('~^https?://[^\s/?#"<>]+[^\s"<>]*$~i', $text) || preg_match('~^mailto:[^\s"<>]+@[^\s"<>]+$~i', $text)) {
+            return $text;
+        }
+        $base = $this->view->base;
+        $path = str_starts_with($text, $base) ? substr($text, strlen($base)) : null;
+        return $path !== null && (new Pages($this->view))->find($path) !== null ? $path : null;
+    }
+
     /** Works out the library again after a change of names, countries, stations or playlists. */
     public function rebuild(): void
     {

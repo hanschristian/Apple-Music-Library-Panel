@@ -2013,9 +2013,6 @@ msgstr "Library"
 msgid "panel.nav_groups.website"
 msgstr "Website"
 
-msgid "panel.nav_groups.activity"
-msgstr "Activity and access"
-
 msgid "panel.nav.dashboard"
 msgstr "Dashboard"
 
@@ -4170,9 +4167,6 @@ msgstr "The key has 32 letters and numbers."
 msgid "panel.errors.address_taken"
 msgstr "That address is empty or already in use. Choose another one."
 
-msgid "panel.errors.footer_full"
-msgstr "There is no room for more in the footer."
-
 msgid "panel.program.title"
 msgstr "Apple Music Library Panel Agent"
 
@@ -4686,48 +4680,6 @@ msgstr "Restore"
 
 msgid "panel.own_page.restore_title"
 msgstr "Restore: {name}"
-
-msgid "panel.footer.title"
-msgstr "Footer"
-
-msgid "panel.footer.note"
-msgstr "It is the same on the whole website. An empty title or text is the usual one, and each language has its own."
-
-msgid "panel.footer.column"
-msgstr "Column"
-
-msgid "panel.footer.column_title"
-msgstr "Title of the column"
-
-msgid "panel.footer.line"
-msgstr "Last line"
-
-msgid "panel.footer.link_text"
-msgstr "Text of the link: {name}"
-
-msgid "panel.footer.no_page"
-msgstr "Visitors do not see it: its page does not exist."
-
-msgid "panel.footer.draft"
-msgstr "Visitors see it when its page is published."
-
-msgid "panel.footer.add"
-msgstr "Add a link or a column"
-
-msgid "panel.footer.to"
-msgstr "Page"
-
-msgid "panel.footer.address"
-msgstr "Another address"
-
-msgid "panel.footer.text"
-msgstr "Text (optional)"
-
-msgid "panel.footer.place"
-msgstr "Place"
-
-msgid "panel.footer.new_column"
-msgstr "Title of the new column"
 
 msgid "panel.nav.songs"
 msgstr "Correct songs"
@@ -5792,3 +5744,93 @@ msgstr "Columns that it shows"
 
 msgid "panel.edit.original"
 msgstr "Remove this image"
+
+msgid "panel.menus.column_title"
+msgstr "Title of the column"
+
+msgid "panel.menus.no_page"
+msgstr "Visitors do not see it: its page does not exist."
+
+msgid "panel.menus.draft"
+msgstr "Visitors see it when its page is published."
+
+msgid "panel.menus.to"
+msgstr "Page"
+
+msgid "panel.menus.address"
+msgstr "Another address"
+
+msgid "panel.menus.text"
+msgstr "Text (optional)"
+
+msgid "panel.menus.place"
+msgstr "Place"
+
+msgid "panel.menus.column_footer"
+msgstr "Column"
+
+msgid "panel.menus.line_footer"
+msgstr "Last line"
+
+msgid "panel.nav.menus"
+msgstr "Menus"
+
+msgid "panel.nav_titles.menus"
+msgstr "Links of the header and of the footer"
+
+msgid "panel.cards.menu_header.title"
+msgstr "Header menu"
+
+msgid "panel.cards.menu_header.help"
+msgstr "The links at the top of every page: first the ones of the bar, and then the drop-down menus. An empty text or title is the usual one, and each language has its own."
+
+msgid "panel.cards.menu_footer.title"
+msgstr "Footer links"
+
+msgid "panel.cards.menu_footer.help"
+msgstr "The columns of links at the end of every page, and its last line. An empty text or title is the usual one, and each language has its own."
+
+msgid "panel.cards.footer_text.title"
+msgstr "Text and choices of the footer"
+
+msgid "panel.cards.footer_text.help"
+msgstr "The text at the end of every page, in the language of the panel now. It can have links, such as the one of the credits of the photos: credits/."
+
+msgid "panel.menus.sections"
+msgstr "Sections"
+
+msgid "panel.menus.own"
+msgstr "My pages"
+
+msgid "panel.menus.others"
+msgstr "Other pages"
+
+msgid "panel.menus.other"
+msgstr "Another address, written beside"
+
+msgid "panel.menus.column_header"
+msgstr "Drop-down menu"
+
+msgid "panel.menus.line_header"
+msgstr "Links of the bar"
+
+msgid "panel.menus.add"
+msgstr "Add a link"
+
+msgid "panel.menus.add_title"
+msgstr "Show the form to add a link"
+
+msgid "panel.menus.new_header"
+msgstr "Add a drop-down menu"
+
+msgid "panel.menus.new_header_title"
+msgstr "Show the form to add a drop-down menu"
+
+msgid "panel.menus.new_footer"
+msgstr "Add a column"
+
+msgid "panel.menus.new_footer_title"
+msgstr "Show the form to add a column"
+
+msgid "panel.errors.menu_full"
+msgstr "There is no room for more in this menu."

@@ -44,11 +44,11 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.30.0';
+    public const VERSION = '0.31.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
-    /** Sections by name. A group has its own page first. */
+    /** Sections by name. A group has its own page first. The menus have them while the owner does not change them: see Menu. */
     public const MENU = [
         'artists' => 'artists/', 'albums' => 'albums/', 'songs' => 'songs/', 'genres' => 'genres/',
         'radios' => 'radio/',
@@ -515,7 +515,7 @@ final class App
         if ($isEditing && ($page['pager']['number'] ?? 1) > 1) {
             return Response::redirect("$this->base{$page['pager']['base']}?edit", 302);
         }
-        $editor = new PageEditor($view, $page, $access->token(), $access->takeMessage(), $this->languages()[0]);
+        $editor = new PageEditor($view, $page, $access->token(), $access->takeMessage());
         $view->editor = $isEditing ? $editor : null;
         $html = $this->render($view, $page, $this->theme($request), $editor);
         return new Response(
@@ -712,8 +712,8 @@ final class App
             'content' => $view->render("pages/{$page['template']}", ['page' => $page]),
             'editor' => $editor,
             'site' => [
-                'menu' => self::MENU,
-                'footer' => new Footer($view, self::MENU),
+                'header' => new Menu($view, self::MENU, Menu::HEADER),
+                'footer' => new Menu($view, self::MENU, Menu::FOOTER),
                 'theme' => $theme,
                 'languages' => array_intersect_key(Languages::ALL, array_flip($languages)),
                 'has_language_links' => $this->hasLanguageLinks(),

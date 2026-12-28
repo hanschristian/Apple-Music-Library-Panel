@@ -2,6 +2,19 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.31.0 · 28 Dec 2026
+
+### Added
+- **Menus**, in the group Website of the panel: the links of the header can be changed too, with its drop-down menus.
+- The page of each link is chosen from a list with every page of the website, when it is added and later.
+
+### Changed
+- The footer is changed in **Menus**, and no longer at the end of each page that is being changed.
+- **Account** is at the top on the right of the panel, with the link to the website and **Sign out**. **Analytics** is in the group Website, and the group "Activity and access" is gone.
+
+### Removed
+- The link to the photo credits is no longer added to the footer by itself. The owner links `credits/` in a menu or in the text of the footer.
+
 ## 0.30.0 · 28 Dec 2026
 
 ### Added

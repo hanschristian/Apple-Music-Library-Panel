@@ -1,6 +1,6 @@
 /* Control panel, after forms.js. Every form works without it.
    1. Forms with data-live: the page changes without being loaded again.
-   2. Lists with data-column: stations are ordered by dragging them.
+   2. Lists with data-column: stations and links of the menus are ordered by dragging them.
    3. Passkeys. */
 (() => {
   'use strict';
@@ -54,6 +54,12 @@
     send(event.target, event.submitter?.name, event.submitter?.value);
   });
 
+  // What is changed in a menu
+  document.addEventListener('change', (event) => {
+    const { form, validity } = event.target;
+    if (form && 'change' in form.dataset && validity.valid) send(form, 'do', 'save');
+  });
+
   addEventListener('popstate', () => location.reload());
 
   /* ---- 2. Order by dragging ---- */
@@ -61,7 +67,7 @@
 
   document.addEventListener('pointerdown', (event) => {
     const block = event.target.closest('[data-order] .block, [data-form] .block');
-    if (block) block.draggable = !event.target.closest('input, button, a');
+    if (block) block.draggable = !event.target.closest('input, select, button, a, label');
   });
   document.addEventListener('dragstart', (event) => {
     moving = event.target.closest?.('.block[data-id]') || null;

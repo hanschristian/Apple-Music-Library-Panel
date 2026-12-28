@@ -31,6 +31,7 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Radios | Order, data and logo of the radio stations, and new ones |
 | Names and countries | Spellings that become one name, joint credits and countries of the artists |
 | Discogs | Which Discogs record each album is, when there are several candidates or none |
+| Menus | [Links of the header and of the footer](#menus), and the text of the footer |
 | Site settings | Title, tagline, time zone, icon, languages and texts, with their translations |
 | Theme | Colours, gradients, lights, glass, [fonts](#fonts), sizes and lists |
 | Mac agent | State of the [agent](agent.md), its download, its token and its jobs |
@@ -46,7 +47,15 @@ Each field is saved when it is changed, and stations can be dragged. Without Jav
 
 A change is seen on the website at once: saving clears the page cache.
 
-The blocks, the texts and the images of each page, and the footer, are changed [on the page itself](editing.md).
+The blocks, the texts and the images of each page are changed [on the page itself](editing.md). **Account** is at the top on the right, with the link to the website and **Sign out**.
+
+## Menus
+
+The header has links in its bar and drop-down menus. The footer has columns of links and a last line. Each link is chosen from a list with every page of the website, or is another address, and can be changed later in the same way. They are dragged or moved with their arrows. An empty title or text is the usual one, and each language has its own.
+
+The website adds no link by itself. The page of the photo credits, `credits/`, is linked where the owner wants it: in a menu, or in the text of the footer. Some licences of the photos ask for their credits, so a website that shows them should link it.
+
+`src/Render/Menu.php` reads the menus from the settings `site.header_links` and `site.footer_links`. While they are empty, the menus have the sections of the website. `src/Panel/MenuEditor.php` changes them.
 
 ## Fonts
 

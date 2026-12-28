@@ -4,15 +4,12 @@ declare(strict_types=1);
 namespace MusicLibrary\Panel\Sections;
 
 use MusicLibrary\Panel\Field;
-use MusicLibrary\Panel\FooterEditor;
 use MusicLibrary\Panel\HtmlCleaner;
 use MusicLibrary\Panel\InvalidValue;
 use MusicLibrary\Panel\LayoutEditor;
 use MusicLibrary\Panel\Outcome;
 use MusicLibrary\Panel\PageEditor;
 use MusicLibrary\Panel\Section;
-use MusicLibrary\Render\App;
-use MusicLibrary\Render\Footer;
 use MusicLibrary\Render\Layout;
 use MusicLibrary\Render\Pages;
 use MusicLibrary\Render\Request;
@@ -47,7 +44,6 @@ final class Editing extends Section
             'page', 'page-options', 'page-delete' => isset($page['own'])
                 ? $this->changeOwnPage($page['own'], $action, $request)
                 : Outcome::error('form'),
-            'footer', 'footer-add', 'footer-column' => $this->changeFooter($action, $request),
             default => parent::act($action, $request),
         };
         if ($outcome->isError || $outcome->site !== null || $outcome->page !== null) {
@@ -243,7 +239,7 @@ final class Editing extends Section
         $image = null;
         if ($request->field('do') !== 'remove') {
             $source = $request->field('source', 500);
-            $source = $source === '' ? '' : $this->address($source);
+            $source = $source === '' ? '' : $this->desk->address($source);
             if ($source === null || ($source !== '' && !str_starts_with($source, 'http'))) {
                 return Outcome::error('address', field: 'source');
             }
@@ -280,47 +276,6 @@ final class Editing extends Section
         }
         $store->writePage($own['id'], $this->desk->view->text->language, self::written($request), $this->desk->now);
         return Outcome::done();
-    }
-
-    private function changeFooter(string $action, Request $request): Outcome
-    {
-        $settings = $this->desk->settings;
-        $footer = new Footer($this->desk->view, App::MENU);
-        $editor = new FooterEditor($footer->data(), $this->desk->view->text->language);
-        if ($action === 'footer-column') {
-            $isDone = $editor->addColumn($request->field('title', 100));
-        } elseif ($action === 'footer-add') {
-            $chosen = $request->field('to');
-            $to = isset($footer->targets()[$chosen]) ? $chosen : $this->address($request->field('address', 500));
-            if ($to === null) {
-                return Outcome::error('address', field: 'address');
-            }
-            $isDone = $editor->addLink($request->field('list'), $to, $request->field('text', 100));
-        } else {
-            $editor->write($request->form);
-            $editor->apply($request->field('do'));
-            $isDone = true;
-        }
-        if (!$isDone) {
-            return Outcome::error('footer_full');
-        }
-        $settings->edit(Footer::SETTING, $editor->data);
-        return Outcome::done();
-    }
-
-    /** An address that can be linked. The ones of this website are kept without its domain. */
-    private function address(string $text): ?string
-    {
-        if (filter_var($text, FILTER_VALIDATE_EMAIL)) {
-            return "mailto:$text";
-        }
-        $text = preg_match('~^[\w-]+(\.[\w-]+)+(/|$)~u', $text) ? "https://$text" : $text;
-        if (preg_match('~^https?://[^\s/?#"<>]+[^\s"<>]*$~i', $text) || preg_match('~^mailto:[^\s"<>]+@[^\s"<>]+$~i', $text)) {
-            return $text;
-        }
-        $base = $this->desk->view->base;
-        $path = str_starts_with($text, $base) ? substr($text, strlen($base)) : null;
-        return $path !== null && (new Pages($this->desk->view))->find($path) !== null ? $path : null;
     }
 
     /** @return array{title?: string, html?: string} the fields that the form has: the script sends only the one that changed */

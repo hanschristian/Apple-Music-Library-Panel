@@ -3,22 +3,30 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Panel;
 
-/** Changes of the links of the footer. A link is known by its place: 0.2 is the third one of the first column. */
-final class FooterEditor
+/** Changes of the links of a menu: see Render\Menu. A link is known by its place: 0.2 is the third one of the first column. */
+final class MenuEditor
 {
-    /** The last line, instead of the number of a column. */
+    /** The links that are not in a column, instead of its number. */
     public const LINE = 'line';
+
+    /** What the list of pages gives for an address that is not in it. */
+    public const OTHER = 'other';
 
     private const MOST_COLUMNS = 6;
     private const MOST_LINKS = 60;
 
-    /** @param array{columns: list<array<string, mixed>>, line: list<array<string, mixed>>} $data from Footer::data() */
+    /** @param array{columns: list<array<string, mixed>>, line: list<array<string, mixed>>} $data from Menu::data() */
     public function __construct(public array $data, private readonly string $language)
     {
     }
 
-    /** Writes the titles of the columns and the texts of the links. An empty one is the default one. @param array<mixed> $form */
-    public function write(array $form): void
+    /**
+     * Writes the titles of the columns, and the pages and the texts of the links. An empty text is the default one.
+     *
+     * @param array<mixed> $form
+     * @param array<string, string> $targets pages that can be linked, from Menu::targets()
+     */
+    public function write(array $form, array $targets): void
     {
         foreach ($this->data['columns'] as $i => $column) {
             $this->setText($this->data['columns'][$i]['titles'], $form['title'][$i] ?? null);
@@ -27,6 +35,8 @@ final class FooterEditor
             $links = &$this->list($list);
             foreach (array_keys($links) as $j) {
                 $this->setText($links[$j]['texts'], $form['text'][$list][$j] ?? null);
+                $to = $form['to'][$list][$j] ?? null;
+                $links[$j]['to'] = is_string($to) && isset($targets[$to]) ? $to : $links[$j]['to'];
             }
             unset($links);
         }

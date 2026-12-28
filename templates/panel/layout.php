@@ -47,11 +47,12 @@ $item = function (string $name, string $address) use ($path, $waiting, $form): s
 </ul>
 <?php endforeach ?>
 </nav>
-<div class="exit">
-<a class="btn small" href="<?= $this->url() ?>" title="<?= $form->t('view_site_title') ?>"><?= $form->t('view_site') ?></a>
-<form method="post" action="<?= $this->url('admin/logout') ?>"><?= $form->hidden('token', $token) ?><?= $form->button('leave', 'small') ?></form>
-</div>
 </header>
+<nav class="me" aria-label="<?= $form->t('nav.account') ?>">
+<a class="btn small" href="<?= $this->url() ?>" title="<?= $form->t('view_site_title') ?>"><?= $form->t('view_site') ?></a>
+<a class="btn small" href="<?= $this->url('admin/account/') ?>" title="<?= $form->t('nav_titles.account') ?>"<?= $path === 'account/' ? ' aria-current="page"' : '' ?>><?= $form->t('nav.account') ?></a>
+<form method="post" action="<?= $this->url('admin/logout') ?>"><?= $form->hidden('token', $token) ?><?= $form->button('leave', 'small') ?></form>
+</nav>
 <?php endif ?>
 <main id="main">
 <?php if (isset($page['parent'])): ?>

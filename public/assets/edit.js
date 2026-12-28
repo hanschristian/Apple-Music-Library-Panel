@@ -2,7 +2,7 @@
    1. Forms with data-live: the page changes without being loaded again.
    2. Images are replaced by pressing them, or by dropping another one on them.
    3. The blocks of a row are shared out so that its columns end at the same height.
-   4. Blocks and links of the footer are moved by dragging them. */
+   4. Blocks are moved by dragging them. */
 (() => {
   'use strict';
   const { all, say, later, message, address } = Forms;
@@ -56,11 +56,10 @@
     send(event.target, event.submitter?.name, event.submitter?.value);
   });
 
-  // How many items a list has and its columns, and the texts of the footer
+  // How many items a list has and its columns
   document.addEventListener('change', (event) => {
     const { form, name, validity } = event.target;
     if (form?.id === 'edit-blocks' && /^(limit|columns)\[/.test(name) && validity.valid) send(form, 'do', 'save');
-    if (form?.id === 'edit-footer') send(form, 'do', 'save');
   });
 
   /* ---- 2. Images ---- */
@@ -154,12 +153,10 @@
   /* ---- 4. Dragging ---- */
   let moving = null;
   const movable = '[data-id]';
-  // The links of the footer move among themselves, and so do the blocks.
-  const isLink = (item) => Boolean(item.closest('.foot'));
 
   document.addEventListener('pointerdown', (event) => {
     const item = event.target.closest?.(movable);
-    if (item) item.draggable = Boolean(event.target.closest('.edit-tools, .edit-links')) && !event.target.closest('input, .edit button, .edit-links button');
+    if (item) item.draggable = Boolean(event.target.closest('.edit-tools')) && !event.target.closest('input, .edit button');
   });
   document.addEventListener('dragstart', (event) => {
     moving = event.target.closest?.(movable);
@@ -175,7 +172,7 @@
   /** Where the block would go: the block under the pointer, and whether it goes after it. */
   function place(event) {
     const column = moving && event.target.closest?.('[data-column]');
-    if (!column || isLink(column) !== isLink(moving)) return null;
+    if (!column) return null;
     const target = event.target.closest(movable);
     const box = target?.getBoundingClientRect();
     // Blocks that share a row go one beside the other.
@@ -204,6 +201,6 @@
     if (to.target === moving) return;
     const others = all(movable, to.column).filter((e) => e !== moving);
     const index = to.target ? others.indexOf(to.target) + Number(to.isAfter) : others.length;
-    send(document.getElementById(isLink(moving) ? 'edit-footer' : 'edit-blocks'), 'do', `place:${moving.dataset.id}:${to.column.dataset.column}:${index}`);
+    send(document.getElementById('edit-blocks'), 'do', `place:${moving.dataset.id}:${to.column.dataset.column}:${index}`);
   });
 })();

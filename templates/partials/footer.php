@@ -2,12 +2,12 @@
 /**
  * Content of the footer.
  *
- * @var MusicLibrary\Render\Footer $footer
+ * @var MusicLibrary\Render\Menu $footer
  * @var array<string, mixed> $page
  * @var array<string, mixed> $site
  */
 $data = $footer->data();
-$links = static fn (array $links): array => array_filter(array_map($footer->link(...), $links), is_string(...));
+$links = static fn (array $links): array => array_map($footer::html(...), $footer->links($links));
 $columns = array_filter($data['columns'], static fn (array $column): bool => $links($column['links']) !== []);
 $hasLanguages = count($site['languages']) > 1 && ($this->settings['site.footer_languages'] ?? true);
 $here = $page['return'] ?? $page['path'];

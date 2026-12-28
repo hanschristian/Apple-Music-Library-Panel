@@ -407,25 +407,30 @@ $links = static function (string $html): array {
     return $match[1];
 };
 $before = $foot();
-$footer = static fn (string $action, array $form = [], string $language = 'en'): int => $page('songs/', $action, $form, $language)->status;
-same('nothing to save', 303, $footer('footer', ['do' => 'save']));
+$footer = static fn (string $action, array $form = [], string $language = 'en'): int => panel(
+    'menus/',
+    $form + ['action' => $action, 'menu' => 'footer', 'token' => token()],
+    cookies: ['lang' => $language]
+)->status;
+same('nothing to save', 303, $footer('links', ['do' => 'save']));
 same('the footer is the same', $before, $foot());
-$footer('footer', ['do' => 'down:0.0']);
+$footer('links', ['do' => 'down:0.0']);
 same('a link goes down', ['albums/', 'artists/'], array_slice($links($foot()), 0, 2));
-$footer('footer', ['do' => 'remove:line.0']);
-same('the credits are not there', false, in_array('credits/', $links($foot()), true));
-$footer('footer', ['do' => 'drop:2']);
-$footer('footer-column', ['title' => 'Me']);
+same('the credits are only there when the owner links them', false, in_array('credits/', $links($foot()), true));
+$footer('links', ['do' => 'drop:2']);
+$footer('column-add', ['title' => 'Me']);
 $id = $library->value("SELECT id FROM own_pages WHERE path = 'about/'");
-$footer('footer-add', ['to' => "own:$id", 'list' => '2']);
-$footer('footer-add', ['to' => '', 'address' => 'example.com/x', 'text' => 'My other website', 'list' => '2']);
-same('an address that is not one', 422, $footer('footer-add', ['to' => '', 'address' => 'javascript:alert(1)', 'list' => '2']));
+$footer('link-add', ['to' => "own:$id", 'list' => '2']);
+$footer('link-add', ['to' => 'other', 'address' => 'example.com/x', 'text' => 'My other website', 'list' => '2']);
+same('an address that is not one', 422, $footer('link-add', ['to' => 'other', 'address' => 'javascript:alert(1)', 'list' => '2']));
+$footer('links', ['do' => 'save', 'to' => [1 => [0 => 'credits/', 1 => 'x']]]);
+same('a link goes to another page', ['credits/', 'combine/'], array_slice($links($foot()), 5, 2));
 same('column with links', true, str_contains($foot(), '>Me</h2>'));
 same('its links', ['about/', 'https://example.com/x'], array_slice(array_values(preg_grep('~\?hl=~', $links($foot()), PREG_GREP_INVERT)), -2));
 same('a page has its title in each language', true, str_contains($foot('es'), '>Sobre mí</a>'));
-$footer('footer', ['do' => 'save', 'title' => [2 => 'Yo'], 'text' => [2 => [1 => 'Mi otra web']]], 'es');
+$footer('links', ['do' => 'save', 'title' => [2 => 'Yo'], 'text' => [2 => [1 => 'Mi otra web']]], 'es');
 same('texts by language', [true, true], [str_contains($foot('es'), '>Mi otra web</a>'), str_contains($foot(), '>My other website</a>')]);
-$footer('footer', ['do' => 'place:2.1:line:0']);
+$footer('links', ['do' => 'place:2.1:line:0']);
 same('a link is placed in the last line', 1, preg_match('~foot-line"><a href="https://example.com/x"~', $foot()));
 $footer('settings', ['s' => ['site.footer_languages' => '0', 'site.footer_themes' => '0']]);
 same('without choices', false, str_contains($foot(), 'class="prefs"'));
@@ -434,9 +439,25 @@ $page('about/', 'page-delete');
 same('a deleted page', [404, false], [visit('about/')->status, in_array('about/', $links($foot()), true)]);
 panel('pages/', ['action' => 'restore', 'id' => (string) $id, 'token' => token()]);
 same('it is restored', [200, true], [visit('about/')->status, in_array('about/', $links($foot()), true)]);
-$settings->edit(MusicLibrary\Render\Footer::SETTING, null);
+$settings->edit('site.footer_links', null);
 (new MusicLibrary\Render\PageCache("$folder/cache"))->clear();
 same('original footer', $before, $foot());
+$head = static function (string $path = 'songs/', string $language = 'en'): string {
+    preg_match('~<nav class="mainnav".*?</nav>\s*<form~s', visit($path, ['lang' => $language])->body, $match);
+    return $match[0];
+};
+$before = $head();
+same('sections of the header', ['artists/', 'albums/', 'songs/', 'genres/', 'radio/', 'explore/', 'explore/'], array_slice($links($head()), 0, 7));
+$footer('links', ['menu' => 'header', 'do' => 'drop:0']);
+$footer('link-add', ['menu' => 'header', 'to' => '', 'list' => 'line']);
+$footer('link-add', ['menu' => 'header', 'to' => 'other', 'address' => 'https://example.com/', 'text' => 'Blog', 'list' => '0']);
+same('without a menu and with the home page', [false, true], [in_array('combine/', $links($head()), true), in_array('', $links($head()), true)]);
+same('another website in the header', true, str_contains($head(), '<a href="https://example.com/" rel="noopener" title="Blog">Blog</a>'));
+same('only the page that is open is marked', 1, substr_count($head(), 'aria-current'));
+same('the footer is another menu', true, in_array('combine/', $links($foot()), true));
+$settings->edit('site.header_links', null);
+(new MusicLibrary\Render\PageCache("$folder/cache"))->clear();
+same('original header', $before, $head());
 
 // Texts of the general pages, in the search
 foreach (['', 'stats/', 'combine/'] as $path) {

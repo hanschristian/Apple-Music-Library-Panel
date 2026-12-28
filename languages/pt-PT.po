@@ -2627,10 +2627,6 @@ msgstr "Biblioteca"
 msgid "panel.nav_groups.website"
 msgstr "Site"
 
-#. Activity and access
-msgid "panel.nav_groups.activity"
-msgstr "Atividade e acesso"
-
 #. Dashboard
 msgid "panel.nav.dashboard"
 msgstr "Resumo"
@@ -5429,10 +5425,6 @@ msgstr "A chave tem 32 letras e números."
 msgid "panel.errors.address_taken"
 msgstr "Esse endereço está vazio ou já é usado. Escolha outro."
 
-#. There is no room for more in the footer.
-msgid "panel.errors.footer_full"
-msgstr "Não há espaço para mais no rodapé."
-
 msgid "panel.program.title"
 msgstr "Agente do Apple Music Library Panel"
 
@@ -5986,62 +5978,6 @@ msgstr "Recuperar"
 #. Restore: {name}
 msgid "panel.own_page.restore_title"
 msgstr "Recuperar: {name}"
-
-#. Footer
-msgid "panel.footer.title"
-msgstr "Rodapé"
-
-#. It is the same on the whole website. An empty title or text is the usual one, and each language has its own.
-msgid "panel.footer.note"
-msgstr "É o mesmo em todo o site. Um título ou texto vazio é o habitual, e cada idioma tem o seu."
-
-#. Column
-msgid "panel.footer.column"
-msgstr "Coluna"
-
-#. Title of the column
-msgid "panel.footer.column_title"
-msgstr "Título da coluna"
-
-#. Last line
-msgid "panel.footer.line"
-msgstr "Última linha"
-
-#. Text of the link: {name}
-msgid "panel.footer.link_text"
-msgstr "Texto da ligação: {name}"
-
-#. Visitors do not see it: its page does not exist.
-msgid "panel.footer.no_page"
-msgstr "Os visitantes não a veem: a página não existe."
-
-#. Visitors see it when its page is published.
-msgid "panel.footer.draft"
-msgstr "Os visitantes veem-na quando a página for publicada."
-
-#. Add a link or a column
-msgid "panel.footer.add"
-msgstr "Adicionar uma ligação ou uma coluna"
-
-#. Page
-msgid "panel.footer.to"
-msgstr "Página"
-
-#. Another address
-msgid "panel.footer.address"
-msgstr "Outro endereço"
-
-#. Text (optional)
-msgid "panel.footer.text"
-msgstr "Texto (opcional)"
-
-#. Place
-msgid "panel.footer.place"
-msgstr "Lugar"
-
-#. Title of the new column
-msgid "panel.footer.new_column"
-msgstr "Título da nova coluna"
 
 msgid "panel.nav.songs"
 msgstr "Corrigir músicas"
@@ -7369,3 +7305,93 @@ msgstr "Colunas que mostra"
 
 msgid "panel.edit.original"
 msgstr "Retirar esta imagem"
+
+msgid "panel.menus.column_title"
+msgstr "Título da coluna"
+
+msgid "panel.menus.no_page"
+msgstr "Os visitantes não a veem: a página não existe."
+
+msgid "panel.menus.draft"
+msgstr "Os visitantes veem-na quando a página for publicada."
+
+msgid "panel.menus.to"
+msgstr "Página"
+
+msgid "panel.menus.address"
+msgstr "Outro endereço"
+
+msgid "panel.menus.text"
+msgstr "Texto (opcional)"
+
+msgid "panel.menus.place"
+msgstr "Lugar"
+
+msgid "panel.menus.column_footer"
+msgstr "Coluna"
+
+msgid "panel.menus.line_footer"
+msgstr "Última linha"
+
+msgid "panel.nav.menus"
+msgstr "Menus"
+
+msgid "panel.nav_titles.menus"
+msgstr "Ligações do cabeçalho e do rodapé"
+
+msgid "panel.cards.menu_header.title"
+msgstr "Menu do cabeçalho"
+
+msgid "panel.cards.menu_header.help"
+msgstr "As ligações no topo de todas as páginas: primeiro as da barra e depois os menus pendentes. Um texto ou título vazio é o habitual, e cada idioma tem os seus."
+
+msgid "panel.cards.menu_footer.title"
+msgstr "Ligações do rodapé"
+
+msgid "panel.cards.menu_footer.help"
+msgstr "As colunas de ligações no fim de todas as páginas e a sua última linha. Um texto ou título vazio é o habitual, e cada idioma tem os seus."
+
+msgid "panel.cards.footer_text.title"
+msgstr "Texto e opções do rodapé"
+
+msgid "panel.cards.footer_text.help"
+msgstr "O texto no fim de todas as páginas, no idioma atual do painel. Pode ter ligações, como a dos créditos das fotografias: credits/."
+
+msgid "panel.menus.sections"
+msgstr "Secções"
+
+msgid "panel.menus.own"
+msgstr "As minhas páginas"
+
+msgid "panel.menus.others"
+msgstr "Outras páginas"
+
+msgid "panel.menus.other"
+msgstr "Outro endereço, escrito ao lado"
+
+msgid "panel.menus.column_header"
+msgstr "Menu pendente"
+
+msgid "panel.menus.line_header"
+msgstr "Ligações da barra"
+
+msgid "panel.menus.add"
+msgstr "Adicionar uma ligação"
+
+msgid "panel.menus.add_title"
+msgstr "Mostrar o formulário para adicionar uma ligação"
+
+msgid "panel.menus.new_header"
+msgstr "Adicionar um menu pendente"
+
+msgid "panel.menus.new_header_title"
+msgstr "Mostrar o formulário para adicionar um menu pendente"
+
+msgid "panel.menus.new_footer"
+msgstr "Adicionar uma coluna"
+
+msgid "panel.menus.new_footer_title"
+msgstr "Mostrar o formulário para adicionar uma coluna"
+
+msgid "panel.errors.menu_full"
+msgstr "Não cabem mais neste menu."

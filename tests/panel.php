@@ -151,7 +151,7 @@ foreach (
 // Every page in every language, with no text left out
 $wrong = [];
 $pages = ['', 'playlists/', 'playlists/?id=new', 'radios/', 'radios/?id=new', 'names/', 'names/?tab=credits',
-    'names/?tab=countries', 'discogs/', 'discogs/?list=none', 'discogs/?list=chosen', 'site/', 'theme/', 'analytics/',
+    'names/?tab=countries', 'discogs/', 'discogs/?list=none', 'discogs/?list=chosen', 'site/', 'menus/', 'theme/', 'analytics/',
     'account/', 'agent/', 'help/', 'nothing/'];
 foreach ($library->rows('SELECT uid FROM playlists') as $row) {
     $pages[] = 'playlists/?id=' . rawurlencode($row['uid']);

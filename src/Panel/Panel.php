@@ -12,6 +12,7 @@ use MusicLibrary\Panel\Sections\Discogs;
 use MusicLibrary\Panel\Sections\Editing;
 use MusicLibrary\Panel\Sections\Help;
 use MusicLibrary\Panel\Sections\Listeners;
+use MusicLibrary\Panel\Sections\Menus;
 use MusicLibrary\Panel\Sections\Names;
 use MusicLibrary\Panel\Sections\OwnPages;
 use MusicLibrary\Panel\Sections\Playlists;
@@ -39,10 +40,9 @@ final class Panel
     public const MENU = [
         'library' => ['dashboard' => '', 'songs' => 'songs/', 'playlists' => 'playlists/', 'radios' => 'radios/', 'names' => 'names/',
             'discogs' => 'discogs/'],
-        'website' => ['own_pages' => 'pages/', 'site' => 'site/', 'theme' => 'theme/'],
+        'website' => ['own_pages' => 'pages/', 'menus' => 'menus/', 'site' => 'site/', 'theme' => 'theme/', 'analytics' => 'analytics/'],
         'mac' => ['agent' => 'agent/', 'listeners' => 'listeners/', 'help' => 'help/'],
         'visitors' => ['comments' => 'comments/', 'votes' => 'votes/', 'recommendations' => 'recommendations/'],
-        'activity' => ['analytics' => 'analytics/', 'account' => 'account/'],
     ];
 
     private const HEADERS = [
@@ -208,6 +208,7 @@ final class Panel
             'radios/' => new Radios($this->desk),
             'names/' => new Names($this->desk),
             'discogs/' => new Discogs($this->desk),
+            'menus/' => new Menus($this->desk),
             'site/' => new Site($this->desk),
             'edit/' => new Editing($this->desk),
             'pages/' => new OwnPages($this->desk),

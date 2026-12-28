@@ -2607,10 +2607,6 @@ msgstr "ライブラリ"
 msgid "panel.nav_groups.website"
 msgstr "サイト"
 
-#. Activity and access
-msgid "panel.nav_groups.activity"
-msgstr "利用状況とアクセス"
-
 #. Dashboard
 msgid "panel.nav.dashboard"
 msgstr "ダッシュボード"
@@ -5406,10 +5402,6 @@ msgstr "キーは32文字の英数字です。"
 msgid "panel.errors.address_taken"
 msgstr "そのアドレスは空か、すでに使われています。別のものを選んでください。"
 
-#. There is no room for more in the footer.
-msgid "panel.errors.footer_full"
-msgstr "フッターにこれ以上追加できません。"
-
 msgid "panel.program.title"
 msgstr "Apple Music Library Panelのエージェント"
 
@@ -5963,62 +5955,6 @@ msgstr "元に戻す"
 #. Restore: {name}
 msgid "panel.own_page.restore_title"
 msgstr "元に戻す：{name}"
-
-#. Footer
-msgid "panel.footer.title"
-msgstr "フッター"
-
-#. It is the same on the whole website. An empty title or text is the usual one, and each language has its own.
-msgid "panel.footer.note"
-msgstr "サイト全体で共通です。空欄のタイトルやテキストは標準のものになり、言語ごとに設定できます。"
-
-#. Column
-msgid "panel.footer.column"
-msgstr "列"
-
-#. Title of the column
-msgid "panel.footer.column_title"
-msgstr "列のタイトル"
-
-#. Last line
-msgid "panel.footer.line"
-msgstr "最後の行"
-
-#. Text of the link: {name}
-msgid "panel.footer.link_text"
-msgstr "リンクのテキスト：{name}"
-
-#. Visitors do not see it: its page does not exist.
-msgid "panel.footer.no_page"
-msgstr "ページが存在しないため、訪問者には表示されません。"
-
-#. Visitors see it when its page is published.
-msgid "panel.footer.draft"
-msgstr "ページを公開すると訪問者に表示されます。"
-
-#. Add a link or a column
-msgid "panel.footer.add"
-msgstr "リンクまたは列を追加"
-
-#. Page
-msgid "panel.footer.to"
-msgstr "ページ"
-
-#. Another address
-msgid "panel.footer.address"
-msgstr "別のアドレス"
-
-#. Text (optional)
-msgid "panel.footer.text"
-msgstr "テキスト（任意）"
-
-#. Place
-msgid "panel.footer.place"
-msgstr "場所"
-
-#. Title of the new column
-msgid "panel.footer.new_column"
-msgstr "新しい列のタイトル"
 
 msgid "panel.nav.songs"
 msgstr "曲を修正"
@@ -7344,3 +7280,93 @@ msgstr "表示する列"
 
 msgid "panel.edit.original"
 msgstr "この画像を外す"
+
+msgid "panel.menus.column_title"
+msgstr "列のタイトル"
+
+msgid "panel.menus.no_page"
+msgstr "ページが存在しないため、訪問者には表示されません。"
+
+msgid "panel.menus.draft"
+msgstr "ページを公開すると訪問者に表示されます。"
+
+msgid "panel.menus.to"
+msgstr "ページ"
+
+msgid "panel.menus.address"
+msgstr "別のアドレス"
+
+msgid "panel.menus.text"
+msgstr "テキスト（任意）"
+
+msgid "panel.menus.place"
+msgstr "場所"
+
+msgid "panel.menus.column_footer"
+msgstr "列"
+
+msgid "panel.menus.line_footer"
+msgstr "最後の行"
+
+msgid "panel.nav.menus"
+msgstr "メニュー"
+
+msgid "panel.nav_titles.menus"
+msgstr "ヘッダーとフッターのリンク"
+
+msgid "panel.cards.menu_header.title"
+msgstr "ヘッダーのメニュー"
+
+msgid "panel.cards.menu_header.help"
+msgstr "各ページ上部のリンクです。バーのリンク、ドロップダウンメニューの順に並びます。空欄の文字や見出しは既定のものになり、言語ごとに設定できます。"
+
+msgid "panel.cards.menu_footer.title"
+msgstr "フッターのリンク"
+
+msgid "panel.cards.menu_footer.help"
+msgstr "各ページ下部のリンクの列と最後の行です。空欄の文字や見出しは既定のものになり、言語ごとに設定できます。"
+
+msgid "panel.cards.footer_text.title"
+msgstr "フッターの文章と選択肢"
+
+msgid "panel.cards.footer_text.help"
+msgstr "各ページの最後の文章です。現在の管理画面の言語で表示されます。写真のクレジット（credits/）などへのリンクも入れられます。"
+
+msgid "panel.menus.sections"
+msgstr "セクション"
+
+msgid "panel.menus.own"
+msgstr "自分のページ"
+
+msgid "panel.menus.others"
+msgstr "その他のページ"
+
+msgid "panel.menus.other"
+msgstr "別のアドレス（隣に入力）"
+
+msgid "panel.menus.column_header"
+msgstr "ドロップダウンメニュー"
+
+msgid "panel.menus.line_header"
+msgstr "バーのリンク"
+
+msgid "panel.menus.add"
+msgstr "リンクを追加"
+
+msgid "panel.menus.add_title"
+msgstr "リンクを追加するフォームを表示"
+
+msgid "panel.menus.new_header"
+msgstr "ドロップダウンメニューを追加"
+
+msgid "panel.menus.new_header_title"
+msgstr "ドロップダウンメニューを追加するフォームを表示"
+
+msgid "panel.menus.new_footer"
+msgstr "列を追加"
+
+msgid "panel.menus.new_footer_title"
+msgstr "列を追加するフォームを表示"
+
+msgid "panel.errors.menu_full"
+msgstr "このメニューにはこれ以上追加できません。"

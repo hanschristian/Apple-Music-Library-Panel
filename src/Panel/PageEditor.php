@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace MusicLibrary\Panel;
 
 use MusicLibrary\I18n\Languages;
-use MusicLibrary\Render\Footer;
 use MusicLibrary\Render\Layout;
 use MusicLibrary\Render\View;
 use MusicLibrary\Storage\TextSource;
@@ -23,14 +22,12 @@ final class PageEditor
     /**
      * @param array<string, mixed> $page from Pages::find(). Without a type, it has no blocks to change
      * @param array{text: string, error: bool}|null $message result of the last action
-     * @param string $defaultLanguage of the website
      */
     public function __construct(
         private readonly View $view,
         private readonly array $page,
         string $token,
         private readonly ?array $message,
-        private readonly string $defaultLanguage,
     ) {
         $this->form = new Form($view, $token);
     }
@@ -142,16 +139,6 @@ final class PageEditor
             . '<p class="hint">' . $this->form->t('own_page.language', ['name' => Languages::ALL[$this->view->text->language]])
             . ($others ? ' ' . $this->form->t('edit.text_others', ['names' => implode(', ', $others)]) : '') . '</p>'
             . $this->form->save() . '</div>';
-    }
-
-    public function footer(Footer $footer, bool $hasLanguages): string
-    {
-        $language = $this->view->text->language;
-        $own = "site.translations.$language.footer";
-        return $this->view->render('edit/footer', [
-            'editor' => $this, 'form' => $this->form, 'footer' => $footer, 'hasLanguages' => $hasLanguages,
-            'textSetting' => $language === $this->defaultLanguage && !isset($this->view->settings[$own]) ? 'site.footer' : $own,
-        ]);
     }
 
     /** A button of a block. */

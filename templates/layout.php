@@ -4,7 +4,7 @@
  *
  * @var array<string, mixed> $page title, description, path, canonical, index and pager
  * @var string $content
- * @var array<string, mixed> $site menu, theme, languages, stylesheet, script, icon and footer
+ * @var array<string, mixed> $site header, footer, theme, languages, stylesheet and script
  * @var MusicLibrary\Panel\PageEditor|null $editor tools of the owner. Nobody else receives them
  */
 $title = $this->custom('title');
@@ -12,14 +12,19 @@ $icon = $this->icon();
 $background = $this->background('page', '--back');
 $search = '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"'
     . ' stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>';
-$here = static fn (string $path, bool $exact = false): string => $page['path'] === $path
-    || (!$exact && str_starts_with($page['path'], $path)) ? ' aria-current="page"' : '';
-$item = fn (string $name, string $path, string $attributes): string => $this->link(
-    $path,
-    $this->text->t("nav.$name"),
-    $this->text->t("nav_titles.$name"),
-    $attributes
-);
+$here = static fn (?string $path): string => $path !== null
+    && ($page['path'] === $path || ($path !== '' && str_starts_with($page['path'], $path))) ? ' aria-current="page"' : '';
+$menu = $site['header'];
+$data = $menu->data();
+$groups = [];
+$open = null;
+foreach ($data['columns'] as $column) {
+    if ($links = $menu->links($column['links'])) {
+        $isOpen = array_filter($links, static fn (array $link): bool => $here($link['path']) !== '') !== [];
+        $groups[] = $group = ['title' => $menu->title($column), 'about' => $menu->about($column), 'links' => $links, 'isOpen' => $isOpen];
+        $open ??= $isOpen ? $group : null;
+    }
+}
 ?>
 <!doctype html>
 <html lang="<?= $this->text->language ?>"<?= $site['theme'] === 'system' ? '' : " data-theme=\"{$site['theme']}\"" ?>>
@@ -66,30 +71,26 @@ $item = fn (string $name, string $path, string $attributes): string => $this->li
 <a class="btn primary icon search-link" href="<?= $this->url('search/') ?>" title="<?= $this->t('nav_titles.search') ?>"><?= $search ?><span class="vh"><?= $this->t('search.title') ?></span></a>
 </div>
 <nav class="mainnav" aria-label="<?= $this->t('nav_label') ?>"><ul>
-<?php $open = null ?>
-<?php foreach ($site['menu'] as $name => $entry): ?>
-<?php if (is_string($entry)): ?>
-<li><?= $item($name, $entry, $here($entry)) ?>
+<?php foreach ($menu->links($data['line']) as $link): ?>
+<li><?= $menu::html($link, $here($link['path'])) ?>
 
-<?php else: ?>
-<?php $inside = array_filter($entry, static fn (string $path): bool => $here($path) !== '') !== [] ?>
-<?php $open = $inside ? $name : $open ?>
-<?php $current = $inside ? ' aria-current="page"' : '' ?>
-<li class="grp"><?= $item($name, reset($entry), ' class="hub"' . $current) ?><details class="menu"><summary title="<?= $this->t("nav_titles.$name") ?>"<?= $current ?>><?= $this->t("nav.$name") ?> <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><ul>
-<?php foreach ($entry as $child => $path): ?>
-<li><?= $item($child, $path, $here($path, $path === reset($entry))) ?>
+<?php endforeach ?>
+<?php foreach ($groups as $group): ?>
+<?php $current = $group['isOpen'] ? ' aria-current="page"' : '' ?>
+<li class="grp"><?= $menu::html(['text' => $group['title'], 'title' => $group['about']] + $group['links'][0], ' class="hub"' . $current) ?><details class="menu"><summary title="<?= self::e($group['about']) ?>"<?= $current ?>><?= self::e($group['title']) ?> <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><ul>
+<?php foreach ($group['links'] as $link): ?>
+<li><?= $menu::html($link, $here($link['path'])) ?>
 
 <?php endforeach ?>
 </ul></details>
-<?php endif ?>
 <?php endforeach ?>
 </ul></nav>
 <form class="search top-search" role="search" action="<?= $this->url('search/') ?>"><label for="top-q" class="vh"><?= $this->t('search.label') ?></label><input id="top-q" type="search" name="q" value="<?= self::e($page['query'] ?? '') ?>" placeholder="<?= $this->t('search.placeholder') ?>" autocomplete="off" maxlength="100" aria-keyshortcuts="Meta+K Control+K /"><button type="submit" class="btn primary icon" title="<?= $this->t('search.button_title') ?>"><?= $search ?><span class="vh"><?= $this->t('search.button') ?></span></button></form>
 </header>
 <?php if ($open !== null): ?>
-<nav class="subnav" aria-label="<?= $this->t('subnav_label', ['name' => $this->text->t("nav.$open")]) ?>"><ul>
-<?php foreach ($site['menu'][$open] as $child => $path): ?>
-<li><?= $item($child, $path, $here($path, $path === reset($site['menu'][$open]))) ?>
+<nav class="subnav" aria-label="<?= $this->t('subnav_label', ['name' => $open['title']]) ?>"><ul>
+<?php foreach ($open['links'] as $link): ?>
+<li><?= $menu::html($link, $here($link['path'])) ?>
 
 <?php endforeach ?>
 </ul></nav>
@@ -98,7 +99,7 @@ $item = fn (string $name, string $path, string $attributes): string => $this->li
 <?= $content ?>
 </main>
 <footer class="foot">
-<?= $this->editor?->footer($site['footer'], count($site['languages']) > 1) ?? $this->partial('footer', ['footer' => $site['footer'], 'page' => $page, 'site' => $site]) ?>
+<?= $this->partial('footer', ['footer' => $site['footer'], 'page' => $page, 'site' => $site]) ?>
 </footer>
 <script src="<?= self::e($site['script']) ?>" data-base="<?= $this->url() ?>" defer></script>
 </body>

@@ -53,11 +53,7 @@ While a page is being changed, the picture of an artist, an album, a song, a pla
 - The published ones are in the site map and in the [search](search.md).
 - A deleted page can be recovered in **Pages**.
 
-A page is not in any menu until it has a link: the footer has all of them in its list.
-
-## Footer
-
-At the end of every page that is being changed there is the footer of the whole website: its columns, the links of each one and the last line. The links are dragged or moved with their arrows, and they can be renamed, removed and added, to a page of the website or to another address. An empty title or text is the usual one, and each language has its own. The text of the footer and the choices of language and colours are there too.
+A page is not in any menu until it has a link: **Menus**, in the [panel](panel.md#menus), has all of them in its lists.
 
 ## Code
 
@@ -70,6 +66,5 @@ At the end of every page that is being changed there is the footer of the whole 
 - The images are in the table `own_images`, by page, and their files in `own/`, in the folder of images: `<file>.jpg`, `<file>-300.jpg` and `<file>-full.jpg`. `src/Render/Images.php` puts them before those of the library.
 - The backgrounds are in the table `backgrounds`, and their files in `own/` too: `back-<file>.jpg`, up to 2000 pixels wide, and `small-back-<file>.jpg` for phones.
 - The pages are in `own_pages` and `own_page_versions`, and their earlier addresses in `own_page_moves`. They are of the kind `own` in `Layout`.
-- `src/Render/Footer.php` reads the footer from the setting `site.footer_links`. While it is empty, the footer is the original one. `src/Panel/FooterEditor.php` changes it.
-- The images, the pages and the footer are in the backups too.
+- The images and the pages are in the backups too.
 - The pages that the owner sees are made each time and are never in the page cache. What a visitor receives has nothing of this: no HTML, no styles and no script.
