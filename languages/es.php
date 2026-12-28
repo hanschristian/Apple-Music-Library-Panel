@@ -1171,7 +1171,7 @@ return array (
   'panel.settings.display.default_theme' => 'Tema de la primera visita',
   'panel.settings.display.truncate' => 'Título más largo en las listas',
   'panel.settings.display.truncate_hint' => 'En letras. 0 nunca los acorta.',
-  'panel.settings.paging.list_rows' => 'Filas de Artistas, Canciones y la lista de álbumes',
+  'panel.settings.paging.list_rows' => 'Filas de Artistas y Canciones',
   'panel.settings.paging.table_rows' => 'Canciones en las listas de las demás páginas',
   'panel.settings.paging.gallery_items' => 'Álbumes en las listas de álbumes',
   'panel.settings.theme.glass.blur' => 'Desenfoque del cristal (px)',

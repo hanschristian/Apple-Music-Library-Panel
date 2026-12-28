@@ -332,16 +332,13 @@ final class Pages
         $prefix = $isOther ? 'albums-' : '';
         $isTable = ($this->query["{$prefix}view"] ?? null) === 'list';
         $block = $this->view->layout->block($type, 'albums');
-        // A table has room for more than the covers, unless the owner says how many.
-        $size = $isTable && $block['limit'] === $this->view->layout->usual($type, 'albums')['limit']
-            ? (int) ($this->view->settings['paging.list_rows'] ?? self::LIST_ROWS) : $block['limit'];
         $sort = $this->sort(
             Layout::sorts($type, 'albums'),
             $block['order'],
             implode('&', array_filter([$query, $isTable ? "{$prefix}view=list" : ''])),
             $prefix
         );
-        $pager = $this->pager($path, $total, $size, $sort['query'], $isOther ? 'albums' : null);
+        $pager = $this->pager($path, $total, $block['limit'], $sort['query'], $isOther ? 'albums' : null);
         $albums = $this->catalog->albums($scope, $sort['order'], $pager['size'], $pager['start']);
         return $sort['page'] + [
             'pager' => $pager, 'albums' => $albums, 'is_table' => $isTable, 'view' => "{$prefix}view",

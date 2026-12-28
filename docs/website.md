@@ -37,7 +37,7 @@ These are buttons and not links, so that search engines do not go through every 
 
 `albums/compilations/` is the same list with only the compilations: the albums by Various Artists, and those with a song that has the mark "Compilation" of Music. It is also the page of Various Artists, so `artist/various-artists/` is a redirect to it. The addresses of its albums and songs do not change. `src/Sync/LibraryBuilder.php` decides which albums are compilations.
 
-The tables of artists, songs and albums have the rows of the setting `paging.list_rows`, the other tables those of `paging.table_rows`, and the covers `paging.gallery_items`. They are in **Site settings**, in the panel, and each block can have [its own number](editing.md#blocks).
+The tables of artists and songs have the rows of the setting `paging.list_rows`, the lists of songs of the other pages those of `paging.table_rows`, and every list of albums, as covers or as a table, those of `paging.gallery_items`. They are in **Site settings**, in the panel, and each block can have [its own number](editing.md#blocks).
 
 One list of each kind of page has its pages in the address, such as `songs/page/2/`. When a page has another one, its pages are in the query, such as `?albums=2`, and search engines do not index them.
 

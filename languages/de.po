@@ -4364,9 +4364,9 @@ msgstr "Längster Titel in Listen"
 msgid "panel.settings.display.truncate_hint"
 msgstr "In Zeichen. 0 kürzt nie."
 
-#. Rows of Artists, Songs and the list of albums
+#. Rows of Artists and Songs
 msgid "panel.settings.paging.list_rows"
-msgstr "Zeilen von Künstler, Songs und der Albumliste"
+msgstr "Zeilen von Künstler und Songs"
 
 #. Songs in the lists of the other pages
 msgid "panel.settings.paging.table_rows"

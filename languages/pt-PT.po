@@ -4364,9 +4364,9 @@ msgstr "Título mais longo nas listas"
 msgid "panel.settings.display.truncate_hint"
 msgstr "Em letras. 0 nunca os encurta."
 
-#. Rows of Artists, Songs and the list of albums
+#. Rows of Artists and Songs
 msgid "panel.settings.paging.list_rows"
-msgstr "Linhas de Artistas, Músicas e da lista de álbuns"
+msgstr "Linhas de Artistas e Músicas"
 
 #. Songs in the lists of the other pages
 msgid "panel.settings.paging.table_rows"

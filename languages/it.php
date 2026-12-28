@@ -1171,7 +1171,7 @@ return array (
   'panel.settings.display.default_theme' => 'Tema della prima visita',
   'panel.settings.display.truncate' => 'Titolo più lungo negli elenchi',
   'panel.settings.display.truncate_hint' => 'In lettere. 0 non li accorcia mai.',
-  'panel.settings.paging.list_rows' => 'Righe di Artisti, Brani e dell’elenco degli album',
+  'panel.settings.paging.list_rows' => 'Righe di Artisti e Brani',
   'panel.settings.paging.table_rows' => 'Brani negli elenchi delle altre pagine',
   'panel.settings.paging.gallery_items' => 'Album negli elenchi di album',
   'panel.settings.theme.glass.blur' => 'Sfocatura del vetro (px)',

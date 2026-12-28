@@ -4364,9 +4364,9 @@ msgstr "Longueur maximale des titres"
 msgid "panel.settings.display.truncate_hint"
 msgstr "En lettres. 0 ne les raccourcit jamais."
 
-#. Rows of Artists, Songs and the list of albums
+#. Rows of Artists and Songs
 msgid "panel.settings.paging.list_rows"
-msgstr "Lignes de Artistes, Titres et de la liste des albums"
+msgstr "Lignes de Artistes et Titres"
 
 #. Songs in the lists of the other pages
 msgid "panel.settings.paging.table_rows"

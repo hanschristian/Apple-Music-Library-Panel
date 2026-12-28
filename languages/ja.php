@@ -1151,7 +1151,7 @@ return array (
   'panel.settings.display.default_theme' => '初回訪問時のテーマ',
   'panel.settings.display.truncate' => 'リストのタイトルの最大文字数',
   'panel.settings.display.truncate_hint' => '文字数。0なら短縮しません。',
-  'panel.settings.paging.list_rows' => 'アーティスト、曲、アルバムリストの行数',
+  'panel.settings.paging.list_rows' => 'アーティストと曲の行数',
   'panel.settings.paging.table_rows' => 'その他のページのリストの曲数',
   'panel.settings.paging.gallery_items' => 'アルバムリストのアルバム数',
   'panel.settings.theme.glass.blur' => 'ガラスのぼかし（px）',

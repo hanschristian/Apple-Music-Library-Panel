@@ -4344,9 +4344,9 @@ msgstr "リストのタイトルの最大文字数"
 msgid "panel.settings.display.truncate_hint"
 msgstr "文字数。0なら短縮しません。"
 
-#. Rows of Artists, Songs and the list of albums
+#. Rows of Artists and Songs
 msgid "panel.settings.paging.list_rows"
-msgstr "アーティスト、曲、アルバムリストの行数"
+msgstr "アーティストと曲の行数"
 
 #. Songs in the lists of the other pages
 msgid "panel.settings.paging.table_rows"

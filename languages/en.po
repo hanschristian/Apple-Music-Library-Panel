@@ -3322,7 +3322,7 @@ msgid "panel.settings.display.truncate_hint"
 msgstr "In letters. 0 never shortens them."
 
 msgid "panel.settings.paging.list_rows"
-msgstr "Rows of Artists, Songs and the list of albums"
+msgstr "Rows of Artists and Songs"
 
 msgid "panel.settings.paging.table_rows"
 msgstr "Songs in the lists of the other pages"

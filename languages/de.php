@@ -1171,7 +1171,7 @@ return array (
   'panel.settings.display.default_theme' => 'Design beim ersten Besuch',
   'panel.settings.display.truncate' => 'Längster Titel in Listen',
   'panel.settings.display.truncate_hint' => 'In Zeichen. 0 kürzt nie.',
-  'panel.settings.paging.list_rows' => 'Zeilen von Künstler, Songs und der Albumliste',
+  'panel.settings.paging.list_rows' => 'Zeilen von Künstler und Songs',
   'panel.settings.paging.table_rows' => 'Songs in den Listen der anderen Seiten',
   'panel.settings.paging.gallery_items' => 'Alben in den Albumlisten',
   'panel.settings.theme.glass.blur' => 'Unschärfe des Glases (px)',

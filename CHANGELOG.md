@@ -2,6 +2,14 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.39.0 · 28 Dec 2026
+
+### Added
+- `Song Languages.command` corrects the language of the songs in their files. It compares each song with its own lyrics on the Mac, writes one code for each language, and marks the instrumentals. It leaves a list that can be read and changed, and writes nothing until it is told to. Before that it copies all the tags, and the last time can be undone. [How it works](docs/languages.md).
+
+### Changed
+- Every list of albums has the number of albums of the same setting, as covers or as a table. The setting **Rows of Artists, Songs and the list of albums** was only about the table, so the covers did not follow it.
+
 ## 0.38.0 · 28 Dec 2026
 
 ### Changed

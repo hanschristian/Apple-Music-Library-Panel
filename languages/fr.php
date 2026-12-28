@@ -1171,7 +1171,7 @@ return array (
   'panel.settings.display.default_theme' => 'Thème de la première visite',
   'panel.settings.display.truncate' => 'Longueur maximale des titres',
   'panel.settings.display.truncate_hint' => 'En lettres. 0 ne les raccourcit jamais.',
-  'panel.settings.paging.list_rows' => 'Lignes de Artistes, Titres et de la liste des albums',
+  'panel.settings.paging.list_rows' => 'Lignes de Artistes et Titres',
   'panel.settings.paging.table_rows' => 'Titres dans les listes des autres pages',
   'panel.settings.paging.gallery_items' => 'Albums dans les listes d’albums',
   'panel.settings.theme.glass.blur' => 'Flou du verre (px)',

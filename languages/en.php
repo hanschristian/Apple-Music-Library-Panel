@@ -1171,7 +1171,7 @@ return array (
   'panel.settings.display.default_theme' => 'Theme of the first visit',
   'panel.settings.display.truncate' => 'Longest title in lists',
   'panel.settings.display.truncate_hint' => 'In letters. 0 never shortens them.',
-  'panel.settings.paging.list_rows' => 'Rows of Artists, Songs and the list of albums',
+  'panel.settings.paging.list_rows' => 'Rows of Artists and Songs',
   'panel.settings.paging.table_rows' => 'Songs in the lists of the other pages',
   'panel.settings.paging.gallery_items' => 'Albums in the lists of albums',
   'panel.settings.theme.glass.blur' => 'Blur of the glass (px)',

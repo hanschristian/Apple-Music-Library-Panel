@@ -81,8 +81,11 @@ $set = static function (string $name, mixed $value) use ($library): void {
 };
 $before = $rows('genre/bossa-nova/');
 $set('paging.list_rows', 2);
-same('rows', [2, 2, 2, $before], [$rows('artists/'), $rows('songs/'), $rows('albums/', ['view' => 'list']), $rows('genre/bossa-nova/')]);
+$set('paging.gallery_items', 3);
+same('rows', [2, 2, 3, $before], [$rows('artists/'), $rows('songs/'), $rows('albums/', ['view' => 'list']), $rows('genre/bossa-nova/')]);
 same('the next page is a table too', true, str_contains($body('albums/', ['view' => 'list']), 'href="/music/albums/page/2/?view=list"'));
+same('as many covers as rows', 3, substr_count(explode('class="pager"', explode('id="list"', $body('albums/'))[1])[0], '<li>'));
+$set('paging.gallery_items', null);
 $set('paging.list_rows', null);
 
 // Compilations

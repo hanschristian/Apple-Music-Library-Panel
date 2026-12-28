@@ -63,7 +63,7 @@ The [installation guide](docs/install.md) has the details and what it has been t
 
 ## Song IDs
 
-Each song is known by an ID of its own, written in the tags of its audio file. [How it works and how to add it to a whole library](docs/song-ids.md).
+Each song is known by an ID of its own, written in the tags of its audio file. [How it works and how to add it to a whole library](docs/song-ids.md). [`Song Languages.command`](docs/languages.md) corrects the language of the songs.
 
 ## Settings and private data
 
