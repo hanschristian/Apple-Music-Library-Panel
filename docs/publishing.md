@@ -53,6 +53,7 @@ It only shows what would change: `new`, or `replaces` when that was already set 
 | `page:<address>` | A page of the owner, in all its languages, published or not |
 | `cover:<address>` | The image that the owner chose for a playlist of Music |
 | `playlist:<address>` | The description of a playlist. The Mac is asked to write it in Music too |
+| `station:<address>`, `station:*` | What was written in the panel of a radio station, or of all of them, and its logo. The ones added in the panel are added there too. Music is not asked to change: that is **Write them all in Music**, in **Radios** |
 
 Accounts, keys, listeners, visits, comments, votes and the library itself cannot be taken: `src/Panel/Transfer.php` only knows the names above. The program of the server has to be this version or a later one.
 

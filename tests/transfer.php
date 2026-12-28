@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use MusicLibrary\Panel\Transfer;
 use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\LibraryStore;
 use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Sync\Importer;
@@ -40,7 +41,16 @@ $hereDb->run("UPDATE playlists SET description = 'Written here' WHERE uid = ?", 
 $hereDb->run("UPDATE playlists SET own_image = 'chosen.jpg' WHERE uid = ?", [$playlist['uid']]);
 file_put_contents("$herePlace/own/chosen.jpg", 'chosen');
 
-$names = ["cover:{$playlist['path']}", 'site.title', 'paging.*', 'blocks.*', 'theme.*', 'image:artist/the-lanterns/', 'page:about-me/', "playlist:{$playlist['path']}"];
+$station = $hereDb->rows('SELECT * FROM stations WHERE path IS NOT NULL ORDER BY position')[0];
+$radios = new LibraryStore($hereDb);
+$radios->saveStation($station['uid'], json_decode($station['imported'], true), ['city' => 'Milan', 'genre' => 'House/Techno'], $station['position']);
+$radios->saveStation('web-mine', null, ['name' => 'Mine', 'stream' => 'https://example.com/mine', 'enabled' => 1], 99);
+$hereDb->run("UPDATE stations SET own_image = 'logo.jpg' WHERE uid = ?", [$station['uid']]);
+file_put_contents("$herePlace/own/logo.jpg", 'logo');
+$thereDb->run("UPDATE stations SET own_image = 'old-logo.jpg' WHERE uid = ?", [$station['uid']]);
+file_put_contents("$therePlace/own/old-logo.jpg", 'old');
+
+$names = ['station:*', "cover:{$playlist['path']}", 'site.title', 'paging.*', 'blocks.*', 'theme.*', 'image:artist/the-lanterns/', 'page:about-me/', "playlist:{$playlist['path']}"];
 $here->pack($names, "$folder/taken");
 $before = contents($thereDb);
 $plan = $there->plan("$folder/taken");
@@ -85,8 +95,14 @@ same('the Mac is asked for the description', ['Written here', '{"description":"W
 same('image of a playlist', ['chosen.jpg', true], [
     $thereDb->value('SELECT own_image FROM playlists WHERE uid = ?', [$playlist['uid']]), is_file("$therePlace/own/chosen.jpg"),
 ]);
+same('radio stations', [['Milan', 'House/Techno', 'logo.jpg', $station['path']], ['Mine', 'radio/mine/'], true, false], [
+    array_values($thereDb->rows('SELECT city, genre, own_image, path FROM stations WHERE uid = ?', [$station['uid']])[0]),
+    array_values($thereDb->rows("SELECT name, path FROM stations WHERE uid = 'web-mine'")[0]),
+    is_file("$therePlace/own/logo.jpg"), is_file("$therePlace/own/old-logo.jpg"),
+]);
+same('Music is not asked for the stations', 0, $thereDb->value("SELECT COUNT(*) FROM orders WHERE kind = 'station'"));
 same('nothing is left to change', [], $there->plan("$folder/taken")['changes']);
-foreach (['site.icon', 'library.updated_at', 'agent.*', 'fonts.installed', 'other:x', 'image:artist/the-lanterns', 'page:no/'] as $name) {
+foreach (['site.icon', 'library.updated_at', 'agent.*', 'fonts.installed', 'other:x', 'image:artist/the-lanterns', 'page:no/', 'station:no/'] as $name) {
     same("$name cannot be taken", true, $refused(static fn () => $here->pack([$name], "$folder/refused")));
 }
 mkdir("$folder/forged");

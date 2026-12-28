@@ -2,6 +2,14 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.45.0 · 28 Dec 2026
+
+### Added
+- `tools/publish.sh --settings` can also take the data and the logos of the radio stations, one by one or all with `station:*`, and the stations added in the panel. [How it works](docs/publishing.md#settings-of-this-computer).
+
+### Fixed
+- The website said that it was the version 0.42.1 in 0.43.0 and 0.44.0, so browsers could keep pages of before.
+
 ## 0.44.0 · 28 Dec 2026
 
 ### Added

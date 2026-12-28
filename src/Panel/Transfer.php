@@ -9,12 +9,14 @@ use MusicLibrary\Render\Images;
 use MusicLibrary\Render\Theme;
 use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\LibraryStore;
 use MusicLibrary\Storage\OrderStore;
 use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\PanelStore;
 use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\SettingsStore;
 use MusicLibrary\Sync\ImageFiles;
+use MusicLibrary\Sync\Importer;
 use MusicLibrary\Sync\Text;
 
 /**
@@ -26,6 +28,7 @@ use MusicLibrary\Sync\Text;
  *   page:<address>      a page of the owner
  *   playlist:<address>  the description of a playlist
  *   cover:<address>     the image that the owner chose for a playlist
+ *   station:<address>   what the owner wrote of a radio station, and its logo. station:* are all of them
  */
 final class Transfer
 {
@@ -65,6 +68,7 @@ final class Transfer
                 $path === null => $this->packSettings($name),
                 $kind === 'image' => [$this->packImages($path)],
                 $kind === 'page' => [$this->packPage($path)],
+                $kind === 'station' => $this->packStations($path),
                 in_array($kind, ['playlist', 'cover'], true) => [$this->packPlaylist($path, $kind)],
                 default => throw new InvalidArgumentException("$name is not known."),
             }];
@@ -160,6 +164,34 @@ final class Transfer
         return ['kind' => $kind, 'name' => $path, 'uid' => $playlist['uid'], 'value' => $value];
     }
 
+    /** @return list<array<string, mixed>> */
+    private function packStations(string $path): array
+    {
+        $things = [];
+        foreach ($this->db->rows('SELECT uid, name, path FROM stations ORDER BY position') as $station) {
+            if ($path !== '*' && $path !== $station['path']) {
+                continue;
+            }
+            $value = $this->stationOf($station['uid']);
+            if ($value['own'] || $value['logo'] !== null) {
+                $things[] = ['kind' => 'station', 'name' => $station['name'], 'uid' => $station['uid'], 'value' => $value];
+            }
+        }
+        return $things ?: throw new InvalidArgumentException("$path is not a radio station with changes of the owner.");
+    }
+
+    /** @return array{own: array<string, string|int>, logo: ?string}|null null when there is no such station */
+    private function stationOf(string $uid): ?array
+    {
+        $station = $this->panel->station($uid);
+        if ($station === null) {
+            return null;
+        }
+        $own = json_decode($station['own'] ?? '[]', true, 8, JSON_THROW_ON_ERROR);
+        ksort($own);
+        return ['own' => $own, 'logo' => $station['own_image']];
+    }
+
     /** @param array<string, mixed> $thing @return list<string> */
     private static function filesOf(array $thing): array
     {
@@ -168,6 +200,8 @@ final class Transfer
             $files = array_column($thing['value'], 'file');
         } elseif ($thing['kind'] === 'cover') {
             $files = [$thing['value']];
+        } elseif ($thing['kind'] === 'station') {
+            $files = $thing['value']['logo'] === null ? [] : [$thing['value']['logo']];
         } elseif ($thing['kind'] === 'image') {
             foreach ($thing['value']['image'] === null ? [] : self::COVER_ENDS as $end) {
                 $files[] = "{$thing['value']['image']}$end.jpg";
@@ -239,8 +273,12 @@ final class Transfer
                     'image' => $this->setImages($thing['name'], $thing['value'], $now),
                     'page' => $this->setPage($thing['name'], $thing['value'], $now),
                     'cover' => $this->setCover($thing['uid'], $thing['value']),
+                    'station' => $this->setStation($thing['uid'], $thing['value']),
                     'playlist' => (new OrderStore($this->db))->changeList($thing['uid'], ['description' => $thing['value']], $now),
                 };
+            }
+            if (in_array('station', array_column($things, 'kind'), true)) {
+                (new Importer($this->db))->rebuildStations();
             }
             (new SearchIndex($this->db))->refresh('library');
             return count($things);
@@ -293,6 +331,12 @@ final class Transfer
                     ?? throw new InvalidArgumentException("The playlist $name is not here.");
                 $value = $playlist[$thing['kind'] === 'cover' ? 'own_image' : 'description'];
                 return [$value, $value !== null];
+            case 'station':
+                $station = $this->stationOf($thing['uid']);
+                if ($station === null && !str_starts_with($thing['uid'], 'web-')) {
+                    throw new InvalidArgumentException("The station $name is not here.");
+                }
+                return [$station, $station !== null && ($station['own'] || $station['logo'] !== null)];
             default:
                 throw new InvalidArgumentException("{$thing['kind']} is not known.");
         }
@@ -322,8 +366,28 @@ final class Transfer
     {
         $old = $this->panel->playlist($uid)['own_image'];
         $this->panel->updatePlaylist($uid, ['own_image' => $file]);
-        if ($old !== null && !$this->panel->usesImage($old)) {
-            (new Picture($this->images))->delete($old);
+        $this->forgetImage($old);
+    }
+
+    /**
+     * Music is not asked for anything: that is the button of the panel for all the stations.
+     *
+     * @param array{own: array<string, string|int>, logo: ?string} $value
+     */
+    private function setStation(string $uid, array $value): void
+    {
+        $library = new LibraryStore($this->db);
+        $old = $this->panel->station($uid);
+        $imported = json_decode($old['imported'] ?? 'null', true, 8, JSON_THROW_ON_ERROR);
+        $library->saveStation($uid, $imported, $value['own'], $old['position'] ?? count($library->stations()));
+        $this->panel->updateStation($uid, ['own_image' => $value['logo']]);
+        $this->forgetImage($old['own_image'] ?? null);
+    }
+
+    private function forgetImage(?string $file): void
+    {
+        if ($file !== null && !$this->panel->usesImage($file)) {
+            (new Picture($this->images))->delete($file);
         }
     }
 
