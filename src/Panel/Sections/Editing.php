@@ -40,7 +40,6 @@ final class Editing extends Section
         }
         $outcome = match ($action) {
             'blocks' => $this->changeBlocks($page, $request),
-            'reset' => $this->reset(Layout::type($page['type'])),
             'text' => $this->writeText($page, $request),
             'image' => $this->changeImage($page, $request->files['image'] ?? null),
             'image-remove' => $this->changeImage($page, null, true),
@@ -48,7 +47,7 @@ final class Editing extends Section
             'page', 'page-options', 'page-delete' => isset($page['own'])
                 ? $this->changeOwnPage($page['own'], $action, $request)
                 : Outcome::error('form'),
-            'footer', 'footer-add', 'footer-column', 'footer-reset' => $this->changeFooter($action, $request),
+            'footer', 'footer-add', 'footer-column' => $this->changeFooter($action, $request),
             default => parent::act($action, $request),
         };
         if ($outcome->isError || $outcome->site !== null || $outcome->page !== null) {
@@ -91,6 +90,15 @@ final class Editing extends Section
             }
         }
 
+        $current = array_column(Layout::inside($before), null, 'block');
+        $columns = $request->form['columns'] ?? [];
+        foreach (is_array($columns) ? array_intersect_key($columns, $current) : [] as $block => $shown) {
+            $without = array_values(array_diff(Layout::columns($type, $block), (array) $shown));
+            if ($without !== ($current[$block]['without'] ?? [])) {
+                $editor->set($block, 'without', $without);
+            }
+        }
+
         [$do, $what, $to, $column, $index] = explode(':', $request->field('do', 2000)) + ['', '', '', '', ''];
         $new = [];
         if ($do === 'add' && $what === 'text') {
@@ -113,7 +121,7 @@ final class Editing extends Section
                 $do === 'cross' => $editor->cross($what),
                 $do === 'half' => $editor->toggleHalf($what),
                 $do === 'remove' => $editor->remove($what),
-                $do === 'add' => $editor->add($what, $new),
+                $do === 'add' => $editor->place($what, (int) $to, (int) $column, PHP_INT_MAX, $new),
                 $do === 'place' && $to === 'new' => $editor->placeAlone($what, (int) $column),
                 $do === 'place' => $editor->place($what, (int) $to, (int) $column, (int) $index),
                 default => null,
@@ -181,22 +189,6 @@ final class Editing extends Section
         if ($saved !== $before) {
             $this->desk->settings->edit("blocks.$type", ['rows' => $saved]);
         }
-    }
-
-    /** The blocks that this kind of page has by default. The texts stay. */
-    private function reset(string $type): Outcome
-    {
-        $settings = $this->desk->settings;
-        $names = $type === 'home' ? ['home_layout', 'nowplaying.home_position'] : ["layouts.$type.left", "layouts.$type.right"];
-        foreach (["blocks.$type", ...$names] as $name) {
-            $settings->edit($name, null);
-        }
-        $playing = $settings->get('nowplaying.pages');
-        if (is_array($playing)) {
-            $others = array_values(array_diff($playing, [$type]));
-            $settings->edit('nowplaying.pages', $type === 'home' ? ['home', ...$others] : $others);
-        }
-        return Outcome::done('reset');
     }
 
     /**
@@ -293,10 +285,6 @@ final class Editing extends Section
     private function changeFooter(string $action, Request $request): Outcome
     {
         $settings = $this->desk->settings;
-        if ($action === 'footer-reset') {
-            $settings->edit(Footer::SETTING, null);
-            return Outcome::done('reset');
-        }
         $footer = new Footer($this->desk->view, App::MENU);
         $editor = new FooterEditor($footer->data(), $this->desk->view->text->language);
         if ($action === 'footer-column') {

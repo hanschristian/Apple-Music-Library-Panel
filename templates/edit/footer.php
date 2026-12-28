@@ -56,5 +56,4 @@ $places['line'] = $form->text('footer.line');
 <?= $form->setting($textSetting, 'settings.site.footer', $this->customText('footer')) ?>
 <?= $hasLanguages ? $form->setting('site.footer_languages') : '' ?><?= $form->setting('site.footer_themes') ?>
 <?= $form->save() ?>
-<?= $editor->open('footer-reset', 'data-live') ?><p class="hint"><?= $form->t('footer.reset_hint') ?></p><p><?= $form->button('reset', 'small') ?></p></form>
 </section>

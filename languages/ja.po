@@ -2843,10 +2843,6 @@ msgstr "{name}の件数"
 msgid "panel.lists_label"
 msgstr "リスト"
 
-#. Blocks that are not on the page
-msgid "panel.available"
-msgstr "ページにないブロック"
-
 #. Variables for these texts and for the title and tagline
 msgid "panel.variables"
 msgstr "これらの文章、タイトル、キャッチフレーズで使える変数"
@@ -4344,10 +4340,6 @@ msgstr "曲の順序"
 msgid "panel.settings.layouts.genre.song_order"
 msgstr "曲の順序"
 
-#. Show the plays of each song
-msgid "panel.settings.layouts.album.show_plays"
-msgstr "各曲の再生回数を表示"
-
 #. Same genre or grouping
 msgid "panel.settings.related.weights.terms"
 msgstr "同じジャンルやグループ"
@@ -5832,9 +5824,8 @@ msgstr "管理パネルへ移動"
 msgid "panel.edit.add"
 msgstr "追加"
 
-#. Show what can be added to the page
 msgid "panel.edit.add_title"
-msgstr "追加できるものを表示"
+msgstr "ここに追加できるものを表示"
 
 #. Add text
 msgid "panel.edit.add_text"
@@ -5860,13 +5851,8 @@ msgstr "このページには表示する内容がありません"
 msgid "panel.edit.note"
 msgstr "ブロックの順序は同じ種類のすべてのページ（{kind}）に共通です。テキストはこのページだけに表示されます。"
 
-#. Options of these pages: {kind}
 msgid "panel.edit.options"
-msgstr "このページの種類の設定：{kind}"
-
-#. Put back the blocks that these pages had at first. Texts stay.
-msgid "panel.edit.reset_hint"
-msgstr "このページの種類のブロックを最初の状態に戻します。テキストは残ります。"
+msgstr "オプション"
 
 #. Title (optional)
 msgid "panel.edit.text_title"
@@ -6033,10 +6019,6 @@ msgstr "場所"
 #. Title of the new column
 msgid "panel.footer.new_column"
 msgstr "新しい列のタイトル"
-
-#. Put back the links that the footer had at first.
-msgid "panel.footer.reset_hint"
-msgstr "フッターのリンクを最初の状態に戻します。"
 
 msgid "panel.nav.songs"
 msgstr "曲を修正"
@@ -7353,3 +7335,12 @@ msgstr "{n}件をすべて見る"
 
 msgid "headings.other_playlists"
 msgstr "その他のプレイリスト"
+
+msgid "panel.edit.options_title"
+msgstr "{name}のオプション"
+
+msgid "panel.edit.columns"
+msgstr "表示する列"
+
+msgid "panel.edit.original"
+msgstr "この画像を外す"

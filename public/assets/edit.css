@@ -12,8 +12,15 @@ aside #message:is(.good,.bad){position:static;margin:0}
 .own-add p{margin:0}
 .own-add form p,.own-add .fields{margin:10px 0}
 .own-add img{height:90px;border-radius:12px}
-.own-add button.pill{border:0;font:inherit;font-size:.875rem;color:inherit;cursor:pointer}
-.own-add li[draggable=true] button{cursor:grab}
+.edit-add{justify-self:start;margin-top:8px}
+.edit-add summary{list-style:none;width:fit-content}
+.edit-add summary::-webkit-details-marker{display:none}
+.edit-add .pills{margin:12px 0}
+.edit-options{margin:0 0 10px;padding:0 6px;font-size:.875rem}
+.edit-options summary{width:fit-content;cursor:pointer}
+.edit-options[open]{padding:10px 14px;border-radius:var(--r-inner);background:var(--glass)}
+.edit-options :is(fieldset,.fields,.hint){margin-top:10px}
+.edit-add button.pill{border:0;font:inherit;font-size:.875rem;color:inherit;cursor:pointer}
 
 .edit-note{margin:0 4px;font-size:.875rem;color:var(--text2)}
 .edit-row{min-width:0;padding:8px;border-radius:var(--r-panel);background:color-mix(in srgb,var(--glass) 25%,transparent);outline:1px solid color-mix(in srgb,var(--muted) 35%,transparent)}

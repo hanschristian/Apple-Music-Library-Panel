@@ -2863,10 +2863,6 @@ msgstr "Einträge von {name}"
 msgid "panel.lists_label"
 msgstr "Listen"
 
-#. Blocks that are not on the page
-msgid "panel.available"
-msgstr "Blöcke, die nicht auf der Seite sind"
-
 #. Variables for these texts and for the title and tagline
 msgid "panel.variables"
 msgstr "Variablen für diese Texte sowie Titel und Untertitel"
@@ -4364,10 +4360,6 @@ msgstr "Reihenfolge der Titel"
 msgid "panel.settings.layouts.genre.song_order"
 msgstr "Reihenfolge der Titel"
 
-#. Show the plays of each song
-msgid "panel.settings.layouts.album.show_plays"
-msgstr "Wiedergaben jedes Titels anzeigen"
-
 #. Same genre or grouping
 msgid "panel.settings.related.weights.terms"
 msgstr "Gleiches Genre oder gleiche Gruppierung"
@@ -5855,9 +5847,8 @@ msgstr "Zum Kontrollzentrum"
 msgid "panel.edit.add"
 msgstr "Hinzufügen"
 
-#. Show what can be added to the page
 msgid "panel.edit.add_title"
-msgstr "Zeigen, was hinzugefügt werden kann"
+msgstr "Zeigen, was hier hinzugefügt werden kann"
 
 #. Add text
 msgid "panel.edit.add_text"
@@ -5883,13 +5874,8 @@ msgstr "Auf dieser Seite gibt es nichts anzuzeigen"
 msgid "panel.edit.note"
 msgstr "Die Reihenfolge der Blöcke gilt für alle Seiten dieser Art ({kind}). Texte stehen nur auf dieser Seite."
 
-#. Options of these pages: {kind}
 msgid "panel.edit.options"
-msgstr "Optionen dieser Seiten: {kind}"
-
-#. Put back the blocks that these pages had at first. Texts stay.
-msgid "panel.edit.reset_hint"
-msgstr "Die ursprünglichen Blöcke dieser Seiten wiederherstellen. Texte bleiben erhalten."
+msgstr "Optionen"
 
 #. Title (optional)
 msgid "panel.edit.text_title"
@@ -6056,10 +6042,6 @@ msgstr "Platz"
 #. Title of the new column
 msgid "panel.footer.new_column"
 msgstr "Titel der neuen Spalte"
-
-#. Put back the links that the footer had at first.
-msgid "panel.footer.reset_hint"
-msgstr "Die ursprünglichen Links der Fußzeile wiederherstellen."
 
 msgid "panel.nav.songs"
 msgstr "Titel korrigieren"
@@ -7378,3 +7360,12 @@ msgstr "Alle {n} ansehen"
 
 msgid "headings.other_playlists"
 msgstr "Weitere Playlists"
+
+msgid "panel.edit.options_title"
+msgstr "Optionen von {name}"
+
+msgid "panel.edit.columns"
+msgstr "Angezeigte Spalten"
+
+msgid "panel.edit.original"
+msgstr "Dieses Bild entfernen"

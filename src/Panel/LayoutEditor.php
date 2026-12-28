@@ -50,17 +50,6 @@ final class LayoutEditor
         $this->addRow($row, [$item]);
     }
 
-    /** Puts a block under the header, in its column or in a row of its own. @param array<string, mixed> $new */
-    public function add(string $block, array $new = []): void
-    {
-        [$row, $column, $index] = $this->find('header') ?? [-1, 0, 0];
-        if ($row >= 0 && $this->rows[$row]['size'] !== Layout::FULL) {
-            $this->place($block, $row, $column, $index + 1, $new);
-        } else {
-            $this->placeAlone($block, $row + 1, $new);
-        }
-    }
-
     /** @return array<string, mixed>|null the block, when it was on the page */
     public function remove(string $block): ?array
     {
@@ -98,7 +87,8 @@ final class LayoutEditor
         }
     }
 
-    public function set(string $block, string $name, int $value): void
+    /** @param int|list<string> $value */
+    public function set(string $block, string $name, int|array $value): void
     {
         $place = $this->find($block);
         if ($place !== null) {

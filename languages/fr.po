@@ -2863,10 +2863,6 @@ msgstr "Éléments de {name}"
 msgid "panel.lists_label"
 msgstr "Listes"
 
-#. Blocks that are not on the page
-msgid "panel.available"
-msgstr "Blocs absents de la page"
-
 #. Variables for these texts and for the title and tagline
 msgid "panel.variables"
 msgstr "Variables pour ces textes, le titre et le slogan"
@@ -4364,10 +4360,6 @@ msgstr "Ordre des morceaux"
 msgid "panel.settings.layouts.genre.song_order"
 msgstr "Ordre des morceaux"
 
-#. Show the plays of each song
-msgid "panel.settings.layouts.album.show_plays"
-msgstr "Afficher les écoutes de chaque morceau"
-
 #. Same genre or grouping
 msgid "panel.settings.related.weights.terms"
 msgstr "Même genre ou regroupement"
@@ -5855,9 +5847,8 @@ msgstr "Aller au panneau de contrôle"
 msgid "panel.edit.add"
 msgstr "Ajouter"
 
-#. Show what can be added to the page
 msgid "panel.edit.add_title"
-msgstr "Afficher ce que l’on peut ajouter à la page"
+msgstr "Afficher ce qui peut être ajouté ici"
 
 #. Add text
 msgid "panel.edit.add_text"
@@ -5883,13 +5874,8 @@ msgstr "Rien à afficher sur cette page"
 msgid "panel.edit.note"
 msgstr "L’ordre des blocs est le même sur toutes les pages de ce type ({kind}). Les textes ne sont que sur cette page."
 
-#. Options of these pages: {kind}
 msgid "panel.edit.options"
-msgstr "Options de ces pages : {kind}"
-
-#. Put back the blocks that these pages had at first. Texts stay.
-msgid "panel.edit.reset_hint"
-msgstr "Remettre les blocs d’origine de ces pages. Les textes restent."
+msgstr "Options"
 
 #. Title (optional)
 msgid "panel.edit.text_title"
@@ -6056,10 +6042,6 @@ msgstr "Emplacement"
 #. Title of the new column
 msgid "panel.footer.new_column"
 msgstr "Titre de la nouvelle colonne"
-
-#. Put back the links that the footer had at first.
-msgid "panel.footer.reset_hint"
-msgstr "Remettre les liens d’origine du pied de page."
 
 msgid "panel.nav.songs"
 msgstr "Corriger les chansons"
@@ -7378,3 +7360,12 @@ msgstr "Voir les {n}"
 
 msgid "headings.other_playlists"
 msgstr "Autres playlists"
+
+msgid "panel.edit.options_title"
+msgstr "Options de {name}"
+
+msgid "panel.edit.columns"
+msgstr "Colonnes affichées"
+
+msgid "panel.edit.original"
+msgstr "Retirer cette image"

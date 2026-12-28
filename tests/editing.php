@@ -22,6 +22,15 @@ function change(string $page, array $form): string
     return $response->headers['Location'] ?? (string) $response->status;
 }
 
+/** Gives a kind of page the blocks that it has at first. */
+function restart(string $type): void
+{
+    global $settings;
+    foreach (["blocks.$type", ...($type === 'home' ? ['home_layout', 'nowplaying.pages'] : [])] as $name) {
+        $settings->edit($name, null);
+    }
+}
+
 /** Names of the blocks of a kind of page: rows, columns and blocks. */
 function blocks(string $type): array
 {
@@ -101,8 +110,34 @@ change($artist, ['do' => 'remove:songs']);
 same('a block is removed, and its row', [false, 2], [str_contains(visit($artist)->body, 'id="songs-h"'), count(blocks('artist'))]);
 change($artist, ['do' => 'place:songs:0:0:0']);
 same('and it is added', 'songs', blocks('artist')[0][0][0]);
-change($artist, ['do' => 'add:decades']);
-same('a block of the home page', 'decades', blocks('artist')[0][1][1]);
+change($artist, ['do' => 'add:decades:0:1']);
+same('a block of the home page, at the end of a column', 'decades', array_slice(blocks('artist')[0][1], -1)[0]);
+change($artist, ['do' => 'add:radios:9:9']);
+same('not in a column that does not exist', false, (new Layout($settings->all()))->has('artist', 'radios'));
+$columns = static function (string $path, string $block): array {
+    preg_match('~<table>.*?</thead>~s', substr($html = visit($path)->body, (int) strpos($html, "id=\"$block\"")), $head);
+    preg_match_all('~<th.*?>([^<>]+)(?:</button>)?</th>~s', $head[0] ?? '', $match);
+    return $match[1];
+};
+$all = $columns('songs/', 'songs-h');
+same('every column', 6, count($all));
+change('songs/', ['do' => 'save', 'columns' => ['table' => ['', 'artist', 'time', 'x']]]);
+same('the chosen columns', array_values(array_intersect_key($all, [0, 1, 4 => 4])), $columns('songs/', 'songs-h'));
+same('they are checked', [2, 3], [
+    preg_match_all('~name="columns\[table\]\[\]" value="\w+" checked~', $html = owner('songs/', ['edit' => ''])->body),
+    preg_match_all('~name="columns\[table\]\[\]" value="\w+">~', $html),
+]);
+change('songs/', ['do' => 'down:header']);
+same('they stay when the blocks move', 3, count($columns('songs/', 'songs-h')));
+change('songs/', ['do' => 'save', 'columns' => ['table' => ['', 'artist', 'album', 'year', 'time', 'plays']]]);
+same('all of them again', $all, $columns('songs/', 'songs-h'));
+restart('songs');
+foreach (['artists/' => ['artists', 'table'], 'loved/' => ['loved', 'songs'], 'albums/' => ['albums', 'gallery'], $artist => ['artist', 'songs']] as $path => [$type, $block]) {
+    change($path, ['do' => 'save', 'columns' => [$block => ['']]]);
+    preg_match_all('~<th ~', visit($path, query: ['view' => 'list'])->body, $match);
+    same("a table with only its first column: $path", 1, count($match[0]));
+    restart($type);
+}
 change($artist, ['do' => 'save', 'limit' => ['top_songs' => '3']]);
 same('limit', 3, array_column($settings->get('blocks.artist')['rows'][0]['columns'][1], 'limit', 'block')['top_songs']);
 same('wrong limit', '422', change($artist, ['do' => 'save', 'limit' => ['top_songs' => '0']]));
@@ -112,20 +147,24 @@ same('unknown page', '422', change('nothing/', ['do' => 'up:songs']));
 same('an option of the page', '/music/artist/the-lanterns/?edit', change($artist, ['action' => 'settings', 's' => ['layouts.artist.song_order' => 'plays']]));
 same('it is saved', 'plays', $settings->get('layouts.artist.song_order'));
 change($artist, ['action' => 'settings', 's' => ['layouts.artist.song_order' => 'title']]);
-change($artist, ['action' => 'reset']);
+restart('artist');
 same('original blocks', [null, [Layout::DEFAULTS['artist'][0], ['header', 'top_songs', 'last_songs', 'albums']], ['left', 'full', 'full']], [
     $settings->get('blocks.artist'), blocks('artist')[0], sizes('artist'),
 ]);
 change('', ['do' => 'remove:header']);
 same('a page without its header has a heading', 1, substr_count(visit('')->body, '<h1'));
-change('', ['action' => 'reset']);
+restart('home');
+
+same('the options are in their block', [1, 0], [
+    preg_match('~id="edit-nowplaying".*?idle_minutes~s', owner('', ['edit' => ''])->body), substr_count(owner($artist, ['edit' => ''])->body, 'idle_minutes'),
+]);
 
 // Blocks of the settings before 0.11.0
 $settings->edit('home_layout', [['block' => 'radios', 'enabled' => true, 'limit' => 3], ['block' => 'decades', 'enabled' => false]]);
 $settings->edit('nowplaying.pages', ['song']);
 same('earlier home page', [[['radios']]], blocks('home'));
 same('earlier song page', ['cover', 'nowplaying'], array_slice(blocks('song')[0][0], 0, 2));
-change('', ['action' => 'reset']);
+restart('home');
 same('its original blocks', [], array_diff(Layout::HOME, array_merge(...array_merge(...blocks('home')))));
 $settings->edit('nowplaying.pages', null);
 
@@ -167,7 +206,7 @@ foreach (['row-size:9:half', 'row-size:0:x', 'row-remove:9', 'row-place:9:0', 'p
     change('songs/', ['do' => $do]);
 }
 same('what does not exist changes nothing', [[[]], [['last_songs', 'table']]], blocks('songs'));
-change('songs/', ['action' => 'reset']);
+restart('songs');
 
 // Blocks about what the page is about
 $body = static fn (string $path): string => visit($path)->body;
@@ -182,14 +221,14 @@ preg_match_all('~href="/music/(genre/[^"]+)"~', $card[0] ?? '', $links);
 sort($inside);
 sort($links[1]);
 same('genres of a playlist', [true, $inside, true], [$inside !== [], $links[1], str_contains($card[0], htmlspecialchars(": {$playlist['name']}"))]);
-change($playlist['path'], ['action' => 'reset']);
+restart('playlist');
 foreach (['artist' => $artist, 'album' => 'album/x', 'genre' => 'genre/jazz/', 'decade' => 'date/1990s/'] as $type => $path) {
     $path = $type === 'album' ? $library->value("SELECT path FROM albums WHERE title = 'Harbour Lights'") : $path;
     foreach (array_diff(Layout::catalogue($type), Layout::own($type)) as $block) {
         change($path, ['do' => "add:$block"]);
     }
     same("every general block on a page of kind $type", 200, visit($path)->status);
-    change($path, ['action' => 'reset']);
+    restart($type);
 }
 $last = $library->rows("SELECT s.title FROM plays p JOIN heard h ON h.id = p.heard_id JOIN songs s ON s.id = h.song_id
     JOIN artist_songs a ON a.song_id = s.id JOIN artists b ON b.id = a.artist_id WHERE p.duplicate = 0 AND b.path = ? ORDER BY p.played_at DESC LIMIT 1", [$artist]);
@@ -216,7 +255,7 @@ same('only on its page', [false, false], [$sees('artist/bruno-calcada/'), $sees(
 same('a text of another page', false, json_decode(panel('edit/', ['action' => 'text', 'page' => 'artists/', 'id' => (string) $id, 'title' => 'x', 'token' => token()], PANEL_JSON)->body, true)['ok']);
 $write('es', ['title' => 'Mi grupo']);
 $where = static fn (): array => array_slice(array_values($own->texts('artist:the lanterns')[0]), 1, 2);
-same('it goes under the header', ['after', 'header'], $where());
+same('it goes at the end of its column', ['after', 'about'], $where());
 change($artist, ['do' => "place:text-$id:0:0:1"]);
 same('a text is placed', ['after', 'photo'], $where());
 change($artist, ['do' => "place:text-$id:0:0:0"]);
@@ -231,7 +270,7 @@ same('with its row', ['row', 'albums'], $where());
 same('texts do not change the blocks', null, $settings->get('blocks.artist'));
 change($artist, ['do' => "remove:text-$id"]);
 same('a text is removed', false, $sees($artist));
-same('it can be restored', true, str_contains(owner($artist, ['edit' => ''])->body, "value=\"restore:$id\""));
+same('it can be restored', true, str_contains(owner($artist, ['edit' => ''])->body, "value=\"restore:$id:0:0\""));
 change($artist, ['do' => "restore:$id"]);
 same('it is back', true, $sees($artist));
 change($artist, ['do' => 'add:text']);
@@ -395,7 +434,8 @@ $page('about/', 'page-delete');
 same('a deleted page', [404, false], [visit('about/')->status, in_array('about/', $links($foot()), true)]);
 panel('pages/', ['action' => 'restore', 'id' => (string) $id, 'token' => token()]);
 same('it is restored', [200, true], [visit('about/')->status, in_array('about/', $links($foot()), true)]);
-$footer('footer-reset');
+$settings->edit(MusicLibrary\Render\Footer::SETTING, null);
+(new MusicLibrary\Render\PageCache("$folder/cache"))->clear();
 same('original footer', $before, $foot());
 
 // Texts of the general pages, in the search

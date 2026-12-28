@@ -2190,9 +2190,6 @@ msgstr "Items of {name}"
 msgid "panel.lists_label"
 msgstr "Lists"
 
-msgid "panel.available"
-msgstr "Blocks that are not on the page"
-
 msgid "panel.variables"
 msgstr "Variables for these texts and for the title and tagline"
 
@@ -3320,9 +3317,6 @@ msgstr "Order of the songs"
 
 msgid "panel.settings.layouts.genre.song_order"
 msgstr "Order of the songs"
-
-msgid "panel.settings.layouts.album.show_plays"
-msgstr "Show the plays of each song"
 
 msgid "panel.settings.related.weights.terms"
 msgstr "Same genre or grouping"
@@ -4586,7 +4580,7 @@ msgid "panel.edit.add"
 msgstr "Add"
 
 msgid "panel.edit.add_title"
-msgstr "Show what can be added to the page"
+msgstr "Show what can be added here"
 
 msgid "panel.edit.add_text"
 msgstr "Add text"
@@ -4607,10 +4601,7 @@ msgid "panel.edit.note"
 msgstr "The order of the blocks is the same on every page of this kind ({kind}). Texts are only on this page."
 
 msgid "panel.edit.options"
-msgstr "Options of these pages: {kind}"
-
-msgid "panel.edit.reset_hint"
-msgstr "Put back the blocks that these pages had at first. Texts stay."
+msgstr "Options"
 
 msgid "panel.edit.text_title"
 msgstr "Title (optional)"
@@ -4737,9 +4728,6 @@ msgstr "Place"
 
 msgid "panel.footer.new_column"
 msgstr "Title of the new column"
-
-msgid "panel.footer.reset_hint"
-msgstr "Put back the links that the footer had at first."
 
 msgid "panel.nav.songs"
 msgstr "Correct songs"
@@ -5795,3 +5783,12 @@ msgstr "See all {n}"
 
 msgid "headings.other_playlists"
 msgstr "Other playlists"
+
+msgid "panel.edit.options_title"
+msgstr "Options of {name}"
+
+msgid "panel.edit.columns"
+msgstr "Columns that it shows"
+
+msgid "panel.edit.original"
+msgstr "Remove this image"

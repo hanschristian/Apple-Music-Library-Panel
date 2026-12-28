@@ -22,16 +22,23 @@ return [
 <?php endif;
     },
 
-    'songs' => function (array $page): void { ?>
+    'songs' => function (array $page): void {
+        $columns = array_diff(['artist', 'album', 'source'], $page['without']);
+        $cell = fn (string $column, array $row, ?array $song): string => match ($column) {
+            'artist' => $song ? $this->artist($song) : self::e($row['artist']),
+            'album' => $song ? $this->album($song) : '',
+            'source' => $this->facts($row['apple'] ? $this->t('loved.apple') : '', $row['lastfm'] ? $this->t('loved.lastfm') : ''),
+        }; ?>
 <section class="card" aria-labelledby="songs-h"><h2 id="songs-h"><?= $this->t('headings.songs') ?></h2>
 <?php if ($page['songs']): ?>
 <?php ob_start() ?>
 <div class="scroll"><table>
-<thead><tr><?= $this->column('title', 'table.title', $page['sort']) ?><?= $this->column('artist', 'table.artist', $page['sort']) ?><?= $this->column('album', 'table.album', $page['sort']) ?><?= $this->column('source', 'loved.source', $page['sort']) ?></tr></thead>
+<thead><tr><?= $this->column('title', 'table.title', $page['sort']) ?><?php foreach ($columns as $column): ?><?= $this->column($column, $column === 'source' ? 'loved.source' : "table.$column", $page['sort']) ?><?php endforeach ?></tr></thead>
 <tbody>
 <?php foreach ($page['songs'] as $row): ?>
 <?php $song = $row['song'] ?>
-<tr><td><?= $song ? $this->song($song) : self::e($row['title']) ?><td><?= $song ? $this->artist($song) : self::e($row['artist']) ?><td><?= $song ? $this->album($song) : '' ?><td><?= $this->facts($row['apple'] ? $this->t('loved.apple') : '', $row['lastfm'] ? $this->t('loved.lastfm') : '') ?>
+<tr><td><?= $song ? $this->song($song) : self::e($row['title']) ?><?php foreach ($columns as $column): ?><td><?= $cell($column, $row, $song) ?><?php endforeach ?>
+
 
 <?php endforeach ?>
 </tbody></table></div>

@@ -9,7 +9,7 @@ use MusicLibrary\Storage\CommentStore;
  * Which blocks each kind of page has, and in which place.
  *
  * Setting blocks.<page>: {"rows": [{"size": "half", "columns": [[...], [...]]}]}, where each block is
- * {"block": name, "limit": 10, "half": true}. The size of a row says how many columns it has: see SIZES.
+ * {"block": name, "limit": 10, "half": true, "without": ["year"]}: the last ones are the columns that its table does not show. The size of a row says how many columns it has: see SIZES.
  * In a wide column, two blocks in a row with "half" share the width. The personal texts of a page go
  * among its blocks.
  *
@@ -252,6 +252,22 @@ final class Layout
         ]));
     }
 
+    /** @return list<string> columns of the table of a block that can be hidden, or nothing */
+    public static function columns(string $page, string $block): array
+    {
+        $page = self::type($page);
+        return match (true) {
+            $block === 'quiet_artists' => ['songs', 'plays'],
+            "$page.$block" === 'album.tracklist' => ['artist', 'plays', 'time'],
+            "$page.$block" === 'loved.songs' => ['artist', 'album', 'source'],
+            "$page.$block" === 'artists.table' => ['country', 'albums', 'songs', 'plays'],
+            in_array("$page.$block", ['albums.gallery', 'compilations.gallery'], true) => ['artist', 'year', 'genres'],
+            "$page.$block" === 'year.songs' => ['artist', 'album', 'time', 'plays'],
+            $block === 'songs' || "$page.$block" === 'songs.table' => ['artist', 'album', 'year', 'time', 'plays'],
+            default => [],
+        };
+    }
+
     /** Kind of page whose blocks are arranged together: groupings have the layout of genres. */
     public static function type(string $page): string
     {
@@ -289,7 +305,8 @@ final class Layout
                     unset($known[$item['block']]);
                     $limit = self::size($page, $item['block'])[1];
                     $blocks[] = ['block' => $item['block']] + ($limit ? ['limit' => $item['limit'] ?? $limit] : [])
-                        + (empty($item['half']) ? [] : ['half' => true]);
+                        + (empty($item['half']) ? [] : ['half' => true])
+                        + (empty($item['without']) ? [] : ['without' => array_values(array_intersect(self::columns($page, $item['block']), $item['without']))]);
                 }
                 $columns[] = $blocks;
             }

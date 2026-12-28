@@ -166,7 +166,7 @@ final class View
         $isOwn = in_array($name, Layout::own($type), true) || in_array($name, self::TOPS, true);
         $function = ($isOwn ? $this->functions(Layout::blocks($type))[$name] ?? null : null) ?? $this->functions('home')[$name];
         ob_start();
-        $function($page, $block);
+        $function($page + ['without' => $block['without'] ?? []], $block);
         return (string) ob_get_clean();
     }
 
@@ -611,6 +611,7 @@ final class View
      */
     public function songList(array $page, array $options = [], string $title = 'headings.all_songs'): string
     {
+        $options['without'] = [...$page['without'], ...$options['without'] ?? []];
         return "<section class=\"card\" aria-labelledby=\"songs-h\"><h2 id=\"songs-h\">{$this->t($title)}</h2>"
             . $this->sortable($page, $this->partial(
                 'table',
@@ -680,16 +681,16 @@ final class View
             : [Discoveries::path($list), $this->text->t('titles.see_all_n', ['n' => $this->text->number(count($items))])];
         return "<section class=\"card\" aria-labelledby=\"$id\">" . $this->head($id, $this->titleOf($page, $title), $more, $list)
             . "<p class=\"m\">{$this->t("modules.$list.intro")}</p>"
-            . $this->discovered($list, array_slice($items, 0, $block['limit'])) . '</section>';
+            . $this->discovered($list, array_slice($items, 0, $block['limit']), $page['without']) . '</section>';
     }
 
-    /** @param list<array<string, mixed>> $items of Discoveries::items() */
-    public function discovered(string $list, array $items): string
+    /** @param list<array<string, mixed>> $items of Discoveries::items() @param list<string> $without columns */
+    public function discovered(string $list, array $items, array $without = []): string
     {
         return match ($list) {
             'half_heard' => $this->partial('half-heard', ['albums' => $items]),
             'never_heard' => $this->partial('gallery', ['albums' => $items]),
-            'quiet_artists' => $this->partial('quiet-artists', ['artists' => $items]),
+            'quiet_artists' => $this->partial('quiet-artists', ['artists' => $items, 'without' => $without]),
         };
     }
 

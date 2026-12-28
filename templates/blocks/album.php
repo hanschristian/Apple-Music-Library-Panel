@@ -71,8 +71,8 @@ return [
 
     'tracklist' => function (array $page): void {
         $album = $page['album'];
-        $artists = $album['is_various'] || array_diff(array_column($album['tracks'], 'artist'), [$album['artist']]);
-        $plays = $this->layout->option('album', 'show_plays', '1') === '1';
+        $is = array_fill_keys(array_diff(['artist', 'plays', 'time'], $page['without']), true);
+        $artists = isset($is['artist']) && ($album['is_various'] || array_diff(array_column($album['tracks'], 'artist'), [$album['artist']]));
         $discs = [];
         foreach ($album['tracks'] as $song) {
             $discs[$song['disc'] ?: 1][] = $song;
@@ -82,7 +82,8 @@ return [
 <?= count($discs) > 1 ? '<h3>' . $this->t('table.disc', ['n' => $disc]) . '</h3>' : '' ?>
 <ol class="tracks">
 <?php foreach ($songs as $song): ?>
-<li><span class="i n"><?= $song['track'] ?></span><span class="main"><span class="t"><?= $this->song($song) ?></span><?= $artists ? '<span class="s">' . $this->artist($song) . '</span>' : '' ?></span><?php if ($plays): ?><span class="v n" title="<?= $this->t('table.plays') ?>"><?= $song['plays'] ? $this->number($song['plays']) : '' ?></span><?php endif ?><span class="v n" title="<?= $this->t('table.time') ?>"><?= $this->text->length($song['length']) ?></span>
+<li><span class="i n"><?= $song['track'] ?></span><span class="main"><span class="t"><?= $this->song($song) ?></span><?= $artists ? '<span class="s">' . $this->artist($song) . '</span>' : '' ?></span><?php if (isset($is['plays'])): ?><span class="v n" title="<?= $this->t('table.plays') ?>"><?= $song['plays'] ? $this->number($song['plays']) : '' ?></span><?php endif ?><?php if (isset($is['time'])): ?><span class="v n" title="<?= $this->t('table.time') ?>"><?= $this->text->length($song['length']) ?></span><?php endif ?>
+
 <?php endforeach ?>
 </ol>
 <?php endforeach ?>

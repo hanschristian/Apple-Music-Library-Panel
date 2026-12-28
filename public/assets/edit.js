@@ -2,7 +2,7 @@
    1. Forms with data-live: the page changes without being loaded again.
    2. Images are replaced by pressing them, or by dropping another one on them.
    3. The blocks of a row are shared out so that its columns end at the same height.
-   4. Blocks and links of the footer are moved, and new blocks are added, by dragging them. */
+   4. Blocks and links of the footer are moved by dragging them. */
 (() => {
   'use strict';
   const { all, say, later, message, address } = Forms;
@@ -18,22 +18,24 @@
     if (!answer.ok || !tools) return location.reload();
     const known = new Set(all('.edit').map((e) => e.dataset.id));
     const { activeElement: active } = document;
-    const isOpen = document.querySelector('.own-add')?.open;
+    const opened = all('.edit-options[open]').map((e) => e.parentElement.id);
     const button = active?.closest('.edit') && active.name === 'do' ? active.value : null;
     const field = active?.name && button === null ? active.name : null;
+    const isCheck = active?.type === 'checkbox';
+    const { value } = active || {};
     document.body.className = page.body.className;
     document.body.setAttribute('style', page.body.getAttribute('style') || '');
     main().replaceWith(page.getElementById('main'));
     document.querySelector('.own-bar').replaceWith(tools);
     document.querySelector('.foot').replaceWith(page.querySelector('.foot'));
+    opened.forEach((id) => document.getElementById(id)?.querySelector('.edit-options')?.setAttribute('open', ''));
     start();
     const added = all('.edit').find((e) => !known.has(e.dataset.id));
     if (added) {
       added.scrollIntoView({ block: 'center' });
       (added.querySelector('[name=title]') || added.querySelector('button')).focus({ preventScroll: true });
     } else {
-      if (isOpen) document.querySelector('.own-add').open = true;
-      all('[name]').find((e) => (button === null ? e.name === field : e.value === button))?.focus({ preventScroll: true });
+      all('[name]').find((e) => (button === null ? e.name === field && (!isCheck || e.value === value) : e.value === button))?.focus({ preventScroll: true });
     }
     say(text || next.textContent, 'good');
     return undefined;
@@ -54,10 +56,10 @@
     send(event.target, event.submitter?.name, event.submitter?.value);
   });
 
-  // How many items a list has, and the texts of the footer
+  // How many items a list has and its columns, and the texts of the footer
   document.addEventListener('change', (event) => {
     const { form, name, validity } = event.target;
-    if (form?.id === 'edit-blocks' && name.startsWith('limit[') && validity.valid) send(form, 'do', 'save');
+    if (form?.id === 'edit-blocks' && /^(limit|columns)\[/.test(name) && validity.valid) send(form, 'do', 'save');
     if (form?.id === 'edit-footer') send(form, 'do', 'save');
   });
 
@@ -157,7 +159,7 @@
 
   document.addEventListener('pointerdown', (event) => {
     const item = event.target.closest?.(movable);
-    if (item) item.draggable = Boolean(event.target.closest('.edit-tools, .own-add, .edit-links')) && !event.target.closest('input, .edit button, .edit-links button');
+    if (item) item.draggable = Boolean(event.target.closest('.edit-tools, .edit-links')) && !event.target.closest('input, .edit button, .edit-links button');
   });
   document.addEventListener('dragstart', (event) => {
     moving = event.target.closest?.(movable);

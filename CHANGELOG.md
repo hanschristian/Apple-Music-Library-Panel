@@ -2,6 +2,19 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.30.0 · 28 Dec 2026
+
+### Added
+- **+ Add** at the end of each column, while a page is being changed: the new block goes right there, and not to the top of the page. It takes the place of the button **Add** of the bar.
+- The blocks with tables let the owner choose which columns they show, in their **Options**: songs, albums as a list, artists, loved songs, the songs of an album and the artists that play little.
+
+### Changed
+- The options are in the block that they are about. For how long the last song is shown is in **Now playing**, and no longer at the end of every page.
+- The plays of the songs of an album are one of its columns. The option that hid them is gone.
+
+### Removed
+- **Back to original**, for the blocks of a page and for the footer.
+
 ## 0.29.0 · 28 Dec 2026
 
 ### Changed

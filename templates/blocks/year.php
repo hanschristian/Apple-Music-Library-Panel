@@ -19,6 +19,6 @@ return [
 <?php },
 
     'songs' => function (array $page): void {
-        echo $this->songList($page, ['year' => false]);
+        echo $this->songList($page, ['without' => ['year']]);
     },
 ];

@@ -5,11 +5,11 @@ With a session of the [control panel](panel.md) open, every page of the website 
 ## Blocks
 
 - **Move:** drag a block by its name, or use its arrows. The double arrow takes it to the next column of its row.
-- **Add:** the button **Add** has the blocks that are not on the page. They can be pressed, and go under the header, or dragged to their place. Every page can have most of the blocks of the home page. On an artist, an album, a genre, a country, a language, a year, a decade, a playlist or a folder they are only about its songs: **Top genres** in a playlist has the genres of that playlist. On the page of a song they are about its artist. **Now playing**, **Radios** and **Rediscover** are the same everywhere.
-- **Remove:** the cross. The block goes back to **Add**.
+- **Add:** the button **+ Add** at the end of each column has the blocks that are not on the page, and puts the one that is pressed right there. Every page can have most of the blocks of the home page. On an artist, an album, a genre, a country, a language, a year, a decade, a playlist or a folder they are only about its songs: **Top genres** in a playlist has the genres of that playlist. On the page of a song they are about its artist. **Now playing**, **Radios** and **Rediscover** are the same everywhere.
+- **Remove:** the cross. The block goes back to **+ Add**.
 - **Items:** how many a list shows.
 - **Double width:** in a wide column, a block takes all of it or shares it with the next one: the buttons **½** and **1**.
-- **Back to original**, at the end of the page, gives the blocks that these pages had at first. The options of each kind of page are there too, such as the order of the songs.
+- **Options**, on the blocks that have them: the columns that a table shows, the order of the songs of an artist, how the related songs are chosen, or for how long **Now playing** keeps the last song.
 
 The blocks belong to the kind of page: moving one on an artist moves it on every artist. On a list with several pages, they are changed on the first one.
 
@@ -24,15 +24,15 @@ A page is made of rows. The buttons of each one say its columns: one of full wid
 
 ## Texts
 
-**Add > Add text** puts a text of the owner on that page only: that artist, that album, that genre. It has an optional title, and headings, lists, quotations and links. It is written in the language in which the website is being read, and only shown in the languages in which it is written. It is one more block, so it moves with the same buttons.
+**+ Add > Add text** puts a text of the owner on that page only: that artist, that album, that genre. It has an optional title, and headings, lists, quotations and links. It is written in the language in which the website is being read, and only shown in the languages in which it is written. It is one more block, so it moves with the same buttons.
 
-A removed text waits in **Add**, and comes back from there. A text stays on its page when the library changes the name or the address of the page.
+A removed text waits in **+ Add**, and comes back from there. A text stays on its page when the library changes the name or the address of the page.
 
 Every change is saved at once and visitors see it immediately. Without JavaScript, everything works with the buttons and a Save button in each text.
 
 ## Images
 
-While a page is being changed, the picture of an artist, an album, a song, a playlist or a radio station has a button to choose another one. The new picture takes the place of the old one everywhere on the website, and the file of the old one is deleted from the server. **Original image** asks the [agent](agent.md) for the one of the library, which comes back in its next synchronisation.
+While a page is being changed, the picture of an artist, an album, a song, a playlist or a radio station has a button to choose another one. The new picture takes the place of the old one everywhere on the website, and the file of the old one is deleted from the server. **Remove this image** asks the [agent](agent.md) for the one of the library, which comes back in its next synchronisation.
 
 - JPEG, PNG, WebP and GIF. The browser makes the large ones smaller before it sends them.
 - The picture of a song is that of its album.
@@ -57,11 +57,11 @@ A page is not in any menu until it has a link: the footer has all of them in its
 
 ## Footer
 
-At the end of every page that is being changed there is the footer of the whole website: its columns, the links of each one and the last line. The links are dragged or moved with their arrows, and they can be renamed, removed and added, to a page of the website or to another address. An empty title or text is the usual one, and each language has its own. The text of the footer and the choices of language and colours are there too. **Back to original** gives the links that it had at first.
+At the end of every page that is being changed there is the footer of the whole website: its columns, the links of each one and the last line. The links are dragged or moved with their arrows, and they can be renamed, removed and added, to a page of the website or to another address. An empty title or text is the usual one, and each language has its own. The text of the footer and the choices of language and colours are there too.
 
 ## Code
 
-- `src/Render/Layout.php` has the blocks of each kind of page and puts the texts among them. The setting is `blocks.<page>`, with a list of `rows`. The columns `left` and `right` that it had until 0.16.0 are still read. The settings before 0.11.0 (`home_layout`, `layouts.<page>.left`, `layouts.<page>.right` and `nowplaying.pages`) still count on the pages that have not been changed since.
+- `src/Render/Layout.php` has the blocks of each kind of page and puts the texts among them. The setting is `blocks.<page>`, with a list of `rows`. `without`, in a block, has the columns that its table does not show. The columns `left` and `right` that it had until 0.16.0 are still read. The settings before 0.11.0 (`home_layout`, `layouts.<page>.left`, `layouts.<page>.right` and `nowplaying.pages`) still count on the pages that have not been changed since.
 - `templates/blocks/` has the HTML of the blocks. `$page['scope']`, from `Pages.php`, says which songs a page is about.
 - `style.css` has the look of the blocks by their width, with container queries.
 - `src/Panel/LayoutEditor.php` changes the rows.

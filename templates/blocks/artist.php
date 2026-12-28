@@ -106,6 +106,6 @@ return [
     'songs' => function (array $page): void {
         $artist = $page['artist'];
         $others = $artist['is_various'] || array_diff(array_column($page['songs'], 'artist'), [$artist['name']]);
-        echo $this->songList($page, ['artist' => (bool) $others]);
+        echo $this->songList($page, ['without' => $others ? [] : ['artist']]);
     },
 ];

@@ -33,14 +33,21 @@ return $blocks + [
         if (!isset($page['artists'])) {
             echo $this->songList($page);
             return;
-        } ?>
+        }
+        $columns = array_diff_key(['country' => '', 'albums' => 'n', 'songs' => 'n', 'plays' => 'n'], array_flip($page['without']));
+        $cell = fn (string $column, array $artist): string => match ($column) {
+            'country' => $artist['path'] === null ? '' : $this->term($artist),
+            'plays' => $artist['plays'] ? $this->number($artist['plays']) : '',
+            default => (string) $artist[$column],
+        }; ?>
 <section class="card" aria-labelledby="all-h"><h2 id="all-h"><?= $this->t('headings.all_artists') ?></h2>
 <?php ob_start() ?>
 <div class="scroll"><table>
-<thead><tr><?php foreach (['artist' => '', 'country' => '', 'albums' => 'n', 'songs' => 'n', 'plays' => 'n'] as $name => $class): ?><?= $this->column($name, "table.$name", $page['sort'], $class) ?><?php endforeach ?></tr></thead>
+<thead><tr><?php foreach (['artist' => ''] + $columns as $name => $class): ?><?= $this->column($name, "table.$name", $page['sort'], $class) ?><?php endforeach ?></tr></thead>
 <tbody>
 <?php foreach ($page['artists'] as $artist): ?>
-<tr><td><?= $this->artist($artist) ?><td><?= $artist['path'] === null ? '' : $this->term($artist) ?><td class="n"><?= $artist['albums'] ?><td class="n"><?= $artist['songs'] ?><td class="n"><?= $artist['plays'] ? $this->number($artist['plays']) : '' ?>
+<tr><td><?= $this->artist($artist) ?><?php foreach ($columns as $name => $class): ?><td<?= $class === '' ? '' : " class=\"$class\"" ?>><?= $cell($name, $artist) ?><?php endforeach ?>
+
 
 <?php endforeach ?>
 </tbody></table></div>
@@ -71,7 +78,7 @@ return $blocks + [
                 $this->text->t("album_views.{$view}_title"),
                 ' class="btn small"'
             ) . '</div>'
-            . $this->partial($page['is_table'] ? 'album-table' : 'gallery', array_intersect_key($page, ['albums' => 0, 'genres' => 0, 'sort' => 0]))
+            . $this->partial($page['is_table'] ? 'album-table' : 'gallery', array_intersect_key($page, ['albums' => 0, 'genres' => 0, 'sort' => 0, 'without' => 0]))
         ) ?>
 </section>
 <?php },

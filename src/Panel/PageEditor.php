@@ -56,8 +56,6 @@ final class PageEditor
             'background' => $type === null ? '' : $this->view->render('edit/background', [
                 'editor' => $this, 'form' => $this->form, 'backgrounds' => $this->view->backgrounds,
             ]),
-            'available' => $isEditing ? $this->available($type) : [],
-            'deleted' => $isEditing ? array_map($this->excerpt(...), $this->view->own->texts($this->page['key'], true)) : [],
         ]);
     }
 
@@ -90,9 +88,12 @@ final class PageEditor
     public function block(array $block, string $html, int $total, string $size, int $column): string
     {
         $text = $block['text'] ?? null;
+        $type = Layout::type($this->page['type']);
         return $this->view->render('edit/block', [
             'editor' => $this, 'form' => $this->form, 'block' => $block, 'html' => trim($html),
             'canCross' => Layout::ROWS[$size] > 1, 'canShare' => $total > 1 && Layout::isWide($size, $column),
+            'columns' => Layout::columns($type, $block['block']),
+            'options' => $block['block'] === 'nowplaying' ? ['nowplaying.idle_minutes'] : Fields::BLOCK_OPTIONS[$type][$block['block']] ?? [],
             'name' => $text === null
                 ? $this->view->text->t(Layout::label($this->page['type'], $block['block']))
                 : $this->form->text('blocks.text'),
@@ -116,8 +117,8 @@ final class PageEditor
         $type = Layout::type($this->page['type']);
         return $this->view->render('edit/page', [
             'editor' => $this, 'form' => $this->form, 'rows' => $rows, 'type' => $type,
-            'options' => Fields::PAGE_OPTIONS[$type] ?? [], 'own' => $this->page['own'] ?? null,
-            'isPlaying' => $this->view->layout->has($type, 'nowplaying'),
+            'own' => $this->page['own'] ?? null, 'available' => $this->available($type),
+            'deleted' => array_map($this->excerpt(...), $this->view->own->texts($this->page['key'], true)),
         ]);
     }
 
@@ -172,6 +173,12 @@ final class PageEditor
         $title = $this->form->t("rows.$text", ['n' => $number]);
         return '<button class="mini" form="' . self::FORM . "\" name=\"do\" value=\"$do\" title=\"$title\" aria-label=\"$title\""
             . ($isPressed === null ? '' : ' aria-pressed="' . ($isPressed ? 'true' : 'false') . '"') . "$attributes>$sign</button>";
+    }
+
+    /** Name of a column of the table of a block. */
+    public static function columnText(string $column): string
+    {
+        return ['genres' => 'fields.genres.label', 'source' => 'loved.source'][$column] ?? "table.$column";
     }
 
     /** Drawing of the columns of a kind of row. */

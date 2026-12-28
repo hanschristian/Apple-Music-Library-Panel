@@ -14,16 +14,15 @@ final class Fields
     /** Texts that the owner can translate. */
     public const TRANSLATED = ['title', 'tagline', 'home_text', 'personal_intro', 'footer'];
 
-    /** Options of some pages, which are changed on the page itself. */
-    public const PAGE_OPTIONS = [
-        'artist' => ['layouts.artist.album_order', 'layouts.artist.song_order'],
-        'album' => ['layouts.album.show_plays'],
-        'genre' => ['layouts.genre.song_order'],
-        'song' => [
+    /** Options of some blocks, by kind of page, which are changed on the block itself. */
+    public const BLOCK_OPTIONS = [
+        'artist' => ['albums' => ['layouts.artist.album_order'], 'songs' => ['layouts.artist.song_order']],
+        'genre' => ['songs' => ['layouts.genre.song_order']],
+        'song' => ['related' => [
             'related.weights.terms', 'related.weights.artist', 'related.weights.album_artist',
             'related.weights.decade', 'related.weights.decade_near', 'related.weights.language',
             'related.weights.colisten',
-        ],
+        ]],
     ];
 
     public const DISPLAY = [
@@ -71,7 +70,6 @@ final class Fields
             'layouts.artist.album_order' => new Field('choice', 'year_asc', options: ['year_asc', 'year_desc', 'plays']),
             'layouts.artist.song_order' => new Field('choice', 'title', options: ['title', 'plays']),
             'layouts.genre.song_order' => new Field('choice', 'title', options: ['title', 'plays', 'year']),
-            'layouts.album.show_plays' => new Field('switch', true),
             'related.weights.terms' => $weight(1),
             'related.weights.artist' => $weight(3),
             'related.weights.album_artist' => $weight(2),
