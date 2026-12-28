@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.42.1 · 28 Dec 2026
+
+### Fixed
+- The short links of TuneIn, such as `tunein.com/name/`, also give the address of the station.
+
 ## 0.42.0 · 28 Dec 2026
 
 ### Added

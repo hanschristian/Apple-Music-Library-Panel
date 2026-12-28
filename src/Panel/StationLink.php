@@ -13,6 +13,9 @@ final class StationLink
     /** A page can be this long. */
     private const MAX_BYTES = 3_000_000;
 
+    /** What a website adds to the address to say who sends the listener. It can expire, and it is not of the owner. */
+    private const OF_THE_SITE = 'partnertok|dist|tgt|maxservers|gdpr|listening-from-radio-garden';
+
     /** Addresses of a station that are tried. */
     private const TRIED = 5;
 
@@ -57,7 +60,7 @@ final class StationLink
         usort($found, static fn (string $a, string $b): int => self::rank($a) <=> self::rank($b));
         $insecure = null;
         foreach (array_slice(array_unique($found), 0, self::TRIED) as $address) {
-            $address = $this->insideList($address);
+            $address = rtrim((string) preg_replace('~(?<=[?&])(?:' . self::OF_THE_SITE . ')=[^&]*(?:&|$)~i', '', $this->insideList($address)), '?&');
             // Many stations have the same address with https.
             $secure = (string) preg_replace('~^http:~i', 'https:', $address);
             if ($this->isAudio($secure)) {
@@ -91,10 +94,15 @@ final class StationLink
     /** @return list<string> */
     private function tuneIn(string $link): array
     {
-        if (!preg_match('~(?:-s|/s|stationid=s?)(\d+)(?:[/?&#]|$)~i', $link, $match)) {
+        // A short address, such as tunein.com/name/, has the number of its station only in the page.
+        if (
+            !preg_match('~(?:-s|/s|stationid=s?)(\d+)(?:[/?&#]|$)~i', $link, $match)
+            && !preg_match('~/tunein/profile/s(\d+)"|"seoInfo":\{"guideId":"s(\d+)"~', ($this->ask)($link, self::MAX_BYTES)['body'], $match)
+        ) {
             return [];
         }
-        $answer = json_decode(($this->ask)("https://opml.radiotime.com/Tune.ashx?id=s$match[1]&render=json", self::MAX_BYTES)['body'], true);
+        $number = end($match);
+        $answer = json_decode(($this->ask)("https://opml.radiotime.com/Tune.ashx?id=s$number&render=json", self::MAX_BYTES)['body'], true);
         $addresses = array_filter(array_column((array) ($answer['body'] ?? []), 'url'), is_string(...));
         // A voice that says that the station cannot be heard.
         return array_values(array_filter($addresses, static fn (string $a): bool => !str_contains($a, 'cdn-cms.tunein.com')));
@@ -107,8 +115,7 @@ final class StationLink
             return [];
         }
         $location = ($this->ask)("https://radio.garden/api/ara/content/listen/$match[1]/channel.mp3", 1, false)['location'];
-        // It adds who sends the listener.
-        return [rtrim((string) preg_replace('~(?<=[?&])listening-from-radio-garden=[^&]*&?~', '', $location), '?&')];
+        return [$location];
     }
 
     /** @return list<string> */

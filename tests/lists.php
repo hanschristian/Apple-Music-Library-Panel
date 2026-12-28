@@ -71,7 +71,8 @@ same('undoing it changes nothing', [[], $station], [$waiting(), $library->rows('
 // The address of the stream, from the link of a page
 $pages = [
     'https://opml.radiotime.com/Tune.ashx?id=s123&render=json' => ['body' => '{"body":[{"url":"http://a.example/one"},{"url":"https://a.example/two.pls"}]}'],
-    'https://a.example/two.pls' => ['body' => "[playlist]\nFile1=https://a.example/two\n"],
+    'https://tunein.com/someradio/' => ['body' => '<link rel="alternate" href="android-app://tunein.player/tunein/profile/s123"/>'],
+    'https://a.example/two.pls' => ['body' => "[playlist]\nFile1=https://a.example/two?DIST=Site&partnertok=abc\n"],
     'https://a.example/two' => ['type' => 'audio/mpeg'],
     'https://radio.garden/api/ara/content/listen/abcd1234/channel.mp3' => ['location' => 'https://b.example/live?x=1&listening-from-radio-garden=99'],
     'https://b.example/live?x=1' => ['type' => 'audio/aac'],
@@ -86,6 +87,7 @@ $link = new MusicLibrary\Panel\StationLink(static fn (string $address): array =>
     + ['status' => 200, 'type' => 'text/html', 'body' => '', 'location' => '']);
 foreach ([
     'https://tunein.com/radio/Some-Radio-s123/' => ['https://a.example/two', ''],
+    'https://tunein.com/someradio/' => ['https://a.example/two', ''],
     'https://radio.garden/listen/some-radio/abcd1234' => ['https://b.example/live?x=1', ''],
     'https://streema.com/radios/Some_Radio' => [null, 'link_http'],
     'https://myradiobox.com/pt/radio/some-radio-7' => ['https://d.example/a?b=1&c=2', ''],
