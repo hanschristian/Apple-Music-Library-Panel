@@ -13,6 +13,15 @@ $card = function (array $page, string $id, string $module, ?array $more, string 
 </section>
 <?php };
 
+/** Artists or genres by their last play. */
+$last = function (string $list, array $rows, array $block): void {
+    if ($rows): ?>
+<section class="card" aria-labelledby="<?= $list ?>"><?= $this->head($list, $this->text->t("blocks.$list", ['n' => $block['limit']]), null, $list) ?>
+<?= $this->partial('bars', ['rows' => $rows, 'kind' => 'ago', 'ranked' => false]) ?>
+</section>
+<?php endif;
+};
+
 return [
     'header' => function (): void {
         $figures = ['songs' => 'songs/', 'albums' => 'albums/', 'artists' => 'artists/', 'genres' => 'genres/'];
@@ -34,37 +43,8 @@ return [
         }
     },
 
-    'top_songs' => function (array $page, array $block): void {
-        $periods = $this->insights->charts($block['limit'])['periods'] ?? [];
-        if ($periods): ?>
-<section class="card" aria-labelledby="top-songs"><?= $this->head('top-songs', $this->text->t('modules.charts.home_title'), $this->more('charts/', 'titles.more_charts'), 'charts') ?>
-<div class="tabs">
-<?php foreach (array_keys($periods) as $period): ?>
-<input type="radio" name="period" id="tab-<?= $period ?>" class="vh"<?= $period === 'all' ? ' checked' : '' ?>>
-<?php endforeach ?>
-<div class="seg tablist">
-<?php foreach (array_keys($periods) as $period): ?>
-<label for="tab-<?= $period ?>" title="<?= $this->t("periods_help.$period") ?>"><?= $this->t("periods.$period") ?></label>
-<?php endforeach ?>
-</div>
-<?php foreach ($periods as $period => $chart): ?>
-<div class="panel panel-<?= $period ?>"><?= $chart['songs']
-    ? $this->partial('songs', ['songs' => $chart['songs'], 'kind' => 'plays', 'ranked' => true])
-    : '<p class="m">' . $this->t('modules.charts.empty') . '</p>' ?></div>
-<?php endforeach ?>
-</div></section>
-<?php endif;
-    },
-
     'recent_played' => function (array $page, array $block): void {
         echo $this->recentlyPlayed($page, $block);
-    },
-
-    'top_albums' => function (array $page, array $block) use ($card): void {
-        if ($albums = $this->insights->topAlbums(Scope::all(), $block['limit'])) {
-            $more = $this->more('charts/', 'titles.more_charts');
-            $card($page, 'top-albums', 'top_albums', $more, $this->partial('albums', ['albums' => $albums, 'kind' => 'plays']));
-        }
     },
 
     'top_artists' => function (array $page, array $block) use ($card): void {
@@ -76,6 +56,14 @@ return [
                 'rows' => $rows, 'kind' => 'plays', 'ranked' => true,
             ]));
         }
+    },
+
+    'last_artists' => function (array $page, array $block) use ($last): void {
+        $last('last_artists', $this->artistBars($this->insights->lastArtists($block['limit'])), $block);
+    },
+
+    'last_genres' => function (array $page, array $block) use ($last): void {
+        $last('last_genres', $this->termBars($this->insights->lastTerms('genre', $block['limit'])), $block);
     },
 
     'top_genres' => function (array $page, array $block) use ($card): void {

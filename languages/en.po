@@ -1746,18 +1746,6 @@ msgstr "Genre, decade, country and language at the same time, with their statist
 msgid "explore.combine_chip"
 msgstr "4 filters"
 
-msgid "personal.artists"
-msgstr "Top artists"
-
-msgid "personal.albums"
-msgstr "Top albums"
-
-msgid "personal.songs"
-msgstr "Top songs"
-
-msgid "personal.genres"
-msgstr "Top genres"
-
 msgid "credits.title"
 msgstr "Photo credits"
 
@@ -2578,7 +2566,7 @@ msgid "panel.cards.display.title"
 msgstr "Lists"
 
 msgid "panel.cards.display.help"
-msgstr "How many items the long lists have on each page, and what a visitor sees first."
+msgstr "How many items the long lists have on each page, and what a visitor sees first. A block can have another number: it is changed on the block, with “Edit page”."
 
 msgid "panel.cards.reset.title"
 msgstr "Original theme"
@@ -3120,17 +3108,8 @@ msgstr "Years"
 msgid "panel.blocks.table"
 msgstr "Table"
 
-msgid "panel.blocks.gallery"
-msgstr "Gallery"
-
 msgid "panel.blocks.list"
 msgstr "List"
-
-msgid "panel.blocks.periods"
-msgstr "Charts by period"
-
-msgid "panel.blocks.charts"
-msgstr "Charts"
 
 msgid "panel.blocks.loved"
 msgstr "Loved songs"
@@ -3306,15 +3285,6 @@ msgstr "Choice of light or dark"
 msgid "panel.settings.nowplaying.idle_minutes"
 msgstr "When nothing plays"
 
-msgid "panel.settings.layouts.artist.album_order"
-msgstr "Order of the albums"
-
-msgid "panel.settings.layouts.artist.song_order"
-msgstr "Order of the songs"
-
-msgid "panel.settings.layouts.genre.song_order"
-msgstr "Order of the songs"
-
 msgid "panel.settings.related.weights.terms"
 msgstr "Same genre or grouping"
 
@@ -3355,10 +3325,10 @@ msgid "panel.settings.paging.list_rows"
 msgstr "Rows of Artists, Songs and the list of albums"
 
 msgid "panel.settings.paging.table_rows"
-msgstr "Rows of the other tables"
+msgstr "Songs in the lists of the other pages"
 
 msgid "panel.settings.paging.gallery_items"
-msgstr "Covers of the galleries"
+msgstr "Albums in the lists of albums"
 
 msgid "panel.settings.theme.glass.blur"
 msgstr "Blur of the glass (px)"
@@ -3407,30 +3377,6 @@ msgstr "Last song for 2 hours"
 
 msgid "panel.options.settings.nowplaying.idle_minutes.0"
 msgstr "Last song, always"
-
-msgid "panel.options.settings.layouts.artist.album_order.year_asc"
-msgstr "Oldest first"
-
-msgid "panel.options.settings.layouts.artist.album_order.year_desc"
-msgstr "Newest first"
-
-msgid "panel.options.settings.layouts.artist.album_order.plays"
-msgstr "Most played first"
-
-msgid "panel.options.settings.layouts.artist.song_order.title"
-msgstr "By title"
-
-msgid "panel.options.settings.layouts.artist.song_order.plays"
-msgstr "Most played first"
-
-msgid "panel.options.settings.layouts.genre.song_order.title"
-msgstr "By title"
-
-msgid "panel.options.settings.layouts.genre.song_order.plays"
-msgstr "Most played first"
-
-msgid "panel.options.settings.layouts.genre.song_order.year"
-msgstr "By year"
 
 msgid "panel.options.settings.display.default_theme.system"
 msgstr "The one of the system"
@@ -5954,3 +5900,30 @@ msgstr "That is not a code. Paste the code or the whole meta tag."
 
 msgid "panel.menus.credits"
 msgstr "To link the photo credits in this text, use the address {address}."
+
+msgid "panel.blocks.chart_week"
+msgstr "Most played in 7 days"
+
+msgid "panel.blocks.chart_month"
+msgstr "Most played in 30 days"
+
+msgid "panel.blocks.chart_year"
+msgstr "Most played in a year"
+
+msgid "panel.blocks.chart_all"
+msgstr "Most played of all time"
+
+msgid "panel.edit.order"
+msgstr "Order"
+
+msgid "panel.edit.usual_order"
+msgstr "The usual one of this page"
+
+msgid "panel.edit.position"
+msgstr "Position"
+
+msgid "panel.edit.periods"
+msgstr "Tabs to choose the period"
+
+msgid "panel.edit.lists"
+msgstr "Lists that it shows"

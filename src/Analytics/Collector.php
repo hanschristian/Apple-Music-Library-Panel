@@ -143,7 +143,7 @@ final class Collector
                 $searches[] = [$visitor, $time, $day, $words, $language, ($values['format'] ?? '') === 'json'];
             }
             // Another order of a list that is already on the screen is not another page, nor is what plays in a corner.
-            if ($isSuggestion || isset($values['sort']) || isset($values['play']) || !($isSearch || $page === '' || preg_match('~(/|\.html)$~', $page))) {
+            if ($isSuggestion || isset($values['sort']) || isset($values['albums-sort']) || isset($values['songs-sort']) || isset($values['play']) || !($isSearch || $page === '' || preg_match('~(/|\.html)$~', $page))) {
                 continue;
             }
             $before = $last[$visitor] ?? $this->visits->lastPage($visitor);

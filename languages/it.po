@@ -2286,22 +2286,6 @@ msgstr "Genere, decennio, paese e lingua insieme, con le statistiche."
 msgid "explore.combine_chip"
 msgstr "4 filtri"
 
-#. Top artists
-msgid "personal.artists"
-msgstr "Artisti più ascoltati"
-
-#. Top albums
-msgid "personal.albums"
-msgstr "Album più ascoltati"
-
-#. Top songs
-msgid "personal.songs"
-msgstr "Brani più ascoltati"
-
-#. Top genres
-msgid "personal.genres"
-msgstr "Generi più ascoltati"
-
 #. Photo credits
 msgid "credits.title"
 msgstr "Crediti fotografici"
@@ -3374,9 +3358,9 @@ msgstr "Il carattere viene copiato su questo sito e servito da qui. I browser de
 msgid "panel.cards.display.title"
 msgstr "Elenchi"
 
-#. How many items the long lists have on each page, and what a visitor sees first.
+#. How many items the long lists have on each page, and what a visitor sees first. A block can have another number: it is changed on the block, with “Edit page”.
 msgid "panel.cards.display.help"
-msgstr "Quanti elementi hanno gli elenchi lunghi per pagina e cosa vede prima il visitatore."
+msgstr "Quanti elementi hanno gli elenchi lunghi per pagina e cosa vede prima il visitatore. Un blocco può avere un altro numero: si cambia sul blocco, con «Modifica pagina»."
 
 #. Original theme
 msgid "panel.cards.reset.title"
@@ -4097,21 +4081,9 @@ msgstr "Anni"
 msgid "panel.blocks.table"
 msgstr "Tabella"
 
-#. Gallery
-msgid "panel.blocks.gallery"
-msgstr "Galleria"
-
 #. List
 msgid "panel.blocks.list"
 msgstr "Elenco"
-
-#. Charts by period
-msgid "panel.blocks.periods"
-msgstr "Classifiche per periodo"
-
-#. Charts
-msgid "panel.blocks.charts"
-msgstr "Classifiche"
 
 #. Loved songs
 msgid "panel.blocks.loved"
@@ -4344,18 +4316,6 @@ msgstr "Scelta tra chiaro e scuro"
 msgid "panel.settings.nowplaying.idle_minutes"
 msgstr "Quando non suona nulla"
 
-#. Order of the albums
-msgid "panel.settings.layouts.artist.album_order"
-msgstr "Ordine degli album"
-
-#. Order of the songs
-msgid "panel.settings.layouts.artist.song_order"
-msgstr "Ordine dei brani"
-
-#. Order of the songs
-msgid "panel.settings.layouts.genre.song_order"
-msgstr "Ordine dei brani"
-
 #. Same genre or grouping
 msgid "panel.settings.related.weights.terms"
 msgstr "Stesso genere o raggruppamento"
@@ -4408,13 +4368,13 @@ msgstr "In lettere. 0 non li accorcia mai."
 msgid "panel.settings.paging.list_rows"
 msgstr "Righe di Artisti, Brani e dell’elenco degli album"
 
-#. Rows of the other tables
+#. Songs in the lists of the other pages
 msgid "panel.settings.paging.table_rows"
-msgstr "Righe delle altre tabelle"
+msgstr "Brani negli elenchi delle altre pagine"
 
-#. Covers of the galleries
+#. Albums in the lists of albums
 msgid "panel.settings.paging.gallery_items"
-msgstr "Copertine delle gallerie"
+msgstr "Album negli elenchi di album"
 
 #. Blur of the glass (px)
 msgid "panel.settings.theme.glass.blur"
@@ -4479,38 +4439,6 @@ msgstr "Ultimo brano per 2 ore"
 #. Last song, always
 msgid "panel.options.settings.nowplaying.idle_minutes.0"
 msgstr "Ultimo brano, sempre"
-
-#. Oldest first
-msgid "panel.options.settings.layouts.artist.album_order.year_asc"
-msgstr "Prima i più vecchi"
-
-#. Newest first
-msgid "panel.options.settings.layouts.artist.album_order.year_desc"
-msgstr "Prima i più recenti"
-
-#. Most played first
-msgid "panel.options.settings.layouts.artist.album_order.plays"
-msgstr "Prima i più ascoltati"
-
-#. By title
-msgid "panel.options.settings.layouts.artist.song_order.title"
-msgstr "Per titolo"
-
-#. Most played first
-msgid "panel.options.settings.layouts.artist.song_order.plays"
-msgstr "Prima i più ascoltati"
-
-#. By title
-msgid "panel.options.settings.layouts.genre.song_order.title"
-msgstr "Per titolo"
-
-#. Most played first
-msgid "panel.options.settings.layouts.genre.song_order.plays"
-msgstr "Prima i più ascoltati"
-
-#. By year
-msgid "panel.options.settings.layouts.genre.song_order.year"
-msgstr "Per anno"
 
 #. The one of the system
 msgid "panel.options.settings.display.default_theme.system"
@@ -7515,3 +7443,30 @@ msgstr "Non è un codice. Incolla il codice o l’intero tag meta."
 
 msgid "panel.menus.credits"
 msgstr "Per collegare i crediti delle foto in questo testo, usa l’indirizzo {address}."
+
+msgid "panel.blocks.chart_week"
+msgstr "Più ascoltati in 7 giorni"
+
+msgid "panel.blocks.chart_month"
+msgstr "Più ascoltati in 30 giorni"
+
+msgid "panel.blocks.chart_year"
+msgstr "Più ascoltati in un anno"
+
+msgid "panel.blocks.chart_all"
+msgstr "Più ascoltati di sempre"
+
+msgid "panel.edit.order"
+msgstr "Ordine"
+
+msgid "panel.edit.usual_order"
+msgstr "Quello abituale di questa pagina"
+
+msgid "panel.edit.position"
+msgstr "Posizione"
+
+msgid "panel.edit.periods"
+msgstr "Schede per scegliere il periodo"
+
+msgid "panel.edit.lists"
+msgstr "Elenchi mostrati"

@@ -5,7 +5,7 @@ return [
         $term = $page['term'];
         $summary = $this->t('pages.term_summary', [
             'songs' => $this->text->n('units.song', $term['songs']),
-            'albums' => $this->text->n('units.album', count($page['albums'])),
+            'albums' => $this->text->n('units.album', $page['album_total']),
             'artists' => $this->text->n('units.artist', count($page['artists'])),
         ]); ?>
 <section <?= $this->highlight() ?> aria-labelledby="term-h"><div class="htext"><p class="kicker"><?= $this->t("kind.{$term['kind']}") ?></p>
@@ -41,17 +41,5 @@ return [
 <?php endforeach ?>
 </ul></section>
 <?php endif;
-    },
-
-    'albums' => function (array $page): void {
-        if ($page['albums']): ?>
-<section class="card" aria-labelledby="albums-h"><h2 id="albums-h"><?= $this->t('headings.albums') ?></h2>
-<?= $this->partial('gallery', ['albums' => $page['albums']]) ?>
-</section>
-<?php endif;
-    },
-
-    'songs' => function (array $page): void {
-        echo $this->songList($page);
     },
 ];

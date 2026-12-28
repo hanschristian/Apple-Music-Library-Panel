@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Storage;
 
-/** The songs that a list is about: a condition over the table songs, called s. */
+/** The songs that a list is about: a condition over the table songs, called s. Or the albums, over the table albums, called b. */
 final class Scope
 {
     /** @param list<int|string> $values */
@@ -71,5 +71,33 @@ final class Scope
     public static function years(int $first, int $last): self
     {
         return new self('s.path IS NOT NULL AND s.year BETWEEN ? AND ?', [$first, $last]);
+    }
+
+    // Albums
+
+    public static function allAlbums(): self
+    {
+        return new self('b.path IS NOT NULL');
+    }
+
+    public static function compilations(): self
+    {
+        return new self('b.path IS NOT NULL AND b.compilation = 1');
+    }
+
+    public static function lovedAlbums(): self
+    {
+        return new self('b.path IS NOT NULL AND b.loved = 1');
+    }
+
+    public static function albumsBy(int $artist): self
+    {
+        return new self('b.path IS NOT NULL AND b.artist_id = ?', [$artist]);
+    }
+
+    /** The albums with a song in a scope. */
+    public static function albumsWith(self $songs): self
+    {
+        return new self("b.path IS NOT NULL AND b.id IN (SELECT s.album_id FROM songs s WHERE $songs->condition)", $songs->values);
     }
 }

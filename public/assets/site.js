@@ -421,11 +421,11 @@
     if (form.id === 'combine') {
       event.preventDefault();
       combine(target(form, submitter), submitter?.name === 'add' ? submitter.value.split(':')[0] : 'genre');
-    } else if (form.id === 'list' && submitter) {
+    } else if (form.matches('.list') && submitter) {
       event.preventDefault();
-      const place = all('[name=sort]', form).indexOf(submitter);
-      const result = await change('#list', target(form, submitter));
-      if (result) all('[name=sort]', result.part)[place]?.focus({ preventScroll: true });
+      const place = all('[name$=sort]', form).indexOf(submitter);
+      const result = await change(`#${form.id}`, target(form, submitter));
+      if (result) all('[name$=sort]', result.part)[place]?.focus({ preventScroll: true });
     }
   });
   document.addEventListener('change', (event) => {
@@ -434,10 +434,10 @@
   document.addEventListener('click', async (event) => {
     // The other pages of a list in an order that is not in the address. The rest have their own address.
     // And the change between covers and table.
-    const link = event.target.closest('#list .pager a[href*="?"], #list .sort a');
+    const link = event.target.closest('.list .pager a[href*="?"], .list .sort a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    const result = await change('#list', link.href);
+    const result = await change(`#${link.closest('.list').id}`, link.href);
     if (!result) return;
     if (link.closest('.sort')) {
       result.part.querySelector('.sort a')?.focus({ preventScroll: true });

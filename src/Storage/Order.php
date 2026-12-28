@@ -16,7 +16,10 @@ final class Order
         'artists' => [
             'artist' => 'text', 'country' => 'text', 'albums' => 'number', 'songs' => 'number', 'plays' => 'number',
         ],
-        'loved' => ['title' => 'text', 'artist' => 'text', 'album' => 'text', 'source' => 'text'],
+        'loved' => [
+            'title' => 'text', 'artist' => 'text', 'album' => 'text', 'year' => 'date', 'time' => 'number', 'plays' => 'number',
+            'source' => 'text',
+        ],
         'playlist' => ['position' => 'place'],
     ];
 
@@ -39,6 +42,17 @@ final class Order
     {
         $kind = $columns[$column];
         return new self($column, $kind, $descending ?? in_array($kind, self::LARGEST_FIRST, true));
+    }
+
+    /** @param array<string, string> $columns @return list<self> every order of these columns, each one first in its usual direction */
+    public static function all(array $columns): array
+    {
+        $orders = [];
+        foreach (array_keys($columns) as $column) {
+            $order = self::by($column, $columns);
+            array_push($orders, $order, self::by($column, $columns, !$order->descending));
+        }
+        return $orders;
     }
 
     /**

@@ -80,32 +80,11 @@ return [
 </div></section>
 <?php },
 
-    'albums' => function (array $page): void {
-        $albums = $page['artist']['own_albums'];
-        $order = $this->layout->option('artist', 'album_order', 'year_asc');
-        if ($order === 'year_desc') {
-            $albums = array_reverse($albums);
-        } elseif ($order === 'plays') {
-            usort($albums, static fn (array $a, array $b): int => $b['plays'] <=> $a['plays']);
-        }
-        if ($albums): ?>
-<section class="card" aria-labelledby="albums-h"><h2 id="albums-h"><?= $this->t('headings.albums') ?></h2>
-<?= $this->partial('gallery', ['albums' => $albums, 'artist' => false]) ?>
-</section>
-<?php endif;
-    },
-
     'appears_on' => function (array $page): void {
         if ($page['artist']['appears_on']): ?>
 <section class="card" aria-labelledby="appears-h"><h2 id="appears-h"><?= $this->t('headings.appears_on') ?></h2>
 <?= $this->partial('gallery', ['albums' => $page['artist']['appears_on']]) ?>
 </section>
 <?php endif;
-    },
-
-    'songs' => function (array $page): void {
-        $artist = $page['artist'];
-        $others = $artist['is_various'] || array_diff(array_column($page['songs'], 'artist'), [$artist['name']]);
-        echo $this->songList($page, ['without' => $others ? [] : ['artist']]);
     },
 ];

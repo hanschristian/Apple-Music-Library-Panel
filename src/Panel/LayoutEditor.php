@@ -87,8 +87,8 @@ final class LayoutEditor
         }
     }
 
-    /** @param int|list<string> $value */
-    public function set(string $block, string $name, int|array $value): void
+    /** @param int|bool|string|list<string>|null $value */
+    public function set(string $block, string $name, int|bool|string|array|null $value): void
     {
         $place = $this->find($block);
         if ($place !== null) {

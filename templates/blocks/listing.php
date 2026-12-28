@@ -1,24 +1,18 @@
 <?php
 /** Blocks of the lists of artists, albums, songs and genres. */
 $blocks = [];
-$bars = function (string $list, string $kind, array $rows, array $block): void {
+$bars = function (string $list, array $rows, array $block): void {
     if ($rows): ?>
 <section class="card" aria-labelledby="<?= $list ?>"><?= $this->head($list, $this->text->t("blocks.$list", ['n' => $block['limit']]), null, $list) ?>
-<?= $this->partial('bars', ['rows' => $rows, 'kind' => $kind, 'ranked' => $kind === 'plays']) ?>
+<?= $this->partial('bars', ['rows' => $rows, 'kind' => 'plays', 'ranked' => true]) ?>
 </section>
 <?php endif;
 };
 $blocks['top_artists'] = function (array $page, array $block) use ($bars): void {
-    $bars('top_artists', 'plays', $this->artistBars($this->insights->topArtists($block['limit'])), $block);
-};
-$blocks['last_artists'] = function (array $page, array $block) use ($bars): void {
-    $bars('last_artists', 'ago', $this->artistBars($this->insights->lastArtists($block['limit'])), $block);
+    $bars('top_artists', $this->artistBars($this->insights->topArtists($block['limit'])), $block);
 };
 $blocks['top_genres'] = function (array $page, array $block) use ($bars): void {
-    $bars('top_genres', 'plays', $this->termBars($this->insights->topTerms('genre', $block['limit'])), $block);
-};
-$blocks['last_genres'] = function (array $page, array $block) use ($bars): void {
-    $bars('last_genres', 'ago', $this->termBars($this->insights->lastTerms('genre', $block['limit'])), $block);
+    $bars('top_genres', $this->termBars($this->insights->topTerms('genre', $block['limit'])), $block);
 };
 
 return $blocks + [
@@ -30,10 +24,6 @@ return $blocks + [
     },
 
     'table' => function (array $page): void {
-        if (!isset($page['artists'])) {
-            echo $this->songList($page);
-            return;
-        }
         $columns = array_diff_key(['country' => '', 'albums' => 'n', 'songs' => 'n', 'plays' => 'n'], array_flip($page['without']));
         $cell = fn (string $column, array $artist): string => match ($column) {
             'country' => $artist['path'] === null ? '' : $this->term($artist),
@@ -52,34 +42,6 @@ return $blocks + [
 <?php endforeach ?>
 </tbody></table></div>
 <?= $this->sortable($page, (string) ob_get_clean()) ?>
-</section>
-<?php },
-
-    'gallery' => function (array $page): void { ?>
-<section class="card" aria-labelledby="all-h"><h2 id="all-h"><?= $this->t($page['heading']) ?></h2>
-<?php
-        $order = $page['sort']['order'];
-        $buttons = '';
-        foreach (array_keys($page['sort']['columns']) as $name) {
-            $state = $name === $order->column ? " aria-pressed=\"true\" data-order=\"{$order->direction()}\"" : '';
-            $buttons .= $this->sortButton($name, "sort.$name", $page['sort'], $state);
-        }
-        // The order stays when the covers become a table, and the table when the order changes.
-        $asked = $page['sort']['asked'];
-        $query = implode('&', array_filter([$page['is_table'] ? '' : 'view=list', $asked === null ? '' : "sort=$asked"]));
-        $view = $page['is_table'] ? 'covers' : 'list';
-        echo $this->sortable(
-            $page,
-            ($page['is_table'] ? '<input type="hidden" name="view" value="list">' : '')
-            . "<div class=\"sort\"><div class=\"seg\" role=\"group\" aria-label=\"{$this->t('sort.label')}\">$buttons</div>"
-            . $this->link(
-                $page['pager']['base'] . ($query === '' ? '' : "?$query"),
-                $this->text->t("album_views.$view"),
-                $this->text->t("album_views.{$view}_title"),
-                ' class="btn small"'
-            ) . '</div>'
-            . $this->partial($page['is_table'] ? 'album-table' : 'gallery', array_intersect_key($page, ['albums' => 0, 'genres' => 0, 'sort' => 0, 'without' => 0]))
-        ) ?>
 </section>
 <?php },
 

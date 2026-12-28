@@ -84,10 +84,4 @@ return [
 </div>
 <?php endif;
     },
-
-    'songs' => function (array $page): void {
-        if (($page['totals']['songs'] ?? 0) > 0) {
-            echo $this->songList($page);
-        }
-    },
 ];

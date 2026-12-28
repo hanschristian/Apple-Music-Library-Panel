@@ -31,9 +31,7 @@ return [
     },
 
     'songs' => function (array $page): void {
-        if ($page['songs']) {
-            echo $this->songList($page, ['start' => $page['pager']['start'] + 1], 'headings.songs');
-        }
+        echo $this->songList($page);
         if ($page['stations'] && $page['pager']['number'] === 1): ?>
 <section class="card" aria-labelledby="stations-h"><h2 id="stations-h"><?= $this->t('headings.radio_stations') ?></h2>
 <?= $this->partial('stations', ['stations' => $page['stations']]) ?>

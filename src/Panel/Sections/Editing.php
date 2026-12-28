@@ -13,13 +13,16 @@ use MusicLibrary\Panel\Section;
 use MusicLibrary\Render\Layout;
 use MusicLibrary\Render\Pages;
 use MusicLibrary\Render\Request;
+use MusicLibrary\Storage\Order;
 use MusicLibrary\Storage\PanelStore;
 use MusicLibrary\Sync\Text;
 
 /** What the owner changes on the pages of the website, with the forms of PageEditor. It has no page of its own. */
 final class Editing extends Section
 {
-    private const MOST_ITEMS = 100;
+    /** Items of a block. The lists that have several pages can have more on each one. */
+    public const MOST_ITEMS = 100;
+    public const MOST_ROWS = 1000;
 
     public function show(Request $request): array
     {
@@ -80,7 +83,7 @@ final class Editing extends Section
         $limits = $request->form['limit'] ?? [];
         foreach (is_array($limits) ? array_intersect_key($limits, array_flip($known)) : [] as $block => $limit) {
             try {
-                $editor->set($block, 'limit', (new Field('whole', null, 1, self::MOST_ITEMS))->read($limit));
+                $editor->set($block, 'limit', (new Field('whole', null, 1, self::most($block)))->read($limit));
             } catch (InvalidValue $error) {
                 return Outcome::invalid($error, "limit[$block]");
             }
@@ -92,6 +95,20 @@ final class Editing extends Section
             $without = array_values(array_diff(Layout::columns($type, $block), (array) $shown));
             if ($without !== ($current[$block]['without'] ?? [])) {
                 $editor->set($block, 'without', $without);
+            }
+        }
+        $orders = $request->form['order'] ?? [];
+        foreach (is_array($orders) ? array_intersect_key($orders, $current) : [] as $block => $order) {
+            $columns = Layout::sorts($type, $block);
+            $chosen = is_string($order) ? Order::from($order, $columns) : null;
+            if ($chosen !== null || ($columns && $order === '' && $this->desk->view->layout->usual($type, $block)['order'] === null)) {
+                $editor->set($block, 'order', $chosen === null ? null : (string) $chosen);
+            }
+        }
+        $periods = $request->form['periods'] ?? [];
+        foreach (is_array($periods) ? array_intersect_key($periods, $current) : [] as $block => $isOn) {
+            if (isset($current[$block]['periods'])) {
+                $editor->set($block, 'periods', $isOn === '1');
             }
         }
 
@@ -141,6 +158,12 @@ final class Editing extends Section
         return Outcome::done();
     }
 
+    /** Items that a block can have. */
+    public static function most(string $block): int
+    {
+        return in_array($block, Layout::PAGED, true) ? self::MOST_ROWS : self::MOST_ITEMS;
+    }
+
     /**
      * The blocks are the same on every page of a kind, and the texts are only on theirs, so each text remembers
      * the block that it goes with: see Layout::withTexts().
@@ -183,6 +206,10 @@ final class Editing extends Section
             $this->desk->own->deleteText($id, $this->desk->now);
         }
         if ($saved !== $before) {
+            $plain = fn (array $column): array => array_map(fn (array $b): array => $this->desk->view->layout->plain($type, $b), $column);
+            foreach ($saved as &$row) {
+                $row['columns'] = array_map($plain, $row['columns']);
+            }
             $this->desk->settings->edit("blocks.$type", ['rows' => $saved]);
         }
     }

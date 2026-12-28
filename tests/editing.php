@@ -122,18 +122,18 @@ $columns = static function (string $path, string $block): array {
 };
 $all = $columns('songs/', 'songs-h');
 same('every column', 6, count($all));
-change('songs/', ['do' => 'save', 'columns' => ['table' => ['', 'artist', 'time', 'x']]]);
+change('songs/', ['do' => 'save', 'columns' => ['songs' => ['', 'artist', 'time', 'x']]]);
 same('the chosen columns', array_values(array_intersect_key($all, [0, 1, 4 => 4])), $columns('songs/', 'songs-h'));
 same('they are checked', [2, 3], [
-    preg_match_all('~name="columns\[table\]\[\]" value="\w+" checked~', $html = owner('songs/', ['edit' => ''])->body),
-    preg_match_all('~name="columns\[table\]\[\]" value="\w+">~', $html),
+    preg_match_all('~name="columns\[songs\]\[\]" value="\w+" checked~', $html = owner('songs/', ['edit' => ''])->body),
+    preg_match_all('~name="columns\[songs\]\[\]" value="\w+">~', $html),
 ]);
 change('songs/', ['do' => 'down:header']);
 same('they stay when the blocks move', 3, count($columns('songs/', 'songs-h')));
-change('songs/', ['do' => 'save', 'columns' => ['table' => ['', 'artist', 'album', 'year', 'time', 'plays']]]);
+change('songs/', ['do' => 'save', 'columns' => ['songs' => ['', 'artist', 'album', 'year', 'time', 'plays']]]);
 same('all of them again', $all, $columns('songs/', 'songs-h'));
 restart('songs');
-foreach (['artists/' => ['artists', 'table'], 'loved/' => ['loved', 'songs'], 'albums/' => ['albums', 'gallery'], $artist => ['artist', 'songs']] as $path => [$type, $block]) {
+foreach (['artists/' => ['artists', 'table'], 'loved/' => ['loved', 'songs'], 'albums/' => ['albums', 'albums'], $artist => ['artist', 'songs']] as $path => [$type, $block]) {
     change($path, ['do' => 'save', 'columns' => [$block => ['']]]);
     preg_match_all('~<th ~', visit($path, query: ['view' => 'list'])->body, $match);
     same("a table with only its first column: $path", 1, count($match[0]));
@@ -145,9 +145,82 @@ same('wrong limit', '422', change($artist, ['do' => 'save', 'limit' => ['top_son
 same('unknown block', '/music/artist/the-lanterns/?edit#edit-lyrics', change($artist, ['do' => 'add:lyrics']));
 same('it is not added', false, (new Layout($settings->all()))->has('artist', 'lyrics'));
 same('unknown page', '422', change('nothing/', ['do' => 'up:songs']));
-same('an option of the page', '/music/artist/the-lanterns/?edit', change($artist, ['action' => 'settings', 's' => ['layouts.artist.song_order' => 'plays']]));
-same('it is saved', 'plays', $settings->get('layouts.artist.song_order'));
-change($artist, ['action' => 'settings', 's' => ['layouts.artist.song_order' => 'title']]);
+$option = static fn (string $type, string $block, string $name): mixed => (new Layout($settings->all()))->block($type, $block)[$name] ?? null;
+$titles = static function (string $path, string $list = 'songs-h'): array {
+    preg_match('~id="' . $list . '".*?</section>~s', visit($path)->body, $card);
+    preg_match_all('~<tr>.*?<a [^>]*>([^<]+)</a>~s', $card[0] ?? '', $match);
+    return $match[1];
+};
+$usual = $titles($artist);
+change($artist, ['do' => 'save', 'order' => ['songs' => 'title-desc', 'albums' => 'x', 'top_songs' => 'plays-asc']]);
+same('order of the songs', ['title-desc', array_reverse($usual)], [$option('artist', 'songs', 'order'), $titles($artist)]);
+same('only a list has an order, and one that exists', ['year-asc', null], [$option('artist', 'albums', 'order'), $option('artist', 'top_songs', 'order')]);
+same('the editor says it', true, str_contains(owner($artist, ['edit' => ''])->body, '<option value="title-desc" selected>'));
+change('loved/', ['do' => 'save', 'order' => ['songs' => 'artist-asc']]);
+same('order of the favourites', 'artist-asc', $option('loved', 'songs', 'order'));
+change('loved/', ['do' => 'save', 'order' => ['songs' => '']]);
+same('the usual one again', null, $option('loved', 'songs', 'order'));
+restart('loved');
+same('as many songs as the owner wants', ['/music/artist/the-lanterns/?edit', '422'], [
+    change($artist, ['do' => 'save', 'limit' => ['songs' => '1000']]), change($artist, ['do' => 'save', 'limit' => ['songs' => '1001']]),
+]);
+change($artist, ['do' => 'save', 'limit' => ['songs' => (string) (new Layout($settings->all()))->usual('artist', 'songs')['limit']]]);
+same('what is usual is not saved', ['block' => 'songs', 'order' => 'title-desc'], $settings->get('blocks.artist')['rows'][2]['columns'][0][0]);
+restart('artist');
+change('', ['do' => 'save', 'periods' => ['top_songs' => '0']]);
+same('top songs without the tabs of the periods', [false, 0], [$option('home', 'top_songs', 'periods'), substr_count(visit('')->body, 'role="tab')]);
+restart('home');
+
+// The same blocks on every kind of page
+$common = ['albums', 'songs', 'top_songs', 'top_albums', 'last_songs', 'last_albums', 'chart_week', 'chart_month', 'chart_year', 'chart_all'];
+$options = $lacks = [];
+foreach (array_keys(Layout::DEFAULTS) as $type) {
+    foreach (array_diff($common, Layout::catalogue($type)) as $block) {
+        $lacks[] = "$type.$block";
+    }
+    foreach (['albums', 'songs'] as $block) {
+        $options[$block][] = array_values(array_diff(Layout::columns($type, $block), ['source']));
+        $options["$block order"][] = array_values(array_diff(array_keys(Layout::sorts($type, $block)), ['source', 'position']));
+    }
+}
+same('the lists are on every kind of page, but for the albums of an album', ['album.albums'], $lacks);
+same('with the same options', [1, 1, 1, 1], array_values(array_map(static fn (array $o): int => count(array_unique($o, SORT_REGULAR)), $options)));
+$some = $library->value("SELECT 'date/' || (year / 10 * 10) || 's/' FROM albums WHERE year > 0 GROUP BY year / 10 ORDER BY COUNT(*) DESC LIMIT 1");
+same('albums of a decade', true, str_contains($body = visit($some)->body, 'id="albums-h"') && str_contains($body, 'id="songs-h"'));
+change($some, ['do' => 'save', 'limit' => ['albums' => '1', 'songs' => '1']]);
+$first = $titles($some);
+preg_match('~id="albums-list".*?</form>~s', visit($some)->body, $form);
+same('each list has its pages', true, str_contains($form[0] ?? '', '?albums=2#albums-list'));
+$second = visit($some, query: ['albums' => '2']);
+same('the pages of one do not move the other', [200, $first, true], [
+    $second->status, (static function () use ($second): array {
+        preg_match('~id="songs-h".*?</section>~s', $second->body, $card);
+        preg_match_all('~<tr>.*?<a [^>]*>([^<]+)</a>~s', $card[0] ?? '', $match);
+        return $match[1];
+    })(), str_contains($second->body, 'content="noindex'),
+]);
+same('a page of a list that does not exist is no error', 200, visit($some, query: ['albums' => '999'])->status);
+restart('decade');
+
+// Each period of the charts is a block
+same('four blocks', ['chart_week', 'chart_month', 'chart_year', 'chart_all'], array_slice(array_merge(...array_merge(...blocks('charts'))), 1, 4));
+change('charts/', ['do' => 'remove:chart_week']);
+change('charts/', ['do' => 'save', 'columns' => ['chart_all' => ['', 'songs']], 'limit' => ['chart_all' => '2']]);
+preg_match('~id="all".*?(?=<section class="card"|$)~s', $body = visit('charts/')->body, $card);
+same('with its own lists', [false, 1], [str_contains($body, 'id="h-week"'), substr_count($card[0] ?? '', '<h3')]);
+restart('charts');
+
+// Blocks and orders until 0.38.0
+$settings->edit('blocks.charts', ['rows' => [['size' => 'full', 'columns' => [[['block' => 'header']]]], ['size' => 'half', 'columns' => [[['block' => 'periods', 'limit' => 7]], [['block' => 'radios']]]]]]);
+same('the earlier block is the four of now', [[['header']], [['chart_week', 'chart_month', 'chart_year', 'chart_all'], ['radios']]], blocks('charts'));
+same('with its items', 7, $option('charts', 'chart_year', 'limit'));
+restart('charts');
+$settings->edit('blocks.albums', ['rows' => [['size' => 'full', 'columns' => [[['block' => 'header'], ['block' => 'gallery', 'without' => ['year']]]]]]]);
+same('the gallery is the albums', [[[['header', 'albums']]], ['year']], [blocks('albums'), $option('albums', 'albums', 'without')]);
+restart('albums');
+$settings->edit('layouts.artist.song_order', 'plays');
+same('the earlier order of the songs', 'plays-desc', $option('artist', 'songs', 'order'));
+$settings->edit('layouts.artist.song_order', null);
 restart('artist');
 same('original blocks', [null, [Layout::DEFAULTS['artist'][0], ['header', 'top_songs', 'last_songs', 'albums']], ['left', 'full', 'full']], [
     $settings->get('blocks.artist'), blocks('artist')[0], sizes('artist'),
@@ -171,10 +244,10 @@ $settings->edit('nowplaying.pages', null);
 
 // Rows
 $settings->edit('blocks.songs', ['left' => [['block' => 'table']], 'right' => [['block' => 'header'], ['block' => 'top_songs', 'limit' => 5], ['block' => 'last_songs']]]);
-same('blocks of 0.11.0', [['left'], [[['table'], ['header', 'top_songs', 'last_songs']]]], [sizes('songs'), blocks('songs')]);
+same('blocks of 0.11.0', [['left'], [[['songs'], ['header', 'top_songs', 'last_songs']]]], [sizes('songs'), blocks('songs')]);
 same('those of the same width are together', 1, substr_count(visit('songs/')->body, '<div class="duo">'));
-change('songs/', ['do' => 'place:table:new:1:0']);
-same('a block with a row of its own', [['left', 'full'], [['table']]], [sizes('songs'), blocks('songs')[1]]);
+change('songs/', ['do' => 'place:songs:new:1:0']);
+same('a block with a row of its own', [['left', 'full'], [['songs']]], [sizes('songs'), blocks('songs')[1]]);
 change('songs/', ['do' => 'row-size:0:full']);
 same('a row of one column', [['header', 'top_songs', 'last_songs']], blocks('songs')[0]);
 change('songs/', ['do' => 'half:top_songs']);
@@ -193,7 +266,7 @@ change('songs/', ['do' => 'row-size:0:third']);
 same('three columns', [['header'], ['top_songs', 'last_songs'], []], blocks('songs')[0]);
 same('an empty column takes no room', 1, substr_count(visit('songs/')->body, '<div class="row half">'));
 change('songs/', ['do' => 'down:last_songs']);
-same('a block goes to the next row', [[['header'], ['top_songs'], []], [['last_songs', 'table']]], blocks('songs'));
+same('a block goes to the next row', [[['header'], ['top_songs'], []], [['last_songs', 'songs']]], blocks('songs'));
 change('songs/', ['do' => 'row-place:1:0']);
 same('a row goes up', ['full', 'third'], sizes('songs'));
 change('songs/', ['do' => 'row-place:0:2']);
@@ -202,11 +275,11 @@ change('songs/', ['do' => 'row:1']);
 same('a new row stays', [[]], blocks('songs')[1]);
 same('and visitors do not see it', false, str_contains(visit('songs/')->body, '<div></div>'));
 change('songs/', ['do' => 'row-remove:0']);
-same('a row is removed with its blocks', [[[]], [['last_songs', 'table']]], blocks('songs'));
-foreach (['row-size:9:half', 'row-size:0:x', 'row-remove:9', 'row-place:9:0', 'place:table:9:9:9', 'row-fit:9:a', 'half:lyrics', 'cross:lyrics'] as $do) {
+same('a row is removed with its blocks', [[[]], [['last_songs', 'songs']]], blocks('songs'));
+foreach (['row-size:9:half', 'row-size:0:x', 'row-remove:9', 'row-place:9:0', 'place:songs:9:9:9', 'row-fit:9:a', 'half:lyrics', 'cross:lyrics'] as $do) {
     change('songs/', ['do' => $do]);
 }
-same('what does not exist changes nothing', [[[]], [['last_songs', 'table']]], blocks('songs'));
+same('what does not exist changes nothing', [[[]], [['last_songs', 'songs']]], blocks('songs'));
 restart('songs');
 
 // Blocks about what the page is about

@@ -17,8 +17,6 @@ final class Fields
 
     /** Options of some blocks, by kind of page, which are changed on the block itself. */
     public const BLOCK_OPTIONS = [
-        'artist' => ['albums' => ['layouts.artist.album_order'], 'songs' => ['layouts.artist.song_order']],
-        'genre' => ['songs' => ['layouts.genre.song_order']],
         'song' => ['related' => [
             'related.weights.terms', 'related.weights.artist', 'related.weights.album_artist',
             'related.weights.decade', 'related.weights.decade_near', 'related.weights.language',
@@ -73,9 +71,6 @@ final class Fields
             'site.sitemap' => new Field('switch', true),
             'site.robots_rules' => new Field('rules', null, 0, 5000),
             'nowplaying.idle_minutes' => new Field('choice', 30, options: ['30', '120', '0']),
-            'layouts.artist.album_order' => new Field('choice', 'year_asc', options: ['year_asc', 'year_desc', 'plays']),
-            'layouts.artist.song_order' => new Field('choice', 'title', options: ['title', 'plays']),
-            'layouts.genre.song_order' => new Field('choice', 'title', options: ['title', 'plays', 'year']),
             'related.weights.terms' => $weight(1),
             'related.weights.artist' => $weight(3),
             'related.weights.album_artist' => $weight(2),

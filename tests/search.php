@@ -29,13 +29,14 @@ $lists = [
 ];
 foreach ($lists as $path => $list) {
     $wrong = [];
+    $hidden = (new MusicLibrary\Render\Layout([]))->usual(rtrim($path, '/'), 'songs')['without'] ?? [];
     foreach ($list === 'playlist' ? ['position'] : array_keys(Order::COLUMNS[$list]) as $column) {
         foreach (['asc', 'desc'] as $direction) {
             $page = $body($path, ['sort' => "$column-$direction"]);
             if (
                 !str_contains($page, 'content="noindex') || !str_contains($page, 'id="list"')
                 || !str_contains($page, '<link rel="canonical" href="https://example.com/music/' . $path)
-                || ($list !== 'albums' && !str_contains($page, 'aria-sort="' . $direction . 'ending"'))
+                || ($list !== 'albums' && !in_array($column, $hidden, true) && !str_contains($page, 'aria-sort="' . $direction . 'ending"'))
             ) {
                 $wrong[] = "$column-$direction";
             }

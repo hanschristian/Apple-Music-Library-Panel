@@ -2266,22 +2266,6 @@ msgstr "ジャンル、年代、国、言語を同時に選び、統計ととも
 msgid "explore.combine_chip"
 msgstr "4つの条件"
 
-#. Top artists
-msgid "personal.artists"
-msgstr "トップアーティスト"
-
-#. Top albums
-msgid "personal.albums"
-msgstr "トップアルバム"
-
-#. Top songs
-msgid "personal.songs"
-msgstr "トップソング"
-
-#. Top genres
-msgid "personal.genres"
-msgstr "トップジャンル"
-
 #. Photo credits
 msgid "credits.title"
 msgstr "写真クレジット"
@@ -3354,9 +3338,9 @@ msgstr "フォントはこのサイトにコピーされ、ここから配信さ
 msgid "panel.cards.display.title"
 msgstr "リスト"
 
-#. How many items the long lists have on each page, and what a visitor sees first.
+#. How many items the long lists have on each page, and what a visitor sees first. A block can have another number: it is changed on the block, with “Edit page”.
 msgid "panel.cards.display.help"
-msgstr "長いリストの1ページの件数と、最初の表示。"
+msgstr "長いリストの1ページの件数と、最初の表示。ブロックごとに別の件数にすることもできます。「ページを編集」でそのブロックから変更します。"
 
 #. Original theme
 msgid "panel.cards.reset.title"
@@ -4077,21 +4061,9 @@ msgstr "年"
 msgid "panel.blocks.table"
 msgstr "表"
 
-#. Gallery
-msgid "panel.blocks.gallery"
-msgstr "ギャラリー"
-
 #. List
 msgid "panel.blocks.list"
 msgstr "一覧"
-
-#. Charts by period
-msgid "panel.blocks.periods"
-msgstr "期間別チャート"
-
-#. Charts
-msgid "panel.blocks.charts"
-msgstr "チャート"
 
 #. Loved songs
 msgid "panel.blocks.loved"
@@ -4324,18 +4296,6 @@ msgstr "ライト／ダークの選択"
 msgid "panel.settings.nowplaying.idle_minutes"
 msgstr "再生していないとき"
 
-#. Order of the albums
-msgid "panel.settings.layouts.artist.album_order"
-msgstr "アルバムの順序"
-
-#. Order of the songs
-msgid "panel.settings.layouts.artist.song_order"
-msgstr "曲の順序"
-
-#. Order of the songs
-msgid "panel.settings.layouts.genre.song_order"
-msgstr "曲の順序"
-
 #. Same genre or grouping
 msgid "panel.settings.related.weights.terms"
 msgstr "同じジャンルやグループ"
@@ -4388,13 +4348,13 @@ msgstr "文字数。0なら短縮しません。"
 msgid "panel.settings.paging.list_rows"
 msgstr "アーティスト、曲、アルバムリストの行数"
 
-#. Rows of the other tables
+#. Songs in the lists of the other pages
 msgid "panel.settings.paging.table_rows"
-msgstr "その他の表の行数"
+msgstr "その他のページのリストの曲数"
 
-#. Covers of the galleries
+#. Albums in the lists of albums
 msgid "panel.settings.paging.gallery_items"
-msgstr "ギャラリーのジャケット数"
+msgstr "アルバムリストのアルバム数"
 
 #. Blur of the glass (px)
 msgid "panel.settings.theme.glass.blur"
@@ -4459,38 +4419,6 @@ msgstr "直前の曲を2時間"
 #. Last song, always
 msgid "panel.options.settings.nowplaying.idle_minutes.0"
 msgstr "直前の曲を常に"
-
-#. Oldest first
-msgid "panel.options.settings.layouts.artist.album_order.year_asc"
-msgstr "古い順"
-
-#. Newest first
-msgid "panel.options.settings.layouts.artist.album_order.year_desc"
-msgstr "新しい順"
-
-#. Most played first
-msgid "panel.options.settings.layouts.artist.album_order.plays"
-msgstr "再生回数順"
-
-#. By title
-msgid "panel.options.settings.layouts.artist.song_order.title"
-msgstr "タイトル順"
-
-#. Most played first
-msgid "panel.options.settings.layouts.artist.song_order.plays"
-msgstr "再生回数順"
-
-#. By title
-msgid "panel.options.settings.layouts.genre.song_order.title"
-msgstr "タイトル順"
-
-#. Most played first
-msgid "panel.options.settings.layouts.genre.song_order.plays"
-msgstr "再生回数順"
-
-#. By year
-msgid "panel.options.settings.layouts.genre.song_order.year"
-msgstr "年順"
 
 #. The one of the system
 msgid "panel.options.settings.display.default_theme.system"
@@ -7490,3 +7418,30 @@ msgstr "コードではありません。コードまたはメタタグ全体を
 
 msgid "panel.menus.credits"
 msgstr "この文章に写真のクレジットへのリンクを入れるには、アドレス {address} を使ってください。"
+
+msgid "panel.blocks.chart_week"
+msgstr "7日間でよく聴いたもの"
+
+msgid "panel.blocks.chart_month"
+msgstr "30日間でよく聴いたもの"
+
+msgid "panel.blocks.chart_year"
+msgstr "1年間でよく聴いたもの"
+
+msgid "panel.blocks.chart_all"
+msgstr "全期間でよく聴いたもの"
+
+msgid "panel.edit.order"
+msgstr "並び順"
+
+msgid "panel.edit.usual_order"
+msgstr "このページの標準"
+
+msgid "panel.edit.position"
+msgstr "位置"
+
+msgid "panel.edit.periods"
+msgstr "期間を選ぶタブ"
+
+msgid "panel.edit.lists"
+msgstr "表示するリスト"

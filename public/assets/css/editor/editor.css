@@ -226,7 +226,7 @@ body {
 	padding: 8px;
 	}
 
-.edit-row [aria-pressed=true] {
+.edit-row .mini[aria-pressed=true] {
 	background: var(--button);
 	color: #fff;
 	}

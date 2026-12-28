@@ -19,8 +19,4 @@ return [
 <?= $this->partial('years', ['years' => $page['years']]) ?>
 </section>
 <?php },
-
-    'songs' => function (array $page): void {
-        echo $this->songList($page);
-    },
 ];

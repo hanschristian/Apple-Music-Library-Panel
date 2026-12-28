@@ -24,6 +24,13 @@ $variables = ['site_title', 'tagline', 'updated', 'year', 'songs', 'albums', 'ar
 <?= $form->setting('site.languages.enabled') ?><div><?= $form->setting('site.languages.default') ?><?= $form->setting('site.languages.detect') ?><?= $form->setting('site.languages.links') ?></div>
 <?= $form->save() ?>
 </section>
+<section class="card" aria-labelledby="display-h"><?= $form->head('display') ?>
+<?= $form->open('settings', 'data-autosave', 'fields') ?>
+<?php foreach (Fields::DISPLAY as $setting): ?>
+<?= $form->setting($setting) ?>
+<?php endforeach ?>
+<?= $form->save() ?>
+</section>
 <section class="card" aria-labelledby="content-h"><?= $form->head('content') ?>
 <?= $form->open('settings', 'data-autosave') ?>
 <?= $form->setting('site.home_text') ?><?= $form->setting('site.personal_intro') ?><?= $form->setting('site.footer') ?>

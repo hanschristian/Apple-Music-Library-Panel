@@ -4,8 +4,10 @@ declare(strict_types=1);
 namespace MusicLibrary\Panel;
 
 use MusicLibrary\I18n\Languages;
+use MusicLibrary\Panel\Sections\Editing;
 use MusicLibrary\Render\Layout;
 use MusicLibrary\Render\View;
+use MusicLibrary\Storage\Order;
 use MusicLibrary\Storage\TextSource;
 
 /**
@@ -89,7 +91,7 @@ final class PageEditor
         return $this->view->render('edit/block', [
             'editor' => $this, 'form' => $this->form, 'block' => $block, 'html' => trim($html),
             'canCross' => Layout::ROWS[$size] > 1, 'canShare' => $total > 1 && Layout::isWide($size, $column),
-            'columns' => Layout::columns($type, $block['block']),
+            'columns' => $this->columns($type, $block['block']), 'orders' => $this->orders($type, $block['block']), 'most' => Editing::most($block['block']),
             'options' => $block['block'] === 'nowplaying' ? ['nowplaying.idle_minutes'] : Fields::BLOCK_OPTIONS[$type][$block['block']] ?? [],
             'name' => $text === null
                 ? $this->view->text->t(Layout::label($this->page['type'], $block['block']))
@@ -162,10 +164,39 @@ final class PageEditor
             . ($isPressed === null ? '' : ' aria-pressed="' . ($isPressed ? 'true' : 'false') . '"') . "$attributes>$sign</button>";
     }
 
-    /** Name of a column of the table of a block. */
-    public static function columnText(string $column): string
+    /** @return array<string, string> names of the columns, or lists, that a block can hide */
+    private function columns(string $type, string $block): array
     {
-        return ['genres' => 'fields.genres.label', 'source' => 'loved.source'][$column] ?? "table.$column";
+        $of = isset(Layout::CHARTS[$block]) ? 'headings' : 'table';
+        $names = [];
+        foreach (Layout::columns($type, $block) as $column) {
+            $names[$column] = $this->view->text->t(
+                $of === 'table' ? ['genres' => 'fields.genres.label', 'source' => 'loved.source'][$column] ?? "table.$column" : "$of.$column"
+            );
+        }
+        return $names;
+    }
+
+    /** @return array<string, string> names of the orders that a list can have */
+    private function orders(string $type, string $block): array
+    {
+        $columns = Layout::sorts($type, $block);
+        $names = [];
+        if ($columns && $this->view->layout->usual($type, $block)['order'] === null) {
+            $names[''] = $this->form->text('edit.usual_order');
+        }
+        foreach (Order::all($columns) as $order) {
+            $column = match (true) {
+                $order->column === 'position' => 'panel.edit.position',
+                $order->column === 'source' => 'loved.source',
+                $block === 'albums' || $order->column === 'plays' => "sort.$order->column",
+                default => "table.$order->column",
+            };
+            $names[(string) $order] = $this->view->text->t('blocks.of', [
+                'title' => $this->view->text->t($column), 'name' => $this->view->text->t("sort.{$order->kind}_{$order->direction()}"),
+            ]);
+        }
+        return $names;
     }
 
     /** Drawing of the columns of a kind of row. */

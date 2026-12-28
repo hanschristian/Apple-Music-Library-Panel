@@ -1,11 +1,13 @@
 <?php
 /**
- * Most played artists, albums, songs and genres of one period.
+ * Card with the most played songs, albums, artists and genres of one period.
  *
- * @var array<string, mixed> $chart
- * @var string $class
- * @var string $names section of the texts with the headings
- * @var list<string> $order of the lists
+ * @var array<string, mixed> $chart from InsightStore::chart()
+ * @var string $period
+ * @var string $title
+ * @var bool $isShort the lists are short, so there is room for the four of them side by side
+ * @var bool $isLinked the title goes to the page of the charts
+ * @var list<string> $without lists that are not shown
  */
 $lists = [
     'songs' => fn (array $rows): string => $this->partial('songs', ['songs' => $rows, 'kind' => 'plays', 'ranked' => true]),
@@ -17,15 +19,18 @@ $lists = [
         'rows' => $this->termBars($rows), 'kind' => 'plays', 'ranked' => true,
     ]),
 ];
-if (!$chart['songs']) {
-    echo '<p class="m">' . $this->t('modules.charts.empty') . '</p>';
-    return;
-}
+$shown = array_filter(array_diff_key($lists, array_flip($without)), static fn (string $list): bool => (bool) $chart[$list], ARRAY_FILTER_USE_KEY);
 ?>
-<div class="<?= $class ?>">
-<?php foreach (array_filter($order, static fn (string $list): bool => (bool) $chart[$list]) as $list): ?>
-<section><h3><?= $this->t("$names.$list") ?></h3>
-<?= $lists[$list]($chart[$list]) ?>
+<section class="card" id="<?= $period ?>" aria-labelledby="h-<?= $period ?>"><div class="sechead"><h2 id="h-<?= $period ?>"><?= $isLinked ? $this->link("charts/#$period", $title, $this->text->t('titles.period_charts', ['period' => $this->text->t("periods.$period")])) : self::e($title) ?> <span class="m"><?= $this->n($period === 'all' ? 'units.play' : 'units.scrobble', $chart['total']) ?></span></h2><?= $this->help('charts') ?></div>
+<?php if ($shown): ?>
+<div class="<?= $isShort ? 'quad' : 'duo' ?>">
+<?php foreach ($shown as $list => $html): ?>
+<section><h3><?= $this->t("headings.$list") ?></h3>
+<?= $html($chart[$list]) ?>
 </section>
 <?php endforeach ?>
 </div>
+<?php else: ?>
+<p class="m"><?= $this->t('modules.charts.empty') ?></p>
+<?php endif ?>
+</section>

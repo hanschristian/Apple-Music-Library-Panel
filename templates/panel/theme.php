@@ -97,13 +97,6 @@ $colour = fn (string $name, string $value): string => "<input type=\"color\" nam
 <?php endforeach ?>
 <?= $form->save() ?>
 </section>
-<section class="card" aria-labelledby="display-h"><?= $form->head('display') ?>
-<?= $form->open('settings', 'data-autosave', 'fields') ?>
-<?php foreach (Fields::DISPLAY as $setting): ?>
-<?= $form->setting($setting) ?>
-<?php endforeach ?>
-<?= $form->save() ?>
-</section>
 <section class="card" aria-labelledby="reset-h"><?= $form->head('reset') ?>
 <?= $form->open('reset', 'data-live') ?><p><?= $form->button('reset') ?></p></form>
 </section>

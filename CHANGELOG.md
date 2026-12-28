@@ -2,6 +2,22 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.38.0 · 28 Dec 2026
+
+### Changed
+- The blocks are the same on every kind of page, with the same options. **Albums** and **Songs** can be on any page, such as the albums of a decade, and what was called the gallery or the table of a page is one of them. Only the page of an album has no block of albums. The pages that the owner had arranged stay as they were.
+- Each period of the page of charts, and of **Personal**, is a block of its own: it can be moved, removed, put on any other page, and have its number of items and its lists.
+- The number of items of the long lists, which was only a general setting, can be changed on each block too. A block that has not been changed follows the general setting.
+- Every list of songs or albums can start in any order, chosen on its block. It was only possible for the songs and albums of an artist and the songs of a genre.
+- The setting for how many items the long lists have is in **Site settings**, instead of **Theme**.
+
+### Added
+- **Top songs** can have the tabs of the periods on any page, or none on the home page.
+- The favourites can also be sorted by year, length and plays.
+
+### Fixed
+- The order that is on in a list of albums could not be read while its page was being changed.
+
 ## 0.37.1 · 28 Dec 2026
 
 ### Added

@@ -44,7 +44,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.37.1';
+    public const VERSION = '0.38.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -555,7 +555,7 @@ final class App
         $theme = $this->theme($request);
         // A list in another order and a combination have too many addresses to keep them, and the votes change often.
         $listener = isset($request->cookies[Listening::COOKIE]) ? $this->who($request) : null;
-        $isKept = $listener === null && $path !== 'votes/' && !array_intersect_key($request->query, array_flip(['sort', 'view', 'add', ...Combination::KINDS]));
+        $isKept = $listener === null && $path !== 'votes/' && !array_intersect_key($request->query, array_flip(['sort', 'view', 'add', ...Pages::LISTS, ...Combination::KINDS]));
         $view = $this->view($language);
         if ($listener !== null) {
             $this->allowListening($view, $request, $listener);

@@ -2286,22 +2286,6 @@ msgstr "Genre, Jahrzehnt, Land und Sprache zugleich, mit Statistik."
 msgid "explore.combine_chip"
 msgstr "4 Filter"
 
-#. Top artists
-msgid "personal.artists"
-msgstr "Top-Künstler"
-
-#. Top albums
-msgid "personal.albums"
-msgstr "Top-Alben"
-
-#. Top songs
-msgid "personal.songs"
-msgstr "Top-Titel"
-
-#. Top genres
-msgid "personal.genres"
-msgstr "Top-Genres"
-
 #. Photo credits
 msgid "credits.title"
 msgstr "Bildnachweis"
@@ -3374,9 +3358,9 @@ msgstr "Die Schrift wird auf diese Website kopiert und von hier geladen. Die Bro
 msgid "panel.cards.display.title"
 msgstr "Listen"
 
-#. How many items the long lists have on each page, and what a visitor sees first.
+#. How many items the long lists have on each page, and what a visitor sees first. A block can have another number: it is changed on the block, with “Edit page”.
 msgid "panel.cards.display.help"
-msgstr "Wie viele Einträge lange Listen pro Seite haben und was Besucher zuerst sehen."
+msgstr "Wie viele Einträge lange Listen pro Seite haben und was Besucher zuerst sehen. Ein Block kann eine andere Zahl haben: Sie wird am Block geändert, mit „Seite bearbeiten“."
 
 #. Original theme
 msgid "panel.cards.reset.title"
@@ -4097,21 +4081,9 @@ msgstr "Jahre"
 msgid "panel.blocks.table"
 msgstr "Tabelle"
 
-#. Gallery
-msgid "panel.blocks.gallery"
-msgstr "Galerie"
-
 #. List
 msgid "panel.blocks.list"
 msgstr "Liste"
-
-#. Charts by period
-msgid "panel.blocks.periods"
-msgstr "Charts nach Zeitraum"
-
-#. Charts
-msgid "panel.blocks.charts"
-msgstr "Charts"
 
 #. Loved songs
 msgid "panel.blocks.loved"
@@ -4344,18 +4316,6 @@ msgstr "Auswahl von Hell oder Dunkel"
 msgid "panel.settings.nowplaying.idle_minutes"
 msgstr "Wenn nichts läuft"
 
-#. Order of the albums
-msgid "panel.settings.layouts.artist.album_order"
-msgstr "Reihenfolge der Alben"
-
-#. Order of the songs
-msgid "panel.settings.layouts.artist.song_order"
-msgstr "Reihenfolge der Titel"
-
-#. Order of the songs
-msgid "panel.settings.layouts.genre.song_order"
-msgstr "Reihenfolge der Titel"
-
 #. Same genre or grouping
 msgid "panel.settings.related.weights.terms"
 msgstr "Gleiches Genre oder gleiche Gruppierung"
@@ -4408,13 +4368,13 @@ msgstr "In Zeichen. 0 kürzt nie."
 msgid "panel.settings.paging.list_rows"
 msgstr "Zeilen von Künstler, Songs und der Albumliste"
 
-#. Rows of the other tables
+#. Songs in the lists of the other pages
 msgid "panel.settings.paging.table_rows"
-msgstr "Zeilen der anderen Tabellen"
+msgstr "Songs in den Listen der anderen Seiten"
 
-#. Covers of the galleries
+#. Albums in the lists of albums
 msgid "panel.settings.paging.gallery_items"
-msgstr "Cover der Galerien"
+msgstr "Alben in den Albumlisten"
 
 #. Blur of the glass (px)
 msgid "panel.settings.theme.glass.blur"
@@ -4479,38 +4439,6 @@ msgstr "Letzter Titel 2 Stunden lang"
 #. Last song, always
 msgid "panel.options.settings.nowplaying.idle_minutes.0"
 msgstr "Immer der letzte Titel"
-
-#. Oldest first
-msgid "panel.options.settings.layouts.artist.album_order.year_asc"
-msgstr "Älteste zuerst"
-
-#. Newest first
-msgid "panel.options.settings.layouts.artist.album_order.year_desc"
-msgstr "Neueste zuerst"
-
-#. Most played first
-msgid "panel.options.settings.layouts.artist.album_order.plays"
-msgstr "Meistgehörte zuerst"
-
-#. By title
-msgid "panel.options.settings.layouts.artist.song_order.title"
-msgstr "Nach Titel"
-
-#. Most played first
-msgid "panel.options.settings.layouts.artist.song_order.plays"
-msgstr "Meistgehörte zuerst"
-
-#. By title
-msgid "panel.options.settings.layouts.genre.song_order.title"
-msgstr "Nach Titel"
-
-#. Most played first
-msgid "panel.options.settings.layouts.genre.song_order.plays"
-msgstr "Meistgehörte zuerst"
-
-#. By year
-msgid "panel.options.settings.layouts.genre.song_order.year"
-msgstr "Nach Jahr"
 
 #. The one of the system
 msgid "panel.options.settings.display.default_theme.system"
@@ -7515,3 +7443,30 @@ msgstr "Das ist kein Code. Fügen Sie den Code oder das ganze Meta-Tag ein."
 
 msgid "panel.menus.credits"
 msgstr "Um die Fotonachweise in diesem Text zu verlinken, verwenden Sie die Adresse {address}."
+
+msgid "panel.blocks.chart_week"
+msgstr "Meistgehört in 7 Tagen"
+
+msgid "panel.blocks.chart_month"
+msgstr "Meistgehört in 30 Tagen"
+
+msgid "panel.blocks.chart_year"
+msgstr "Meistgehört in einem Jahr"
+
+msgid "panel.blocks.chart_all"
+msgstr "Meistgehört seit jeher"
+
+msgid "panel.edit.order"
+msgstr "Reihenfolge"
+
+msgid "panel.edit.usual_order"
+msgstr "Die übliche dieser Seite"
+
+msgid "panel.edit.position"
+msgstr "Position"
+
+msgid "panel.edit.periods"
+msgstr "Reiter zur Wahl des Zeitraums"
+
+msgid "panel.edit.lists"
+msgstr "Angezeigte Listen"

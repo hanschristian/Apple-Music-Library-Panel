@@ -18,9 +18,6 @@ final class InsightStore
 
     private const HEARD = 'FROM plays p JOIN heard h ON h.id = p.heard_id WHERE p.duplicate = 0';
 
-    /** @var array<int, array<string, mixed>|null> */
-    private array $charts = [];
-
     public function __construct(
         private readonly Db $db,
         private readonly CatalogStore $catalog,
@@ -123,11 +120,11 @@ final class InsightStore
     /** @return list<array<string, mixed>> */
     public function recentlyAdded(int $limit, ?Scope $scope = null): array
     {
-        return $scope !== null ? $this->db->rows(
-            CatalogStore::ALBUM . " WHERE b.id IN (SELECT s.album_id FROM songs s WHERE {$scope->condition})
-             ORDER BY b.added_at DESC, b.id LIMIT ?",
-            [...$scope->values, $limit]
-        ) : $this->catalog->albums(Order::by('added', Order::COLUMNS['albums']), $limit);
+        return $this->catalog->albums(
+            $scope === null ? Scope::allAlbums() : Scope::albumsWith($scope),
+            Order::by('added', Order::COLUMNS['albums']),
+            $limit
+        );
     }
 
     /** @return array{total: int, first: ?int, last: ?int} */
@@ -150,43 +147,53 @@ final class InsightStore
         return array_map(static fn (array $p): array => $p + ['song' => $songs[$p['song_id'] ?? 0] ?? null], $plays);
     }
 
-    /** @return array{end: int, periods: array<string, array<string, mixed>>}|null null when nothing was played */
-    public function charts(int $limit): ?array
+    /**
+     * Most played of one of PERIODS, as in chart().
+     *
+     * @return array<string, mixed>|null null when nothing was played
+     */
+    public function period(string $period, int $limit, ?Scope $scope = null): ?array
     {
-        if (!array_key_exists($limit, $this->charts)) {
-            $end = $this->history()['last'];
-            $this->charts[$limit] = $end === null ? null : ['end' => $end, 'periods' => array_map(
-                fn (?int $days): array => $this->chart($days === null ? null : $end - $days * self::DAY, $limit),
-                self::PERIODS
-            )];
-        }
-        return $this->charts[$limit];
+        $end = $this->history()['last'];
+        $days = self::PERIODS[$period];
+        return $end === null ? null : $this->chart($days === null ? null : $end - $days * self::DAY, $limit, scope: $scope);
+    }
+
+    /**
+     * Most played songs of each one of PERIODS.
+     *
+     * @return array<string, list<array<string, mixed>>> nothing when nothing was played
+     */
+    public function songsByPeriod(int $limit, ?Scope $scope = null): array
+    {
+        $end = $this->history()['last'];
+        return $end === null ? [] : array_map(fn (?int $days): array => $days === null
+            ? $this->topSongs($scope ?? Scope::all(), $limit)
+            : $this->songsBetween($end - $days * self::DAY, PHP_INT_MAX, $limit, $scope), self::PERIODS);
     }
 
     /**
      * Most played songs, albums, artists and genres between two dates, without the second one.
      *
-     * @return array<string, mixed> with their total of plays, as in charts()
+     * @return array<string, mixed> with their total of plays
      */
-    public function chart(?int $start, int $limit, int $end = PHP_INT_MAX): array
+    public function chart(?int $start, int $limit, int $end = PHP_INT_MAX, ?Scope $scope = null): array
     {
         if ($start === null) {
+            $songs = $scope ?? Scope::all();
             return [
-                'total' => (int) $this->db->value('SELECT SUM(plays) FROM songs WHERE path IS NOT NULL'),
-                'songs' => $this->topSongs(Scope::all(), $limit),
-                'albums' => $this->topAlbums(Scope::all(), $limit),
-                'artists' => $this->topArtists($limit),
-                'genres' => $this->topTerms('genre', $limit),
+                'total' => (int) $this->db->value("SELECT SUM(s.plays) FROM songs s WHERE {$songs->condition}", $songs->values),
+                'songs' => $this->topSongs($songs, $limit),
+                'albums' => $this->topAlbums($songs, $limit),
+                'artists' => $scope === null ? $this->topArtists($limit) : $this->topArtistsOf($scope, $limit),
+                'genres' => $this->topTerms('genre', $limit, $scope),
             ];
         }
-        $counts = 'WITH c AS (SELECT h.song_id, COUNT(*) AS total ' . self::HEARD
-            . ' AND p.played_at >= ? AND p.played_at < ? AND h.song_id IS NOT NULL GROUP BY h.song_id)';
-        $top = fn (string $sql): array => $this->db->rows("$counts $sql LIMIT ?", [$start, $end, $limit]);
+        $values = [...$scope->values ?? [], $start, $end];
+        $top = fn (string $sql): array => $this->db->rows(self::counts($scope) . " $sql LIMIT ?", [...$values, $limit]);
         return [
-            'total' => (int) $this->db->value("$counts SELECT SUM(total) FROM c", [$start, $end]),
-            'songs' => $this->withSongs($top(
-                'SELECT c.song_id, c.total FROM c JOIN songs s ON s.id = c.song_id ORDER BY c.total DESC, s.sort, s.id'
-            ), 'total'),
+            'total' => (int) $this->db->value(self::counts($scope) . ' SELECT SUM(total) FROM c', $values),
+            'songs' => $this->songsBetween($start, $end, $limit, $scope),
             'albums' => $this->withAlbums($top(
                 'SELECT s.album_id, SUM(c.total) AS total FROM c JOIN songs s ON s.id = c.song_id
                  GROUP BY s.album_id ORDER BY total DESC, s.album_id'
@@ -202,6 +209,22 @@ final class InsightStore
                  WHERE t.kind = 'genre' GROUP BY t.id ORDER BY value DESC, t.sort"
             ),
         ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function songsBetween(int $start, int $end, int $limit, ?Scope $scope): array
+    {
+        return $this->withSongs($this->db->rows(
+            self::counts($scope) . ' SELECT c.song_id, c.total FROM c JOIN songs s ON s.id = c.song_id ORDER BY c.total DESC, s.sort, s.id LIMIT ?',
+            [...$scope->values ?? [], $start, $end, $limit]
+        ), 'total');
+    }
+
+    /** Plays of each song between two dates, as the table c. */
+    private static function counts(?Scope $scope): string
+    {
+        return 'WITH c AS (SELECT h.song_id, COUNT(*) AS total ' . self::HEARD . self::among($scope)
+            . ' AND p.played_at >= ? AND p.played_at < ? AND h.song_id IS NOT NULL GROUP BY h.song_id)';
     }
 
     /** @return list<array<string, mixed>> songs played on this day of other years, the most recent year first */
@@ -288,18 +311,21 @@ final class InsightStore
             'title' => 'by_title %1$s, by_artist, id',
             'artist' => 'by_artist %1$s, by_title, id',
             'album' => 'by_album IS NULL, by_album %1$s, by_title, id',
+            'year' => 'by_year IS NULL, by_year %1$s, by_title, id',
+            'time' => 'by_time IS NULL, by_time %1$s, by_title, id',
+            'plays' => 'by_plays IS NULL, by_plays %1$s, by_title, id',
             'source' => '(1 - apple) * 2 + lastfm %1$s, at DESC, id',
         ][$order->column]);
         $rows = $this->db->rows(
             "SELECT * FROM (SELECT s.id AS song_id, a.name AS artist, s.title,
-                 s.sort AS by_title, a.sort AS by_artist, b.sort AS by_album, 1 AS apple,
+                 s.sort AS by_title, a.sort AS by_artist, b.sort AS by_album, s.year AS by_year, s.length AS by_time, s.plays AS by_plays, 1 AS apple,
                  EXISTS (SELECT 1 FROM lastfm_loved l WHERE l.song_id = s.id) AS lastfm,
                  s.added_at AS at, s.id AS id
              FROM songs s JOIN artists a ON a.id = s.artist_id JOIN albums b ON b.id = s.album_id
              WHERE s.loved = 1 AND s.path IS NOT NULL
              UNION ALL
              SELECT l.song_id, l.artist, l.title,
-                 COALESCE(s.sort, LOWER(l.title)), COALESCE(a.sort, LOWER(l.artist)), b.sort, 0, 1, MAX(COALESCE(l.loved_at, 0)), l.id
+                 COALESCE(s.sort, LOWER(l.title)), COALESCE(a.sort, LOWER(l.artist)), b.sort, s.year, s.length, s.plays, 0, 1, MAX(COALESCE(l.loved_at, 0)), l.id
              FROM lastfm_loved l LEFT JOIN songs s ON s.id = l.song_id LEFT JOIN albums b ON b.id = s.album_id
              LEFT JOIN artists a ON a.id = s.artist_id
              WHERE COALESCE(s.loved, 0) = 0 GROUP BY COALESCE(l.song_id, -l.id))

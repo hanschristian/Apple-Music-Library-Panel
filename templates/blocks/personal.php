@@ -9,16 +9,6 @@ return [
         ]);
     },
 
-    'charts' => function (array $page, array $block): void {
-        foreach ($this->insights->charts($block['limit'])['periods'] ?? [] as $period => $chart): ?>
-<section class="card" aria-labelledby="h-<?= $period ?>"><div class="sechead"><h2 id="h-<?= $period ?>"><?= $this->link("charts/#$period", $this->text->t("periods.$period"), $this->text->t('titles.period_charts', ['period' => $this->text->t("periods.$period")])) ?> <span class="m"><?= $this->n($period === 'all' ? 'units.play' : 'units.scrobble', $chart['total']) ?></span></h2></div>
-<?= $this->partial('chart', [
-    'chart' => $chart, 'class' => 'quad', 'names' => 'personal', 'order' => ['artists', 'albums', 'songs', 'genres'],
-]) ?>
-</section>
-<?php endforeach;
-    },
-
     'loved' => function (array $page, array $block): void {
         $songs = [];
         foreach ($this->insights->loved(limit: $block['limit']) as $row) {

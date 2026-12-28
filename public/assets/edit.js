@@ -56,10 +56,10 @@
     send(event.target, event.submitter?.name, event.submitter?.value);
   });
 
-  // How many items a list has and its columns
+  // How many items a list has, its columns and its order
   document.addEventListener('change', (event) => {
     const { form, name, validity } = event.target;
-    if (form?.id === 'edit-blocks' && /^(limit|columns)\[/.test(name) && validity.valid) send(form, 'do', 'save');
+    if (form?.id === 'edit-blocks' && /^(limit|columns|order|periods)\[/.test(name) && validity.valid) send(form, 'do', 'save');
   });
 
   /* ---- 2. Images ---- */

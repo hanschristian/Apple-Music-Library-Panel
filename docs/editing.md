@@ -5,11 +5,11 @@ With a session of the [control panel](panel.md) open, every page of the website 
 ## Blocks
 
 - **Move:** drag a block by its name, or use its arrows. The double arrow takes it to the next column of its row.
-- **Add:** the button **+ Add** at the end of each column has the blocks that are not on the page, and puts the one that is pressed right there. Every page can have most of the blocks of the home page. On an artist, an album, a genre, a country, a language, a year, a decade, a playlist or a folder they are only about its songs: **Top genres** in a playlist has the genres of that playlist. On the page of a song they are about its artist. **Now playing**, **Radios** and **Rediscover** are the same everywhere.
+- **Add:** the button **+ Add** at the end of each column has the blocks that are not on the page, and puts the one that is pressed right there. Every page can have the same blocks, with the same options: albums, songs, the most and last played, the charts of each period, and most of those of the home page. On an artist, an album, a genre, a country, a language, a year, a decade, a playlist or a folder they are only about its songs: **Top genres** in a playlist has the genres of that playlist. On the page of a song they are about its artist. **Now playing**, **Radios** and **Rediscover** are the same everywhere.
 - **Remove:** the cross. The block goes back to **+ Add**.
-- **Items:** how many a list shows.
+- **Items:** how many a list shows. **Albums** and **Songs** follow the general number, in **Site settings**, until theirs is changed. The rest are in the other pages of the list.
 - **Double width:** in a wide column, a block takes all of it or shares it with the next one: the buttons **½** and **1**.
-- **Options**, on the blocks that have them: the columns that a table shows, the order of the songs of an artist, how the related songs are chosen, or for how long **Now playing** keeps the last song.
+- **Options**, on the blocks that have them: the columns that a table shows, the order in which the albums or songs start, the lists of a chart, the tabs of the periods in **Top songs**, how the related songs are chosen, or for how long **Now playing** keeps the last song.
 
 The blocks belong to the kind of page: moving one on an artist moves it on every artist. On a list with several pages, they are changed on the first one.
 
@@ -57,7 +57,7 @@ A page is not in any menu until it has a link: **Menus**, in the [panel](panel.m
 
 ## Code
 
-- `src/Render/Layout.php` has the blocks of each kind of page and puts the texts among them. The setting is `blocks.<page>`, with a list of `rows`. `without`, in a block, has the columns that its table does not show. The columns `left` and `right` that it had until 0.16.0 are still read. The settings before 0.11.0 (`home_layout`, `layouts.<page>.left`, `layouts.<page>.right` and `nowplaying.pages`) still count on the pages that have not been changed since.
+- `src/Render/Layout.php` has the blocks of each kind of page and puts the texts among them. The setting is `blocks.<page>`, with a list of `rows`. `without`, in a block, has the columns that its table does not show, and `order` how it starts, such as `plays-desc`. What is not saved is the usual thing. The names of the blocks that changed in 0.38.0 are still read. The columns `left` and `right` that it had until 0.16.0 are still read. The settings before 0.11.0 (`home_layout`, `layouts.<page>.left`, `layouts.<page>.right` and `nowplaying.pages`) still count on the pages that have not been changed since.
 - `templates/blocks/` has the HTML of the blocks. `$page['scope']`, from `Pages.php`, says which songs a page is about.
 - `public/assets/css/website/media.css` has the look of the blocks by their width, with container queries. [How the styles are written](styles.md).
 - `src/Panel/LayoutEditor.php` changes the rows.

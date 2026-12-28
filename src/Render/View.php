@@ -29,7 +29,7 @@ final class View
 {
     private const SEPARATOR = ' · ';
 
-    /** Lists that every page about some songs can have. */
+    /** Lists that every page has in the same way. */
     private const TOPS = ['top_albums', 'top_songs', 'last_albums', 'last_songs'];
 
     private int $ids = 0;
@@ -163,8 +163,8 @@ final class View
         if (isset($block['text'])) {
             return $this->ownText($block['text']);
         }
-        $isOwn = in_array($name, Layout::own($type), true) || in_array($name, self::TOPS, true);
-        $function = ($isOwn ? $this->functions(Layout::blocks($type))[$name] ?? null : null) ?? $this->functions('home')[$name];
+        $function = (in_array($name, Layout::own($type), true) ? $this->functions(Layout::blocks($type))[$name] ?? null : null)
+            ?? $this->functions('home')[$name];
         ob_start();
         $function($page + ['without' => $block['without'] ?? []], $block);
         return (string) ob_get_clean();
@@ -177,9 +177,18 @@ final class View
             'nowplaying' => static function (): void {
                 echo NowPlaying::MARK;
             },
+            'albums' => function (array $page): void {
+                echo $this->albumList($page);
+            },
+            'songs' => function (array $page): void {
+                echo $this->songList($page);
+            },
         ] + array_map(fn (string $list): \Closure => function (array $page, array $block) use ($list): void {
             echo $this->tops($list, $page, $block);
-        }, array_combine(self::TOPS, self::TOPS));
+        }, array_combine(self::TOPS, self::TOPS))
+        + array_map(fn (string $period): \Closure => function (array $page, array $block) use ($period): void {
+            echo $this->chart($period, $page, $block);
+        }, Layout::CHARTS);
     }
 
     /** A text of the owner, in the language of the page. Nothing when it is not written in it. @param array<string, mixed> $text */
@@ -655,9 +664,34 @@ final class View
         if (array_key_exists('scope', $page) && $page['scope'] === null) {
             return '';
         }
+        $isWhole = !isset($page['scope']);
+        if (!empty($block['periods'])) {
+            return $this->partial('periods', [
+                'periods' => $this->insights->songsByPeriod($block['limit'], $page['scope'] ?? null),
+                'title' => $this->titleOf($page, $this->text->t('modules.charts.home_title')), 'isWhole' => $isWhole,
+            ]);
+        }
         return $this->partial('tops', [
             'list' => $list, 'scope' => self::scope($page), 'limit' => $block['limit'],
-            'name' => isset($page['scope']) ? $page['scope_name'] ?? $page['name'] : '',
+            'name' => $isWhole ? '' : $page['scope_name'] ?? $page['name'],
+        ]);
+    }
+
+    /**
+     * Card with the most played songs, albums, artists and genres of a period, of the page or of the library.
+     *
+     * @param array<string, mixed> $page
+     * @param array<string, mixed> $block
+     */
+    public function chart(string $period, array $page, array $block): string
+    {
+        if (array_key_exists('scope', $page) && $page['scope'] === null) {
+            return '';
+        }
+        $chart = $this->insights->period($period, $block['limit'], $page['scope'] ?? null);
+        return $chart === null ? '' : $this->partial('chart', [
+            'chart' => $chart, 'period' => $period, 'title' => $this->titleOf($page, $this->text->t("panel.blocks.chart_$period")),
+            'isShort' => $block['limit'] <= 5, 'isLinked' => $page['type'] !== 'charts' && !isset($page['scope']), 'without' => $page['without'],
         ]);
     }
 
@@ -679,16 +713,41 @@ final class View
      * Card with the table of songs of this page and the links to the others.
      *
      * @param array<string, mixed> $page
-     * @param array<string, mixed> $options of templates/partials/table.php
      */
-    public function songList(array $page, array $options = [], string $title = 'headings.all_songs'): string
+    public function songList(array $page): string
     {
-        $options['without'] = [...$page['without'], ...$options['without'] ?? []];
-        return "<section class=\"card\" aria-labelledby=\"songs-h\"><h2 id=\"songs-h\">{$this->t($title)}</h2>"
-            . $this->sortable($page, $this->partial(
-                'table',
-                ['songs' => $page['songs'], 'sort' => $page['sort'] ?? null] + $options
-            )) . '</section>';
+        $page = ($page['lists']['songs'] ?? []) + $page;
+        if (empty($page['songs'])) {
+            return $page['type'] === 'loved' ? "<section class=\"card\"><p class=\"m\">{$this->t('loved.empty')}</p></section>" : '';
+        }
+        // All the songs of an artist can be only by them.
+        $isByOne = $page['type'] === 'artist' && !$page['artist']['is_various']
+            && !array_diff(array_column($page['songs'], 'artist'), [$page['artist']['name']]);
+        return "<section class=\"card\" aria-labelledby=\"songs-h\"><h2 id=\"songs-h\">{$this->listTitle($page, 'headings.all_songs')}</h2>"
+            . $this->sortable($page, $this->partial('table', [
+                'songs' => $page['songs'], 'sort' => $page['sort'], 'start' => $page['type'] === 'playlist' ? $page['pager']['start'] + 1 : null,
+                'without' => [...$page['without'], ...$isByOne ? ['artist'] : []], 'hasSource' => $page['type'] === 'loved',
+            ])) . '</section>';
+    }
+
+    /**
+     * Card with the albums of this page, as covers or as a table, and the links to the others.
+     *
+     * @param array<string, mixed> $page
+     */
+    public function albumList(array $page): string
+    {
+        $page = ($page['lists']['albums'] ?? []) + $page;
+        return empty($page['albums']) ? '' : $this->partial('album-list', [
+            'page' => $page, 'title' => $this->listTitle($page, $page['type'] === 'compilations' ? 'headings.all_compilations' : 'headings.all_albums'),
+            'isByOne' => in_array($page['type'], ['artist', 'song'], true) && count(array_unique(array_column($page['albums'], 'artist_id'))) === 1,
+        ]);
+    }
+
+    /** The heading of a list says of what it is only when the page is about another thing. @param array<string, mixed> $page */
+    private function listTitle(array $page, string $title): string
+    {
+        return self::e(isset($page['scope_name']) ? $this->titleOf($page, $this->text->t($title)) : $this->text->t($title));
     }
 
     /**
@@ -704,7 +763,9 @@ final class View
         foreach (isset($page['combination']) ? $page['combination']->chosen : [] as $kind => $item) {
             $fields .= "<input type=\"hidden\" name=\"$kind\" value=\"" . self::e($item['slug']) . '">';
         }
-        return "<form class=\"list\" id=\"list\" action=\"{$this->url($page['pager']['base'])}\">$fields$list"
+        $id = isset($page['pager']['name']) ? "{$page['pager']['name']}-list" : 'list';
+        $place = $id === 'list' ? '' : "#$id";
+        return "<form class=\"list\" id=\"$id\" action=\"{$this->url($page['pager']['base'] . $place)}\">$fields$list"
             . $this->partial('pager', ['pager' => $page['pager']]) . '</form>';
     }
 
@@ -724,14 +785,14 @@ final class View
         return "<th scope=\"col\"$class$state>{$this->sortButton($name, $text, $sort)}</th>";
     }
 
-    /** @param array{columns: array<string, string>, order: ?Order} $sort */
+    /** @param array{columns: array<string, string>, order: ?Order, name: string} $sort */
     public function sortButton(string $name, string $text, array $sort, string $attributes = ''): string
     {
         $next = $sort['order']?->pressed($name, $sort['columns']) ?? Order::by($name, $sort['columns']);
         $title = $this->t('sort.title', [
             'column' => $this->text->t($text), 'direction' => $this->text->t("sort.{$next->kind}_{$next->direction()}"),
         ]);
-        return "<button name=\"sort\" value=\"$next\" title=\"$title\"$attributes>{$this->t($text)}</button>";
+        return "<button name=\"{$sort['name']}\" value=\"$next\" title=\"$title\"$attributes>{$this->t($text)}</button>";
     }
 
     /**

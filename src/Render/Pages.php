@@ -20,7 +20,8 @@ use MusicLibrary\Sync\LibraryBuilder;
  * it out of the search engines; canonical, the path of the page it is a copy of; pager; key, which
  * identifies it for what the owner writes on it; scope, the songs that it is about, when it is not all of
  * them, and scope_name, when it is not the name of the page; sort, with the order of its list, when it has one;
- * is_table, for a list of albums that is asked for as a table; and return, its address when it has a query.
+ * is_table, for a list of albums that is asked for as a table; lists, the other lists of the page, by the name of
+ * their block, each one with its items, pager and sort; and return, its address when it has a query.
  */
 final class Pages
 {
@@ -34,6 +35,9 @@ final class Pages
 
     /** Rows of the tables of artists, songs and albums, when the settings do not say it. */
     public const LIST_ROWS = 50;
+
+    /** What the address says of the lists whose pages are not in it: see Layout::main(). */
+    public const LISTS = ['albums', 'albums-sort', 'albums-view', 'songs', 'songs-sort'];
 
     /** Genres of each album in the table of albums. */
     private const ALBUM_GENRES = 3;
@@ -70,8 +74,12 @@ final class Pages
         if (isset($page['pager']) && $this->number > $page['pager']['total']) {
             return null;
         }
-        if ((isset($page['sort']['asked']) || !empty($page['is_table'])) && !isset($page['combination'])) {
-            // The same things in another order, or in a table.
+        if ($this->number === 1 && isset($page['type'])) {
+            $page['lists'] = $this->lists($list, $page);
+        }
+        $isOther = array_filter($page['lists'] ?? [], static fn (array $l): bool => $l['pager']['query'] !== '' || $l['pager']['number'] > 1);
+        if ((isset($page['sort']['asked']) || !empty($page['is_table']) || $isOther) && !isset($page['combination'])) {
+            // The same things in another order, or in a table, or another page of a list that has no address of its own.
             $page['index'] = false;
             $page['canonical'] ??= $path;
         }
@@ -104,7 +112,7 @@ final class Pages
         yield from array_column($this->view->ownPages(), 'path');
         yield from $this->catalog->paths();
         // It is already there when an album is by Various Artists.
-        if ($this->catalog->compilations() > 0 && $this->view->own->key(self::COMPILATIONS) === 'page:' . self::COMPILATIONS) {
+        if ($this->catalog->countAlbums(Scope::compilations()) > 0 && $this->view->own->key(self::COMPILATIONS) === 'page:' . self::COMPILATIONS) {
             yield self::COMPILATIONS;
         }
     }
@@ -246,8 +254,9 @@ final class Pages
     private function artists(): array
     {
         $total = $this->catalog->totals()['artists'];
-        $sort = $this->sort(Order::COLUMNS['artists'], 'artist');
-        $pager = $this->pager('artists/', $total, $this->listRows(), $sort['query']);
+        $block = $this->view->layout->block('artists', 'table');
+        $sort = $this->sort(Order::COLUMNS['artists'], $block['order']);
+        $pager = $this->pager('artists/', $total, $block['limit'], $sort['query']);
         return $sort['page'] + [
             'type' => 'artists', 'name' => $this->text->t('nav.artists'), 'pager' => $pager,
             'artists' => $this->catalog->artists($sort['order'], $pager['size'], $pager['start']),
@@ -260,8 +269,8 @@ final class Pages
     private function albums(): array
     {
         $total = $this->catalog->totals()['albums'];
-        return $this->albumPages('albums/', $total) + [
-            'type' => 'albums', 'name' => $this->text->t('nav.albums'), 'heading' => 'headings.all_albums',
+        return $this->albumPages('albums/', 'albums', Scope::allAlbums(), $total) + [
+            'type' => 'albums', 'name' => $this->text->t('nav.albums'), 'summary' => $this->text->n('units.album', $total),
             'description' => $this->text->t('pages.albums_description', ['n' => $this->text->number($total)]),
         ];
     }
@@ -269,39 +278,82 @@ final class Pages
     /** @return array<string, mixed>|null null when there are none */
     private function compilations(): ?array
     {
-        $total = $this->catalog->compilations();
-        return $total === 0 ? null : $this->albumPages(self::COMPILATIONS, $total, true) + [
-            'type' => 'compilations', 'name' => $this->text->t('compilations.title'), 'heading' => 'headings.all_compilations',
+        $total = $this->catalog->countAlbums(Scope::compilations());
+        return $total === 0 ? null : $this->albumPages(self::COMPILATIONS, 'compilations', Scope::compilations(), $total) + [
+            'type' => 'compilations', 'name' => $this->text->t('compilations.title'), 'summary' => $this->text->n('units.album', $total),
             'crumbs' => [$this->view->section('albums', 'albums/')],
             'description' => $this->text->t('compilations.description', ['albums' => $this->text->n('units.album', $total)]),
         ];
     }
 
-    /** @return array<string, mixed> albums, as covers or with ?view=list as a table, with their pager and sort */
-    private function albumPages(string $path, int $total, bool $onlyCompilations = false): array
+    /**
+     * The lists of albums and songs that are on the page and whose pages are not in its address: see Layout::main().
+     *
+     * @param array<string, mixed> $page
+     * @return array<string, array<string, mixed>> by the name of the block
+     */
+    private function lists(string $path, array $page): array
     {
-        $isTable = ($this->query['view'] ?? null) === 'list';
-        $sort = $this->sort(Order::COLUMNS['albums'], 'added', $isTable ? 'view=list' : '');
-        $size = $isTable ? $this->listRows() : (int) ($this->view->settings['paging.gallery_items'] ?? 24);
-        $pager = $this->pager($path, $total, $size, $sort['query']);
-        $albums = $this->catalog->albums($sort['order'], $pager['size'], $pager['start'], $onlyCompilations);
-        return $sort['page'] + [
-            'pager' => $pager, 'albums' => $albums, 'is_table' => $isTable, 'summary' => $this->text->n('units.album', $total),
-            'genres' => $isTable ? $this->catalog->genresOf(array_column($albums, 'id'), self::ALBUM_GENRES) : [],
-        ];
+        $type = $page['type'];
+        $has = array_diff(array_intersect(Layout::LISTS, $this->view->layout->names($type)), [Layout::main($type)]);
+        if (!$has || (array_key_exists('scope', $page) && $page['scope'] === null)) {
+            return [];
+        }
+        $query = isset($page['combination']) ? $page['combination']->query() : '';
+        $lists = [];
+        foreach ($has as $list) {
+            if ($list === 'songs') {
+                $scope = View::scope($page);
+                $lists[$list] = $this->songPages($path, $type, $scope, $this->catalog->count($scope)['songs'], $query, true);
+                continue;
+            }
+            $scope = match (true) {
+                $type === 'artist' => Scope::albumsBy($page['artist']['id']),
+                $type === 'song' => Scope::albumsBy($page['song']['artist_id']),
+                $type === 'loved' => Scope::lovedAlbums(),
+                isset($page['scope']) => Scope::albumsWith($page['scope']),
+                default => Scope::allAlbums(),
+            };
+            $lists[$list] = $this->albumPages($path, $type, $scope, $this->catalog->countAlbums($scope), $query, true);
+        }
+        return $lists;
     }
 
-    /** Rows of the tables of artists, songs and albums. */
-    private function listRows(): int
+    /**
+     * Albums, as covers or as a table, with their pager and sort.
+     *
+     * @param Scope $scope of albums
+     * @param string $query what the address has besides
+     * @param bool $isOther it is not the main list of the page: see Layout::main()
+     * @return array<string, mixed>
+     */
+    private function albumPages(string $path, string $type, Scope $scope, int $total, string $query = '', bool $isOther = false): array
     {
-        return (int) ($this->view->settings['paging.list_rows'] ?? self::LIST_ROWS);
+        $prefix = $isOther ? 'albums-' : '';
+        $isTable = ($this->query["{$prefix}view"] ?? null) === 'list';
+        $block = $this->view->layout->block($type, 'albums');
+        // A table has room for more than the covers, unless the owner says how many.
+        $size = $isTable && $block['limit'] === $this->view->layout->usual($type, 'albums')['limit']
+            ? (int) ($this->view->settings['paging.list_rows'] ?? self::LIST_ROWS) : $block['limit'];
+        $sort = $this->sort(
+            Layout::sorts($type, 'albums'),
+            $block['order'],
+            implode('&', array_filter([$query, $isTable ? "{$prefix}view=list" : ''])),
+            $prefix
+        );
+        $pager = $this->pager($path, $total, $size, $sort['query'], $isOther ? 'albums' : null);
+        $albums = $this->catalog->albums($scope, $sort['order'], $pager['size'], $pager['start']);
+        return $sort['page'] + [
+            'pager' => $pager, 'albums' => $albums, 'is_table' => $isTable, 'view' => "{$prefix}view",
+            'genres' => $isTable ? $this->catalog->genresOf(array_column($albums, 'id'), self::ALBUM_GENRES) : [],
+        ];
     }
 
     /** @return array<string, mixed> */
     private function songs(): array
     {
         $totals = $this->catalog->totals();
-        return $this->songPages('songs/', Scope::all(), 'title', $totals['songs'], size: $this->listRows()) + [
+        return $this->songPages('songs/', 'songs', Scope::all(), $totals['songs']) + [
             'type' => 'songs', 'name' => $this->text->t('nav.songs'),
             'summary' => $this->text->t('pages.songs_summary', [
                 'songs' => $this->text->n('units.song', $totals['songs']),
@@ -317,15 +369,21 @@ final class Pages
     private function loved(): array
     {
         $totals = $this->insights->lovedTotals();
-        $albums = $this->insights->lovedAlbums();
-        $sort = $this->sort(Order::COLUMNS['loved'], null);
-        $pager = $this->pager('loved/', $totals['songs'], query: $sort['query']);
+        $albums = $this->catalog->countAlbums(Scope::lovedAlbums());
+        $block = $this->view->layout->block('loved', 'songs');
+        $sort = $this->sort(Layout::sorts('loved', 'songs'), $block['order']);
+        $pager = $this->pager('loved/', $totals['songs'], $block['limit'], $sort['query']);
+        // The ones that are not in the library have only their names.
+        $songs = array_map(static fn (array $row): array => ($row['song'] ?? [
+            'title' => $row['title'], 'artist' => $row['artist'], 'album' => '', 'year' => null, 'length' => null, 'plays' => 0, 'loved' => 0,
+            'path' => null, 'artist_path' => null, 'album_path' => null,
+        ]) + ['apple' => $row['apple'], 'lastfm' => $row['lastfm']], $this->insights->loved($sort['order'], $pager['size'], $pager['start']));
         return $sort['page'] + [
             'type' => 'loved', 'scope' => Scope::loved(), 'name' => $this->text->t('nav.loved'), 'pager' => $pager, 'totals' => $totals,
-            'albums' => $albums, 'songs' => $this->insights->loved($sort['order'], $pager['size'], $pager['start']),
+            'album_total' => $albums, 'songs' => $songs,
             'description' => $this->text->t('pages.loved_description', [
                 'songs' => $this->text->n('units.song', $totals['songs']),
-                'albums' => $this->text->n('units.album', count($albums)),
+                'albums' => $this->text->n('units.album', $albums),
             ]),
         ];
     }
@@ -334,7 +392,7 @@ final class Pages
     private function recent(): array
     {
         $history = $this->insights->history();
-        $pager = $this->pager('recent/', $history['total']);
+        $pager = $this->pager('recent/', $history['total'], $this->view->layout->block('recent', 'plays')['limit']);
         return [
             'type' => 'recent', 'name' => $this->text->t('nav.recent'), 'pager' => $pager, 'history' => $history,
             'plays' => $this->insights->plays($pager['size'], $pager['start']),
@@ -363,9 +421,8 @@ final class Pages
         if (!$artist) {
             return null;
         }
-        $order = $this->view->layout->option('artist', 'song_order', 'title') === 'plays' ? 'plays' : 'title';
         $scope = Scope::artist($artist['id']);
-        return $this->songPages($path, $scope, $order, $artist['songs']) + [
+        return $this->songPages($path, 'artist', $scope, $artist['songs']) + [
             'type' => 'artist', 'scope' => $scope, 'name' => $artist['name'], 'artist' => $artist,
             'crumbs' => [$this->view->section('artists', 'artists/')],
             'description' => $this->text->t('pages.artist_description', [
@@ -422,10 +479,9 @@ final class Pages
         $kind = $term['kind'];
         $name = $this->text->term($kind, $term['name']);
         $scope = Scope::term($term['id']);
-        $albums = $this->catalog->albumsOf($scope);
-        $order = $kind === 'genre' ? $this->view->layout->option('genre', 'song_order', 'title') : 'title';
-        return $this->songPages($path, $scope, $order, $term['songs']) + [
-            'type' => $kind, 'scope' => $scope, 'name' => $name, 'term' => $term, 'albums' => $albums,
+        $albums = $this->catalog->countAlbums(Scope::albumsWith($scope));
+        return $this->songPages($path, $kind, $scope, $term['songs']) + [
+            'type' => $kind, 'scope' => $scope, 'name' => $name, 'term' => $term, 'album_total' => $albums,
             'artists' => $this->catalog->termArtists($term),
             'decades' => $this->mainDecades($scope),
             'crumbs' => [$this->view->link(
@@ -435,7 +491,7 @@ final class Pages
             )],
             'description' => $this->text->t('pages.term_description', [
                 'name' => $name, 'songs' => $this->text->n('units.song', $term['songs']),
-                'albums' => $this->text->n('units.album', count($albums)),
+                'albums' => $this->text->n('units.album', $albums),
             ]),
         ];
     }
@@ -464,7 +520,7 @@ final class Pages
         // The 1960s are 1961 to 1970.
         $scope = Scope::years($first + 1, $first + 10);
         $totals = $this->catalog->count($scope);
-        return $this->songPages("date/{$first}s/", $scope, 'year', $totals['songs']) + [
+        return $this->songPages("date/{$first}s/", 'decade', $scope, $totals['songs']) + [
             'type' => 'decade', 'name' => $this->text->decade("{$first}s"), 'start' => $first + 1, 'years' => $years,
             'scope' => $scope, 'totals' => $totals, 'crumbs' => [$this->view->section('dates', 'date/')],
             'description' => $this->text->t('pages.decade_description', [
@@ -482,14 +538,14 @@ final class Pages
         }
         $scope = Scope::years($year, $year);
         $totals = $this->catalog->count($scope);
-        $albums = $this->catalog->albumsOf($scope);
-        return $this->songPages("date/$decade/$year/", $scope, 'title', $totals['songs']) + [
+        $albums = $this->catalog->countAlbums(Scope::albumsWith($scope));
+        return $this->songPages("date/$decade/$year/", 'year', $scope, $totals['songs']) + [
             'type' => 'year', 'name' => (string) $year, 'decade' => $decade, 'scope' => $scope, 'totals' => $totals,
-            'albums' => $albums,
+            'album_total' => $albums,
             'crumbs' => [$this->view->section('dates', 'date/'), $this->view->decade($decade)],
             'description' => $this->text->t('pages.year_description', [
                 'year' => $year, 'songs' => $this->text->n('units.song', $totals['songs']),
-                'albums' => $this->text->n('units.album', count($albums)),
+                'albums' => $this->text->n('units.album', $albums),
             ]),
         ];
     }
@@ -572,8 +628,9 @@ final class Pages
                 ]),
             ];
         }
-        $sort = $this->sort(Order::COLUMNS['playlist'] + Order::COLUMNS['songs'], 'position');
-        $pager = $this->pager($path, $playlist['songs'], query: $sort['query']);
+        $block = $this->view->layout->block('playlist', 'songs');
+        $sort = $this->sort(Layout::sorts('playlist', 'songs'), $block['order']);
+        $pager = $this->pager($path, $playlist['songs'], $block['limit'], $sort['query']);
         return $page + $sort['page'] + [
             'type' => 'playlist', 'pager' => $pager,
             'songs' => $this->catalog->playlistSongs($playlist['id'], $sort['order'], $pager['size'], $pager['start']),
@@ -627,62 +684,64 @@ final class Pages
         );
         // Too many addresses for the search engines: only the page without a choice is for them.
         return ['name' => implode(' + ', $names), 'index' => false]
-            + $this->songPages('combine/', $scope, 'title', $totals['songs'], $combination->query()) + $page;
+            + $this->songPages('combine/', 'combine', $scope, $totals['songs'], $combination->query()) + $page;
     }
 
     /**
+     * @param string $type of the page
      * @param string $query what the address has besides the order
-     * @param int|null $size rows of each page: by default, those of the tables
+     * @param bool $isOther it is not the main list of the page: see Layout::main()
      * @return array<string, mixed> songs, pager and sort
      */
-    private function songPages(string $path, Scope $scope, string $column, int $total, string $query = '', ?int $size = null): array
+    private function songPages(string $path, string $type, Scope $scope, int $total, string $query = '', bool $isOther = false): array
     {
-        $sort = $this->sort(Order::COLUMNS['songs'], $column, $query);
-        $pager = $this->pager($path, $total, $size, $sort['query']);
+        $block = $this->view->layout->block($type, 'songs');
+        $sort = $this->sort(Order::COLUMNS['songs'], $block['order'], $query, $isOther ? 'songs-' : '');
+        $pager = $this->pager($path, $total, $block['limit'], $sort['query'], $isOther ? 'songs' : null);
         return $sort['page'] + [
             'songs' => $this->catalog->songs($scope, $sort['order'], $pager['size'], $pager['start']), 'pager' => $pager,
         ];
     }
 
     /**
-     * The order of a list: the one of the address or the one of the page.
+     * The order of a list: the one of the address or the one of the block.
      *
      * @param array<string, string> $columns
-     * @param string|null $default column. Null: the list has an order of its own, which is no column
+     * @param string|null $default such as plays-desc. Null: the list has an order of its own, which is no column
      * @param string $query what the address has besides the order
+     * @param string $prefix of the name that the order has in the address
      * @return array{order: ?Order, query: string, page: array<string, mixed>}
      */
-    private function sort(array $columns, ?string $default, string $query = ''): array
+    private function sort(array $columns, ?string $default, string $query = '', string $prefix = ''): array
     {
-        $asked = is_string($this->query['sort'] ?? null) ? Order::from($this->query['sort'], $columns) : null;
-        $order = $asked ?? ($default === null ? null : Order::by($default, $columns));
-        $query = implode('&', array_filter([$query, $asked === null ? '' : "sort=$asked"]));
+        $name = "{$prefix}sort";
+        $asked = is_string($this->query[$name] ?? null) ? Order::from($this->query[$name], $columns) : null;
+        $order = $asked ?? ($default === null ? null : Order::from($default, $columns));
+        $query = implode('&', array_filter([$query, $asked === null ? '' : "$name=$asked"]));
         $query = $query === '' ? '' : "?$query";
         return ['order' => $order, 'query' => $query, 'page' => [
-            'sort' => ['columns' => $columns, 'order' => $order, 'asked' => $asked],
+            'sort' => ['columns' => $columns, 'order' => $order, 'asked' => $asked, 'name' => $name],
         ]];
     }
 
     /**
-     * @param int|null $size rows of each page: by default, those of the tables
      * @param string $query of the address of every page
+     * @param string|null $name of a list that has its number of page in the query, or null when it is in the address
      * @return array{number: int, total: int, size: int, start: int, base: string, query: string, previous: ?string,
-     *     next: ?string}
+     *     next: ?string, link: \Closure, name: ?string}
      */
-    private function pager(string $path, int $items, ?int $size = null, string $query = ''): array
+    private function pager(string $path, int $items, int $size, string $query = '', ?string $name = null): array
     {
-        $size = max(1, $size ?? (int) ($this->view->settings['paging.table_rows'] ?? 250));
         $total = max(1, (int) ceil($items / $size));
-        $number = $this->number;
+        $asked = $name === null ? $this->number : max(1, (int) (is_string($this->query[$name] ?? null) ? $this->query[$name] : 1));
+        $number = $name === null ? $asked : min($asked, $total);
+        $link = $name === null
+            ? static fn (int $n): string => $path . ($n === 1 ? '' : "page/$n/") . $query
+            : static fn (int $n): string => $path . ($n === 1 ? $query : ($query === '' ? '?' : "$query&") . "$name=$n") . "#$name-list";
         return [
             'number' => $number, 'total' => $total, 'size' => $size, 'start' => ($number - 1) * $size, 'base' => $path,
-            'query' => $query,
-            'previous' => match ($number) {
-                1 => null,
-                2 => $path . $query,
-                default => $path . 'page/' . ($number - 1) . "/$query",
-            },
-            'next' => $number < $total ? $path . 'page/' . ($number + 1) . "/$query" : null,
+            'query' => $query, 'previous' => $number > 1 ? $link($number - 1) : null, 'next' => $number < $total ? $link($number + 1) : null,
+            'link' => $link, 'name' => $name,
         ];
     }
 }

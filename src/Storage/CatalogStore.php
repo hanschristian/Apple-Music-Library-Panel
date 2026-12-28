@@ -176,30 +176,19 @@ final class CatalogStore
 
     // Albums
 
-    /** @return list<array<string, mixed>> */
-    public function albums(Order $order, int $limit, int $offset = 0, bool $onlyCompilations = false): array
+    /** @param Scope $scope of albums @return list<array<string, mixed>> */
+    public function albums(Scope $scope, Order $order, int $limit, int $offset = 0): array
     {
         return $this->db->rows(
-            self::ALBUM . ' WHERE b.path IS NOT NULL' . ($onlyCompilations ? ' AND b.compilation = 1' : '') . ' ORDER BY ' . $order->sql(self::ALBUM_ORDERS[$order->column])
-            . ' LIMIT ? OFFSET ?',
-            [$limit, $offset]
+            self::ALBUM . " WHERE {$scope->condition} ORDER BY " . $order->sql(self::ALBUM_ORDERS[$order->column]) . ' LIMIT ? OFFSET ?',
+            [...$scope->values, $limit, $offset]
         );
     }
 
-    /** Number of albums that are compilations. */
-    public function compilations(): int
+    /** @param Scope $scope of albums */
+    public function countAlbums(Scope $scope): int
     {
-        return (int) $this->db->value('SELECT COUNT(*) FROM albums WHERE compilation = 1 AND path IS NOT NULL');
-    }
-
-    /** @return list<array<string, mixed>> albums with a song in the scope, by artist and year */
-    public function albumsOf(Scope $scope): array
-    {
-        return $this->db->rows(
-            self::ALBUM . " WHERE b.id IN (SELECT s.album_id FROM songs s WHERE {$scope->condition})
-             ORDER BY a.sort, b.year, b.sort",
-            $scope->values
-        );
+        return (int) $this->db->value("SELECT COUNT(*) FROM albums b WHERE {$scope->condition}", $scope->values);
     }
 
     /**
