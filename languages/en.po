@@ -1732,7 +1732,7 @@ msgid "album_views.covers_title"
 msgstr "Show the albums with their covers"
 
 msgid "sort.label"
-msgstr "Sort albums"
+msgstr "Sort the list"
 
 msgid "sort.title"
 msgstr "Sort by {column}: {direction}"
@@ -1778,18 +1778,6 @@ msgstr "Plays"
 
 msgid "sort.position"
 msgstr "Position"
-
-msgid "sort.by"
-msgstr "Sort by"
-
-msgid "sort.go"
-msgstr "Sort"
-
-msgid "sort.go_title"
-msgstr "Show the list in the order chosen"
-
-msgid "sort.usual"
-msgstr "Usual order"
 
 msgid "explore.intro"
 msgstr "Five ways into the library besides artists, albums and genres."

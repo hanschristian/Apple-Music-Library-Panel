@@ -59,16 +59,6 @@
 
 /* @end */
 
-/* @group Scripts on */
-
-@media (scripting: enabled) {
-	.sort label + .btn {
-		display: none;
-		}
-	}
-
-/* @end */
-
 /* @group Narrow modules */
 
 @container column (max-width: 460px) {

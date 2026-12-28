@@ -2283,9 +2283,9 @@ msgstr "Als Cover anzeigen"
 msgid "album_views.covers_title"
 msgstr "Alben mit ihren Covern anzeigen"
 
-#. Sort albums
+#. Sort the list
 msgid "sort.label"
-msgstr "Alben sortieren"
+msgstr "Liste sortieren"
 
 msgid "sort.title"
 msgstr "Nach {column} sortieren: {direction}"
@@ -2331,18 +2331,6 @@ msgstr "Wiedergaben"
 
 msgid "sort.position"
 msgstr "Position"
-
-msgid "sort.by"
-msgstr "Sortieren nach"
-
-msgid "sort.go"
-msgstr "Sortieren"
-
-msgid "sort.go_title"
-msgstr "Die Liste in der gewählten Reihenfolge anzeigen"
-
-msgid "sort.usual"
-msgstr "Übliche Reihenfolge"
 
 msgid "explore.intro"
 msgstr "Fünf weitere Wege durch die Mediathek, neben Künstlern, Alben und Genres."

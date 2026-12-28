@@ -429,11 +429,7 @@
     }
   });
   document.addEventListener('change', (event) => {
-    const { target: field } = event;
-    if (field.matches('#combine select')) combine(target(field.form), field.name);
-    if (field.matches('.list .sort select')) {
-      change(`#${field.form.id}`, target(field.form)).then((result) => result?.part.querySelector('.sort select')?.focus({ preventScroll: true }));
-    }
+    if (event.target.matches('#combine select')) combine(target(event.target.form), event.target.name);
   });
   document.addEventListener('click', async (event) => {
     // The other pages of a list in an order that is not in the address. The rest have their own address.

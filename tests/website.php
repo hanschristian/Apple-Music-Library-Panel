@@ -281,7 +281,7 @@ foreach (['nothing/', 'songs/page/x/', 'date/1970s/1985/', 'artist/', 'stats/pag
     same("$path is not found", 404, visit($path)->status);
 }
 
-// Orders chosen in the menu of a list
+// Orders chosen with the buttons of a list
 $firstOf = static function (string $path, array $query = []): string {
     preg_match('~<ul class="cols">\s*<li>(?:<a[^>]*>)?([^<]+)~', visit($path, query: $query)->body, $match);
     return $match[1] ?? '';
@@ -293,12 +293,11 @@ foreach (['songs', 'plays'] as $column) {
     same("genres by $column", $byOrder("$column DESC, sort"), $firstOf('genres/', ['sort' => "$column-desc"]));
 }
 same('order that does not exist', $byOrder('sort'), $firstOf('genres/', ['sort' => 'path-desc']));
-foreach (['genres/', 'language/', 'country/', 'songs/', 'loved/'] as $path) {
-    same("menu of $path", 1, preg_match_all('~<select name="sort">.*?</select></label><button class="btn small" title="[^"]+">~', visit($path)->body));
+foreach (['genres/', 'language/', 'country/', 'songs/', 'loved/', 'artists/', 'albums/'] as $path) {
+    same("buttons of $path", 1, substr_count(visit($path)->body, '<div class="sort"><div class="seg" role="group"'));
 }
-same('the order of the menu is the one of the list', true, str_contains(
-    visit('songs/', query: ['sort' => 'plays-desc'])->body, '<option value="plays-desc" selected>'
-));
+$pressed = visit('songs/', query: ['sort' => 'plays-desc'])->body;
+same('the button of the order that is on turns it around', 1, preg_match('~<button name="sort" value="plays-asc"[^>]* aria-pressed="true" data-order="desc">~', $pressed));
 
 $response = visit('album/the-forgotten-few/old-album/');
 same('archived page', [200, true], [$response->status, str_contains($response->body, 'content="noindex')]);

@@ -2283,9 +2283,9 @@ msgstr "Afficher les pochettes"
 msgid "album_views.covers_title"
 msgstr "Afficher les albums avec leur pochette"
 
-#. Sort albums
+#. Sort the list
 msgid "sort.label"
-msgstr "Trier les albums"
+msgstr "Trier la liste"
 
 msgid "sort.title"
 msgstr "Trier par {column} : {direction}"
@@ -2331,18 +2331,6 @@ msgstr "Écoutes"
 
 msgid "sort.position"
 msgstr "Position"
-
-msgid "sort.by"
-msgstr "Trier par"
-
-msgid "sort.go"
-msgstr "Trier"
-
-msgid "sort.go_title"
-msgstr "Afficher la liste dans l’ordre choisi"
-
-msgid "sort.usual"
-msgstr "Ordre habituel"
 
 msgid "explore.intro"
 msgstr "Cinq façons de parcourir la bibliothèque, en plus des artistes, albums et genres."

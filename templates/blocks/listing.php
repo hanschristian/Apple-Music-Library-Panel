@@ -41,7 +41,8 @@ return $blocks + [
 
 <?php endforeach ?>
 </tbody></table></div>
-<?= $this->sortable($page, (string) ob_get_clean()) ?>
+<?php $table = (string) ob_get_clean() ?>
+<?= $this->sortable($page, ($page['pager']['total'] > 1 || count($page['artists']) > 1 ? $this->sortBar($page['sort']) : '') . $table) ?>
 </section>
 <?php },
 
@@ -55,7 +56,7 @@ return $blocks + [
 <?php endforeach ?>
 </ul>
 <?php $list = (string) ob_get_clean() ?>
-<?= $this->sortable($page, (count($page['terms']) > 1 ? $this->sortMenu($page['sort']) : '') . $list) ?>
+<?= $this->sortable($page, (count($page['terms']) > 1 ? $this->sortBar($page['sort']) : '') . $list) ?>
 </section>
 <?php },
 ];

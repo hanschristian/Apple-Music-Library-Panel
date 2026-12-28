@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.41.1 · 28 Dec 2026
+
+### Changed
+- Every list is put in order with the same buttons that the lists of albums have: songs, artists, genres, countries, languages and groupings. They take the place of the menu of 0.40.0.
+
 ## 0.41.0 · 28 Dec 2026
 
 ### Added

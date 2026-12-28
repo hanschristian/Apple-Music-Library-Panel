@@ -2283,9 +2283,9 @@ msgstr "Vedi come copertine"
 msgid "album_views.covers_title"
 msgstr "Mostra gli album con le loro copertine"
 
-#. Sort albums
+#. Sort the list
 msgid "sort.label"
-msgstr "Ordina gli album"
+msgstr "Ordina l’elenco"
 
 msgid "sort.title"
 msgstr "Ordina per {column}: {direction}"
@@ -2331,18 +2331,6 @@ msgstr "Ascolti"
 
 msgid "sort.position"
 msgstr "Posizione"
-
-msgid "sort.by"
-msgstr "Ordina per"
-
-msgid "sort.go"
-msgstr "Ordina"
-
-msgid "sort.go_title"
-msgstr "Mostra l’elenco nell’ordine scelto"
-
-msgid "sort.usual"
-msgstr "Ordine abituale"
 
 msgid "explore.intro"
 msgstr "Cinque modi per esplorare la libreria oltre ad artisti, album e generi."

@@ -2283,9 +2283,9 @@ msgstr "Ver como portadas"
 msgid "album_views.covers_title"
 msgstr "Mostrar los álbumes con sus portadas"
 
-#. Sort albums
+#. Sort the list
 msgid "sort.label"
-msgstr "Ordenar álbumes"
+msgstr "Ordenar la lista"
 
 msgid "sort.title"
 msgstr "Ordenar por {column}: {direction}"
@@ -2331,18 +2331,6 @@ msgstr "Reproducciones"
 
 msgid "sort.position"
 msgstr "Posición"
-
-msgid "sort.by"
-msgstr "Ordenar por"
-
-msgid "sort.go"
-msgstr "Ordenar"
-
-msgid "sort.go_title"
-msgstr "Mostrar la lista en el orden elegido"
-
-msgid "sort.usual"
-msgstr "Orden habitual"
 
 msgid "explore.intro"
 msgstr "Cinco maneras de recorrer la biblioteca además de artistas, álbumes y géneros."

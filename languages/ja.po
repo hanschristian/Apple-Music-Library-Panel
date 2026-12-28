@@ -2263,9 +2263,9 @@ msgstr "ジャケットで表示"
 msgid "album_views.covers_title"
 msgstr "アルバムをジャケットで表示"
 
-#. Sort albums
+#. Sort the list
 msgid "sort.label"
-msgstr "アルバムの並べ替え"
+msgstr "一覧を並び替える"
 
 msgid "sort.title"
 msgstr "{column}で並べ替え：{direction}"
@@ -2311,18 +2311,6 @@ msgstr "再生回数"
 
 msgid "sort.position"
 msgstr "位置"
-
-msgid "sort.by"
-msgstr "並び替え"
-
-msgid "sort.go"
-msgstr "並び替える"
-
-msgid "sort.go_title"
-msgstr "選んだ順にリストを表示"
-
-msgid "sort.usual"
-msgstr "標準の順番"
 
 msgid "explore.intro"
 msgstr "アーティスト、アルバム、ジャンル以外にライブラリを見る5つの方法。"

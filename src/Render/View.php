@@ -727,7 +727,7 @@ final class View
         $isByOne = $page['type'] === 'artist' && !$page['artist']['is_various']
             && !array_diff(array_column($page['songs'], 'artist'), [$page['artist']['name']]);
         return "<section class=\"card\" aria-labelledby=\"songs-h\"><h2 id=\"songs-h\">{$this->listTitle($page, 'headings.all_songs')}</h2>"
-            . $this->sortable($page, ($page['pager']['total'] > 1 || count($page['songs']) > 1 ? $this->sortMenu($page['sort']) : '') . $this->partial('table', [
+            . $this->sortable($page, ($page['pager']['total'] > 1 || count($page['songs']) > 1 ? $this->sortBar($page['sort']) : '') . $this->partial('table', [
                 'songs' => $page['songs'], 'sort' => $page['sort'], 'start' => $page['type'] === 'playlist' ? $page['pager']['start'] + 1 : null,
                 'without' => [...$page['without'], ...$isByOne ? ['artist'] : []], 'hasSource' => $page['type'] === 'loved',
             ])) . '</section>';
@@ -798,6 +798,16 @@ final class View
         return "<button name=\"{$sort['name']}\" value=\"$next\" title=\"$title\"$attributes>{$this->t($text)}</button>";
     }
 
+    /** Name of a column that sorts a list, in the languages. */
+    private static function sortName(string $column): string
+    {
+        return match ($column) {
+            'source' => 'loved.source',
+            'added', 'name', 'plays', 'position' => "sort.$column",
+            default => "table.$column",
+        };
+    }
+
     /**
      * Every order that a list can have, by how it is written in the addresses, with its name.
      *
@@ -808,32 +818,29 @@ final class View
     {
         $names = [];
         foreach (Order::all($columns) as $order) {
-            $column = match (true) {
-                $order->column === 'position' => 'sort.position',
-                $order->column === 'source' => 'loved.source',
-                in_array($order->column, ['name', 'added', 'plays'], true) => "sort.$order->column",
-                default => "table.$order->column",
-            };
             $names[(string) $order] = $this->text->t('blocks.of', [
-                'title' => $this->text->t($column), 'name' => $this->text->t("sort.{$order->kind}_{$order->direction()}"),
+                'title' => $this->text->t(self::sortName($order->column)),
+                'name' => $this->text->t("sort.{$order->kind}_{$order->direction()}"),
             ]);
         }
         return $names;
     }
 
     /**
-     * Menu with the orders of a list, for the form of sortable(). The button is only for who has no JavaScript.
+     * The orders of a list, for the form of sortable(): a button for each column, the same on every list.
+     * Pressing the one that is on turns the order around.
      *
      * @param array{columns: array<string, string>, order: ?Order, name: string} $sort
+     * @param string $more HTML beside the buttons
      */
-    public function sortMenu(array $sort): string
+    public function sortBar(array $sort, string $more = ''): string
     {
-        $options = $sort['order'] === null ? "<option value=\"\" selected>{$this->t('sort.usual')}</option>" : '';
-        foreach ($this->orderNames($sort['columns']) as $order => $name) {
-            $options .= "<option value=\"$order\"" . ($order === (string) $sort['order'] ? ' selected' : '') . '>' . self::e($name) . '</option>';
+        $buttons = '';
+        foreach (array_keys($sort['columns']) as $name) {
+            $state = $name === $sort['order']?->column ? " aria-pressed=\"true\" data-order=\"{$sort['order']->direction()}\"" : '';
+            $buttons .= $this->sortButton($name, self::sortName($name), $sort, $state);
         }
-        return "<div class=\"sort\"><label>{$this->t('sort.by')} <select name=\"{$sort['name']}\">$options</select></label>"
-            . "<button class=\"btn small\" title=\"{$this->t('sort.go_title')}\">{$this->t('sort.go')}</button></div>";
+        return "<div class=\"sort\"><div class=\"seg\" role=\"group\" aria-label=\"{$this->t('sort.label')}\">$buttons</div>$more</div>";
     }
 
     /**
