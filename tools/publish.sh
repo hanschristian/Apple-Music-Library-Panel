@@ -4,6 +4,8 @@
 #   tools/publish.sh              the program: tests, backup, change, and back again if it does not work
 #   tools/publish.sh --rollback   the program that there was before the last publication
 #   tools/publish.sh --backup     brings the newest encrypted backup to var/backups, and deletes the older ones there
+#   tools/publish.sh --settings <thing>...           shows what these settings of this computer would change there
+#   tools/publish.sh --settings=<code> <thing>...    changes it, after a backup. The code is the one that the line above gives
 #
 # The first time, in this order:
 #   tools/publish.sh --install    program, settings, database and images, outside the public folder
@@ -237,6 +239,32 @@ REMOTE
     echo "var/backups/$newest"
 }
 
+# Only what is named, and never the database: see src/Panel/Transfer.php.
+settings() {
+    local code="$1"
+    shift
+    [ $# -gt 0 ] || stop "name what has to be taken, such as site.title or blocks.*."
+    [[ "$code" =~ ^[0-9a-f]*$ ]] || stop "that is not the code of a plan."
+    php tools/settings.php pack "$WORK/settings" "$@"
+    if [ -n "$code" ]; then
+        say "Backup..."
+        remote <<'REMOTE'
+"$PHP" "$F/app/tools/backup.php" --verbose
+REMOTE
+        bring_backup
+    fi
+    rsync -rltz --delete -e "${SSH[*]}" "$WORK/settings/" "$SSH_HOST:$REMOTE_FOLDER/settings.new/"
+    say "Settings..."
+    remote <<REMOTE
+trap 'rm -rf "\$F/settings.new"' EXIT
+if [ -n "$code" ]; then
+    "\$PHP" "\$F/app/tools/settings.php" apply "\$F/settings.new" "$code"
+else
+    "\$PHP" "\$F/app/tools/settings.php" plan "\$F/settings.new"
+fi
+REMOTE
+}
+
 bring_agent() {
     remote <<'REMOTE'
 "$PHP" "$F/app/tools/agent_download.php" "$F/data/agent.zip"
@@ -258,6 +286,8 @@ case "${1:-}" in
     --cron) cron ;;
     --agent) bring_agent ;;
     --backup) bring_backup ;;
+    --settings) settings '' "${@:2}" ;;
+    --settings=*) settings "${1#*=}" "${@:2}" ;;
     --rollback) swap_back; echo "The previous program is back. The data has not been changed." ;;
     *) stop "unknown option $1." ;;
 esac

@@ -1,0 +1,88 @@
+<?php
+/** Tests of what is taken from one copy of the website to another one. run.php loads this file. */
+declare(strict_types=1);
+
+use MusicLibrary\Panel\Transfer;
+use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\OwnStore;
+use MusicLibrary\Storage\SettingsStore;
+use MusicLibrary\Sync\Importer;
+
+$copies = [];
+foreach (['here', 'there'] as $name) {
+    $place = "$folder/transfer-$name";
+    mkdir("$place/own", recursive: true);
+    $copy = new Db("$place/library.db");
+    $copy->migrate("$root/sql/sqlite");
+    (new Importer($copy))->import("$root/sample");
+    $copies[$name] = [$copy, new SettingsStore($copy), new OwnStore($copy), new Transfer($copy, $place), $place];
+}
+[$hereDb, $hereSettings, $hereOwn, $here, $herePlace] = $copies['here'];
+[$thereDb, $thereSettings, $thereOwn, $there, $therePlace] = $copies['there'];
+
+$face = ['file' => 'font-own-0a.woff2', 'weight' => '400', 'range' => ''];
+$hereSettings->edit('site.title', 'Mine');
+$hereSettings->edit('paging.table_rows', 150);
+$hereSettings->edit('blocks.home', ['rows' => []]);
+$hereSettings->edit('fonts.installed', ['Own' => [$face], 'Not used' => [['file' => 'font-no.woff2']]]);
+$hereSettings->edit('theme.fonts.title', 'Own');
+$thereSettings->edit('site.title', 'Theirs');
+$thereSettings->edit('site.icon', 'their-icon');
+$hereOwn->setImage($hereOwn->key('artist/the-lanterns/'), 'abc', 1);
+$hereOwn->setBackground($hereOwn->key('artist/the-lanterns/'), 'page', ['file' => 'back-a.jpg', 'author' => 'A', 'license' => '', 'source' => ''], 1);
+foreach (['font-own-0a.woff2', 'abc.jpg', 'abc-300.jpg', 'abc-full.jpg', 'back-a.jpg', 'small-back-a.jpg'] as $file) {
+    file_put_contents("$herePlace/own/$file", $file);
+}
+$hereOwn->writePage($hereOwn->addPage('about-me/', 1), 'en', ['title' => 'About me', 'html' => '<p>Hello</p>'], 1);
+$playlist = $hereDb->rows("SELECT uid, path FROM playlists WHERE uid = 'C000000000000002'")[0];
+$hereDb->run("UPDATE playlists SET description = 'Written here' WHERE uid = ?", [$playlist['uid']]);
+
+$names = ['site.title', 'paging.*', 'blocks.*', 'theme.*', 'image:artist/the-lanterns/', 'page:about-me/', "playlist:{$playlist['path']}"];
+$here->pack($names, "$folder/taken");
+$before = contents($thereDb);
+$plan = $there->plan("$folder/taken");
+$states = array_column($plan['changes'], 'state', 'name');
+same('what was set up there is told apart', ['replaces', 'new', 'new'], [
+    $states['site.title'], $states['paging.table_rows'], $states['page:about-me/'],
+]);
+same('a plan changes nothing', $before, contents($thereDb));
+
+$refused = static function (callable $work): bool {
+    try {
+        $work();
+        return false;
+    } catch (InvalidArgumentException) {
+        return true;
+    }
+};
+same('another code is refused', true, $refused(static fn () => $there->apply("$folder/taken", 'other', 2)));
+unlink("$folder/taken/abc.jpg");
+same('without a file, nothing changes', [true, $before], [
+    $refused(static fn () => $there->apply("$folder/taken", $plan['code'], 2)), contents($thereDb),
+]);
+$here->pack($names, "$folder/taken");
+same('changes made', count($plan['changes']), $there->apply("$folder/taken", $plan['code'], 2));
+same('settings', ['Mine', 150, ['rows' => []], 'Own', 'their-icon'], array_map(
+    $thereSettings->get(...),
+    ['site.title', 'paging.table_rows', 'blocks.home', 'theme.fonts.title', 'site.icon']
+));
+same('only the font in use', ['Own' => [$face]], $thereSettings->get('fonts.installed'));
+same('images', [true, true, 'abc', 'A'], [
+    is_file("$therePlace/own/font-own-0a.woff2"), is_file("$therePlace/own/small-back-a.jpg"),
+    $thereOwn->images()['artist/the-lanterns/'], $thereOwn->backgrounds($thereOwn->key('artist/the-lanterns/'))['page']['author'],
+]);
+same('a draft is still a draft', [[false, 'About me']], array_map(
+    static fn (array $p): array => [$p['published'], $p['versions']['en']['title']],
+    array_values($thereOwn->pages())
+));
+same('the Mac is asked for the description', ['Written here', '{"description":"Written here"}'], [
+    $thereDb->value('SELECT description FROM playlists WHERE uid = ?', [$playlist['uid']]),
+    $thereDb->value("SELECT new FROM orders WHERE kind = 'list' AND uid = ?", [$playlist['uid']]),
+]);
+same('nothing is left to change', [], $there->plan("$folder/taken")['changes']);
+foreach (['site.icon', 'library.updated_at', 'agent.*', 'fonts.installed', 'other:x', 'image:artist/the-lanterns', 'page:no/'] as $name) {
+    same("$name cannot be taken", true, $refused(static fn () => $here->pack([$name], "$folder/refused")));
+}
+mkdir("$folder/forged");
+file_put_contents("$folder/forged/things.json", '[{"kind":"setting","name":"site.icon","value":"x"}]');
+same('nor brought', true, $refused(static fn () => $there->plan("$folder/forged")));

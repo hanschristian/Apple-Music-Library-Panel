@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.37.0 · 28 Dec 2026
+
+### Added
+- `tools/publish.sh --settings` takes to the server the settings, images, own pages and descriptions of playlists that are named, from the copy of this computer. It shows first what would change, and makes a backup before changing it. The database never travels.
+
 ## 0.36.1 · 28 Dec 2026
 
 ### Fixed
