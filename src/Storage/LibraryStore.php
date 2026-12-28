@@ -256,6 +256,15 @@ final class LibraryStore
             : $found;
     }
 
+    /** Whether the import found the release of an album, which is only in the complete reading of Discogs. */
+    public function hasRelease(string $key): bool
+    {
+        return (bool) $this->db->value(
+            "SELECT 1 FROM albums WHERE key = ? AND found_status IN ('auto', 'tag') AND json_extract(found, '$.release_id') > 0",
+            [$key]
+        );
+    }
+
     /** Completes a record chosen in the panel, of which only the number was known. */
     public function completeChoice(string $key, string $discogs): void
     {

@@ -2,6 +2,15 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.46.0 · 28 Dec 2026
+
+### Fixed
+- The short reading of Discogs, without the releases, no longer removes the records that the complete one had found.
+- An album with a common title, such as Singles, no longer takes a record of several artists only because of the title. It is left to choose.
+
+### Changed
+- The Mac agent 0.15.0 finds more albums in Discogs: the ones with the words of the title in another order, such as Original Motion Picture Score For The Virgin Suicides, with the volume written in another way, with the artist in the title, with the title in two alphabets, with several artists in another order, or with only one of them in the library. It has to be downloaded again. [How it works](docs/agent.md).
+
 ## 0.45.0 · 28 Dec 2026
 
 ### Added

@@ -264,6 +264,28 @@ class Discogs(Case):
         self.assertEqual(2003, sent["albums"][5]["discogs"]["original_year"])
         self.assertEqual(["Tide"], [a["name"] for a in sent["artists"]])
 
+    def test_titles(self):
+        def found(artist, title, names, record, various=False):
+            albums = [{"artist": artist, "title": title, "various": various}]
+            return dict(discogs.Titles(albums).find(names, record)).get(0, 9) < discogs.Titles.SAME
+        film = "Original Motion Picture Score For The Long Tide"
+        self.assertTrue(found("Tide", "The Long Tide (Original Motion Picture Score)", {"tide"}, film))
+        self.assertFalse(found("Tide", "The Short Tide (Original Motion Picture Score)", {"tide"}, film))
+        self.assertFalse(found("Tide", "The Score", {"tide"}, "Original Motion Picture Soundtrack"))
+        self.assertTrue(found("Ann", "Night II", {"various"}, "Ann Presents Night Vol. 2"))
+        self.assertFalse(found("Ann", "Night II", {"various"}, "Ann Presents Night Vol. 3"))
+        self.assertFalse(found("Ann", "Night II", {"various"}, "Night II"))
+        self.assertTrue(found("Ushio", "Night/ ナイト", {"ushio"}, "Night"))
+        self.assertFalse(found("Ushio", "Night / Day", {"ushio"}, "Night"))
+        ann = discogs.Titles([{"artist": "Ann", "title": title, "various": False, "year": 2001}
+                              for title in ("Night of Tides", "Diva")])
+        level = lambda *of: dict(ann.find(*of)).get(0, 9)  # noqa: E731
+        self.assertEqual([discogs.Titles.SHARED, discogs.Titles.SHARED, discogs.Titles.OTHER, 9], [
+            level({"ann and ben"}, "Night of Tides", 1990, {"ann", "ben"}), level({"various"}, "Night of Tides", 2002),
+            level({"various"}, "Night of Tides", 1990), level({"ben"}, "Night of Tides", 2001)])
+        self.assertEqual([(1, discogs.Titles.OTHER)], list(ann.find({"various"}, "Diva", 2001)))
+        self.assertTrue(found("Ann & Rubén/Ann & Ruben", "Night", {discogs.group_key("Rubén, Ann")}, "Night"))
+
 
 class LastFm(Case):
     def test_exports(self):

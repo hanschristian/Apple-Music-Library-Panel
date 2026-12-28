@@ -222,6 +222,10 @@ send(['albums' => [$album + ['discogs_status' => 'auto', 'discogs' => $record]]]
 same('record of Discogs', ['auto', 'Dream Pop', 'CD', 0], $found());
 send(['albums' => [$album + ['discogs_status' => 'auto', 'discogs' => ['styles' => ['Shoegaze'], 'format' => null] + $record]]]);
 same('what is not read again stays', ['auto', 'Shoegaze', 'CD', 0], $found());
+send(['albums' => [$album + ['discogs_status' => 'auto', 'discogs' => ['release_id' => 8] + $record]]]);
+send(['albums' => [$album + ['discogs_status' => 'none', 'discogs' => null]]]);
+same('the light reading keeps what the complete one found', ['auto', 'Dream Pop', 'CD', 0], $found());
+$agentDb->run("UPDATE albums SET found = json_remove(found, '$.release_id') WHERE path = 'album/the-lanterns/harbour-lights/'");
 $agentDb->run("UPDATE albums SET chosen = 1, discogs_status = 'manual', discogs = '{\"master_id\":9}' WHERE path LIKE 'album/the-lanterns/harbour-lights/'");
 $work = array_values(array_filter(agent('work?task=discogs')['items'], static fn (array $a): bool => $a['title'] === $album['title']))[0];
 same('record chosen in the panel', 9, $work['chosen_master']);
@@ -242,6 +246,18 @@ send($masters('Harbour Lights (Live)', 'Harbour Lights at Night'));
 same('another title is left to review', ['review', null], $matched());
 send($masters('Harbour Lights', 'Harbour Lights (Deluxe Edition)'));
 same('the oldest one is chosen', ['auto', 72], $matched());
+$several = static function (int $year) use ($masters): array {
+    $sent = $masters('Harbour Lights', 'Harbour Lights');
+    foreach ($sent['discogs-masters'] as &$master) {
+        $master = ['artist' => 'Various', 'year' => $year] + $master;
+    }
+    return $sent;
+};
+$year = (int) $agentDb->value("SELECT year FROM albums WHERE path = 'album/the-lanterns/harbour-lights/'");
+send($several($year + 9));
+same('of several artists and another year', ['review', null], $matched());
+send($several($year + 1));
+same('of several artists, the same year and a short title', ['review', null], $matched());
 
 // Jobs of the panel
 $agentStore->ask('discogs', $agentTime);

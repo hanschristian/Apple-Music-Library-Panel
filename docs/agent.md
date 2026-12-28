@@ -43,8 +43,9 @@ The files of Discogs are read in the Mac, only when the panel asks for it, and d
 
 - Discogs numbers the artists with the same name, such as Oasis (2), and keeps other spellings of each one. All of them count.
 - Words such as Deluxe Edition or Original Soundtrack do not count in the title. If the rest is the same, the oldest record is chosen.
-- A title that is only similar, or a record of several artists, is left to choose in the panel.
-- Many records have no master, which is what groups the editions of an album. They are only found with the complete reading, a download of about 10 GB.
+- The order of the words does not count either, nor articles, or whether a volume is II or Vol. 2. Unlimited II of Kay Rush is also Kay Rush Presents Unlimited II.
+- A record of several artists counts if one of them is the artist of the album, or if it is a collection of the same year with a title of three words or more. If not, or if its title is only similar, it is left to choose in the panel.
+- Many records have no master, which is what groups the editions of an album. They are only found with the complete reading, a download of about 10 GB. The short reading does not remove what the complete one found.
 
 ## Code
 

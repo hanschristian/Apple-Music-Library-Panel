@@ -232,7 +232,7 @@ final class AgentStore
         $first = static fn (string $field): string => "(SELECT s.$field FROM songs s
              WHERE s.album_id = b.id AND s.path IS NOT NULL AND s.$field > '' ORDER BY s.id LIMIT 1) AS $field";
         return $this->db->rows(
-            "SELECT a.name AS artist, b.title, a.is_various AS various, {$first('discogs_master')},
+            "SELECT a.name AS artist, b.title, b.year, a.is_various AS various, {$first('discogs_master')},
                  {$first('discogs_release')},
                  CASE WHEN b.chosen THEN json_extract(b.discogs, '$.master_id') END AS chosen_master,
                  CASE WHEN b.chosen THEN json_extract(b.discogs, '$.release_id') END AS chosen_release

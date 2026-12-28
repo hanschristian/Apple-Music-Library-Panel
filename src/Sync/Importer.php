@@ -302,6 +302,10 @@ final class Importer
             $title = $names->name('album', $record['title']);
             $key = Text::albumKey($names->name('artist', $record['artist']), $title);
             $row = ['key' => $key, 'title' => $title, 'sort' => Text::sortKey($title)];
+            // The reading without the releases does not know the records that only they gave.
+            if (in_array($record['discogs_status'] ?? null, ['none', 'review'], true) && $this->library->hasRelease($key)) {
+                unset($record['discogs_status'], $record['discogs']);
+            }
             if (array_key_exists('discogs_status', $record)) {
                 $row['found_status'] = $record['discogs_status'];
             }

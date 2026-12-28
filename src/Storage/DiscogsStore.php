@@ -58,16 +58,22 @@ final class DiscogsStore
 
     /**
      * Of several records with the title of an album, it is the oldest one, which is the original. Only the albums whose
-     * candidates have another title are left to review.
+     * candidates have another title are left to review, or the ones of several artists there, of another year
+     * or with a title of one or two words, because Singles says little.
      */
     public function chooseOldest(): void
     {
-        $rows = $this->db->rows("SELECT id, title, found FROM albums WHERE chosen = 0 AND found_status = 'review' AND found IS NOT NULL");
+        $rows = $this->db->rows(
+            "SELECT b.id, b.title, b.year, b.found, a.is_various FROM albums b JOIN artists a ON a.id = b.artist_id
+             WHERE b.chosen = 0 AND b.found_status = 'review' AND b.found IS NOT NULL"
+        );
         foreach ($rows as $album) {
             $title = self::titleKey($album['title']);
             $same = array_filter(
                 array_map($this->master(...), json_decode($album['found'], true, 64, JSON_THROW_ON_ERROR)['candidates'] ?? []),
                 static fn (?array $m): bool => $m !== null && self::titleKey($m['title']) === $title
+                    && ($m['artist'] !== 'Various' || $album['is_various']
+                        || substr_count($title, ' ') > 1 && $m['year'] && $album['year'] && abs($m['year'] - $album['year']) < 2)
             );
             if (!$same) {
                 continue;

@@ -5,8 +5,8 @@
 
 Each file is downloaded, read without decompressing it on the disk, and deleted. A download that stops goes
 on from where it was. An album is known by the number of Discogs in its tags or, without one, by its artist
-and title. When several records have them, it is the oldest one, which is the original. When only a part of
-the title is the same, the panel asks which one it is.
+and title, whatever the order of its words. When several records have them, it is the oldest one, which is the
+original. When only a part of the title is the same, the panel asks which one it is.
 """
 import collections
 import gzip
@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 import time
+import unicodedata
 import xml.etree.ElementTree as ET
 
 import requests
@@ -33,6 +34,12 @@ EDITION = re.compile(r"\s*[\(\[](?![^\)\]]*\b(?:live|remix|rmx|mix)\b)[^\)\]]*\b
                      r"|reissue|soundtrack|motion picture|banda sonora|bande originale|colonna sonora)\b[^\)\]]*[\)\]]", re.I)
 TAIL = re.compile(r"\s+[-–]\s+(?:single|ep|(?:original|complete)\b.*\bsoundtrack\b.*)$", re.I)
 GUEST = re.compile(r"\s+(?:feat\.?|ft\.?|featuring)\s.*$", re.I)
+SOUNDTRACK = re.compile(r"\b(?:soundtrack|motion picture|score|ost|banda sonora|bande originale|colonna sonora)\b", re.I)
+SOUNDTRACK_WORDS = set("original motion picture film movie music score soundtrack ost recording complete banda sonora bande originale"
+                       " colonna sonora".split())
+SMALL_WORDS = set("a an and by for from of presents s the to volume volumen vol".split())
+JOINS = set("and con e et feat featuring ft und vs with x y".split())
+ROMAN = {word: str(i) for i, word in enumerate("ii iii iv v vi vii viii ix x xi xii xiii xiv xv xvi xvii xviii xix xx".split(), 2)}
 MARKS = re.compile(r"\[(?:a|l|m|r)=([^\]]+)\]|\[(?:a|l|m|r)\d+\]|\[url=[^\]]+\]([^\[]*)\[/url\]|\[/?[biu]\]", re.I)
 
 
@@ -49,12 +56,39 @@ def artist_key(name):
 
 def artist_keys(name):
     """An artist can be with guests in the library, and without them in Discogs."""
-    return {artist_key(name), artist_key(GUEST.sub("", name or ""))} - {""}
+    keys = {artist_key(name), artist_key(GUEST.sub("", name or ""))}
+    halves = {artist_key(half) for half in (name or "").split("/")}
+    return (keys | halves if len(halves) == 1 else keys) - {""}      # "Rubén/Ruben", and not "AC/DC"
+
+
+def group_key(name):
+    """Several artists, whatever their order and what joins them."""
+    return "+".join(sorted(set(artist_key(name).split()) - JOINS))
 
 
 def edition(title):
     """Without what only tells one edition of the same record from another one."""
     return title_key(TAIL.sub("", EDITION.sub("", title or ""))) or title_key(title)
+
+
+def words(title):
+    """The words that name a record, in any order: "Original Motion Picture Score For X" is "X (Original Score)"."""
+    small = SMALL_WORDS | SOUNDTRACK_WORDS if SOUNDTRACK.search(title or "") else SMALL_WORDS
+    return [ROMAN.get(word, word) for word in edition(title).split() if word not in small]
+
+
+def any_order(title):
+    return " ".join(sorted(words(title)))
+
+
+def is_latin(text):
+    return all("LATIN" in unicodedata.name(c, "") for c in text if c.isalpha())
+
+
+def titles_of(title):
+    """A title can be written twice, in two alphabets: "Timely!!/ タイムリー"."""
+    halves = [half.strip() for half in (title or "").split("/")]
+    return {title, *halves} if len({is_latin(half) for half in halves}) == 2 else {title}
 
 
 def loose(title):
@@ -245,30 +279,51 @@ def artist(element):
 class Titles:
     """The albums by artist and title, to find the ones of a record. The nearest titles go first."""
 
+    KEYS = (title_key, edition, any_order)
+    SHARED, SAME, LOOSE, OTHER = 3, 4, 4, 5      # the levels before SAME are the same record. The others are asked
+
     def __init__(self, albums, only=None):
-        self.levels = [(key, collections.defaultdict(list)) for key in (title_key, edition, loose)]
-        self.others = collections.defaultdict(list)
+        self.levels = [collections.defaultdict(list) for _ in self.KEYS]
+        self.loose, self.others = collections.defaultdict(list), collections.defaultdict(list)
+        self.years = [album.get("year") for album in albums]
         for i, album in enumerate(albums):
             if only is not None and i not in only:
                 continue
-            for name in {"various"} if album["various"] else artist_keys(album["artist"]):
-                for key, found in self.levels:
-                    if key(album["title"]):
-                        found[name, key(album["title"])].append(i)
+            names = {"various"} if album["various"] else (artist_keys(album["artist"]) | {group_key(album["artist"])}) - {""}
+            for title in titles_of(album["title"]):
+                for key, found in zip(self.KEYS, self.levels):
+                    if key(title):
+                        for name in names:
+                            found[name, key(title)].append(i)
+            for name in names if loose(album["title"]) else ():
+                self.loose[name, loose(album["title"])].append(i)
             if not album["various"]:             # a collection can be of its artist here, and of several there
                 self.others[title_key(album["title"])].append(i)
+                whole = any_order(GUEST.sub("", album["artist"]) + " " + album["title"])
+                for name in names | {"various"}:             # "Kay Rush Presents Unlimited"
+                    self.levels[2][name, whole].append(i)
 
-    def find(self, names, title):
-        """Pairs of album and level: 0 and 1 are the same record, and from 2 on it has to be asked."""
+    def find(self, names, title, year=None, members=()):
+        """Pairs of album and level. The members are each one of the artists of a record of several."""
         best = {}
-        for level, (key, found) in enumerate(self.levels):
+        for level, (key, found) in enumerate(zip(self.KEYS, self.levels)):
             title_ = key(title)
             for name in names:
-                for i in found.get((name, title_), ()):
+                for i in found.get((name, title_), ()) if title_ else ():
                     best.setdefault(i, level)
-        if "various" in names:
-            for i in self.others.get(title_key(title), ()):
-                best.setdefault(i, 3)
+        for level, key in enumerate(self.KEYS[:2]):          # "Barry & Glodean" is of Barry White here
+            for name in members:
+                for i in self.levels[level].get((name, key(title)), ()):
+                    best.setdefault(i, self.SHARED)
+        others = self.others.get(title_key(title), ()) if "various" in names else ()
+        for i in others:                         # "Diva" can be anything, also in the same year
+            if len(title_key(title).split()) > 2 and year and self.years[i] and abs(year - self.years[i]) < 2:
+                best.setdefault(i, self.SHARED)
+        for name in names:
+            for i in self.loose.get((name, loose(title)), ()):
+                best.setdefault(i, self.LOOSE)
+        for i in others:
+            best.setdefault(i, self.OTHER)
         return best.items()
 
 
@@ -276,7 +331,19 @@ def names_of(element, known):
     """How the library can call who made a record."""
     artists = artists_of(element)
     names = {artist_key(credit(artists))}
-    return names | known.get(artists[0]["id"], set()) if len(artists) == 1 else names
+    if len(artists) == 1:
+        return names | known.get(artists[0]["id"], set())
+    return names | {group_key(credit(artists))}
+
+
+def members_of(element, known):
+    artists = artists_of(element)
+    return set().union(*(known.get(a["id"], ()) for a in artists)) if len(artists) > 1 else set()
+
+
+def look(titles, element, known, year):
+    title = text(element, "title")
+    return titles.find(names_of(element, known), title, number(text(element, year)), members_of(element, known))
 
 
 def read_masters(file, albums, progress, known=None, only=None):
@@ -286,7 +353,7 @@ def read_masters(file, albums, progress, known=None, only=None):
     found, hits = {}, collections.defaultdict(lambda: collections.defaultdict(list))
     for element in elements(file, "master", progress):
         uid = int(element.get("id"))
-        here = titles.find(names_of(element, known or {}), text(element, "title")) if only is None else ()
+        here = look(titles, element, known or {}, "year") if only is None else ()
         if uid in wanted or here:
             found[uid] = master(element)
         for i, level in here:
@@ -301,7 +368,7 @@ def match(albums, masters, hits):
         level = min(hits[i], default=None) if i in hits else None
         if album["master"] in masters:
             album["status"] = "tag"
-        elif level is not None and level < 2:
+        elif level is not None and level < Titles.SAME:
             album.update(master=oldest(hits[i][level]), status="auto")
         else:
             album["master"] = None
@@ -319,8 +386,7 @@ def read_releases(file, albums, masters, progress, known=None):
     found, hits = {}, collections.defaultdict(lambda: collections.defaultdict(list))
     for element in elements(file, "release", progress):
         uid = int(element.get("id"))
-        here = [(i, level) for i, level in titles.find(names_of(element, known or {}), text(element, "title"))
-                if level < 2]
+        here = [(i, level) for i, level in look(titles, element, known or {}, "released") if level < Titles.SAME]
         if uid in wanted or here:
             found[uid] = release(element)
         for i, level in here:
@@ -392,7 +458,7 @@ def run(website, full=False):
     progress = Progress(website, kind)
     website.report(kind, "running", step="download", file="artists", percent=0)
     albums = [{
-        "artist": a["artist"], "title": a["title"], "various": bool(a["various"]),
+        "artist": a["artist"], "title": a["title"], "various": bool(a["various"]), "year": a.get("year"),
         "master": number(a["discogs_master"]), "release": number(a["discogs_release"]),
         "chosen_master": number(a["chosen_master"]), "chosen_release": number(a["chosen_release"]),
     } for a in website.work("discogs")]
