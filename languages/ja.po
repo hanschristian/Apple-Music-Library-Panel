@@ -2245,6 +2245,21 @@ msgstr "アーティスト"
 msgid "sort.plays"
 msgstr "再生回数"
 
+msgid "sort.position"
+msgstr "位置"
+
+msgid "sort.by"
+msgstr "並び替え"
+
+msgid "sort.go"
+msgstr "並び替える"
+
+msgid "sort.go_title"
+msgstr "選んだ順にリストを表示"
+
+msgid "sort.usual"
+msgstr "標準の順番"
+
 msgid "explore.intro"
 msgstr "アーティスト、アルバム、ジャンル以外にライブラリを見る5つの方法。"
 
@@ -7436,9 +7451,6 @@ msgstr "並び順"
 
 msgid "panel.edit.usual_order"
 msgstr "このページの標準"
-
-msgid "panel.edit.position"
-msgstr "位置"
 
 msgid "panel.edit.periods"
 msgstr "期間を選ぶタブ"

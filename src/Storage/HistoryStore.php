@@ -58,11 +58,11 @@ final class HistoryStore
         foreach ($changes as $heard => $id) {
             $this->db->run('UPDATE heard SET song_id = ? WHERE id = ?', [$id, $heard]);
         }
-        foreach ($this->db->rows('SELECT id, artist, title, pinned FROM lastfm_loved') as $row) {
-            $this->db->run(
-                'UPDATE lastfm_loved SET song_id = ? WHERE id = ?',
-                [$songs[$row['pinned'] ?? ''] ?? $find($row['artist'], $row['title'], ''), $row['id']]
-            );
+        foreach ($this->db->rows('SELECT id, artist, title, pinned, song_id FROM lastfm_loved') as $row) {
+            $id = $songs[$row['pinned'] ?? ''] ?? $find($row['artist'], $row['title'], '');
+            if ($id !== $row['song_id']) {
+                $this->db->run('UPDATE lastfm_loved SET song_id = ? WHERE id = ?', [$id, $row['id']]);
+            }
         }
         $this->markDuplicates();
     }
@@ -70,7 +70,7 @@ final class HistoryStore
     /** A play noted on the Mac is set aside when Last.fm has it too, even if that export arrives later. */
     private function markDuplicates(): void
     {
-        $times = [];
+        $times = $duplicates = [];
         $rows = $this->db->rows(
             "SELECT p.id, p.played_at, p.source, h.song_id
              FROM plays p JOIN heard h ON h.id = p.heard_id
@@ -78,16 +78,21 @@ final class HistoryStore
                  SELECT h2.song_id FROM plays p2 JOIN heard h2 ON h2.id = p2.heard_id WHERE p2.source = 'music')
              ORDER BY p.source, p.played_at"
         );
-        $this->db->run('UPDATE plays SET duplicate = 0 WHERE duplicate = 1');
         foreach ($rows as $row) {
             $same = array_filter(
                 $row['source'] === 'music' ? $times[$row['song_id']] ?? [] : [],
                 static fn (int $time): bool => abs($time - $row['played_at']) <= self::WINDOW
             );
             if ($same) {
-                $this->db->run('UPDATE plays SET duplicate = 1 WHERE id = ?', [$row['id']]);
+                $duplicates[] = $row['id'];
             } else {
                 $times[$row['song_id']][] = $row['played_at'];
+            }
+        }
+        $before = array_column($this->db->rows('SELECT id FROM plays WHERE duplicate = 1'), 'id');
+        foreach ([array_diff($before, $duplicates), array_diff($duplicates, $before)] as $value => $ids) {
+            foreach ($ids as $id) {
+                $this->db->run('UPDATE plays SET duplicate = ? WHERE id = ?', [$value, $id]);
             }
         }
     }

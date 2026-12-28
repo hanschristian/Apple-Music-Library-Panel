@@ -18,10 +18,36 @@ final class SearchStore
     {
     }
 
-    /** Writes the index again from the library. */
+    /** Makes the index follow the library. */
     public function fill(): void
     {
-        $this->db->run('DELETE FROM search');
+        $old = [];
+        foreach ($this->db->each('SELECT rowid, * FROM search') as $row) {
+            $old["{$row['kind']}:{$row['item_id']}"] = [$row['text'], (int) $row['popularity'], $row['rowid']];
+        }
+        foreach ($this->texts() as [$kind, $id, $text, $popularity]) {
+            $text = Text::words($text);
+            [$oldText, $oldPopularity, $row] = $old["$kind:$id"] ?? [null, null, null];
+            unset($old["$kind:$id"]);
+            if ($oldText === $text && $oldPopularity === $popularity) {
+                continue;
+            }
+            if ($row !== null) {
+                $this->db->run('DELETE FROM search WHERE rowid = ?', [$row]);
+            }
+            $this->db->run(
+                'INSERT INTO search (rowid, text, kind, item_id, popularity) VALUES (?, ?, ?, ?, ?)',
+                [$row, $text, $kind, $id, $popularity]
+            );
+        }
+        foreach ($old as [, , $row]) {
+            $this->db->run('DELETE FROM search WHERE rowid = ?', [$row]);
+        }
+    }
+
+    /** @return iterable<array{0: string, 1: int, 2: string, 3: int}> kind, ID, names and popularity of each thing */
+    private function texts(): iterable
+    {
         $sources = [
             'song' => 'SELECT s.id, s.title, a.name AS artist, s.plays AS popularity FROM songs s
                  JOIN artists a ON a.id = s.artist_id WHERE s.path IS NOT NULL',
@@ -35,7 +61,7 @@ final class SearchStore
         ];
         foreach ($sources as $kind => $sql) {
             foreach ($this->db->rows($sql) as $row) {
-                $this->add($kind, $row['id'], $row['title'] . ' ' . $row['artist'], $row['popularity']);
+                yield [$kind, $row['id'], $row['title'] . ' ' . $row['artist'], (int) $row['popularity']];
             }
         }
         foreach ($this->db->rows('SELECT id, kind, name, songs FROM terms') as $row) {
@@ -43,16 +69,8 @@ final class SearchStore
             $names = in_array($row['kind'], ['country', 'language'], true)
                 ? Names::everywhere($row['kind'], $row['name'])
                 : [$row['name']];
-            $this->add($row['kind'], $row['id'], implode(' ', $names), $row['songs']);
+            yield [$row['kind'], $row['id'], implode(' ', $names), $row['songs']];
         }
-    }
-
-    private function add(string $kind, int $id, string $text, int $popularity): void
-    {
-        $this->db->run(
-            'INSERT INTO search (text, kind, item_id, popularity) VALUES (?, ?, ?, ?)',
-            [Text::words($text), $kind, $id, $popularity]
-        );
     }
 
     /**

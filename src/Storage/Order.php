@@ -21,6 +21,7 @@ final class Order
             'source' => 'text',
         ],
         'playlist' => ['position' => 'place'],
+        'terms' => ['name' => 'text', 'songs' => 'number', 'plays' => 'number'],
     ];
 
     /** What is sorted from the largest or newest to the smallest or oldest first. */

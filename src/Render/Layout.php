@@ -58,8 +58,9 @@ final class Layout
             'country' => 'artist-asc', 'year' => 'artist-asc', 'playlist' => 'artist-asc', 'folder' => 'artist-asc', 'combine' => 'artist-asc',
         ],
         'table' => [],
+        'list' => [],
     ];
-    private const USUAL_ORDERS = ['songs' => 'title-asc', 'albums' => 'added-desc', 'table' => 'artist-asc'];
+    private const USUAL_ORDERS = ['songs' => 'title-asc', 'albums' => 'added-desc', 'table' => 'artist-asc', 'list' => 'name-asc'];
 
     /** Orders that were a setting until 0.38.0. */
     private const EARLIER_ORDERS = [
@@ -333,6 +334,7 @@ final class Layout
             $block === 'songs' && $page === 'playlist' => Order::COLUMNS['playlist'] + Order::COLUMNS['songs'],
             in_array($block, self::LISTS, true) => Order::COLUMNS[$block],
             "$page.$block" === 'artists.table' => Order::COLUMNS['artists'],
+            in_array("$page.$block", ['genres.list', 'terms.list'], true) => Order::COLUMNS['terms'],
             default => [],
         };
     }

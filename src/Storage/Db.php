@@ -114,6 +114,12 @@ final class Db
         }
     }
 
+    /** A text inside an instruction, for each(). */
+    public function quote(string $text): string
+    {
+        return $this->pdo->quote($text);
+    }
+
     /** @param array<int|string, scalar|null> $values */
     public function value(string $sql, array $values = []): mixed
     {
@@ -135,7 +141,8 @@ final class Db
     }
 
     /**
-     * Inserts a row, or updates the given columns when the key already exists.
+     * Inserts a row, or updates the given columns when the key already exists. A row that has those values
+     * already is not written.
      *
      * @param array<string, scalar|null> $row
      * @param list<string> $key
@@ -143,10 +150,9 @@ final class Db
     public function upsert(string $table, array $row, array $key): void
     {
         $columns = array_keys($row);
-        $changes = array_map(
-            static fn (string $c): string => "$c = excluded.$c",
-            array_values(array_diff($columns, $key))
-        );
+        $others = array_values(array_diff($columns, $key));
+        $changes = array_map(static fn (string $c): string => "$c = excluded.$c", $others);
+        $isOther = sprintf('(%s.%s) IS NOT (excluded.%s)', $table, implode(", $table.", $others), implode(', excluded.', $others));
         $this->run(
             sprintf(
                 'INSERT INTO %s (%s) VALUES (%s) ON CONFLICT (%s) DO %s',
@@ -154,7 +160,7 @@ final class Db
                 implode(', ', $columns),
                 implode(', ', array_fill(0, count($columns), '?')),
                 implode(', ', $key),
-                $changes ? 'UPDATE SET ' . implode(', ', $changes) : 'NOTHING'
+                $changes ? 'UPDATE SET ' . implode(', ', $changes) . " WHERE $isOther" : 'NOTHING'
             ),
             array_values($row)
         );

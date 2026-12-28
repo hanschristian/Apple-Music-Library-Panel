@@ -2265,6 +2265,21 @@ msgstr "Artista"
 msgid "sort.plays"
 msgstr "Reproduções"
 
+msgid "sort.position"
+msgstr "Posição"
+
+msgid "sort.by"
+msgstr "Ordenar por"
+
+msgid "sort.go"
+msgstr "Ordenar"
+
+msgid "sort.go_title"
+msgstr "Mostrar a lista na ordem escolhida"
+
+msgid "sort.usual"
+msgstr "Ordem habitual"
+
 msgid "explore.intro"
 msgstr "Cinco formas de percorrer a biblioteca além de artistas, álbuns e géneros."
 
@@ -7461,9 +7476,6 @@ msgstr "Ordem"
 
 msgid "panel.edit.usual_order"
 msgstr "A habitual desta página"
-
-msgid "panel.edit.position"
-msgstr "Posição"
 
 msgid "panel.edit.periods"
 msgstr "Separadores para escolher o período"

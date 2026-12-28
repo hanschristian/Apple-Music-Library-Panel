@@ -9,7 +9,7 @@ With a session of the [control panel](panel.md) open, every page of the website 
 - **Remove:** the cross. The block goes back to **+ Add**.
 - **Items:** how many a list shows. **Albums** and **Songs** follow the general number, in **Site settings**, until theirs is changed. The rest are in the other pages of the list.
 - **Double width:** in a wide column, a block takes all of it or shares it with the next one: the buttons **½** and **1**.
-- **Options**, on the blocks that have them: the columns that a table shows, the order in which the albums or songs start, the lists of a chart, the tabs of the periods in **Top songs**, how the related songs are chosen, or for how long **Now playing** keeps the last song.
+- **Options**, on the blocks that have them: the columns that a table shows, the order in which the albums, songs, genres, countries or languages start, the lists of a chart, the tabs of the periods in **Top songs**, how the related songs are chosen, or for how long **Now playing** keeps the last song.
 
 The blocks belong to the kind of page: moving one on an artist moves it on every artist. On a list with several pages, they are changed on the first one.
 

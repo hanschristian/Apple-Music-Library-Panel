@@ -40,7 +40,7 @@ final class SearchIndex
     {
     }
 
-    /** Writes everything again. The import does it at the end. */
+    /** Makes everything follow the library. The import does it at the end. */
     public function fill(): void
     {
         foreach (array_keys(self::SOURCES) as $source) {
@@ -54,24 +54,52 @@ final class SearchIndex
         return $this->db->value('SELECT 1 FROM search_entries LIMIT 1') === false;
     }
 
-    /** Writes the entries of one source again. To call after any change of its content. */
+    /** Makes the entries of one source follow its content. To call after any change of it. */
     public function refresh(string $source): void
     {
         $this->db->transaction(function () use ($source): void {
-            $others = $this->db->value('SELECT 1 FROM search_entries WHERE source <> ? LIMIT 1', [$source]) !== false;
-            $this->db->run($others
-                ? 'DELETE FROM search_texts WHERE rowid IN (SELECT id FROM search_entries WHERE source = ?)'
-                : 'DELETE FROM search_texts WHERE ? IS NOT NULL', [$source]);
-            $this->db->run('DELETE FROM search_entries WHERE source = ?', [$source]);
+            $old = [];
+            $rows = $this->db->each('SELECT id, kind, item_id, language, popularity, hash FROM search_entries
+                 WHERE source = ' . $this->db->quote($source) . ' ORDER BY id');
+            foreach ($rows as $row) {
+                $old["{$row['kind']}:{$row['item_id']}:{$row['language']}"][] = [$row['id'], $row['popularity'], $row['hash']];
+            }
             $class = self::SOURCES[$source];
-            $id = (int) $this->db->value('SELECT MAX(id) FROM search_entries');
+            $last = (int) $this->db->value('SELECT MAX(id) FROM search_entries');
             foreach ((new $class())->entries($this->db) as $entry) {
-                $this->add($source, ++$id, $entry);
+                $page = "$entry->kind:$entry->id:$entry->language";
+                [$id, $popularity, $before] = isset($old[$page]) ? array_shift($old[$page]) ?? [null, 0, ''] : [null, 0, ''];
+                $hash = self::hash($entry);
+                if ($hash !== $before) {
+                    if ($id !== null) {
+                        $this->remove($id);
+                    }
+                    $this->add($source, $id ?? ++$last, $entry, $hash);
+                } elseif ($popularity !== $entry->popularity) {
+                    $this->db->run('UPDATE search_entries SET popularity = ? WHERE id = ?', [$entry->popularity, $id]);
+                }
+            }
+            foreach (array_merge(...array_values($old)) as [$id]) {
+                $this->remove($id);
             }
         });
     }
 
-    private function add(string $source, int $id, SearchEntry $entry): void
+    /** Of everything that is written but the popularity, and of the program that writes it. */
+    private static function hash(SearchEntry $entry): string
+    {
+        static $program = null;
+        $program ??= hash_file('xxh128', __FILE__) . hash_file('xxh128', dirname(__DIR__) . '/Sync/Text.php');
+        return hash('xxh128', $program . serialize([$entry->names, $entry->related, $entry->details, $entry->text]));
+    }
+
+    private function remove(int $id): void
+    {
+        $this->db->run('DELETE FROM search_texts WHERE rowid = ?', [$id]);
+        $this->db->run('DELETE FROM search_entries WHERE id = ?', [$id]);
+    }
+
+    private function add(string $source, int $id, SearchEntry $entry, string $hash): void
     {
         $names = $entry->names;
         foreach ($entry->names as $name) {
@@ -80,8 +108,8 @@ final class SearchIndex
         $names = array_unique(array_map(static fn (string $n): string => implode(' ', Text::tokens($n)), $names));
         $details = array_values(array_filter($entry->details, static fn (array $d): bool => $d[1] !== ''));
         $this->db->run(
-            'INSERT INTO search_entries (id, source, kind, item_id, language, key, details, text, popularity)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO search_entries (id, source, kind, item_id, language, key, details, text, popularity, hash)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 $id, $source, $entry->kind, $entry->id, $entry->language,
                 implode("\n", $names),
@@ -89,7 +117,7 @@ final class SearchIndex
                     array_map(static fn (array $d): array => array_slice($d, 0, 2), $details),
                     JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
                 ),
-                $entry->text, $entry->popularity,
+                $entry->text, $entry->popularity, $hash,
             ]
         );
         $this->db->run('INSERT INTO search_texts (rowid, names, related, details, text) VALUES (?, ?, ?, ?, ?)', [

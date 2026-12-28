@@ -14,6 +14,9 @@ final class LibraryBuilder
     /** Folder and name of the page of the compilations, which is also that of Various Artists. */
     private const COMPILATIONS = ['albums', 'compilations'];
 
+    /** Start of the keys of the stations in UrlMap. */
+    public const STATION = 'radio:';
+
     /** @var array<int, array<string, mixed>> */
     public array $songs = [];
 
@@ -67,16 +70,29 @@ final class LibraryBuilder
     /** @param list<array<string, mixed>> $stations */
     public function addStations(array $stations): void
     {
+        $this->stations = self::placeStations($stations, $this->urls);
+    }
+
+    /**
+     * The addresses of the stations need nothing of the songs.
+     *
+     * @param list<array<string, mixed>> $stations
+     * @return array<int, string> path by ID of the ones that are shown
+     */
+    public static function placeStations(array $stations, UrlMap $urls): array
+    {
+        $paths = [];
         foreach ($stations as $station) {
             if ($station['enabled']) {
-                $this->stations[$station['id']] = $this->urls->assign(
-                    'radio:' . $station['uid'],
+                $paths[$station['id']] = $urls->assign(
+                    self::STATION . $station['uid'],
                     ['radio'],
                     Text::slug($station['name']),
                     ['title' => $station['name']]
                 );
             }
         }
+        return $paths;
     }
 
     /** @param list<array<string, mixed>> $playlists */

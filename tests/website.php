@@ -280,6 +280,26 @@ foreach ($redirects as $from => $to) {
 foreach (['nothing/', 'songs/page/x/', 'date/1970s/1985/', 'artist/', 'stats/page/2/', '../config.ini'] as $path) {
     same("$path is not found", 404, visit($path)->status);
 }
+
+// Orders chosen in the menu of a list
+$firstOf = static function (string $path, array $query = []): string {
+    preg_match('~<ul class="cols">\s*<li>(?:<a[^>]*>)?([^<]+)~', visit($path, query: $query)->body, $match);
+    return $match[1] ?? '';
+};
+$byOrder = static fn (string $order): string => (string) $library->value("SELECT name FROM terms WHERE kind = 'genre' ORDER BY $order LIMIT 1");
+same('genres from A to Z', $byOrder('sort'), $firstOf('genres/'));
+same('genres from Z to A', $byOrder('sort DESC'), $firstOf('genres/', ['sort' => 'name-desc']));
+foreach (['songs', 'plays'] as $column) {
+    same("genres by $column", $byOrder("$column DESC, sort"), $firstOf('genres/', ['sort' => "$column-desc"]));
+}
+same('order that does not exist', $byOrder('sort'), $firstOf('genres/', ['sort' => 'path-desc']));
+foreach (['genres/', 'language/', 'country/', 'songs/', 'loved/'] as $path) {
+    same("menu of $path", 1, preg_match_all('~<select name="sort">.*?</select></label><button class="btn small" title="[^"]+">~', visit($path)->body));
+}
+same('the order of the menu is the one of the list', true, str_contains(
+    visit('songs/', query: ['sort' => 'plays-desc'])->body, '<option value="plays-desc" selected>'
+));
+
 $response = visit('album/the-forgotten-few/old-album/');
 same('archived page', [200, true], [$response->status, str_contains($response->body, 'content="noindex')]);
 same('other host', 'https://example.com/music/', visit('', [], ['host' => 'www.example.com'])->headers['Location']);

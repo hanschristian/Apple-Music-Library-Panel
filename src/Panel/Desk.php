@@ -84,7 +84,7 @@ final class Desk
         return $path !== null && (new Pages($this->view))->find($path) !== null ? $path : null;
     }
 
-    /** Works out the library again after a change of names, countries, stations or playlists. */
+    /** Works out the library again after a change of names, countries, songs or playlists. */
     public function rebuild(): void
     {
         Api::allowLongWork();
@@ -93,6 +93,12 @@ final class Desk
         (new Importer($this->db))->rebuild();
         $images->follow($places);
         $images->makeMosaics();
+    }
+
+    /** The same after a change of stations, which nothing else of the library depends on. */
+    public function rebuildStations(): void
+    {
+        (new Importer($this->db))->rebuildStations();
     }
 
     /**

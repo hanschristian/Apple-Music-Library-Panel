@@ -167,10 +167,15 @@ final class Api
             $removed[$kind] = array_map(strval(...), array_values((array) ($order['removed'][$kind] ?? [])));
         }
         self::allowLongWork();
-        $rebuild = array_filter($removed) || array_diff($batches->kinds(), self::LIGHT);
+        $kinds = array_diff($batches->kinds(), self::LIGHT);
+        $rebuild = match (true) {
+            $removed['songs'] || $removed['playlists'] || array_diff($kinds, ['stations']) => Importer::ALL,
+            $removed['stations'] || $kinds => Importer::STATIONS,
+            default => Importer::NOTHING,
+        };
         $places = $this->images->places();
         $revision = $this->db->transaction(function () use ($batches, $removed, $rebuild, $sync): string {
-            (new Importer($this->db))->update($batches, $removed, (bool) $rebuild);
+            (new Importer($this->db))->update($batches, $removed, $rebuild);
             $this->store->forgetBatches($sync);
             if ($removed['songs']) {
                 $this->store->set('accept_removals', false);
@@ -178,7 +183,7 @@ final class Api
             $isLibrary = array_filter($removed) || array_intersect($batches->kinds(), ['songs', 'playlists', 'stations']);
             return $isLibrary ? $this->store->newRevision() : $this->revision();
         });
-        if ($rebuild) {
+        if ($rebuild === Importer::ALL) {
             $this->images->follow($places);
             $this->images->forgetLostCovers();
             $this->images->makeMosaics();
@@ -209,6 +214,9 @@ final class Api
         } else {
             $path = $this->store->artistPath(Text::artistKey($request->text('artist', 500)));
             $isSaved = $path !== null && $this->images->savePhoto($path, $size, $request->body());
+        }
+        if ($isSaved && !$this->store->get('new_images', false)) {
+            $this->store->set('new_images', true);
         }
         return $isSaved ? self::json([]) : self::json(['error' => 'image'], 422);
     }
@@ -248,8 +256,11 @@ final class Api
         }
         $this->store->report($order['kind'], $state, $detail, $this->now);
         if ($state === 'done' && in_array($order['kind'], ['sync', 'photos'], true)) {
-            $this->images->makeMosaics();
-            $this->clearPages();
+            // The agent says so every minute and a half: the pages stay in the cache while there is no new image.
+            if ($this->images->makeMosaics() || $this->store->get('new_images', false)) {
+                $this->store->set('new_images', false);
+                $this->clearPages();
+            }
         }
         return self::json([]);
     }

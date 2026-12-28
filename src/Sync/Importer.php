@@ -30,6 +30,11 @@ final class Importer
     public const DELETED_STATIONS = 'radios.deleted';
     public const DELETED_PLAYLISTS = 'playlists.deleted';
 
+    /** What update() works out again. */
+    public const ALL = 'all';
+    public const STATIONS = 'stations';
+    public const NOTHING = 'nothing';
+
     /** Secondary data of the artists, as it goes in the database. */
     private const ARTIST_FIELDS = [
         'country', 'country_source', 'musicbrainz_id', 'country_checked_at', 'photo_checked_at',
@@ -82,9 +87,9 @@ final class Importer
      * Loads only what has changed: a record that is not in the source stays as it was.
      *
      * @param array<string, list<string>> $removed IDs of what left the library: songs, playlists and stations
-     * @param bool $rebuild false when nothing that the pages work with has changed, such as links of songs
+     * @param string $rebuild what has to be worked out again: ALL, STATIONS or NOTHING, as with the links of songs
      */
-    public function update(Source $changes, array $removed = [], bool $rebuild = true): void
+    public function update(Source $changes, array $removed = [], string $rebuild = self::ALL): void
     {
         $this->db->transaction(function () use ($changes, $removed, $rebuild): void {
             foreach ($this->songRows($changes) as $song) {
@@ -104,10 +109,23 @@ final class Importer
             $this->library->updatePlaylists($playlists, $items);
             $this->library->removePlaylists($removed['playlists'] ?? []);
             $this->plays($changes);
-            if ($rebuild) {
-                $this->rebuild();
-            }
+            match ($rebuild) {
+                self::ALL => $this->rebuild(),
+                self::STATIONS => $this->rebuildStations(),
+                self::NOTHING => null,
+            };
             $this->settings->set('library.updated_at', time());
+        });
+    }
+
+    /** The addresses of the stations and what the search finds of them, which is all that depends on them. */
+    public function rebuildStations(): void
+    {
+        $this->db->transaction(function (): void {
+            $urls = new UrlMap($this->urls->load());
+            $this->library->placeStations(LibraryBuilder::placeStations($this->library->stations(), $urls));
+            $this->urls->replace($urls->pages(LibraryBuilder::STATION));
+            (new SearchIndex($this->db))->refresh('library');
         });
     }
 

@@ -7,7 +7,6 @@ use MusicLibrary\I18n\Languages;
 use MusicLibrary\Panel\Sections\Editing;
 use MusicLibrary\Render\Layout;
 use MusicLibrary\Render\View;
-use MusicLibrary\Storage\Order;
 use MusicLibrary\Storage\TextSource;
 
 /**
@@ -185,18 +184,7 @@ final class PageEditor
         if ($columns && $this->view->layout->usual($type, $block)['order'] === null) {
             $names[''] = $this->form->text('edit.usual_order');
         }
-        foreach (Order::all($columns) as $order) {
-            $column = match (true) {
-                $order->column === 'position' => 'panel.edit.position',
-                $order->column === 'source' => 'loved.source',
-                $block === 'albums' || $order->column === 'plays' => "sort.$order->column",
-                default => "table.$order->column",
-            };
-            $names[(string) $order] = $this->view->text->t('blocks.of', [
-                'title' => $this->view->text->t($column), 'name' => $this->view->text->t("sort.{$order->kind}_{$order->direction()}"),
-            ]);
-        }
-        return $names;
+        return $names + $this->view->orderNames($columns);
     }
 
     /** Drawing of the columns of a kind of row. */

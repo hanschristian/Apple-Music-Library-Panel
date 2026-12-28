@@ -2,6 +2,18 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.40.0 · 28 Dec 2026
+
+### Added
+- Every list of songs has a menu to choose its order, besides the names of the columns.
+- The lists of all the genres, countries, languages and groupings can be put in order by name, by number of songs or by plays, with the same menu. The order in which they start is an option of their block.
+- Any language with a code of ISO 639 has its name, in every language of the interface.
+
+### Changed
+- Saving in the panel writes only what changes. A change in a station, a name or a tag wrote the whole library again, which took half a minute on a busy server and kept the other changes waiting.
+- A change in a radio station no longer calculates the rest of the library.
+- The agent no longer empties the cache of the pages each time that it ends without news.
+
 ## 0.39.1 · 28 Dec 2026
 
 ### Added

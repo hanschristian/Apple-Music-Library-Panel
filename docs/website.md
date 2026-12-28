@@ -27,7 +27,7 @@ An address that has existed always answers: with its page, with a redirect to th
 
 ## Orders
 
-The name of a column of a table sorts it, and pressing it again turns the order around. The lists of albums have a button for each order instead. The address `?sort=<column>-asc` or `?sort=<column>-desc` answers the whole page, and the script puts only the list in its place, without changing the address of the page. `src/Storage/Order.php` has the columns of each list.
+The lists of songs, and the ones of all the genres, countries, languages and groupings, have a menu with every order. The name of a column of a table sorts it too, and pressing it again turns the order around. The lists of albums have a button for each order instead. The address `?sort=<column>-asc` or `?sort=<column>-desc` answers the whole page, and the script puts only the list in its place, without changing the address of the page. `src/Storage/Order.php` has the columns of each list.
 
 These are buttons and not links, so that search engines do not go through every order of every list. The lists in another order are not kept in the cache, and their canonical address is the one of the usual order.
 

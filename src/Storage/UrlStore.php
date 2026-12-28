@@ -26,22 +26,35 @@ final class UrlStore
         return $pages;
     }
 
-    /** @param array<string, array<string, mixed>> $pages */
+    /**
+     * Leaves these addresses and no other one. Only the ones that change are written.
+     *
+     * @param array<string, array<string, mixed>> $pages
+     */
     public function replace(array $pages): void
     {
-        $this->db->run('DELETE FROM urls');
-        $columns = array_flip(['path', 'state', 'target', 'wanted', 'title', 'artist', 'parent']);
+        $empty = ['path' => null, 'key' => null, 'state' => 'moved', 'target' => null, 'wanted' => null, 'title' => null,
+            'artist' => null, 'parent' => null];
+        $rows = [];
         foreach ($pages as $key => $page) {
-            $this->db->upsert('urls', ['key' => (string) $key] + array_intersect_key($page, $columns), ['path']);
+            $rows[$page['path']] = ['key' => (string) $key] + array_intersect_key($page, $empty) + $empty;
         }
         foreach ($pages as $key => $page) {
             foreach ($page['old'] ?? [] as $path) {
                 // An address that another page uses now is not a redirect any more.
-                $this->db->run(
-                    "INSERT OR IGNORE INTO urls (path, key, state) VALUES (?, ?, 'moved')",
-                    [$path, (string) $key]
-                );
+                $rows[$path] ??= ['path' => $path, 'key' => (string) $key] + $empty;
             }
+        }
+        foreach ($this->db->rows('SELECT * FROM urls') as $old) {
+            // Two arrays with the same values are equal in any order.
+            if (isset($rows[$old['path']]) && $rows[$old['path']] == $old) {
+                unset($rows[$old['path']]);
+            } else {
+                $this->db->run('DELETE FROM urls WHERE path = ?', [$old['path']]);
+            }
+        }
+        foreach ($rows as $row) {
+            $this->db->upsert('urls', $row, ['path']);
         }
     }
 

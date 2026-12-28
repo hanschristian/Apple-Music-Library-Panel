@@ -89,6 +89,7 @@ same('sort key drops the article', 'lanterns', Text::sortKey('The Lanterns'));
 $terms = new Terms(['genre' => ['synthpop' => 'Synth Pop']]);
 same('terms', ['Synth Pop', 'Soul'], $terms->split('genre', 'Synthpop/ Soul /soul/'));
 same('languages', ['Spanish', 'English'], $terms->split('language', 'spa/eng/English/und'));
+same('codes of languages', ['Neapolitan', 'Danish', 'Welsh', 'Qqq'], $terms->split('language', 'nap/dan/cy/qqq'));
 
 // Import
 $db = database();
@@ -148,6 +149,9 @@ array_map(unlink(...), glob("$shared*"));
 $before = contents($db);
 $importer->import($root . '/sample');
 same('second import', $before, contents($db));
+$written = $db->value('SELECT total_changes()');
+$importer->rebuild();
+same('what is the same is not written again', $written, $db->value('SELECT total_changes()'));
 
 // A song is renamed, an album leaves and an artist changes its name
 $importer->import(package(static function (string $kind, array $records): array {

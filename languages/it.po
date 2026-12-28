@@ -2265,6 +2265,21 @@ msgstr "Artista"
 msgid "sort.plays"
 msgstr "Ascolti"
 
+msgid "sort.position"
+msgstr "Posizione"
+
+msgid "sort.by"
+msgstr "Ordina per"
+
+msgid "sort.go"
+msgstr "Ordina"
+
+msgid "sort.go_title"
+msgstr "Mostra l’elenco nell’ordine scelto"
+
+msgid "sort.usual"
+msgstr "Ordine abituale"
+
 msgid "explore.intro"
 msgstr "Cinque modi per esplorare la libreria oltre ad artisti, album e generi."
 
@@ -7461,9 +7476,6 @@ msgstr "Ordine"
 
 msgid "panel.edit.usual_order"
 msgstr "Quello abituale di questa pagina"
-
-msgid "panel.edit.position"
-msgstr "Posizione"
 
 msgid "panel.edit.periods"
 msgstr "Schede per scegliere il periodo"

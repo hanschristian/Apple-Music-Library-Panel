@@ -331,8 +331,16 @@ edit($address, ['action' => 'save', 'city' => '']);
 same('station of the import again', $station['city'], $library->value('SELECT city FROM stations WHERE uid = ?', [$station['uid']]));
 edit('radios/?id=new', ['action' => 'create', 'name' => 'Radio Nova', 'stream' => 'https://radio.example.com/nova']);
 $new = $library->rows("SELECT * FROM stations WHERE name = 'Radio Nova'")[0];
-$import();
 same('new station', 200, visit((string) $new['path'])->status);
+$before = contents($library);
+$import();
+same('a station leaves the library as an import does', $before, contents($library));
+edit("radios/?id={$new['uid']}", ['action' => 'save', 'name' => 'Radio Vega']);
+same('station with another name', [200, 301], [visit('radio/radio-vega/')->status, visit((string) $new['path'])->status]);
+same('station found by its new name', [1, 0], array_map(static fn (string $word): int => (int) $library->value(
+    "SELECT COUNT(*) FROM search_entries e JOIN stations s ON s.id = e.item_id WHERE e.kind = 'radio' AND s.uid = ? AND e.key LIKE '%' || ? || '%'", [$new['uid'], $word]
+), ['vega', 'nova']));
+edit("radios/?id={$new['uid']}", ['action' => 'save', 'name' => 'Radio Nova']);
 edit('radios/', ['action' => 'order', 'do' => "place:{$new['uid']}:0"]);
 same('order of the stations', $new['uid'], $library->value('SELECT uid FROM stations ORDER BY position LIMIT 1'));
 edit('radios/?id=' . rawurlencode($new['uid']), ['action' => 'delete']);

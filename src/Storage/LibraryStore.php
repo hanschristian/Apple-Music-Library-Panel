@@ -552,9 +552,6 @@ final class LibraryStore
         array $stations,
         array $playlists
     ): void {
-        foreach (['artists', 'albums', 'songs', 'stations', 'playlists'] as $table) {
-            $this->db->run("UPDATE $table SET path = NULL WHERE path IS NOT NULL");
-        }
         $termIds = $this->saveTerms($terms);
         foreach ($artists as $artist) {
             $country = $artist['country'];
@@ -568,30 +565,50 @@ final class LibraryStore
             $this->saveAlbum($album);
         }
         $albumIds = $this->db->pairs('SELECT key, id FROM albums');
-        $this->db->run('DELETE FROM song_terms');
+        $this->keepPaths('artists', array_map(static fn (array $a): int => $artistIds[$a['key']], $artists));
+        $this->keepPaths('albums', array_map(static fn (array $a): int => $albumIds[$a['key']], $albums));
+        $this->keepPaths('songs', array_keys($songs));
+        $this->keepPaths('playlists', array_keys($playlists));
+        $oldTerms = [];
+        foreach ($this->db->each('SELECT song_id, term_id, position FROM song_terms') as $row) {
+            $oldTerms[$row['song_id']][$row['term_id']] = $row['position'];
+        }
         foreach ($songs as $id => $song) {
             $this->db->run(
-                'UPDATE songs SET artist_id = ?, album_id = ?, title_key = ?, sort = ?, path = ? WHERE id = ?',
+                'UPDATE songs SET artist_id = ?1, album_id = ?2, title_key = ?3, sort = ?4, path = ?5
+                 WHERE id = ?6 AND (artist_id, album_id, title_key, sort, path) IS NOT (?1, ?2, ?3, ?4, ?5)',
                 [
                     $artistIds[$song['artist_key']], $albumIds[$song['album_key']],
                     $song['title_key'], $song['sort'], $song['path'], $id,
                 ]
             );
+            $songTerms = [];
             foreach ($song['terms'] as $kind => $names) {
                 foreach ($names as $position => $name) {
-                    $this->db->run(
-                        'INSERT OR IGNORE INTO song_terms (song_id, term_id, position) VALUES (?, ?, ?)',
-                        [$id, $termIds[$kind][$name], $position]
-                    );
+                    $songTerms[$termIds[$kind][$name]] ??= $position;
                 }
             }
+            if ($songTerms != ($oldTerms[$id] ?? [])) {
+                $this->db->run('DELETE FROM song_terms WHERE song_id = ?', [$id]);
+                foreach ($songTerms as $term => $position) {
+                    $this->db->run('INSERT INTO song_terms (song_id, term_id, position) VALUES (?, ?, ?)', [$id, $term, $position]);
+                }
+            }
+            unset($oldTerms[$id]);
         }
-        foreach ($stations as $id => $path) {
-            $this->db->run('UPDATE stations SET path = ? WHERE id = ?', [$path, $id]);
+        foreach (array_keys($oldTerms) as $id) {
+            $this->db->run('DELETE FROM song_terms WHERE song_id = ?', [$id]);
+        }
+        $this->placeStations($stations);
+        $oldItems = [];
+        $rows = $this->db->each("SELECT playlist_id, position, song_id FROM playlist_items
+             WHERE playlist_id IN (SELECT id FROM playlists WHERE kind = 'web') ORDER BY playlist_id, position");
+        foreach ($rows as $row) {
+            $oldItems[$row['playlist_id']][$row['position']] = $row['song_id'];
         }
         foreach ($playlists as $id => $playlist) {
-            $this->db->run('UPDATE playlists SET path = ? WHERE id = ?', [$playlist['path'], $id]);
-            if (isset($playlist['songs'])) {
+            $this->db->run('UPDATE playlists SET path = ?1 WHERE id = ?2 AND path IS NOT ?1', [$playlist['path'], $id]);
+            if (isset($playlist['songs']) && $playlist['songs'] !== ($oldItems[$id] ?? [])) {
                 $this->db->run('DELETE FROM playlist_items WHERE playlist_id = ?', [$id]);
                 foreach ($playlist['songs'] as $position => $song) {
                     $this->addPlaylistItem($id, $position, $song, null);
@@ -600,48 +617,67 @@ final class LibraryStore
         }
     }
 
-    /** Works out the totals of songs, albums, artists and terms that the pages show. */
+    /** @param array<int, string> $stations path by ID. The other ones have no page */
+    public function placeStations(array $stations): void
+    {
+        $this->keepPaths('stations', array_keys($stations));
+        foreach ($stations as $id => $path) {
+            $this->db->run('UPDATE stations SET path = ?1 WHERE id = ?2 AND path IS NOT ?1', [$path, $id]);
+        }
+    }
+
+    /** Takes the address away from what has none now. @param array<int|string, int> $ids of what still has one */
+    private function keepPaths(string $table, array $ids): void
+    {
+        $this->db->run(
+            "UPDATE $table SET path = NULL WHERE path IS NOT NULL AND id NOT IN (SELECT value FROM json_each(?))",
+            [json_encode(array_values($ids), JSON_THROW_ON_ERROR)]
+        );
+    }
+
+    /**
+     * Works out the totals of songs, albums, artists and terms that the pages show. Only the ones that change
+     * are written: on a busy server, writing takes much longer than working them out.
+     */
     public function summarise(): void
     {
-        $this->db->run('DELETE FROM artist_songs');
-        foreach (
-            [
-                'SELECT b.artist_id, s.id, 1 FROM songs s JOIN albums b ON b.id = s.album_id',
-                'SELECT s.artist_id, s.id, 0 FROM songs s',
-                'SELECT m.member_id, s.id, 0 FROM songs s JOIN artist_members m ON m.joint_id = s.artist_id',
-            ] as $songs
-        ) {
-            $this->db->run(
-                "INSERT OR IGNORE INTO artist_songs (artist_id, song_id, own) $songs WHERE s.path IS NOT NULL"
-            );
-        }
+        $credited = 'WITH credited (artist_id, song_id, own) AS (SELECT artist_id, song_id, MAX(own) FROM (
+                 SELECT b.artist_id, s.id AS song_id, 1 AS own FROM songs s JOIN albums b ON b.id = s.album_id WHERE s.path IS NOT NULL
+                 UNION ALL SELECT s.artist_id, s.id, 0 FROM songs s WHERE s.path IS NOT NULL
+                 UNION ALL SELECT m.member_id, s.id, 0 FROM songs s JOIN artist_members m ON m.joint_id = s.artist_id
+                     WHERE s.path IS NOT NULL) GROUP BY artist_id, song_id)';
+        $this->db->run("$credited DELETE FROM artist_songs WHERE (artist_id, song_id, own) NOT IN (SELECT * FROM credited)");
+        $this->db->run("$credited INSERT OR IGNORE INTO artist_songs (artist_id, song_id, own) SELECT * FROM credited");
         $this->db->run(
             'WITH h AS (
                  SELECT h.song_id, COUNT(*) AS total, MAX(p.played_at) AS last
                  FROM plays p JOIN heard h ON h.id = p.heard_id
                  WHERE p.duplicate = 0 AND h.song_id IS NOT NULL GROUP BY h.song_id)
-             UPDATE songs SET (scrobbles, heard_at) = (
-                 SELECT COALESCE(MAX(h.total), 0),
-                     NULLIF(MAX(COALESCE(MAX(h.last), 0), COALESCE(songs.last_played_at, 0)), 0)
-                 FROM h WHERE h.song_id = songs.id)'
+             UPDATE songs SET scrobbles = n.total, heard_at = n.last, plays = MAX(play_count, n.total)
+             FROM (SELECT s.id, COALESCE(h.total, 0) AS total,
+                     NULLIF(MAX(COALESCE(h.last, 0), COALESCE(s.last_played_at, 0)), 0) AS last
+                 FROM songs s LEFT JOIN h ON h.song_id = s.id) AS n
+             WHERE n.id = songs.id AND (songs.scrobbles, songs.heard_at, songs.plays)
+                 IS NOT (n.total, n.last, MAX(play_count, n.total))'
         );
-        $this->db->run('UPDATE songs SET plays = MAX(play_count, scrobbles)');
-        $totals = 'COUNT(*), COALESCE(SUM(s.plays), 0), MAX(s.heard_at)';
-        $this->db->run(
-            "UPDATE albums SET (songs, plays, heard_at, length) = (
-                 SELECT $totals, COALESCE(SUM(s.length), 0) FROM songs s
-                 WHERE s.album_id = albums.id AND s.path IS NOT NULL)"
-        );
-        $this->db->run(
-            "UPDATE artists SET (songs, plays, heard_at) = (
-                 SELECT $totals FROM artist_songs l JOIN songs s ON s.id = l.song_id WHERE l.artist_id = artists.id),
-                 albums = (SELECT COUNT(*) FROM albums b WHERE b.artist_id = artists.id AND b.path IS NOT NULL)"
-        );
-        $this->db->run(
-            "UPDATE terms SET (songs, plays, heard_at, length) = (
-                 SELECT $totals, COALESCE(SUM(s.length), 0) FROM song_terms l JOIN songs s ON s.id = l.song_id
-                 WHERE l.term_id = terms.id AND s.path IS NOT NULL)"
-        );
+        $count = 'COUNT(s.id) AS songs, COALESCE(SUM(s.plays), 0) AS plays, MAX(s.heard_at) AS heard_at';
+        $totals = [
+            'albums' => ['length', "SELECT x.id, $count, COALESCE(SUM(s.length), 0) AS length
+                 FROM albums x LEFT JOIN songs s ON s.album_id = x.id AND s.path IS NOT NULL GROUP BY x.id"],
+            'artists' => ['albums', "SELECT x.id, $count,
+                     (SELECT COUNT(*) FROM albums b WHERE b.artist_id = x.id AND b.path IS NOT NULL) AS albums
+                 FROM artists x LEFT JOIN artist_songs l ON l.artist_id = x.id LEFT JOIN songs s ON s.id = l.song_id GROUP BY x.id"],
+            'terms' => ['length', "SELECT x.id, $count, COALESCE(SUM(s.length), 0) AS length
+                 FROM terms x LEFT JOIN song_terms l ON l.term_id = x.id
+                 LEFT JOIN songs s ON s.id = l.song_id AND s.path IS NOT NULL GROUP BY x.id"],
+        ];
+        foreach ($totals as $table => [$last, $sql]) {
+            $this->db->run(
+                "UPDATE $table SET songs = n.songs, plays = n.plays, heard_at = n.heard_at, $last = n.$last FROM ($sql) AS n
+                 WHERE n.id = $table.id AND ($table.songs, $table.plays, $table.heard_at, $table.$last)
+                     IS NOT (n.songs, n.plays, n.heard_at, n.$last)"
+            );
+        }
     }
 
     /** @return array<string, int> totals of the library, for reports and tests */

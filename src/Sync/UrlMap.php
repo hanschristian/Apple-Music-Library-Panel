@@ -95,11 +95,14 @@ final class UrlMap
         }
     }
 
-    /** @return array<string, array<string, mixed>> every page; the ones not seen in this run are archived */
-    public function pages(): array
+    /**
+     * @param string $kind start of the keys that this run was about, such as "radio:". Empty: all of them
+     * @return array<string, array<string, mixed>> every page; the ones of that kind not seen in this run are archived
+     */
+    public function pages(string $kind = ''): array
     {
         foreach ($this->pages as $key => $page) {
-            if (!isset($this->used[$key])) {
+            if (!isset($this->used[$key]) && str_starts_with((string) $key, $kind)) {
                 $this->pages[$key]['state'] = 'archived';
                 $this->pages[$key]['target'] = null;
             }

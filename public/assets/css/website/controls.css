@@ -230,6 +230,11 @@
 	margin: 0 0 20px;
 	}
 
+.sort label {
+	color: var(--text2);
+	font-size: .875rem;
+	}
+
 .sort button[data-order]::after, th[aria-sort] button::after {
 	content: "\2193" / "";
 	margin-left: 4px;
@@ -565,12 +570,12 @@ th button {
 	min-width: 0;
 	}
 
-.combine option {
+.combine option, .sort option {
 	background: #fff;
 	color: #1d1b2e;
 	}
 
-.combine select {
+.combine select, .sort select {
 	background: color-mix(in srgb, var(--inner) var(--search-a), transparent);
 	border: 0;
 	border-radius: var(--r-ctl);
@@ -581,6 +586,11 @@ th button {
 	height: var(--h-ctl);
 	padding: 0 16px;
 	width: 100%;
+	}
+
+.sort select {
+	height: var(--h-dense);
+	width: auto;
 	}
 
 .head form:not(.search) {

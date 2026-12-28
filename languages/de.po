@@ -2265,6 +2265,21 @@ msgstr "Künstler"
 msgid "sort.plays"
 msgstr "Wiedergaben"
 
+msgid "sort.position"
+msgstr "Position"
+
+msgid "sort.by"
+msgstr "Sortieren nach"
+
+msgid "sort.go"
+msgstr "Sortieren"
+
+msgid "sort.go_title"
+msgstr "Die Liste in der gewählten Reihenfolge anzeigen"
+
+msgid "sort.usual"
+msgstr "Übliche Reihenfolge"
+
 msgid "explore.intro"
 msgstr "Fünf weitere Wege durch die Mediathek, neben Künstlern, Alben und Genres."
 
@@ -7461,9 +7476,6 @@ msgstr "Reihenfolge"
 
 msgid "panel.edit.usual_order"
 msgstr "Die übliche dieser Seite"
-
-msgid "panel.edit.position"
-msgstr "Position"
 
 msgid "panel.edit.periods"
 msgstr "Reiter zur Wahl des Zeitraums"

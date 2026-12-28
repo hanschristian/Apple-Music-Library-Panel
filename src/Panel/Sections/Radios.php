@@ -88,7 +88,7 @@ final class Radios extends Section
                     $this->desk->library->deleteStation($id);
                     $deleted = $this->desk->settings->get(Importer::DELETED_STATIONS, []);
                     $this->desk->settings->edit(Importer::DELETED_STATIONS, [...$deleted, $id]);
-                    $this->desk->rebuild();
+                    $this->desk->rebuildStations();
                 });
                 $this->forgetImage($store, $station['own_image']);
                 return Outcome::done('deleted', ['name' => $station['name']], 'radios/');
@@ -150,7 +150,7 @@ final class Radios extends Section
         $this->desk->db->transaction(function () use ($id, $values): void {
             $position = count($this->desk->library->stations());
             $this->desk->library->saveStation($id, null, $values + ['enabled' => 1], $position);
-            $this->desk->rebuild();
+            $this->desk->rebuildStations();
         });
         return Outcome::done('created', ['name' => $values['name']], 'radios/?id=' . rawurlencode($id));
     }
@@ -185,7 +185,7 @@ final class Radios extends Section
                 (new OrderStore($this->desk->db))->changeStation($station['uid'], $station, $new, $this->desk->now);
             }
             if (isset($values['name']) || isset($values['enabled'])) {
-                $this->desk->rebuild();
+                $this->desk->rebuildStations();
             }
         });
         return Outcome::done();

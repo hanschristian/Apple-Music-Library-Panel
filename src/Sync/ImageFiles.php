@@ -94,23 +94,26 @@ final class ImageFiles
         }
     }
 
-    /** Makes the images of the playlists and of the joint credits again, when what they show has changed. */
-    public function makeMosaics(): void
+    /** Makes the images of the playlists and of the joint credits again, when what they show has changed. Whether there is a new one. */
+    public function makeMosaics(): bool
     {
+        $isNew = false;
         $chosen = $this->own->images();
         foreach ($this->folder === '' ? [] : $this->store->playlistMosaics(4) as $playlist) {
             if ($playlist['parts']) {
-                $this->mosaic('playlists', $playlist, 'cover.jpg', ['cover.jpg' => 300], $chosen);
+                $isNew = $this->mosaic('playlists', $playlist, 'cover.jpg', ['cover.jpg' => 300], $chosen) || $isNew;
             }
         }
         if ($this->folder === '' || !function_exists('imagewebp')) {
-            return;
+            return $isNew;
         }
         foreach ($this->store->artistMosaics(4) as $artist) {
             if (count($artist['parts']) > 1) {
-                $this->mosaic('artists', $artist, 'photo-600.webp', ['photo-300.webp' => 300, 'photo-600.webp' => 600], $chosen);
+                $sizes = ['photo-300.webp' => 300, 'photo-600.webp' => 600];
+                $isNew = $this->mosaic('artists', $artist, 'photo-600.webp', $sizes, $chosen) || $isNew;
             }
         }
+        return $isNew;
     }
 
     /**
@@ -118,8 +121,9 @@ final class ImageFiles
      * @param string $source file of each part
      * @param array<string, int> $files size by name
      * @param array<string, string> $chosen files of the images that the owner has chosen, by path
+     * @return bool whether it has been made
      */
-    private function mosaic(string $table, array $item, string $source, array $files, array $chosen): void
+    private function mosaic(string $table, array $item, string $source, array $files, array $chosen): bool
     {
         $sources = [];
         foreach ($item['parts'] as $i => $part) {
@@ -129,7 +133,7 @@ final class ImageFiles
         }
         $key = sha1(implode("\n", $item['parts']));
         if ($key === $item['mosaic'] && is_file("$this->folder/{$item['path']}" . array_key_first($files))) {
-            return;
+            return false;
         }
         $images = [];
         foreach ($sources as $name) {
@@ -140,7 +144,7 @@ final class ImageFiles
             }
         }
         if (!$images || (count($images) === 1 && $table === 'artists')) {
-            return;
+            return false;
         }
         if (count($images) === 2 && $table === 'playlists') {
             $images = [...$images, ...$images];  // covers are not cut in halves: each one is there twice
@@ -152,6 +156,7 @@ final class ImageFiles
             str_ends_with($name, '.webp') ? imagewebp($picture, $file, 82) : imagejpeg($picture, $file, 80);
         }
         $this->store->setMosaic($table, $item['id'], $key);
+        return true;
     }
 
     /** @param non-empty-list<GdImage> $images one, two side by side, or three or four in a square */

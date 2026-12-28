@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Sync;
 
+use Locale;
+
 /** Tags that hold several values, separated by slashes. */
 final class Terms
 {
@@ -58,10 +60,20 @@ final class Terms
         foreach ($values as $value) {
             $key = Text::fold($value);
             if (!in_array($key, self::UNKNOWN_LANGUAGES, true)) {
-                $names[] = self::$languages[$key]
+                $names[] = self::$languages[$key] ?? self::nameOfCode($key)
                     ?? mb_strtoupper(mb_substr($value, 0, 1)) . mb_substr($value, 1);
             }
         }
         return array_values(array_unique($names));
+    }
+
+    /** English name of a code of ISO 639, such as the one of Danish for "da" and "dan". */
+    private static function nameOfCode(string $code): ?string
+    {
+        if (!preg_match('/^[a-z]{2,3}$/', $code)) {
+            return null;
+        }
+        $name = Locale::getDisplayLanguage($code, 'en');
+        return $name === $code || $name === '' ? null : $name;
     }
 }

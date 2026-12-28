@@ -45,11 +45,17 @@ return $blocks + [
 </section>
 <?php },
 
-    'list' => function (array $page): void { ?>
-<section class="card" aria-labelledby="all-h"><h2 id="all-h"><?= $this->t("index_titles.{$page['kind']}") ?></h2><ul class="cols">
+    'list' => function (array $page): void {
+        $isByPlays = $page['sort']['order']->column === 'plays'; ?>
+<section class="card" aria-labelledby="all-h"><h2 id="all-h"><?= $this->t("index_titles.{$page['kind']}") ?></h2>
+<?php ob_start() ?>
+<ul class="cols">
 <?php foreach ($page['terms'] as $term): ?>
-<li><?= $this->term($term) ?> <span class="m n"><?= $this->number($term['songs']) ?></span>
+<li><?= $this->term($term) ?> <span class="m n"><?= $isByPlays ? $this->n('units.play', $term['plays']) : $this->number($term['songs']) ?></span>
 <?php endforeach ?>
-</ul></section>
+</ul>
+<?php $list = (string) ob_get_clean() ?>
+<?= $this->sortable($page, (count($page['terms']) > 1 ? $this->sortMenu($page['sort']) : '') . $list) ?>
+</section>
 <?php },
 ];

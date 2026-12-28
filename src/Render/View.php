@@ -724,7 +724,7 @@ final class View
         $isByOne = $page['type'] === 'artist' && !$page['artist']['is_various']
             && !array_diff(array_column($page['songs'], 'artist'), [$page['artist']['name']]);
         return "<section class=\"card\" aria-labelledby=\"songs-h\"><h2 id=\"songs-h\">{$this->listTitle($page, 'headings.all_songs')}</h2>"
-            . $this->sortable($page, $this->partial('table', [
+            . $this->sortable($page, ($page['pager']['total'] > 1 || count($page['songs']) > 1 ? $this->sortMenu($page['sort']) : '') . $this->partial('table', [
                 'songs' => $page['songs'], 'sort' => $page['sort'], 'start' => $page['type'] === 'playlist' ? $page['pager']['start'] + 1 : null,
                 'without' => [...$page['without'], ...$isByOne ? ['artist'] : []], 'hasSource' => $page['type'] === 'loved',
             ])) . '</section>';
@@ -793,6 +793,44 @@ final class View
             'column' => $this->text->t($text), 'direction' => $this->text->t("sort.{$next->kind}_{$next->direction()}"),
         ]);
         return "<button name=\"{$sort['name']}\" value=\"$next\" title=\"$title\"$attributes>{$this->t($text)}</button>";
+    }
+
+    /**
+     * Every order that a list can have, by how it is written in the addresses, with its name.
+     *
+     * @param array<string, string> $columns as in Order::COLUMNS
+     * @return array<string, string>
+     */
+    public function orderNames(array $columns): array
+    {
+        $names = [];
+        foreach (Order::all($columns) as $order) {
+            $column = match (true) {
+                $order->column === 'position' => 'sort.position',
+                $order->column === 'source' => 'loved.source',
+                in_array($order->column, ['name', 'added', 'plays'], true) => "sort.$order->column",
+                default => "table.$order->column",
+            };
+            $names[(string) $order] = $this->text->t('blocks.of', [
+                'title' => $this->text->t($column), 'name' => $this->text->t("sort.{$order->kind}_{$order->direction()}"),
+            ]);
+        }
+        return $names;
+    }
+
+    /**
+     * Menu with the orders of a list, for the form of sortable(). The button is only for who has no JavaScript.
+     *
+     * @param array{columns: array<string, string>, order: ?Order, name: string} $sort
+     */
+    public function sortMenu(array $sort): string
+    {
+        $options = $sort['order'] === null ? "<option value=\"\" selected>{$this->t('sort.usual')}</option>" : '';
+        foreach ($this->orderNames($sort['columns']) as $order => $name) {
+            $options .= "<option value=\"$order\"" . ($order === (string) $sort['order'] ? ' selected' : '') . '>' . self::e($name) . '</option>';
+        }
+        return "<div class=\"sort\"><label>{$this->t('sort.by')} <select name=\"{$sort['name']}\">$options</select></label>"
+            . "<button class=\"btn small\" title=\"{$this->t('sort.go_title')}\">{$this->t('sort.go')}</button></div>";
     }
 
     /**

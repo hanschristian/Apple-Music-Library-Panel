@@ -1728,6 +1728,21 @@ msgstr "Artist"
 msgid "sort.plays"
 msgstr "Plays"
 
+msgid "sort.position"
+msgstr "Position"
+
+msgid "sort.by"
+msgstr "Sort by"
+
+msgid "sort.go"
+msgstr "Sort"
+
+msgid "sort.go_title"
+msgstr "Show the list in the order chosen"
+
+msgid "sort.usual"
+msgstr "Usual order"
+
 msgid "explore.intro"
 msgstr "Five ways into the library besides artists, albums and genres."
 
@@ -5918,9 +5933,6 @@ msgstr "Order"
 
 msgid "panel.edit.usual_order"
 msgstr "The usual one of this page"
-
-msgid "panel.edit.position"
-msgstr "Position"
 
 msgid "panel.edit.periods"
 msgstr "Tabs to choose the period"

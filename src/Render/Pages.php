@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Render;
 
+use Collator;
+use MusicLibrary\I18n\Languages;
 use MusicLibrary\I18n\Translator;
 use MusicLibrary\Storage\CatalogStore;
 use MusicLibrary\Storage\Combination;
@@ -123,12 +125,15 @@ final class Pages
         $t = $this->text->t(...);
         $personal = fn (): array => [$this->view->section('personal', 'personal/')];
         if ($kind = array_search($path, self::TERMS, true)) {
-            $terms = $this->catalog->terms($kind);
+            $type = $kind === 'genre' ? 'genres' : 'terms';
+            $sort = $this->sort(Order::COLUMNS['terms'], $this->view->layout->block($type, 'list')['order']);
+            $terms = $this->sortedTerms($kind, $sort['order']);
             $total = $this->text->n("units.$kind", count($terms));
-            return [
-                'name' => $t("index.$kind"), 'kind' => $kind, 'terms' => $terms, 'summary' => $total,
+            return $sort['page'] + [
+                'type' => $type, 'name' => $t("index.$kind"), 'kind' => $kind, 'terms' => $terms, 'summary' => $total,
                 'description' => $t('pages.terms_description', ['count' => $total]),
-            ] + ['type' => $kind === 'genre' ? 'genres' : 'terms'];
+                'pager' => $this->pager($path, 1, 1, $sort['query']),
+            ];
         }
         if ($chart = Statistics::find($path)) {
             return [
@@ -189,6 +194,21 @@ final class Pages
             ],
             default => null,
         };
+    }
+
+    /** @return list<array<string, mixed>> every term of a kind. The names go in the order of the language of the page */
+    private function sortedTerms(string $kind, Order $order): array
+    {
+        $terms = $this->catalog->terms($kind);
+        $names = array_map(fn (array $t): string => $this->text->term($kind, $t['name']), $terms);
+        (new Collator(Languages::locale($this->text->language)))->asort($names);
+        $terms = array_map(static fn (int $i): array => $terms[$i], array_keys($names));
+        if ($order->column === 'name') {
+            return $order->descending ? array_reverse($terms) : $terms;
+        }
+        usort($terms, static fn (array $a, array $b): int => $order->descending
+            ? $b[$order->column] <=> $a[$order->column] : $a[$order->column] <=> $b[$order->column]);
+        return $terms;
     }
 
     /** @return array<string, mixed>|null a page that the owner has written */
