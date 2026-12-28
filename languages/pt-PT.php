@@ -1114,7 +1114,7 @@ return array (
   'panel.blocks.sections' => 'Secções',
   'panel.blocks.plays' => 'Reproduções',
   'panel.blocks.stations' => 'Rádios',
-  'panel.blocks.tree' => 'Playlists e pastas',
+  'panel.blocks.tree' => 'Playlists por pasta',
   'panel.blocks.playlists' => 'Playlists',
   'panel.blocks.photos' => 'Créditos das fotografias',
   'panel.blocks.text' => 'Texto',
@@ -2008,4 +2008,5 @@ return array (
   'panel.done.recommendation_reject' => 'Retirada: {name}',
   'panel.program.other_website' => 'O agente deste Mac trabalha para {old}, e esta transferência é de {new}. Só pode trabalhar para um site. 1: mudar para {new}. Só Return: deixar como está.',
   'titles.see_all_n' => 'Ver os {n}',
+  'headings.other_playlists' => 'Outras playlists',
 );

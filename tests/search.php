@@ -232,6 +232,11 @@ is_dir(dirname($file)) || mkdir(dirname($file), recursive: true);
 file_put_contents($file, 'image');
 $library->run("UPDATE playlists SET own_image = 'playlist-test.jpg' WHERE path = 'playlist/moods-2/'");
 same('the own image of a playlist', true, str_contains($body('search/', ['q' => 'same name as the folder']), 'playlist-test.jpg'));
+$playlists = $body('playlist/');
+same('and in the list of playlists', true, str_contains($playlists, 'playlist-test.jpg'));
+preg_match_all('~<h2 id="folder-\d+">(?:<a href="/music/([^"]*)")?~', $playlists, $cards);
+same('a card for each folder, and the playlists without one at the end', [true, ''], [in_array('playlist/moods/', $cards[1], true), end($cards[1])]);
+same('each playlist is there once', 1, substr_count($playlists, 'href="/music/playlist/moods/bossa-nova-1960s/"'));
 $library->run('UPDATE playlists SET own_image = NULL');
 unlink($file);
 

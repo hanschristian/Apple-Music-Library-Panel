@@ -1094,7 +1094,7 @@ return array (
   'panel.blocks.sections' => 'セクション',
   'panel.blocks.plays' => '再生',
   'panel.blocks.stations' => 'ラジオ局',
-  'panel.blocks.tree' => 'プレイリストとフォルダ',
+  'panel.blocks.tree' => 'フォルダごとのプレイリスト',
   'panel.blocks.playlists' => 'プレイリスト',
   'panel.blocks.photos' => '写真のクレジット',
   'panel.blocks.text' => 'テキスト',
@@ -1983,4 +1983,5 @@ return array (
   'panel.done.recommendation_reject' => '取り除きました：{name}',
   'panel.program.other_website' => 'このMacのエージェントは{old}用に動作しており、このダウンロードは{new}用です。対応できるウェブサイトは1つだけです。1：{new}に変更する。Returnのみ：そのままにする。',
   'titles.see_all_n' => '{n}件をすべて見る',
+  'headings.other_playlists' => 'その他のプレイリスト',
 );

@@ -1114,7 +1114,7 @@ return array (
   'panel.blocks.sections' => 'Sections',
   'panel.blocks.plays' => 'Plays',
   'panel.blocks.stations' => 'Radio stations',
-  'panel.blocks.tree' => 'Playlists and folders',
+  'panel.blocks.tree' => 'Playlists by folder',
   'panel.blocks.playlists' => 'Playlists',
   'panel.blocks.photos' => 'Credits of the photos',
   'panel.blocks.text' => 'Text',
@@ -2008,4 +2008,5 @@ return array (
   'panel.done.recommendation_reject' => 'Removed: {name}',
   'panel.program.other_website' => 'The agent of this Mac works for {old}, and this download is of {new}. It can only work for one website. 1: change it to {new}. Only Return: leave it as it is.',
   'titles.see_all_n' => 'See all {n}',
+  'headings.other_playlists' => 'Other playlists',
 );

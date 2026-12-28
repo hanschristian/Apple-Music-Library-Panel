@@ -4117,9 +4117,8 @@ msgstr "再生"
 msgid "panel.blocks.stations"
 msgstr "ラジオ局"
 
-#. Playlists and folders
 msgid "panel.blocks.tree"
-msgstr "プレイリストとフォルダ"
+msgstr "フォルダごとのプレイリスト"
 
 #. Playlists
 msgid "panel.blocks.playlists"
@@ -7351,3 +7350,6 @@ msgstr "このMacのエージェントは{old}用に動作しており、この�
 
 msgid "titles.see_all_n"
 msgstr "{n}件をすべて見る"
+
+msgid "headings.other_playlists"
+msgstr "その他のプレイリスト"

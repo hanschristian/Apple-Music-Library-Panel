@@ -498,10 +498,33 @@ final class Pages
     private function playlists(): array
     {
         [$children, $total] = $this->playlistTree();
+        $folders = [];
+        $add = static function (string $uid) use (&$add, &$folders, $children): void {
+            foreach ($children[$uid] ?? [] as $folder) {
+                if ($folder['kind'] === 'folder') {
+                    $playlists = self::withoutFolders($children[$folder['uid']] ?? []);
+                    $folders = [...$folders, ...($playlists ? [$folder + ['playlists' => $playlists]] : [])];
+                    $add($folder['uid']);
+                }
+            }
+        };
+        $add('');
+        if ($others = self::withoutFolders($children[''] ?? [])) {
+            $folders[] = ['playlists' => $others];
+        }
         return [
-            'type' => 'playlists', 'name' => $this->text->t('nav.playlists'), 'children' => $children,
+            'type' => 'playlists', 'name' => $this->text->t('nav.playlists'), 'folders' => $folders,
             'total' => $total, 'description' => $this->text->t('pages.playlists_description'),
         ];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $playlists
+     * @return list<array<string, mixed>>
+     */
+    private static function withoutFolders(array $playlists): array
+    {
+        return array_values(array_filter($playlists, static fn (array $p): bool => $p['kind'] !== 'folder'));
     }
 
     /** @return array{0: array<string, list<array<string, mixed>>>, 1: int} by folder, and number of playlists */

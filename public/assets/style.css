@@ -243,6 +243,12 @@ th[aria-sort=ascending] button::after,.sort button[data-order=asc]::after{conten
 .rows li,.tracks li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 12px 7px 7px;border-radius:var(--r-row)}
 .rows li:nth-child(odd),.tracks li:nth-child(odd){background:color-mix(in srgb,var(--inner) var(--row-a),transparent);box-shadow:inset 0 1px 1px color-mix(in srgb,#fff 80%,transparent)}
 .rows.ranked li{grid-template-columns:22px 46px minmax(0,1fr) auto}
+/* The image of a row is part of the link of its title */
+.rows{--image:56px}
+.rows.ranked{--image:88px}
+.np{--image:116px}
+.rows li{position:relative}
+:is(.rows,.stations,.np) :is(.t>a:first-child,a.t)::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--image,56px)}
 .rows .i,.tracks .i,.bars .i{font-size:.8125rem;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
 .main{min-width:0;display:block}
 .main .t,.main .s{display:flex;align-items:baseline;min-width:0;white-space:nowrap}
@@ -308,9 +314,6 @@ th.n{text-align:right}
 .cols{list-style:none;margin:0;padding:0;columns:16rem;column-gap:28px}
 .cols li{break-inside:avoid;padding:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cols .m{font-size:.8125rem}
-.tree{list-style:none;margin:0;padding:0}
-.tree .tree{padding-left:18px;margin:6px 0}
-.tree li{padding:4px 0}
 .hub{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
 .hub a{display:block;padding:var(--pad);border-radius:var(--r-panel);height:100%}
 .hub strong{display:block;font-size:1.375rem;margin-bottom:6px}
@@ -459,7 +462,7 @@ blockquote.said{margin:0 0 18px;padding-left:18px;border-left:3px solid var(--ac
 /* Modules by width. Narrow ones */
 @container column (max-width:460px){
 .head{flex-direction:column;align-items:flex-start;gap:16px}
-.np{grid-template-columns:56px minmax(0,1fr);padding:18px}
+.np{--image:78px;grid-template-columns:56px minmax(0,1fr);padding:18px}
 .np .cov{width:56px;height:56px;border-radius:14px}
 }
 @container card (max-width:400px){
@@ -474,6 +477,7 @@ td:first-child{max-width:9rem}
 }
 @container card (max-width:300px){
 .v.why{display:none}
+.rows.ranked{--image:78px}
 .rows.ranked li{grid-template-columns:18px 42px minmax(0,1fr) auto;gap:8px}
 .rows li{grid-template-columns:42px minmax(0,1fr) auto;gap:8px}
 .rows .cov{width:42px;height:42px}

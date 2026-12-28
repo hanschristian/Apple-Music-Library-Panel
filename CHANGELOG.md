@@ -2,6 +2,12 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.29.0 · 28 Dec 2026
+
+### Changed
+- The page of playlists shows their images as the albums do: one block for each folder, with a link to its page, and **Other playlists** for the ones without a folder. It was a tree of names.
+- The image of each row of a list is part of the link of its title, in the lists of songs, albums, stations and results of the search, and in **Now playing**.
+
 ## 0.28.0 · 28 Dec 2026
 
 ### Changed

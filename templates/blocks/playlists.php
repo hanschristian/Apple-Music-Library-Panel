@@ -5,22 +5,14 @@ return [
         echo $this->partial('header', ['title' => $page['name'], 'facts' => $this->n('units.playlist', $page['total'])]);
     },
 
+    // A card for each folder with playlists, and one for the playlists without a folder.
     'tree' => function (array $page): void {
-        // Playlists of a folder, and of the folders inside it.
-        $tree = function (string $folder) use (&$tree, $page): string {
-            $html = '<ul class="tree">';
-            foreach ($page['children'][$folder] ?? [] as $playlist) {
-                $isFolder = $playlist['kind'] === 'folder';
-                $title = $this->text->t($isFolder ? 'titles.folder' : 'titles.playlist');
-                $link = $this->link($playlist['path'], $this->cut($playlist['name']), $title);
-                $total = $isFolder
-                    ? $this->n('units.playlist', count($page['children'][$playlist['uid']] ?? []))
-                    : $this->number($playlist['items']);
-                $html .= '<li>' . ($isFolder ? "<strong>$link</strong>" : $link) . " <span class=\"m\">$total</span>"
-                    . ($isFolder ? $tree($playlist['uid']) : '');
-            }
-            return "$html</ul>";
-        }; ?>
-<section class="card" aria-label="<?= self::e($page['name']) ?>"><?= $tree('') ?></section>
-<?php },
+        foreach ($page['folders'] as $i => $folder):
+            $title = $folder['name'] ?? $this->text->t('headings.other_playlists');
+            $more = isset($folder['path']) ? [$folder['path'], $this->text->t('titles.folder')] : null; ?>
+<section class="card" aria-labelledby="folder-<?= $i ?>"><?= $this->head("folder-$i", $title, $more) ?>
+<?= $this->partial('playlists', ['playlists' => $folder['playlists']]) ?>
+</section>
+<?php endforeach;
+    },
 ];

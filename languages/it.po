@@ -4137,9 +4137,8 @@ msgstr "Riproduzioni"
 msgid "panel.blocks.stations"
 msgstr "Radio"
 
-#. Playlists and folders
 msgid "panel.blocks.tree"
-msgstr "Playlist e cartelle"
+msgstr "Playlist per cartella"
 
 #. Playlists
 msgid "panel.blocks.playlists"
@@ -7376,3 +7375,6 @@ msgstr "L’agente di questo Mac lavora per {old}, e questo download è di {new}
 
 msgid "titles.see_all_n"
 msgstr "Vedi tutti e {n}"
+
+msgid "headings.other_playlists"
+msgstr "Altre playlist"
