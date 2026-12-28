@@ -1729,6 +1729,7 @@ return array (
   'js.asking' => 'Macに曲をリクエストしています…',
   'js.late' => 'Macから時間内に応答がありませんでした。もう一度お試しください。',
   'js.no_file' => 'Macからこの曲を送信できません。',
+  'js.no_station' => 'このラジオ局から応答がありません。後でもう一度お試しください。',
   'js.no_access' => 'アクセスが終了しました。新しいリンクを依頼してください。',
   'panel.nav.listeners' => 'リスナー',
   'panel.nav_titles.listeners' => 'Macの曲を聴ける人',

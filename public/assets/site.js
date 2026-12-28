@@ -278,6 +278,14 @@
     if (station && target.nodeName === 'AUDIO') unmark(station);
   }, true));
 
+  // A station that does not answer
+  const about = (target, text) => {
+    const status = target.nodeName === 'AUDIO' && target.closest('.player')?.querySelector('[role=status]');
+    if (status) status.textContent = text;
+  };
+  document.addEventListener('error', ({ target }) => about(target, TEXTS.no_station), true);
+  document.addEventListener('playing', ({ target }) => about(target, ''), true);
+
   // Songs of the Mac. The first one can take some seconds, because the Mac has to send it.
   const reasons = { away: TEXTS.away, full: TEXTS.full, late: TEXTS.late, file: TEXTS.no_file, access: TEXTS.no_access };
   const inQueue = (target) => (target.nodeName === 'AUDIO' ? target.closest('.queue') : null);
@@ -505,7 +513,7 @@
 
   /* ---- 6. The player that stays ---- */
   const dock = () => document.getElementById('player');
-  const playingHere = () => all('main .queue audio').find((audio) => !audio.paused);
+  const playingHere = () => all('main :is(.queue, .player) audio').find((audio) => !audio.paused);
 
   let pressed = null;
   let asking = null;
@@ -527,7 +535,7 @@
 
   const corner = (audio) => element('aside', { id: 'player', ariaLabel: audio.getAttribute('aria-label') });
 
-  /* Plays the song or album of an image, with the player of its page. */
+  /* Plays the song, album or station of an image, with the player of its page. */
   async function playImage(link) {
     pressed = link;
     asking?.abort();
@@ -540,7 +548,7 @@
     try {
       const answer = await fetch(address, { signal: asking.signal });
       const page = new DOMParser().parseFromString(await answer.text(), 'text/html');
-      const queue = page.querySelector('.queue:has(audio)');
+      const queue = page.querySelector(':is(.queue, .player):has(audio)');
       const button = page.querySelector('.plays button');
       if (queue) {
         close();
@@ -562,7 +570,7 @@
     if (!audio) return;
     close();
     const player = corner(audio);
-    const queue = audio.closest('.queue');
+    const queue = audio.closest('.queue, .player');
     place(player);
     if (player.moveBefore) player.moveBefore(queue, null);
     else player.append(queue);

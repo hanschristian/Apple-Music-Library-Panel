@@ -1752,6 +1752,7 @@ return array (
   'js.asking' => 'Der Titel wird beim Mac angefordert…',
   'js.late' => 'Der Mac hat nicht rechtzeitig geantwortet. Versuche es noch einmal.',
   'js.no_file' => 'Der Mac kann diesen Titel nicht senden.',
+  'js.no_station' => 'Dieser Sender antwortet nicht. Versuche es später noch einmal.',
   'js.no_access' => 'Dein Zugang ist beendet. Bitte um einen neuen Link.',
   'panel.nav.listeners' => 'Zuhörer',
   'panel.nav_titles.listeners' => 'Wer die Titel deines Mac anhören kann',

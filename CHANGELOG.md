@@ -2,6 +2,14 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.36.1 · 28 Dec 2026
+
+### Fixed
+- The image of a radio station in **Now playing** plays it, in the corner of the window, as the images of songs and albums do.
+
+### Changed
+- A station that plays in its page goes on in the corner when another page is opened, and the player says when a station does not answer.
+
 ## 0.36.0 · 28 Dec 2026
 
 ### Added

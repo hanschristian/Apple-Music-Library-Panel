@@ -6345,6 +6345,9 @@ msgstr "Macから時間内に応答がありませんでした。もう一度お
 msgid "js.no_file"
 msgstr "Macからこの曲を送信できません。"
 
+msgid "js.no_station"
+msgstr "このラジオ局から応答がありません。後でもう一度お試しください。"
+
 #. Your access has ended. Ask for another link.
 msgid "js.no_access"
 msgstr "アクセスが終了しました。新しいリンクを依頼してください。"

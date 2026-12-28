@@ -551,6 +551,30 @@ final class View
     }
 
     /**
+     * A page with https cannot play a stream without it.
+     *
+     * @param array<string, mixed> $station
+     */
+    public function isPlayable(array $station): bool
+    {
+        return str_starts_with($station['stream'], 'https://');
+    }
+
+    /**
+     * Logo of a station, which plays it as playable() does with a song.
+     *
+     * @param array<string, mixed> $station
+     * @param int $size as in thumbnail()
+     */
+    public function playableStation(array $station, int $size = ImageCopies::SMALL): string
+    {
+        $logo = $this->thumbnail($this->stationLogo($station), $size);
+        return $this->isPlayable($station)
+            ? "<a class=\"play\" href=\"{$this->url($station['path'])}\" title=\"{$this->t('radio.play', ['name' => $station['name']])}\">$logo</a>"
+            : $logo;
+    }
+
+    /**
      * Button before the title of a row without a cover. What cannot be played leaves its place, so the titles stay in line.
      *
      * @param array<string, mixed> $item song or album

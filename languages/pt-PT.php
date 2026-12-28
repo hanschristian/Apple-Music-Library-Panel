@@ -1752,6 +1752,7 @@ return array (
   'js.asking' => 'A pedir a música ao Mac…',
   'js.late' => 'O Mac não respondeu a tempo. Tente de novo.',
   'js.no_file' => 'O Mac não consegue enviar esta música.',
+  'js.no_station' => 'Esta estação não responde. Tente mais tarde.',
   'js.no_access' => 'O seu acesso terminou. Peça outra ligação.',
   'panel.nav.listeners' => 'Ouvintes',
   'panel.nav_titles.listeners' => 'Quem pode ouvir as músicas do seu Mac',

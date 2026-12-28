@@ -6368,6 +6368,9 @@ msgstr "Le Mac n’a pas répondu à temps. Réessayez."
 msgid "js.no_file"
 msgstr "Le Mac ne peut pas envoyer ce morceau."
 
+msgid "js.no_station"
+msgstr "Cette station ne répond pas. Réessayez plus tard."
+
 #. Your access has ended. Ask for another link.
 msgid "js.no_access"
 msgstr "Votre accès est terminé. Demandez un autre lien."

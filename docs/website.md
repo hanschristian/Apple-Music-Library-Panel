@@ -81,7 +81,7 @@ While something plays, a link to another page of the website changes everything 
 
 The page of an album has the same button, for all its songs that are on YouTube Music, in their order.
 
-In the lists, the image of a song or an album is a link that plays it in the corner: the script asks for its page and takes the player from there, which is that of [the songs of the Mac](listening.md) for who can listen to them. Without JavaScript the link opens that page. When there is nothing to play, the image is part of the link of the title. `View::playable()` writes these images. The tables and the songs of an album, which have no images, have a small button before each title that does the same: `View::playButton()`.
+In the lists, the image of a song or an album is a link that plays it in the corner: the script asks for its page and takes the player from there, which is that of [the songs of the Mac](listening.md) for who can listen to them. Without JavaScript the link opens that page. The image of a radio station in "Now playing" does the same with the player of its page: `View::playableStation()`. A stream without `https` cannot be played in a page. When there is nothing to play, the image is part of the link of the title. `View::playable()` writes these images. The tables and the songs of an album, which have no images, have a small button before each title that does the same: `View::playButton()`.
 
 `templates/partials/youtube.php` has the button and the player, and `public/assets/site.js`, in its part 6, what opens the pages around it.
 

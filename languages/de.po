@@ -6368,6 +6368,9 @@ msgstr "Der Mac hat nicht rechtzeitig geantwortet. Versuche es noch einmal."
 msgid "js.no_file"
 msgstr "Der Mac kann diesen Titel nicht senden."
 
+msgid "js.no_station"
+msgstr "Dieser Sender antwortet nicht. Versuche es später noch einmal."
+
 #. Your access has ended. Ask for another link.
 msgid "js.no_access"
 msgstr "Dein Zugang ist beendet. Bitte um einen neuen Link."

@@ -254,6 +254,7 @@ foreach (['pid' => $station['uid'], 'stream' => $station['stream']] as $field =>
     foreach (['path', 'name', 'country', 'description'] as $name) {
         same("station that plays by $field: $name", true, str_contains($body, htmlspecialchars($station[$name], ENT_QUOTES)));
     }
+    same("the image of the station plays it, by $field", str_starts_with($station['stream'], 'https://'), str_contains($body, "<a class=\"play\" href=\"/music/{$station['path']}\""));
     same("texts of the station that plays, by $field", false, (bool) preg_match('~nav_titles|>more\.~', $body));
     same("what the station plays, by $field", [true, false], [str_contains($body, 'Someone &lt;live&gt;'), str_contains($body, 'As Music')]);
 }

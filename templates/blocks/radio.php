@@ -19,7 +19,12 @@ return [
 <div class="htext"><p class="kicker"><?= $this->t('kind.radio_station') ?></p><h1 id="page-h" class="cl2 t"><?= self::e($station['name']) ?></h1>
 <?= $station['description'] ? '<p class="lead">' . self::e($station['description']) . '</p>' : '' ?>
 <?= $terms ? "<p class=\"chips\">{$this->terms($terms)}</p>" : '' ?>
-<div class="player"><?= $this->partial('player', ['station' => $station]) ?></div></div></section>
+<div class="player">
+<?php if ($this->isPlayable($station)): ?>
+<p class="only"><span><strong><?= $this->link($station['path'], $station['name'], $this->text->t('titles.radio')) ?></strong></span><?= $this->partial('close') ?></p>
+<?php endif ?>
+<?= $this->partial('player', ['station' => $station]) ?>
+<p class="m" role="status"></p></div></div></section>
 <?php },
 
     'details' => function (array $page): void {

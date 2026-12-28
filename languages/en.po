@@ -5035,6 +5035,9 @@ msgstr "The Mac did not answer in time. Try again."
 msgid "js.no_file"
 msgstr "The Mac cannot send this song."
 
+msgid "js.no_station"
+msgstr "This station does not answer. Try again later."
+
 msgid "js.no_access"
 msgstr "Your access has ended. Ask for another link."
 

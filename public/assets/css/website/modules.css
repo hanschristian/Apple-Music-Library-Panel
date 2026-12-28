@@ -694,6 +694,10 @@ section:has(> .months) {
 	margin-top: 14px;
 	}
 
+.player [role=status] {
+	margin: 12px 0 0;
+	}
+
 .player audio {
 	width: min(100%, 420px);
 	}
@@ -906,7 +910,7 @@ html:has(#player) {
 	scroll-padding-bottom: 300px;
 	}
 
-main .queue .close, main .queue .only, .queue [role=status]:empty {
+main .close, main .only, .player [role=status]:empty, .queue [role=status]:empty {
 	display: none;
 	}
 
@@ -932,7 +936,7 @@ main .queue .close, main .queue .only, .queue [role=status]:empty {
 	width: 100%;
 	}
 
-#player > p, #player .queue p:first-child {
+#player .only, #player > p, #player .queue p:first-child {
 	align-items: center;
 	display: flex;
 	gap: 8px;
@@ -947,7 +951,8 @@ main .queue .close, main .queue .only, .queue [role=status]:empty {
 	white-space: nowrap;
 	}
 
-#player .queue {
+#player .player, #player .queue {
+	margin: 0;
 	padding: 0 8px 8px;
 	}
 
@@ -959,7 +964,7 @@ main .queue .close, main .queue .only, .queue [role=status]:empty {
 	margin-top: 18px;
 	}
 
-.queue audio {
+#player audio, .queue audio {
 	display: block;
 	width: 100%;
 	}

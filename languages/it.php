@@ -1752,6 +1752,7 @@ return array (
   'js.asking' => 'Richiesta del brano al Mac…',
   'js.late' => 'Il Mac non ha risposto in tempo. Riprova.',
   'js.no_file' => 'Il Mac non può inviare questo brano.',
+  'js.no_station' => 'Questa stazione non risponde. Riprova più tardi.',
   'js.no_access' => 'Il tuo accesso è terminato. Chiedi un altro link.',
   'panel.nav.listeners' => 'Ascoltatori',
   'panel.nav_titles.listeners' => 'Chi può ascoltare i brani del tuo Mac',
