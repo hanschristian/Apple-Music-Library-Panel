@@ -2,6 +2,16 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.34.0 · 28 Dec 2026
+
+### Changed
+- Pages load faster. The images of the home page weigh less than half as much (from 1,083 to 496 KB):
+  - The pages show copies of the images in WebP, and small ones in the lists. The images themselves do not change. Each copy is made the first time that somebody asks for it.
+  - The styles, the scripts and the pages are sent without comments or spare spaces. The styles of the website go from 12.0 to 9.7 KB, and its script from 8.1 to 6.5 KB, compressed.
+
+### Added
+- `php tools/image_copies.php` makes all the copies of the images at once. It is optional.
+
 ## 0.33.0 · 28 Dec 2026
 
 ### Changed

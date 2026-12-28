@@ -8,6 +8,6 @@
 <ul class="grid">
 <?php foreach ($playlists as $playlist): ?>
 <?php $cover = $this->playlistImage($playlist) ?>
-<li><a href="<?= $this->url($playlist['path']) ?>" title="<?= self::e($playlist['name']) ?>"><?php if ($cover): ?><img class="cov" src="<?= $this->url($cover) ?>" alt="" width="300" height="300" loading="lazy" decoding="async"><?php else: ?><span class="cov nocover"></span><?php endif ?><span class="t"><?= self::e($this->cut($playlist['name'])) ?></span></a><span class="s"><?= $playlist['kind'] === 'folder' ? $this->facts($this->t('kind.folder'), $this->n('units.playlist', $playlist['children'])) : $this->n('units.song', $playlist['items']) ?></span>
+<li><a href="<?= $this->url($playlist['path']) ?>" title="<?= self::e($playlist['name']) ?>"><?php if ($cover): ?><img class="cov" src="<?= $this->image($cover) ?>" alt="" width="300" height="300" loading="lazy" decoding="async"><?php else: ?><span class="cov nocover"></span><?php endif ?><span class="t"><?= self::e($this->cut($playlist['name'])) ?></span></a><span class="s"><?= $playlist['kind'] === 'folder' ? $this->facts($this->t('kind.folder'), $this->n('units.playlist', $playlist['children'])) : $this->n('units.song', $playlist['items']) ?></span>
 <?php endforeach ?>
 </ul>

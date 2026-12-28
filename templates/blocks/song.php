@@ -3,11 +3,11 @@
 $cover = function (array $song, string $class = ''): string {
     $file = $this->images->largeCover($song['album_path']);
     if ($file !== null && $this->editor !== null) {
-        return "<img class=\"cover$class\" src=\"{$this->url($file)}\" alt=\"\" width=\"600\" height=\"600\">";
+        return "<img class=\"cover$class\" src=\"{$this->image($file)}\" alt=\"\" width=\"600\" height=\"600\">";
     }
     return $file === null ? "<span class=\"cover nocover$class\"></span>"
         : "<a href=\"{$this->url($song['album_path'])}\" title=\"" . self::e($song['album']) . "\"><img class=\"cover$class\""
-            . " src=\"{$this->url($file)}\" alt=\"" . $this->t('alt.cover', ['title' => $song['album']])
+            . " src=\"{$this->image($file)}\" alt=\"" . $this->t('alt.cover', ['title' => $song['album']])
             . '" width="600" height="600" fetchpriority="high"></a>';
 };
 

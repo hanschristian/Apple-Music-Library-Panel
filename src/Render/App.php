@@ -44,7 +44,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.33.0';
+    public const VERSION = '0.34.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -182,7 +182,7 @@ final class App
             'style.css' => $this->text($request, $this->stylesheet(), 'text/css'),
             'site.js' => $this->answer(
                 $request,
-                $this->script($request->text('lang')),
+                $this->light($this->script($request->text('lang')), 'text/javascript'),
                 type: 'text/javascript',
                 // Asked for once a day, so that the access log has the language of each visitor (docs/analytics.md).
                 cache: $this->devel ? 'no-cache' : 'public, max-age=' . (strtotime('tomorrow') - time())
@@ -720,7 +720,7 @@ final class App
             }
         }
         $view->backgrounds = isset($page['key']) ? $view->own->backgrounds($page['key']) : [];
-        return ltrim($view->render('layout', [
+        return Minify::html($view->render('layout', [
             'page' => $page,
             'content' => $view->render("pages/{$page['template']}", ['page' => $page]),
             'editor' => $editor,
@@ -864,10 +864,22 @@ final class App
             . Assets::read($files) . '}';
     }
 
-    /** Part of the address of a file that changes with it. */
+    /** Part of the address of a file that changes with it, and with the version, which can prepare it in another way. */
     private static function version(string $content): string
     {
-        return 'v=' . substr(sha1($content), 0, 10);
+        return 'v=' . substr(sha1(self::VERSION . $content), 0, 10);
+    }
+
+    /** A style or a script without what only its source needs, compressed. It is made once for each content. */
+    private function light(string $source, string $type): string
+    {
+        $key = self::VERSION . "|$type|" . sha1($source);
+        $stored = $this->cache->get($key);
+        if ($stored === null) {
+            $stored = (string) gzencode($type === 'text/css' ? Minify::css($source) : Minify::js($source), 9);
+            $this->cache->put($key, $stored);
+        }
+        return $stored;
     }
 
     private function file(Request $request, string $file, string $type, string $cache): Response
@@ -881,7 +893,7 @@ final class App
 
     private function text(Request $request, string $text, string $type): Response
     {
-        return $this->answer($request, $text, type: $type, cache: $this->devel ? 'no-cache' : self::FOREVER);
+        return $this->answer($request, $this->light($text, $type), type: $type, cache: $this->devel ? 'no-cache' : self::FOREVER);
     }
 
     // Answers
@@ -943,7 +955,7 @@ final class App
     /** @param array<string, string> $chosen by the owner */
     private function images(array $chosen = []): Images
     {
-        return new Images(rtrim($this->config->get('storage', 'images'), '/'), $chosen);
+        return new Images(rtrim($this->config->get('storage', 'images'), '/'), $this->config->get('storage', 'cache'), $chosen);
     }
 
     private function view(string $language): View

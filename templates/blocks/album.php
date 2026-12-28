@@ -3,7 +3,7 @@
 $cover = function (array $album, string $class = ''): string {
     $file = $this->images->largeCover($album['path']);
     return $file === null ? "<span class=\"cover nocover$class\"></span>"
-        : "<img class=\"cover$class\" src=\"{$this->url($file)}\" alt=\""
+        : "<img class=\"cover$class\" src=\"{$this->image($file)}\" alt=\""
             . $this->t('alt.cover_by', ['title' => $album['title'], 'artist' => $album['artist']])
             . '" width="600" height="600" fetchpriority="high">';
 };

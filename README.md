@@ -40,6 +40,7 @@ The [installation guide](docs/install.md) has the details and what it has been t
 
 - **Server:** PHP 8 and one SQLite file. There is no framework and no database server.
 - **Page cache:** each page is written to disk on its first visit, in each language and theme, and all of them are removed when the data changes.
+- **Light files:** styles, scripts and pages are sent without comments or spare spaces, and images as WebP copies of the size that the page needs. The sources stay readable, and there is nothing to build.
 - **Languages:** each page has one address. The visitor chooses the language in the footer, and a cookie remembers it. Until then, the page is in the language of the browser. Search engines see the default language.
 - **Mac agent:** it reads the Music library and the tags of the audio files, then sends only the differences to an authenticated API, and writes back what is corrected in the panel. [How it works](docs/agent.md).
 - **Analytics:** a cron job reads the access log of the server. There are no cookies, and no <abbr title="Internet Protocol">IP</abbr> address is kept. [How it works](docs/analytics.md).

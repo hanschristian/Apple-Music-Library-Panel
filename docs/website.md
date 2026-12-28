@@ -103,9 +103,28 @@ The agent sends covers and photos, and the server makes the images of the playli
 | `radio/<station>/avatar.jpg` | Logo of a radio station |
 | `own/` | Images uploaded in the control panel, which go before the others, and the installed fonts |
 
+These images never change. The pages show light copies of them in WebP, which are in the folder `images` of `storage.cache`. Each copy is made the first time that somebody asks for it, and made again when its image changes:
+
+| Address | Copy |
+|---|---|
+| `…/cover.webp` | Of `cover.jpg`, with the same size |
+| `…/cover.140.webp` | 140 pixels wide, for the lists, where an image measures 46 |
+
+`php tools/image_copies.php` makes all the copies at once, so that nobody waits for them, and deletes those that are not used any more. It is never needed. `cover.jpg` is still at its address, for the social networks and for a server whose PHP cannot write WebP, whose pages show the images themselves.
+
 ## Cache
 
 Pages are kept in `storage.cache`, except in development. `tools/db_import.php`, the agent and every change in the control panel delete them. The song that plays now is added on each visit, from the file `nowplaying.json` that the agent writes in that same folder.
+
+## Light files
+
+The sources are written to be read, and the visitor receives them without comments or the spaces that change nothing. `src/Render/Minify.php` does it when the page or the file is asked for, so there is nothing to build after a change:
+
+- **Styles:** the sources of `public/assets/css/website/` go in one file, `style.css`.
+- **Scripts:** one file, which the page does not wait for. No name is changed.
+- **Pages:** the spaces between two words stay, and so does everything inside `pre` and `textarea`.
+
+Everything is sent compressed with gzip. The styles, the scripts and the images have the version in their address or a name that the browser can keep, so a second page only asks for its own HTML.
 
 ## Texts
 

@@ -297,7 +297,7 @@ $send = static function (string $page, string $action, array $files = []): int {
 };
 $count = static fn (): int => count(glob("$folder/images/own/*"));
 $seen = static function (string $page): ?string {
-    preg_match('~src="/music/(own/\w+)\.jpg"~', visit($page)->body, $match);
+    preg_match('~src="/music/(own/\w+)(?:\.140)?\.webp"~', visit($page)->body, $match);
     return $match[1] ?? null;
 };
 $album = $library->rows("SELECT id, path FROM albums WHERE title = 'Harbour Lights'")[0];
@@ -317,7 +317,7 @@ same('the old one is deleted', false, is_file("$folder/images/{$album['path']}co
 same('the agent does not send it again', 'x', $library->value('SELECT cover_hash FROM albums WHERE id = ?', [$album['id']]));
 $song = $library->value('SELECT path FROM songs WHERE album_id = ? AND path IS NOT NULL', [$album['id']]);
 same('its songs have it', $name, $seen($song));
-same('lists have it', true, str_contains(visit('albums/')->body, "$name-300.jpg"));
+same('lists have it', true, str_contains(visit('albums/')->body, "$name-300.webp"));
 same('it is replaced from a song', 303, $send($song, 'image', $image(500, 500)));
 same('only the last one is kept', [3, false], [$count() - $had, $seen($album['path']) === $name]);
 same('it is still there after an import', $seen($song), (static function () use ($library, $root, $seen, $song): ?string {
@@ -347,8 +347,8 @@ $back = static fn (string $place, array $form, array $files = []): Response => p
 );
 same('a background needs an image', 422, $back('page', ['do' => 'save'])->status);
 same('it is saved', '/music/genre/jazz/', $back('page', ['do' => 'save', 'author' => 'Ada <Lens>', 'license' => 'CC BY 4.0', 'source' => 'https://example.com/photo'], $image(2400, 1200))->headers['Location'] ?? null);
-preg_match('~<body class="backed" style="--back:url\(/music/(own/[\w-]+\.jpg)\);--back-small:url\(/music/(own/[\w-]+\.jpg)\)">~', $body('genre/jazz/'), $match);
-same('in two sizes', [2000, 900], array_map(static fn (string $f): int => getimagesize("$folder/images/$f")[0], array_slice($match, 1)));
+preg_match('~<body class="backed" style="--back:url\(/music/(own/[\w-]+\.webp)\);--back-small:url\(/music/(own/[\w-]+\.webp)\)">~', $body('genre/jazz/'), $match);
+same('in two sizes', [2000, 900], array_map(static fn (string $f): int => getimagesizefromstring((string) file_get_contents((string) visit($f)->file))[0], array_slice($match, 1)));
 same('it is served', 200, visit($match[1])->status);
 same('only on its page', false, str_contains($body('genres/'), 'backed'));
 $credits = $body('credits/');

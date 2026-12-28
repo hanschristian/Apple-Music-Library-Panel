@@ -4,8 +4,8 @@ $photo = function (array $artist, string $class = ''): string {
     $photo = $this->images->photo($artist['path']);
     if ($photo !== null) {
         $alt = $this->t($artist['members'] ? 'alt.artist_mosaic' : 'alt.artist_photo', ['name' => $artist['name']]);
-        return "<img class=\"cover$class\" src=\"{$this->url($photo['large'])}\" srcset=\"{$this->url($photo['small'])}"
-            . " 300w, {$this->url($photo['large'])} 600w\" sizes=\"(max-width: 920px) 160px, 340px\" alt=\"$alt\""
+        return "<img class=\"cover$class\" src=\"{$this->image($photo['large'])}\" srcset=\"{$this->image($photo['small'])}"
+            . " 300w, {$this->image($photo['large'])} 600w\" sizes=\"(max-width: 920px) 160px, 340px\" alt=\"$alt\""
             . ' width="600" height="600" fetchpriority="high">';
     }
     // Without a photo, the cover of the most recent album.
@@ -14,7 +14,7 @@ $photo = function (array $artist, string $class = ''): string {
     foreach ($artist['is_various'] ? [] : $albums as $album) {
         if ($file = $this->images->largeCover($album['path'])) {
             $alt = $this->t('alt.cover_by', ['title' => $album['title'], 'artist' => $album['artist']]);
-            return "<img class=\"cover$class\" src=\"{$this->url($file)}\" alt=\"$alt\" width=\"600\" height=\"600\""
+            return "<img class=\"cover$class\" src=\"{$this->image($file)}\" alt=\"$alt\" width=\"600\" height=\"600\""
                 . ' fetchpriority="high">';
         }
     }

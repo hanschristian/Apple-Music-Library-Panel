@@ -9,7 +9,7 @@ return [
 <?php if ($cover !== null || $this->editor !== null): ?>
 <div class="cvn show"><?= $this->replaceable($cover === null
     ? '<span class="cover nocover small"></span>'
-    : "<img class=\"cover small\" src=\"{$this->url($cover)}\" alt=\"{$this->t('alt.playlist', ['name' => $playlist['name']])}\" width=\"300\" height=\"300\">", $playlist['own_image'] !== null) ?></div>
+    : "<img class=\"cover small\" src=\"{$this->image($cover)}\" alt=\"{$this->t('alt.playlist', ['name' => $playlist['name']])}\" width=\"300\" height=\"300\">", $playlist['own_image'] !== null) ?></div>
 <?php endif ?>
 <div class="htext"><p class="kicker"><?= $this->t($kinds[$playlist['kind']]) ?></p>
 <h1 id="playlist-h" class="cl2"><?= self::e($playlist['name']) ?></h1>

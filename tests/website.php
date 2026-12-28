@@ -6,6 +6,8 @@ use MusicLibrary\Config;
 use MusicLibrary\I18n\Languages;
 use MusicLibrary\I18n\Translator;
 use MusicLibrary\Render\App;
+use MusicLibrary\Render\ImageCopies;
+use MusicLibrary\Render\Minify;
 use MusicLibrary\Render\PageCache;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Render\Response;
@@ -281,6 +283,47 @@ $response = visit('album/the-forgotten-few/old-album/');
 same('archived page', [200, true], [$response->status, str_contains($response->body, 'content="noindex')]);
 same('other host', 'https://example.com/music/', visit('', [], ['host' => 'www.example.com'])->headers['Location']);
 same('image', 'image/jpeg', visit('album/the-lanterns/harbour-lights/cover.jpg')->headers['Content-Type']);
+
+// Light copies of the images and of the texts
+$place = 'album/the-lanterns/harbour-lights/';
+same('an image that cannot be read goes as it is', 'image/jpeg', visit("{$place}cover.webp")->headers['Content-Type']);
+imagejpeg(imagecreatetruecolor(300, 300), "$folder/images/{$place}cover.jpg");
+$sizes = [];
+foreach (['cover.webp', 'cover.140.webp'] as $name) {
+    $copy = visit($place . $name);
+    $sizes[] = [$copy->headers['Content-Type'], getimagesize((string) $copy->file)[0], getimagesize((string) $copy->file)['mime']];
+}
+same('copies', [['image/webp', 300, 'image/webp'], ['image/webp', 140, 'image/webp']], $sizes);
+same('only in the sizes of the pages', 404, visit("{$place}cover.999.webp")->status);
+same('a copy of nothing', 404, visit("{$place}other.webp")->status);
+same('the lists have the small one', true, str_contains(visit('songs/')->body, "{$place}cover.140.webp"));
+same('the galleries have the other one', true, str_contains(visit('albums/')->body, "{$place}cover.webp"));
+$copies = new ImageCopies("$folder/images", "$folder/cache");
+same('all at once', 0, $copies->makeAll()['deleted']);
+same('they are already made', 0, $copies->makeAll()['made']);
+$old = $copies->find("{$place}cover.webp")['file'];
+imagejpeg(imagecreatetruecolor(200, 200), "$folder/images/{$place}cover.jpg");
+same('another image has another copy', [false, 200], [
+    $copies->find("{$place}cover.webp")['file'] === $old, getimagesize($copies->find("{$place}cover.webp")['file'])[0],
+]);
+same('the old ones are deleted', [2, false], [$copies->makeAll()['deleted'], is_file($old)]);
+
+same('light styles', 'a:hover,b>i{color:red;content:"a ; b"}c{width:calc(1px + 2px)}', Minify::css(
+    "/* One */\na:hover, b > i {\n\tcolor: red;\n\tcontent: \"a ; b\";\n\t}\n\nc {\n\twidth: calc(1px + 2px);\n\t}\n"
+));
+$scripts = [
+    "const a = 1; // One\nconst b = 'x // y'\nf()" => "const a=1;const b='x // y'\nf()",
+    'a = b / c / d; /* two */ e = /[/ ] \/ /g;' => 'a=b / c / d;e=/[/ ] \/ /g;',
+    '`a  ${ { b: `c  ${ d }` }.b } // e`' => '`a  ${{b:`c  ${ d }`}.b } // e`',
+    "return x\n(y)" => "return x\n(y)",
+    "a + +b\n++c" => "a + +b\n++c",
+];
+foreach ($scripts as $source => $light) {
+    same("light script: $source", $light, Minify::js($source));
+}
+same('light page', '<ul><li><a title="a  b">One</a> <b>two</b><li>Three</ul><pre> a  b </pre><p>x <em>y</em>', Minify::html(
+    "\n<ul>\n<li><a title=\"a  b\">One</a>\n<b>two</b>\n\n<li>Three</ul>\n<pre> a  b </pre>\n<p>x\n<em>y</em>\n"
+));
 same('sitemap', count(array_unique($paths)) - 2, substr_count(visit('sitemap.xml')->body, '<loc>'));
 
 // Search

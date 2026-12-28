@@ -537,11 +537,18 @@ final class View
         return $this->thumbnail($file);
     }
 
-    public function thumbnail(?string $file): string
+    /** Address of an image, whose light copy is what the page gets. @param int $size 0: the one that it has */
+    public function image(string $file, int $size = 0): string
+    {
+        return $this->url($this->images->light($file, $size));
+    }
+
+    /** @param int $size 0 when it is larger than in a list */
+    public function thumbnail(?string $file, int $size = ImageCopies::SMALL): string
     {
         return $file === null
             ? '<span class="cov nocover"></span>'
-            : "<img class=\"cov\" src=\"{$this->url($file)}\" alt=\"\" width=\"46\" height=\"46\" loading=\"lazy\""
+            : "<img class=\"cov\" src=\"{$this->image($file, $size)}\" alt=\"\" width=\"46\" height=\"46\" loading=\"lazy\""
                 . ' decoding="async">';
     }
 
@@ -569,8 +576,8 @@ final class View
     {
         $file = $this->backgrounds[$place]['file'] ?? null;
         $large = $this->images->own($file);
-        return $large === null ? '' : "$property:url({$this->url($large)});$property-small:url("
-            . $this->url($this->images->own(Images::SMALL . $file) ?? $large) . ')';
+        return $large === null ? '' : "$property:url({$this->image($large)});$property-small:url("
+            . $this->image($this->images->own(Images::SMALL . $file) ?? $large) . ')';
     }
 
     /**

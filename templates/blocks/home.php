@@ -162,7 +162,7 @@ return [
         }
         $terms = $this->catalog->albumGenres($album['id'], 3);
         ob_start(); ?>
-<div class="pick"><a href="<?= $this->url($album['path']) ?>" title="<?= self::e($album['title']) ?>"><img class="cov" src="<?= $this->url($cover) ?>" alt="<?= $this->t('alt.cover', ['title' => $album['title']]) ?>" width="300" height="300" loading="lazy" decoding="async"></a>
+<div class="pick"><a href="<?= $this->url($album['path']) ?>" title="<?= self::e($album['title']) ?>"><img class="cov" src="<?= $this->image($cover) ?>" alt="<?= $this->t('alt.cover', ['title' => $album['title']]) ?>" width="300" height="300" loading="lazy" decoding="async"></a>
 <div><p class="t cl2"><?= $this->album($album) ?></p><p class="s"><?= $this->facts($this->artist($album), $this->year($album['year'])) ?></p>
 <p class="chips"><?= $this->terms($terms) ?></p></div></div>
 <?php
@@ -246,7 +246,7 @@ return [
 
     'last_played' => function (array $page): void {
         if ($song = $this->insights->lastPlayed(self::scope($page))): ?>
-<section class="card np" aria-labelledby="last-played"><?= $this->thumbnail($this->images->cover($song['album_path'])) ?>
+<section class="card np" aria-labelledby="last-played"><?= $this->thumbnail($this->images->cover($song['album_path']), 0) ?>
 <div class="main"><h2 class="kicker" id="last-played"><?= $this->t('nowplaying.last') ?></h2>
 <p class="t"><?= $this->song($song) ?></p>
 <p class="s"><?= $this->facts($this->artist($song), $this->album($song)) ?></p>
