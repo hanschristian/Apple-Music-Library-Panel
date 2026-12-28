@@ -51,6 +51,7 @@ It only shows what would change: `new`, or `replaces` when that was already set 
 | `blocks.*`, `theme.*`, … | All the settings that start so |
 | `image:<address>` | The image that the owner chose for an album or an artist, and those behind its page |
 | `page:<address>` | A page of the owner, in all its languages, published or not |
+| `cover:<address>` | The image that the owner chose for a playlist of Music |
 | `playlist:<address>` | The description of a playlist. The Mac is asked to write it in Music too |
 
 Accounts, keys, listeners, visits, comments, votes and the library itself cannot be taken: `src/Panel/Transfer.php` only knows the names above. The program of the server has to be this version or a later one.

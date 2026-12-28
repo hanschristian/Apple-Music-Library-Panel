@@ -37,7 +37,10 @@ $hereOwn->writePage($hereOwn->addPage('about-me/', 1), 'en', ['title' => 'About 
 $playlist = $hereDb->rows("SELECT uid, path FROM playlists WHERE uid = 'C000000000000002'")[0];
 $hereDb->run("UPDATE playlists SET description = 'Written here' WHERE uid = ?", [$playlist['uid']]);
 
-$names = ['site.title', 'paging.*', 'blocks.*', 'theme.*', 'image:artist/the-lanterns/', 'page:about-me/', "playlist:{$playlist['path']}"];
+$hereDb->run("UPDATE playlists SET own_image = 'chosen.jpg' WHERE uid = ?", [$playlist['uid']]);
+file_put_contents("$herePlace/own/chosen.jpg", 'chosen');
+
+$names = ["cover:{$playlist['path']}", 'site.title', 'paging.*', 'blocks.*', 'theme.*', 'image:artist/the-lanterns/', 'page:about-me/', "playlist:{$playlist['path']}"];
 $here->pack($names, "$folder/taken");
 $before = contents($thereDb);
 $plan = $there->plan("$folder/taken");
@@ -78,6 +81,9 @@ same('a draft is still a draft', [[false, 'About me']], array_map(
 same('the Mac is asked for the description', ['Written here', '{"description":"Written here"}'], [
     $thereDb->value('SELECT description FROM playlists WHERE uid = ?', [$playlist['uid']]),
     $thereDb->value("SELECT new FROM orders WHERE kind = 'list' AND uid = ?", [$playlist['uid']]),
+]);
+same('image of a playlist', ['chosen.jpg', true], [
+    $thereDb->value('SELECT own_image FROM playlists WHERE uid = ?', [$playlist['uid']]), is_file("$therePlace/own/chosen.jpg"),
 ]);
 same('nothing is left to change', [], $there->plan("$folder/taken")['changes']);
 foreach (['site.icon', 'library.updated_at', 'agent.*', 'fonts.installed', 'other:x', 'image:artist/the-lanterns', 'page:no/'] as $name) {

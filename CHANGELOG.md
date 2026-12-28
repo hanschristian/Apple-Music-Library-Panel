@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.37.1 · 28 Dec 2026
+
+### Added
+- `tools/publish.sh --settings` can also take the images that the owner chose for the playlists.
+
 ## 0.37.0 · 28 Dec 2026
 
 ### Added

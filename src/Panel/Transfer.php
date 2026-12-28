@@ -25,6 +25,7 @@ use MusicLibrary\Sync\Text;
  *   image:<address>     the image that the owner chose for an album or an artist, and those behind the page
  *   page:<address>      a page of the owner
  *   playlist:<address>  the description of a playlist
+ *   cover:<address>     the image that the owner chose for a playlist
  */
 final class Transfer
 {
@@ -64,7 +65,7 @@ final class Transfer
                 $path === null => $this->packSettings($name),
                 $kind === 'image' => [$this->packImages($path)],
                 $kind === 'page' => [$this->packPage($path)],
-                $kind === 'playlist' => [$this->packPlaylist($path)],
+                in_array($kind, ['playlist', 'cover'], true) => [$this->packPlaylist($path, $kind)],
                 default => throw new InvalidArgumentException("$name is not known."),
             }];
         }
@@ -144,15 +145,19 @@ final class Transfer
         return array_column($this->own->pages(), null, 'path')[$path] ?? null;
     }
 
-    /** @return array<string, mixed> */
-    private function packPlaylist(string $path): array
+    /** @param string $kind playlist or cover @return array<string, mixed> */
+    private function packPlaylist(string $path, string $kind): array
     {
-        $playlist = $this->db->rows('SELECT uid, description FROM playlists WHERE path = ?', [$path])[0]
+        $playlist = $this->db->rows('SELECT uid, description, own_image FROM playlists WHERE path = ?', [$path])[0]
             ?? throw new InvalidArgumentException("$path is not a playlist.");
         if (!preg_match('/^[0-9A-F]{16}$/', $playlist['uid'])) {
             throw new InvalidArgumentException("$path is not a playlist of Music.");
         }
-        return ['kind' => 'playlist', 'name' => $path, 'uid' => $playlist['uid'], 'value' => $playlist['description']];
+        if ($kind === 'cover' && $playlist['own_image'] === null) {
+            throw new InvalidArgumentException("$path has no image of the owner.");
+        }
+        $value = $playlist[$kind === 'cover' ? 'own_image' : 'description'];
+        return ['kind' => $kind, 'name' => $path, 'uid' => $playlist['uid'], 'value' => $value];
     }
 
     /** @param array<string, mixed> $thing @return list<string> */
@@ -161,6 +166,8 @@ final class Transfer
         $files = [];
         if ($thing['kind'] === 'font') {
             $files = array_column($thing['value'], 'file');
+        } elseif ($thing['kind'] === 'cover') {
+            $files = [$thing['value']];
         } elseif ($thing['kind'] === 'image') {
             foreach ($thing['value']['image'] === null ? [] : self::COVER_ENDS as $end) {
                 $files[] = "{$thing['value']['image']}$end.jpg";
@@ -231,6 +238,7 @@ final class Transfer
                     ),
                     'image' => $this->setImages($thing['name'], $thing['value'], $now),
                     'page' => $this->setPage($thing['name'], $thing['value'], $now),
+                    'cover' => $this->setCover($thing['uid'], $thing['value']),
                     'playlist' => (new OrderStore($this->db))->changeList($thing['uid'], ['description' => $thing['value']], $now),
                 };
             }
@@ -279,10 +287,12 @@ final class Transfer
                     throw new InvalidArgumentException("The address $name is taken.");
                 }
                 return [$page === null ? null : array_intersect_key($page, ['published' => 0, 'versions' => 0]), $page !== null];
+            case 'cover':
             case 'playlist':
                 $playlist = $this->panel->playlist($thing['uid'])
                     ?? throw new InvalidArgumentException("The playlist $name is not here.");
-                return [$playlist['description'], $playlist['description'] !== null];
+                $value = $playlist[$thing['kind'] === 'cover' ? 'own_image' : 'description'];
+                return [$value, $value !== null];
             default:
                 throw new InvalidArgumentException("{$thing['kind']} is not known.");
         }
@@ -305,6 +315,15 @@ final class Transfer
         foreach (['header', 'page'] as $place) {
             $old = $this->own->setBackground($key, $place, $value['backgrounds'][$place] ?? null, $now);
             $pictures->deleteBackground($old);
+        }
+    }
+
+    private function setCover(string $uid, string $file): void
+    {
+        $old = $this->panel->playlist($uid)['own_image'];
+        $this->panel->updatePlaylist($uid, ['own_image' => $file]);
+        if ($old !== null && !$this->panel->usesImage($old)) {
+            (new Picture($this->images))->delete($old);
         }
     }
 
