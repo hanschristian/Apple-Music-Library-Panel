@@ -3113,9 +3113,9 @@ msgstr "O ano é uma etiqueta do ficheiro de áudio."
 msgid "panel.attention.artists_country"
 msgstr "Artistas de álbum sem país"
 
-#. MusicBrainz does not have their country. Write it, choose it from the list and press Enter: it is saved at once.
+#. MusicBrainz does not have their country. Fill in all the ones you want, with the suggestions, and save them at once with the button or Enter.
 msgid "panel.attention.artists_country_help"
-msgstr "O MusicBrainz não tem o seu país. Escreva-o, escolha-o na lista e prima Enter: fica guardado de imediato."
+msgstr "O MusicBrainz não tem o seu país. Preencha todos os que quiser, com as sugestões, e guarde-os de uma vez com o botão ou com Enter."
 
 #. Artists with several spellings
 msgid "panel.attention.artist_spellings"
@@ -3513,13 +3513,13 @@ msgstr "Nomes unificados"
 msgid "panel.cards.aliases.help"
 msgstr "As várias grafias do mesmo nome passam a ser uma no site. Os ficheiros não mudam."
 
-#. Duplicate genres
+#. Genres without hyphens
 msgid "panel.cards.genres.title"
-msgstr "Géneros duplicados"
+msgstr "Géneros sem hífen"
 
-#. A genre with hyphens or other signs is replaced by the same one without them, only when your library has both, such as Italo-Disco and Italo Disco. Genres that have no version without signs, such as R&B, stay as they are. Each correction is in Correct songs > Changes, where it can be undone. While this is on, what you undo is corrected again when the Mac sends that song.
+#. No genre keeps a hyphen: Synth-Pop becomes Synth Pop, or the way without a hyphen that your library already has. Other signs, as in R&B, stay unless the same genre is also there without them. Each correction is in Correct songs > Changes, where it can be undone. While this is on, what you undo is corrected again when the Mac sends that song.
 msgid "panel.cards.genres.help"
-msgstr "Um género com hífenes ou outros sinais é substituído pelo mesmo sem eles, só quando a sua biblioteca tem os dois, como Italo-Disco e Italo Disco. Os que não têm versão sem sinais, como R&B, ficam como estão. Cada correção está nas alterações das músicas, onde pode ser anulada. Enquanto estiver ativado, o que anular volta a ser corrigido quando o Mac enviar essa música."
+msgstr "Nenhum género fica com hífen: Synth-Pop passa a Synth Pop, ou à forma sem hífen que a sua biblioteca já tiver. Outros sinais, como em R&B, ficam, a não ser que o mesmo género também exista sem eles. Cada correção está nas alterações das músicas, onde pode ser anulada. Enquanto estiver ativado, o que anular volta a ser corrigido quando o Mac enviar essa música."
 
 #. Unify a name
 msgid "panel.cards.new_alias.title"
@@ -3652,6 +3652,14 @@ msgstr "Guardar"
 #. Save the changes
 msgid "panel.buttons.save_title"
 msgstr "Guardar as alterações"
+
+#. Save all
+msgid "panel.buttons.save_all"
+msgstr "Guardar todos"
+
+#. Save all the countries that are filled in
+msgid "panel.buttons.save_all_title"
+msgstr "Guardar todos os países preenchidos"
 
 #. Create account
 msgid "panel.buttons.create_account"
@@ -3809,9 +3817,9 @@ msgstr "Esquecer a escolha: o álbum volta à sua lista"
 msgid "panel.buttons.genres_on"
 msgstr "Corrigi-los sempre"
 
-#. Correct the duplicate genres now and from now on, also in the audio files and in Music
+#. Take the hyphens out of the genres now and from now on, also in the audio files and in Music
 msgid "panel.buttons.genres_on_title"
-msgstr "Corrigir os géneros duplicados agora e daqui em diante, também nos ficheiros de áudio e na Música"
+msgstr "Tirar os hífenes dos géneros agora e daqui em diante, também nos ficheiros de áudio e na Música"
 
 #. Stop correcting them
 msgid "panel.buttons.genres_off"
@@ -4835,17 +4843,17 @@ msgstr "Artistas"
 msgid "panel.names.members_hint"
 msgstr "Um em cada linha."
 
-#. These genres are in your library also without signs. When you turn on the correction, the Mac writes the change in the audio files and in Music, now and each time that a new one arrives.
+#. This is what would change. When you turn it on, the Mac writes it in the audio files and in Music, now and each time that a genre like these arrives.
 msgid "panel.names.genres_found"
-msgstr "Estes géneros estão na sua biblioteca também sem sinais. Ao ativar a correção, o Mac escreve a alteração nos ficheiros de áudio e na Música, agora e sempre que chegar um novo."
+msgstr "Isto é o que mudaria. Ao ativar, o Mac escreve-o nos ficheiros de áudio e na Música, agora e sempre que chegar um género assim."
 
 #. There are none now. You can have the ones that arrive later corrected, in the audio files and in Music too.
 msgid "panel.names.genres_none"
 msgstr "Agora não há nenhum. Pode fazer com que os que chegarem mais tarde sejam corrigidos, também nos ficheiros de áudio e na Música."
 
-#. The correction is on: each time that the Mac sends songs, their duplicate genres are corrected on the website, in the audio files and in Music.
+#. It is on: each time that the Mac sends songs, their genres lose the hyphens on the website, in the audio files and in Music.
 msgid "panel.names.genres_on"
-msgstr "A correção está ativada: sempre que o Mac envia músicas, os seus géneros duplicados são corrigidos no site, nos ficheiros de áudio e na Música."
+msgstr "Está ativado: sempre que o Mac envia músicas, os seus géneros perdem os hífenes no site, nos ficheiros de áudio e na Música."
 
 #. {old} → {new}: {songs}
 msgid "panel.names.genre_change"
@@ -4871,9 +4879,9 @@ msgstr "Escolher o disco"
 msgid "panel.discogs.review_title"
 msgstr "Álbuns que podem ser vários discos do Discogs"
 
-#. Discogs has several records that can be each of these albums. Choose the right one, and the website shows its data. If you leave them, only that data is missing. Your files do not change.
+#. When Discogs has several records with the title of an album, the oldest one is chosen on its own. These are the albums whose title is not quite the same there. Choose the right one, or leave them: only the data of Discogs is missing on the website. Your files do not change.
 msgid "panel.discogs.review_help"
-msgstr "O Discogs tem vários discos que podem ser cada um destes álbuns. Escolha o certo e o site mostra os seus dados. Se os deixar assim, só faltam esses dados. Os seus ficheiros não mudam."
+msgstr "Quando o Discogs tem vários discos com o título de um álbum, é escolhido sozinho o mais antigo. Estes são os álbuns cujo título não é bem igual lá. Escolha o certo ou deixe-os assim: no site só faltam os dados do Discogs. Os seus ficheiros não mudam."
 
 #. Without a Discogs record
 msgid "panel.discogs.none"
@@ -5042,6 +5050,10 @@ msgstr "Guardado"
 #. Saved: {name}, {country}
 msgid "panel.done.country_saved"
 msgstr "Guardado: {name}, {country}"
+
+#. Countries saved: {artists}
+msgid "panel.done.countries_saved"
+msgstr "Países guardados: {artists}"
 
 #. Turned on. Corrected now: {songs}.
 msgid "panel.done.genres_on"

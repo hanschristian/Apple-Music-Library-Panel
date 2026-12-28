@@ -2383,7 +2383,7 @@ msgid "panel.attention.artists_country"
 msgstr "Album artists without country"
 
 msgid "panel.attention.artists_country_help"
-msgstr "MusicBrainz does not have their country. Write it, choose it from the list and press Enter: it is saved at once."
+msgstr "MusicBrainz does not have their country. Fill in all the ones you want, with the suggestions, and save them at once with the button or Enter."
 
 msgid "panel.attention.artist_spellings"
 msgstr "Artists with several spellings"
@@ -2683,10 +2683,10 @@ msgid "panel.cards.aliases.help"
 msgstr "Different spellings of the same name become one on the website. The files do not change."
 
 msgid "panel.cards.genres.title"
-msgstr "Duplicate genres"
+msgstr "Genres without hyphens"
 
 msgid "panel.cards.genres.help"
-msgstr "A genre with hyphens or other signs is replaced by the same one without them, only when your library has both, such as Italo-Disco and Italo Disco. Genres that have no version without signs, such as R&B, stay as they are. Each correction is in Correct songs > Changes, where it can be undone. While this is on, what you undo is corrected again when the Mac sends that song."
+msgstr "No genre keeps a hyphen: Synth-Pop becomes Synth Pop, or the way without a hyphen that your library already has. Other signs, as in R&B, stay unless the same genre is also there without them. Each correction is in Correct songs > Changes, where it can be undone. While this is on, what you undo is corrected again when the Mac sends that song."
 
 msgid "panel.cards.new_alias.title"
 msgstr "Unify a name"
@@ -2786,6 +2786,12 @@ msgstr "Save"
 
 msgid "panel.buttons.save_title"
 msgstr "Save the changes"
+
+msgid "panel.buttons.save_all"
+msgstr "Save all"
+
+msgid "panel.buttons.save_all_title"
+msgstr "Save all the countries that are filled in"
 
 msgid "panel.buttons.create_account"
 msgstr "Create account"
@@ -2905,7 +2911,7 @@ msgid "panel.buttons.genres_on"
 msgstr "Correct them always"
 
 msgid "panel.buttons.genres_on_title"
-msgstr "Correct the duplicate genres now and from now on, also in the audio files and in Music"
+msgstr "Take the hyphens out of the genres now and from now on, also in the audio files and in Music"
 
 msgid "panel.buttons.genres_off"
 msgstr "Stop correcting them"
@@ -3676,13 +3682,13 @@ msgid "panel.names.members_hint"
 msgstr "One on each line."
 
 msgid "panel.names.genres_found"
-msgstr "These genres are in your library also without signs. When you turn on the correction, the Mac writes the change in the audio files and in Music, now and each time that a new one arrives."
+msgstr "This is what would change. When you turn it on, the Mac writes it in the audio files and in Music, now and each time that a genre like these arrives."
 
 msgid "panel.names.genres_none"
 msgstr "There are none now. You can have the ones that arrive later corrected, in the audio files and in Music too."
 
 msgid "panel.names.genres_on"
-msgstr "The correction is on: each time that the Mac sends songs, their duplicate genres are corrected on the website, in the audio files and in Music."
+msgstr "It is on: each time that the Mac sends songs, their genres lose the hyphens on the website, in the audio files and in Music."
 
 msgid "panel.names.genre_change"
 msgstr "{old} → {new}: {songs}"
@@ -3703,7 +3709,7 @@ msgid "panel.discogs.review_title"
 msgstr "Albums that can be several Discogs records"
 
 msgid "panel.discogs.review_help"
-msgstr "Discogs has several records that can be each of these albums. Choose the right one, and the website shows its data. If you leave them, only that data is missing. Your files do not change."
+msgstr "When Discogs has several records with the title of an album, the oldest one is chosen on its own. These are the albums whose title is not quite the same there. Choose the right one, or leave them: only the data of Discogs is missing on the website. Your files do not change."
 
 msgid "panel.discogs.none"
 msgstr "Without a Discogs record"
@@ -3830,6 +3836,9 @@ msgstr "Saved"
 
 msgid "panel.done.country_saved"
 msgstr "Saved: {name}, {country}"
+
+msgid "panel.done.countries_saved"
+msgstr "Countries saved: {artists}"
 
 msgid "panel.done.genres_on"
 msgstr "Turned on. Corrected now: {songs}."

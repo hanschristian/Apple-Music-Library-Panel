@@ -7,12 +7,15 @@ use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\OrderStore;
 
 /**
- * Genres that are written in several ways in the songs, such as Italo-Disco and Italo Disco (docs/corrections.md).
+ * Genres of the songs without hyphens, and each one written in only one way (docs/corrections.md).
  *
- * The one with hyphens or signs is replaced only when the library also has the same one without them.
+ * Synth-Pop is the Synth Pop or SynthPop that the library has or, without any, Synth Pop. Other signs, as in R&B,
+ * stay unless the library also has the same genre without them.
  */
 final class Genres
 {
+    private const HYPHENS = '/\s*[-\x{2010}-\x{2015}\x{2212}]+\s*/u';
+
     /** Setting: whether they are corrected each time that the Mac sends songs. It belongs to one copy of the website. */
     public const AUTOMATIC = 'names.clean_genres';
 
@@ -35,13 +38,25 @@ final class Genres
             }
         }
         $new = [];
+        // Without a clean one, the most used goes first and gives its letters to the others.
+        arsort($songs);
         foreach (array_keys($songs) as $name) {
             $name = (string) $name;
-            if (self::hasSigns($name) && isset($clean[self::key($name)])) {
-                $new[$name] = $clean[self::key($name)];
+            $plain = self::withoutHyphens($name);
+            if ($plain !== $name && !self::hasSigns($plain)) {
+                $clean[self::key($name)] ??= $plain;
+            }
+            $best = self::hasSigns($name) ? $clean[self::key($name)] ?? $plain : $name;
+            if ($best !== $name) {
+                $new[$name] = $best;
             }
         }
         return $new;
+    }
+
+    public static function withoutHyphens(string $genre): string
+    {
+        return trim((string) preg_replace(self::HYPHENS, ' ', $genre)) ?: $genre;
     }
 
     /** @return list<array{old: string, new: string, songs: int}> what correct() would change */

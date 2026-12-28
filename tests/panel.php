@@ -316,14 +316,23 @@ same('country after an import', 'Iceland', $countryOf());
 edit('names/?tab=countries', ['action' => 'country-delete', 'artist' => $artist]);
 // The same, in the list of the ones without a country
 $library->run('UPDATE artists SET country_id = NULL WHERE name = ?', [$artist]);
+$id = $library->value('SELECT id FROM artists WHERE name = ?', [$artist]);
 $page = panel('?list=artists_country')->body;
 same('a country for each artist', [true, false], [
-    str_contains($page, 'name="artist" value="' . $artist . '"'), str_contains($page, $reference['panel.detail_column']),
+    str_contains($page, 'name="countries[' . $id . ']"'), str_contains($page, $reference['panel.detail_column']),
 ]);
-$wrong = panel('?list=artists_country', ['action' => 'country', 'token' => token(), 'artist' => $artist, 'country' => 'Atlantis']);
-same('an unknown one is explained once', [422, 1], [$wrong->status, substr_count($wrong->body, 'id="form-error"')]);
-same('in any language', true, edit('?list=artists_country', ['action' => 'country', 'artist' => $artist, 'country' => 'Islandia'])['ok']);
-same('it is saved', 'Iceland', $countryOf());
+$other = $library->value('SELECT id FROM artists WHERE id <> ? AND path IS NOT NULL AND own_country IS NULL ORDER BY id LIMIT 1', [$id]);
+$countries = static fn (string $one, string $two): array => ['action' => 'countries', 'countries' => [$id => $one, $other => $two]];
+$wrong = panel('?list=artists_country', $countries('Atlantis', 'Francia') + ['token' => token()]);
+same('an unknown one is explained once, and what was written stays', [422, 1, true], [
+    $wrong->status, substr_count($wrong->body, "id=\"error-$id\""), str_contains($wrong->body, 'value="Atlantis"'),
+]);
+$owned = static fn (int $artist): ?string => $library->rows('SELECT own_country FROM artists WHERE id = ?', [$artist])[0]['own_country'];
+same('none is saved then', [null, null], [$owned($id), $owned($other)]);
+same('several at once, in any language', true, edit('?list=artists_country', $countries('Islandia', 'Francia'))['ok']);
+same('they are saved', ['Iceland', 'Iceland', 'France'], [$countryOf(), $owned($id), $owned($other)]);
+same('the empty ones change nothing', [true, 'Iceland'], [edit('?list=artists_country', $countries('', ''))['ok'], $owned($id)]);
+$library->run('UPDATE artists SET own_country = NULL WHERE id = ?', [$other]);
 edit('names/?tab=countries', ['action' => 'country-delete', 'artist' => $artist]);
 same('country of the import again', $before, $countryOf());
 edit('names/', ['action' => 'alias', 'kind' => 'artist', 'name' => 'Lanterns', 'variants' => "The Lanterns"]);

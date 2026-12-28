@@ -18,7 +18,7 @@ final class PanelStore
              ORDER BY a.sort, s.sort",
         'songs_year' => 'SELECT s.title AS name, a.name AS detail, s.path FROM songs s JOIN artists a ON a.id = s.artist_id
              WHERE s.path IS NOT NULL AND s.year IS NULL ORDER BY a.sort, s.sort',
-        'artists_country' => "SELECT name, '' AS detail, path FROM artists
+        'artists_country' => "SELECT id, name, '' AS detail, path FROM artists
              WHERE path IS NOT NULL AND albums > 0 AND is_various = 0 AND country_id IS NULL ORDER BY sort",
         'artist_spellings' => "SELECT a.name, GROUP_CONCAT(v.name, ' · ') AS detail, a.path FROM (
                  SELECT artist_id AS id, artist_tag AS name FROM songs WHERE path IS NOT NULL

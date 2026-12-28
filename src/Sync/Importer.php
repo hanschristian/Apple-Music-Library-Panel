@@ -7,6 +7,7 @@ use InvalidArgumentException;
 use MusicLibrary\I18n\Names;
 use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\Db;
+use MusicLibrary\Storage\DiscogsStore;
 use MusicLibrary\Storage\HistoryStore;
 use MusicLibrary\Storage\LibraryStore;
 use MusicLibrary\Storage\OrderStore;
@@ -135,6 +136,7 @@ final class Importer
     public function rebuild(): void
     {
         $this->db->transaction(function (): void {
+            (new DiscogsStore($this->db))->chooseOldest();
             $urls = new UrlMap($this->urls->load());
             $paths = $this->library->artistPaths();
             $build = new LibraryBuilder(

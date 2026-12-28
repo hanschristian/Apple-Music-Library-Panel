@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Panel\Sections;
 
+use MusicLibrary\I18n\Names as CountryNames;
 use MusicLibrary\Panel\Outcome;
 use MusicLibrary\Panel\Section;
 use MusicLibrary\Render\Request;
@@ -35,7 +36,7 @@ final class Dashboard extends Section
                 'pager' => ['number' => $number, 'total' => $pages, 'base' => "?list=$list"],
                 'parent' => ['', $this->t('nav.dashboard')],
                 'countries' => $list === 'artists_country' ? $this->desk->countries() : [],
-                'sent' => ['artist' => $request->field('artist', 300), 'country' => $request->field('country', 100)],
+                'sent' => self::sent($request),
             ];
         }
         $attention = [];
@@ -58,14 +59,47 @@ final class Dashboard extends Section
 
     public function act(string $action, Request $request): Outcome
     {
-        if ($action === 'country') {
-            return (new Names($this->desk))->act($action, $request);
+        if ($action === 'countries') {
+            return $this->countries($request);
         }
         if ($action !== 'refresh') {
             return Outcome::error('form');
         }
         $this->desk->agent->ask('sync', $this->desk->now);
         return Outcome::done('asked');
+    }
+
+    /** Saves the countries that are written in the list. With one that is not known, none is saved. */
+    private function countries(Request $request): Outcome
+    {
+        $countries = [];
+        foreach (array_filter(self::sent($request), static fn (string $text): bool => $text !== '') as $artist => $text) {
+            $countries[$artist] = CountryNames::countryCalled($text) ?? '';
+        }
+        if (!$countries) {
+            return Outcome::done('nothing_changed');
+        }
+        if (in_array('', $countries, true)) {
+            return Outcome::error('country_unknown');
+        }
+        $this->desk->db->transaction(function () use ($countries): void {
+            $store = new PanelStore($this->desk->db);
+            foreach ($countries as $artist => $country) {
+                $store->setCountry($artist, $country);
+            }
+            $this->desk->rebuild();
+        });
+        return Outcome::done('countries_saved', ['artists' => $this->desk->view->text->n('units.artist', count($countries))]);
+    }
+
+    /** @return array<int, string> countries of the form, by artist */
+    private static function sent(Request $request): array
+    {
+        $sent = $request->form['countries'] ?? null;
+        return array_map(
+            static fn (string $text): string => trim(mb_substr(mb_scrub($text), 0, 100)),
+            array_filter(is_array($sent) ? $sent : [], static fn (mixed $v, mixed $k): bool => is_string($v) && is_int($k), ARRAY_FILTER_USE_BOTH)
+        );
     }
 
     /** @return list<string> */

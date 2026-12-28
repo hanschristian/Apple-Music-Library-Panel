@@ -13,6 +13,7 @@ use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\LibraryStore;
 use MusicLibrary\Storage\OrderStore;
 use MusicLibrary\Storage\PanelStore;
+use MusicLibrary\Sync\Genres;
 use MusicLibrary\Sync\Importer;
 use MusicLibrary\Sync\Terms;
 use MusicLibrary\Sync\Text;
@@ -250,7 +251,7 @@ final class Radios extends Section
         $genres = [];
         for ($i = 0; $i < count($parts); $i++) {
             $pair = $known[Text::fold($parts[$i] . ', ' . ($parts[$i + 1] ?? ''))] ?? null;
-            $name = $pair ?? $known[Text::fold($parts[$i])] ?? $parts[$i];
+            $name = Genres::withoutHyphens($pair ?? $known[Text::fold($parts[$i])] ?? $parts[$i]);
             $genres[Text::fold($name)] = $name;
             $i += $pair === null ? 0 : 1;
         }

@@ -11,12 +11,13 @@ The tags of the songs are corrected once, in **Correct songs** of the [panel](pa
 
 `admin/songs/?of=` and the address of a page of the website, such as `album/the-lanterns/harbour-lights/` or a combination, opens its songs.
 
-## Duplicate genres
+## Genres without hyphens
 
-**Names and countries** lists the genres that are written with hyphens or other signs when the library also has the same one without them, such as Italo-Disco and Italo Disco. **Correct them always** writes the one without signs in those songs, now and each time that the agent sends songs. Until it is pressed, nothing changes.
+No genre keeps a hyphen: Synth-Pop becomes Synth Pop. **Names and countries** lists the genres that have one, and how many songs. **Correct them always** writes them without it in those songs, now and each time that the agent sends songs. Until it is pressed, nothing changes.
 
-- A genre without another version, such as R&B or Hip-Hop, stays as it is.
-- If there are several without signs, the one with the most songs stays.
+- If the library already has the genre without hyphens, that spelling stays. If there are several, the one with the most songs.
+- Other signs, such as the one of R&B, stay unless the library also has the genre without them.
+- The styles of Discogs and the genres of the radio stations are shown without hyphens too.
 - They are orders like any other correction, in **Changes**. What is undone there is corrected again when the agent sends that song, unless this is turned off.
 - The choice belongs to each copy of the website: publishing does not take it to the server.
 

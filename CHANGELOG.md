@@ -2,11 +2,21 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.44.0 · 28 Dec 2026
+
+### Added
+- The countries of many artists are written in their list and saved at once, with one button or with Enter. If one is not known, none is saved, and what was written stays.
+- The Mac agent 0.14.0 finds more albums in Discogs: the ones of artists that Discogs numbers or writes in another way, the ones with words such as Deluxe Edition in the title, and, with the complete reading, the ones without a master. It has to be downloaded again. [How it works](docs/agent.md).
+
+### Changed
+- When Discogs has several records with the title of an album, the oldest one is chosen without asking, also in the albums that were waiting. Only the ones with another title are left to choose.
+- No genre keeps a hyphen, even if the library does not have it without: Hip-Hop is Hip Hop. This includes the styles of Discogs and the genres of the radio stations. The songs only change if the correction is turned on in **Names and countries**. [How it works](docs/corrections.md#genres-without-hyphens).
+
 ## 0.43.0 · 28 Dec 2026
 
 ### Added
 - The country of an artist is written in the list of the artists without one, with the suggestions of the radio stations and in any language of the website. Enter saves it and goes to the next one.
-- **Names and countries** corrects the genres that are written with hyphens or other signs when the library also has them without, such as Italo-Disco and Italo Disco, also in the files and in Music. It shows what would change, and does nothing until it is turned on. [How it works](docs/corrections.md#duplicate-genres).
+- **Names and countries** corrects the genres that are written with hyphens or other signs when the library also has them without, such as Italo-Disco and Italo Disco, also in the files and in Music. It shows what would change, and does nothing until it is turned on. [How it works](docs/corrections.md#genres-without-hyphens).
 
 ### Changed
 - **Correct songs** and **Discogs** say on the page what they are for, what each field does and what each list has.

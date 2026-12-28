@@ -228,6 +228,21 @@ same('record chosen in the panel', 9, $work['chosen_master']);
 send(['albums' => [$album + ['discogs_status' => 'auto', 'discogs' => $record, 'chosen' => ['master_id' => 9, 'styles' => ['Slowcore']]]]]);
 same('the choice of the panel is completed', ['manual', 'Slowcore', null, 1], $found());
 
+// Of several records with the title of the album, the oldest one
+$agentDb->run("UPDATE albums SET chosen = 0 WHERE path = 'album/the-lanterns/harbour-lights/'");
+$masters = static fn (string $first, string $second): array => ['discogs-masters' => [
+    ['id' => 71, 'title' => $first, 'artist' => 'The Lanterns', 'year' => 2001],
+    ['id' => 72, 'title' => $second, 'artist' => 'The Lanterns', 'year' => 1997],
+    ['id' => 73, 'title' => $second, 'artist' => 'The Lanterns', 'year' => null],
+], 'albums' => [$album + ['discogs_status' => 'review', 'discogs' => ['candidates' => [71, 73, 72]]]]];
+$matched = static fn (): array => array_values($agentDb->rows(
+    "SELECT discogs_status, json_extract(discogs, '$.master_id') AS master FROM albums WHERE path = 'album/the-lanterns/harbour-lights/'"
+)[0]);
+send($masters('Harbour Lights (Live)', 'Harbour Lights at Night'));
+same('another title is left to review', ['review', null], $matched());
+send($masters('Harbour Lights', 'Harbour Lights (Deluxe Edition)'));
+same('the oldest one is chosen', ['auto', 72], $matched());
+
 // Jobs of the panel
 $agentStore->ask('discogs', $agentTime);
 same('waiting job', ['discogs'], agent('state')['jobs']);

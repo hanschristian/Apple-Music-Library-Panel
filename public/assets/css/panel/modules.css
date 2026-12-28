@@ -478,13 +478,12 @@
 	margin-top: 0;
 	}
 
-.panel td > .inline {
-	align-items: center;
-	flex-wrap: nowrap;
-	}
-
-.panel td > .inline input {
-	min-width: 9rem;
+.panel .save-all {
+	bottom: 14px;
+	margin: 14px 0;
+	position: sticky;
+	text-align: center;
+	z-index: 1;
 	}
 
 /* @end */

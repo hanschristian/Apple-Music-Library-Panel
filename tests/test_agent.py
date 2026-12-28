@@ -220,12 +220,49 @@ class Discogs(Case):
         self.assertEqual(("auto", 1, 11, "2× Vinyl, LP", "Pier", "By Ann. Loud", [["Producer", ["Ann"]]]),
                          (one["discogs_status"],) + tuple(one["discogs"][k] for k in (
                              "master_id", "release_id", "format", "label", "notes", "credits")))
-        self.assertEqual(("review", {"candidates": [3, 4]}), (twice["discogs_status"], twice["discogs"]))
+        self.assertEqual(("auto", 3, 1999), (twice["discogs_status"], twice["discogs"]["master_id"], twice["discogs"]["original_year"]))
         self.assertEqual(("none", None), (unknown["discogs_status"], unknown["discogs"]))
         self.assertEqual((2, 1990), (mine["chosen"]["master_id"], mine["chosen"]["original_year"]))
-        self.assertEqual([3, 4], [m["id"] for m in sent["discogs-masters"]])
         self.assertEqual(("The Lanterns", ["Ann"]), (sent["artists"][0]["name"], sent["artists"][0]["discogs"]["members"]))
         self.assertEqual([], os.listdir(settings.path("discogs")))
+
+    def test_matching(self):
+        def record(tag, uid, artist, title, year, more="", number=5):
+            return ("<%s id='%d'><artists><artist><id>%d</id><name>%s</name></artist></artists><title>%s</title>%s%s</%s>" % (
+                tag, uid, number, artist, title, "<year>%s</year>" % year if tag == "master" else "<released>%s-01-02</released>" % year, more, tag))
+        contents = {
+            "masters": "<masters>%s</masters>" % "".join((
+                record("master", 1, "Tide (6)", "Tide: El Huracán Mexicano", 1998), record("master", 2, "Tide (6)", "Up &amp; Down", 0),
+                record("master", 3, "Tide (6)", "Up And Down", 2001), record("master", 4, "Tide (6)", "Up &amp; Down", 1999),
+                record("master", 5, "Tide (6)", "Film", 1990), record("master", 6, "Tide (6)", "Harbour", 1991),
+                record("master", 7, "潮", "Night", 1984, number=9), record("master", 8, "Various", "Café", 2001, number=194))),
+            "releases": "<releases>%s</releases>" % "".join((
+                record("release", 21, "Tide (6)", "Alone", 2005), record("release", 22, "Tide (6)", "Alone", 2003),
+                record("release", 23, "Tide (6)", "Other Name", 2003, "<master_id>5</master_id>"))),
+            "artists": "<artists><artist><id>5</id><name>Tide (6)</name></artist><artist><id>9</id><name>潮</name>"
+                       "<namevariations><name>Ushio</name></namevariations></artist></artists>",
+        }
+        album = {"artist": "Tide", "various": 0, "discogs_master": None, "discogs_release": None,
+                 "chosen_master": None, "chosen_release": None}
+        titles = ["Tide - El Huracan Mexicano", "Up & Down", "Film (Original Motion Picture Soundtrack)", "Harbour (Live In Japan)",
+                  "Café", "Alone", "Other Name", "Nothing"]
+        sent, website = {}, mock.Mock()
+        website.work.return_value = [dict(album, title=t) for t in titles] + [
+            dict(album, artist="Ushio feat. Ann", title="Night")]
+        website.send.side_effect = sent.update
+
+        def download(url, file, *_):
+            with gzip.open(file, "wb") as fh:
+                fh.write(contents[url].encode())
+        with mock.patch.multiple(discogs, newest=lambda kinds: ("20261201", {k: k for k in kinds}), download=download,
+                                 ask=lambda *_, **__: mock.Mock(headers={})):
+            discogs.run(website, full=True)
+        found = [(a["discogs_status"], (a["discogs"] or {}).get("master_id") or (a["discogs"] or {}).get("candidates")
+                  or (a["discogs"] or {}).get("release_id")) for a in sent["albums"]]
+        self.assertEqual([("auto", 1), ("auto", 4), ("auto", 5), ("review", [6]), ("review", [8]), ("auto", 22), ("auto", 5),
+                          ("none", None), ("auto", 7)], found)
+        self.assertEqual(2003, sent["albums"][5]["discogs"]["original_year"])
+        self.assertEqual(["Tide"], [a["name"] for a in sent["artists"]])
 
 
 class LastFm(Case):

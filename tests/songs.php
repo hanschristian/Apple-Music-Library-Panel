@@ -170,10 +170,16 @@ foreach ($library->rows("SELECT DISTINCT batch FROM orders WHERE state IN ('wait
 $import();
 
 // Genres that are written in several ways
-same('which genre stays', ['Synth-Pop' => 'Synth Pop', 'Synth-pop' => 'Synth Pop', 'G-Funk' => 'GFunk', 'Dance-Pop' => 'DancePop'], Genres::replacements([
-    'Synth-Pop' => 26, 'Synth Pop' => 3, 'Synth-pop' => 1, 'G-Funk' => 9, 'GFunk' => 1, 'R&B' => 5, 'Hip-Hop' => 8,
-    'Dance-Pop' => 1, 'Dance pop' => 1, 'DancePop' => 2, 'Latin Pop' => 1,
-]));
+$new = Genres::replacements([
+    'Synth-Pop' => 26, 'Synth Pop' => 3, 'Synth-pop' => 1, 'G-Funk' => 9, 'GFunk' => 1, 'R&B' => 5, 'Dance-Pop' => 1,
+    'Dance pop' => 1, 'DancePop' => 2, 'Latin Pop' => 1, 'lo-fi' => 1, 'Lo-Fi' => 4, 'Electronic (Dance-pop)' => 7, 'Hip–Hop' => 2,
+]);
+ksort($new);
+same('which genre stays', [
+    'Dance-Pop' => 'DancePop', 'Electronic (Dance-pop)' => 'Electronic (Dance pop)', 'G-Funk' => 'GFunk', 'Hip–Hop' => 'Hip Hop',
+    'Lo-Fi' => 'Lo Fi', 'Synth-Pop' => 'Synth Pop', 'Synth-pop' => 'Synth Pop', 'lo-fi' => 'Lo Fi',
+], $new);
+same('nothing is left to do', [], Genres::replacements(array_fill_keys(array_values($new), 1)));
 $library->run('DELETE FROM orders');
 $tags = $library->pairs('SELECT uid, genre_tag FROM songs');
 $library->run('UPDATE songs SET genre_tag = NULL');
@@ -183,10 +189,10 @@ $library->run("UPDATE songs SET genre_tag = 'Hip-Hop' WHERE uid = ?", [$uid(3)])
 same('what would change is shown', true, str_contains(panel('names/')->body, 'Italo-Disco → Italo Disco'));
 same('nothing changes until it is asked for', 0, $orders->counts()['waiting']);
 same('they are corrected', true, edit('names/', ['action' => 'genres', 'automatic' => '1'])['ok']);
-same('each genre once, and only the ones with another spelling', ['Pop/ Italo Disco', 'Italo Disco', 'Hip-Hop'], [
+same('each genre once, and none with a hyphen', ['Pop/ Italo Disco', 'Italo Disco', 'Hip Hop'], [
     $song($uid(1))['genre_tag'], $song($uid(2))['genre_tag'], $song($uid(3))['genre_tag'],
 ]);
-same('the Mac is asked for them', [[$uid(1), ['genre' => 'Pop/ Italo Disco']]], array_map(
+same('the Mac is asked for them', [[$uid(1), ['genre' => 'Pop/ Italo Disco']], [$uid(3), ['genre' => 'Hip Hop']]], array_map(
     static fn (array $o): array => [$o['uid'], (array) $o['values']],
     $orders->waiting(9)
 ));
@@ -196,7 +202,7 @@ $send = static function (string $genre) use ($library, $uid): void {
     (new MusicLibrary\Sync\Importer($library))->update(MusicLibrary\Sync\Sources::open($folder));
 };
 $send('Italo-disco');
-same('also what the Mac sends later', ['Italo Disco', 2], [$song($uid(2))['genre_tag'], $orders->counts()['waiting']]);
+same('also what the Mac sends later', ['Italo Disco', 3], [$song($uid(2))['genre_tag'], $orders->counts()['waiting']]);
 $answer();
 edit('names/', ['action' => 'genres', 'automatic' => '0']);
 $send('Italo-disco');

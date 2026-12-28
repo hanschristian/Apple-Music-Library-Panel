@@ -39,7 +39,12 @@ After one minute without changes, or 5 at most, it reads the library and the tag
 
 If more than 20 songs and more than one in ten are missing, nothing is sent until the panel accepts it: a disk is probably not connected.
 
-The files of Discogs are read in the Mac, only when the panel asks for it, and deleted afterwards.
+The files of Discogs are read in the Mac, only when the panel asks for it, and deleted afterwards. An album is found by its artist and its title:
+
+- Discogs numbers the artists with the same name, such as Oasis (2), and keeps other spellings of each one. All of them count.
+- Words such as Deluxe Edition or Original Soundtrack do not count in the title. If the rest is the same, the oldest record is chosen.
+- A title that is only similar, or a record of several artists, is left to choose in the panel.
+- Many records have no master, which is what groups the editions of an album. They are only found with the complete reading, a download of about 10 GB.
 
 ## Code
 

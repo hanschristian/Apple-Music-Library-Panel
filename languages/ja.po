@@ -3093,9 +3093,9 @@ msgstr "年は音声ファイルのタグです。"
 msgid "panel.attention.artists_country"
 msgstr "国のないアルバムアーティスト"
 
-#. MusicBrainz does not have their country. Write it, choose it from the list and press Enter: it is saved at once.
+#. MusicBrainz does not have their country. Fill in all the ones you want, with the suggestions, and save them at once with the button or Enter.
 msgid "panel.attention.artists_country_help"
-msgstr "MusicBrainzに国の情報がありません。国を書き、一覧から選んでEnterキーを押すと、すぐに保存されます。"
+msgstr "MusicBrainzに国の情報がありません。候補を使って好きなだけ入力し、ボタンまたはEnterキーでまとめて保存します。"
 
 #. Artists with several spellings
 msgid "panel.attention.artist_spellings"
@@ -3493,13 +3493,13 @@ msgstr "統一した名前"
 msgid "panel.cards.aliases.help"
 msgstr "同じ名前の異なる表記をサイトで一つにまとめます。ファイルは変わりません。"
 
-#. Duplicate genres
+#. Genres without hyphens
 msgid "panel.cards.genres.title"
-msgstr "重複したジャンル"
+msgstr "ハイフンなしのジャンル"
 
-#. A genre with hyphens or other signs is replaced by the same one without them, only when your library has both, such as Italo-Disco and Italo Disco. Genres that have no version without signs, such as R&B, stay as they are. Each correction is in Correct songs > Changes, where it can be undone. While this is on, what you undo is corrected again when the Mac sends that song.
+#. No genre keeps a hyphen: Synth-Pop becomes Synth Pop, or the way without a hyphen that your library already has. Other signs, as in R&B, stay unless the same genre is also there without them. Each correction is in Correct songs > Changes, where it can be undone. While this is on, what you undo is corrected again when the Mac sends that song.
 msgid "panel.cards.genres.help"
-msgstr "ハイフンなどの記号があるジャンルは、Italo-DiscoとItalo Discoのようにライブラリに両方ある場合だけ、記号のないものに置き換えられます。R&Bのように記号のない形がないものは、そのままです。修正は曲の変更一覧にあり、取り消せます。オンの間は、取り消したものもMacがその曲を送ると再び修正されます。"
+msgstr "ハイフンのあるジャンルは残りません。Synth-PopはSynth Pop、またはライブラリにすでにあるハイフンなしの形になります。R&Bなどのほかの記号は、同じジャンルが記号なしでもある場合を除いて残ります。修正は曲の変更一覧にあり、取り消せます。オンの間は、取り消したものもMacがその曲を送ると再び修正されます。"
 
 #. Unify a name
 msgid "panel.cards.new_alias.title"
@@ -3632,6 +3632,14 @@ msgstr "保存"
 #. Save the changes
 msgid "panel.buttons.save_title"
 msgstr "変更を保存"
+
+#. Save all
+msgid "panel.buttons.save_all"
+msgstr "すべて保存"
+
+#. Save all the countries that are filled in
+msgid "panel.buttons.save_all_title"
+msgstr "入力した国をすべて保存する"
 
 #. Create account
 msgid "panel.buttons.create_account"
@@ -3789,9 +3797,9 @@ msgstr "選択を取り消し、アルバムを元の一覧に戻す"
 msgid "panel.buttons.genres_on"
 msgstr "常に修正する"
 
-#. Correct the duplicate genres now and from now on, also in the audio files and in Music
+#. Take the hyphens out of the genres now and from now on, also in the audio files and in Music
 msgid "panel.buttons.genres_on_title"
-msgstr "重複したジャンルを今と今後、オーディオファイルとミュージックでも修正する"
+msgstr "ジャンルのハイフンを今と今後、オーディオファイルとミュージックでも取り除く"
 
 #. Stop correcting them
 msgid "panel.buttons.genres_off"
@@ -4815,17 +4823,17 @@ msgstr "アーティスト"
 msgid "panel.names.members_hint"
 msgstr "1行に1人。"
 
-#. These genres are in your library also without signs. When you turn on the correction, the Mac writes the change in the audio files and in Music, now and each time that a new one arrives.
+#. This is what would change. When you turn it on, the Mac writes it in the audio files and in Music, now and each time that a genre like these arrives.
 msgid "panel.names.genres_found"
-msgstr "これらのジャンルは、記号のない形もライブラリにあります。修正をオンにすると、今回と、新しいものが届くたびに、Macがオーディオファイルとミュージックに書き込みます。"
+msgstr "変わるのは次のとおりです。オンにすると、今回と、このようなジャンルが届くたびに、Macがオーディオファイルとミュージックに書き込みます。"
 
 #. There are none now. You can have the ones that arrive later corrected, in the audio files and in Music too.
 msgid "panel.names.genres_none"
 msgstr "今はありません。今後届くものを、オーディオファイルとミュージックも含めて修正するようにできます。"
 
-#. The correction is on: each time that the Mac sends songs, their duplicate genres are corrected on the website, in the audio files and in Music.
+#. It is on: each time that the Mac sends songs, their genres lose the hyphens on the website, in the audio files and in Music.
 msgid "panel.names.genres_on"
-msgstr "修正はオンです。Macが曲を送るたびに、重複したジャンルがサイト、オーディオファイル、ミュージックで修正されます。"
+msgstr "オンです。Macが曲を送るたびに、ジャンルのハイフンがサイト、オーディオファイル、ミュージックから取り除かれます。"
 
 #. {old} → {new}: {songs}
 msgid "panel.names.genre_change"
@@ -4851,9 +4859,9 @@ msgstr "レコードを選ぶ"
 msgid "panel.discogs.review_title"
 msgstr "Discogsのレコードの候補が複数あるアルバム"
 
-#. Discogs has several records that can be each of these albums. Choose the right one, and the website shows its data. If you leave them, only that data is missing. Your files do not change.
+#. When Discogs has several records with the title of an album, the oldest one is chosen on its own. These are the albums whose title is not quite the same there. Choose the right one, or leave them: only the data of Discogs is missing on the website. Your files do not change.
 msgid "panel.discogs.review_help"
-msgstr "これらのアルバムには、Discogsに候補のレコードが複数あります。正しいものを選ぶと、サイトにそのデータが表示されます。そのままでも、足りないのはそのデータだけです。ファイルは変わりません。"
+msgstr "アルバムと同じタイトルのレコードがDiscogsに複数ある場合は、最も古いものが自動で選ばれます。ここにあるのは、タイトルが完全には一致しないアルバムです。正しいものを選ぶか、そのままにしてください。サイトに足りないのはDiscogsのデータだけです。ファイルは変わりません。"
 
 #. Without a Discogs record
 msgid "panel.discogs.none"
@@ -5022,6 +5030,10 @@ msgstr "保存しました"
 #. Saved: {name}, {country}
 msgid "panel.done.country_saved"
 msgstr "保存しました:{name}、{country}"
+
+#. Countries saved: {artists}
+msgid "panel.done.countries_saved"
+msgstr "国を保存しました:{artists}"
 
 #. Turned on. Corrected now: {songs}.
 msgid "panel.done.genres_on"

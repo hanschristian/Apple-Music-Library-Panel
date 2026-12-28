@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Storage;
 
+use MusicLibrary\Sync\Genres;
 use MusicLibrary\Sync\LibraryBuilder;
 use MusicLibrary\Sync\Text;
 
@@ -387,7 +388,7 @@ final class CatalogStore
     public function termNamed(string $kind, string $name): array
     {
         return $this->row('SELECT * FROM terms WHERE kind = ? AND key = ?', [$kind, Text::fold($name)])
-            ?? ['kind' => $kind, 'name' => $name, 'path' => null];
+            ?? ['kind' => $kind, 'name' => $kind === 'genre' ? Genres::withoutHyphens($name) : $name, 'path' => null];
     }
 
     /** @return list<array<string, mixed>> artists of the songs of a term */

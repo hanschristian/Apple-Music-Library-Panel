@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Storage;
 
+use MusicLibrary\Sync\Text;
+
 /** Matches between the albums of the library and the records of Discogs. */
 final class DiscogsStore
 {
@@ -12,6 +14,10 @@ final class DiscogsStore
         'none' => "(b.discogs_status = 'none' AND b.chosen = 0 OR b.discogs_status IS NULL)",
         'chosen' => 'b.chosen = 1',
     ];
+
+    /** What only tells one edition of a record from another one, as in agent/discogs.py. */
+    private const EDITION = '/\s*[(\[](?![^)\]]*\b(?:live|remix|rmx|mix)\b)[^)\]]*\b(?:edition|remaster(?:ed)?|deluxe|bonus|expanded'
+        . '|reissue|soundtrack|motion picture|banda sonora|bande originale|colonna sonora)\b[^)\]]*[)\]]/iu';
 
     public function __construct(private readonly Db $db)
     {
@@ -50,6 +56,47 @@ final class DiscogsStore
         return $rows;
     }
 
+    /**
+     * Of several records with the title of an album, it is the oldest one, which is the original. Only the albums whose
+     * candidates have another title are left to review.
+     */
+    public function chooseOldest(): void
+    {
+        $rows = $this->db->rows("SELECT id, title, found FROM albums WHERE chosen = 0 AND found_status = 'review' AND found IS NOT NULL");
+        foreach ($rows as $album) {
+            $title = self::titleKey($album['title']);
+            $same = array_filter(
+                array_map($this->master(...), json_decode($album['found'], true, 64, JSON_THROW_ON_ERROR)['candidates'] ?? []),
+                static fn (?array $m): bool => $m !== null && self::titleKey($m['title']) === $title
+            );
+            if (!$same) {
+                continue;
+            }
+            usort($same, static fn (array $a, array $b): int => [$a['year'] ?: 9999, $a['id']] <=> [$b['year'] ?: 9999, $b['id']]);
+            $found = json_encode(self::data($same[0]), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+            $this->db->run(
+                "UPDATE albums SET found_status = 'auto', discogs_status = 'auto', found = ?1, discogs = ?1 WHERE id = ?2",
+                [$found, $album['id']]
+            );
+            $this->updateYear($album['id']);
+        }
+    }
+
+    private static function titleKey(string $title): string
+    {
+        $plain = (string) preg_replace(self::EDITION, '', $title);
+        return Text::words(str_replace('&', ' and ', $plain)) ?: Text::words($title);
+    }
+
+    /** @param array<string, mixed> $master @return array<string, mixed> what an album keeps of it */
+    private static function data(array $master): array
+    {
+        return [
+            'master_id' => $master['id'], 'original_year' => $master['year'],
+            'genres' => json_decode($master['genres'], true), 'styles' => json_decode($master['styles'], true),
+        ];
+    }
+
     /** @return array<string, mixed>|null */
     public function master(int $id): ?array
     {
@@ -69,11 +116,7 @@ final class DiscogsStore
         $this->save($album, 'manual', [
             'master_id' => $kind === 'master' ? $id : null,
             'release_id' => $kind === 'release' ? $id : null,
-        ] + ($master === null ? [] : [
-            'original_year' => $master['year'],
-            'genres' => json_decode($master['genres'], true),
-            'styles' => json_decode($master['styles'], true),
-        ]));
+        ] + ($master === null ? [] : self::data($master)));
     }
 
     public function chooseNone(int $album): void
