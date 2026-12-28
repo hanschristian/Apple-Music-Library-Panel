@@ -5645,7 +5645,7 @@ msgid "panel.guide.use.5"
 msgstr "Para o atualizar, transfira-o de novo e escolha a mesma opção. Continua a partir de onde estava."
 
 msgid "panel.guide.use.6"
-msgstr "A opção 6 apaga o elemento de início de sessão e tudo o que o agente guarda. A música e o site ficam como estão."
+msgstr "A opção 7 apaga o elemento de início de sessão e tudo o que o agente guarda. A música e o site ficam como estão."
 
 msgid "panel.guide.use.7"
 msgstr "Está tudo na pasta Library/Application Support/Apple Music Library Panel do utilizador. O ficheiro agent.log diz o que o agente faz."
@@ -7417,3 +7417,6 @@ msgstr "Marcada como spam: {name}"
 #. Removed: {name}
 msgid "panel.done.recommendation_reject"
 msgstr "Retirada: {name}"
+
+msgid "panel.program.other_website"
+msgstr "O agente deste Mac trabalha para {old}, e esta transferência é de {new}. Só pode trabalhar para um site. 1: mudar para {new}. Só Return: deixar como está."

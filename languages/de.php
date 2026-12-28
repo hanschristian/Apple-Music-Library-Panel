@@ -1531,7 +1531,7 @@ return array (
   'panel.guide.use.3' => 'Option 3 beendet den Agenten. Wenn er installiert ist, startet er bei der nächsten Anmeldung wieder.',
   'panel.guide.use.4' => 'Die Taste Pausieren unter „Mac-Agent“ hält ihn vom Panel aus an, ohne an den Mac zu gehen.',
   'panel.guide.use.5' => 'Zum Aktualisieren lade ihn neu und wähle dieselbe Option. Er macht dort weiter, wo er war.',
-  'panel.guide.use.6' => 'Option 6 löscht das Anmeldeobjekt und alles, was der Agent speichert. Musik und Website bleiben, wie sie sind.',
+  'panel.guide.use.6' => 'Option 7 löscht das Anmeldeobjekt und alles, was der Agent speichert. Musik und Website bleiben, wie sie sind.',
   'panel.guide.use.7' => 'Alles liegt im Ordner Library/Application Support/Apple Music Library Panel des Benutzers. Die Datei agent.log sagt, was der Agent macht.',
   'panel.guide.how.1' => 'Er prüft alle 15 Sekunden den laufenden Titel, jede Minute die Mediathek und alle 5 Minuten die Dateien.',
   'panel.guide.how.2' => 'Nach einer Minute ohne Änderungen vergleicht er die Mediathek mit der Website und sendet nur die Unterschiede. Wurden Titel nur gehört, macht er das einmal pro Stunde.',
@@ -2018,4 +2018,5 @@ return array (
   'panel.done.recommendation_accept' => 'Angenommen: {name}',
   'panel.done.recommendation_spam' => 'Als Spam markiert: {name}',
   'panel.done.recommendation_reject' => 'Entfernt: {name}',
+  'panel.program.other_website' => 'Der Agent dieses Macs arbeitet für {old}, und dieser Download ist von {new}. Er kann nur für eine Website arbeiten. 1: auf {new} umstellen. Nur Return: alles so lassen.',
 );

@@ -1531,7 +1531,7 @@ return array (
   'panel.guide.use.3' => 'La opción 3 detiene el agente. Si está instalado, se inicia de nuevo en el siguiente inicio de sesión.',
   'panel.guide.use.4' => 'El botón Pausar de «Agente del Mac» lo detiene desde el panel, sin ir al Mac.',
   'panel.guide.use.5' => 'Para actualizarlo, descárgalo de nuevo y elige la misma opción. Sigue desde donde estaba.',
-  'panel.guide.use.6' => 'La opción 6 borra el ítem de inicio y todo lo que guarda el agente. La música y la web se quedan como están.',
+  'panel.guide.use.6' => 'La opción 7 borra el ítem de inicio y todo lo que guarda el agente. La música y la web se quedan como están.',
   'panel.guide.use.7' => 'Todo está en la carpeta Library/Application Support/Apple Music Library Panel del usuario. El archivo agent.log dice qué hace el agente.',
   'panel.guide.how.1' => 'Mira la canción que suena cada 15 segundos, la biblioteca cada minuto y los archivos cada 5 minutos.',
   'panel.guide.how.2' => 'Tras un minuto sin cambios, compara la biblioteca con la web y envía solo las diferencias. Si solo se han escuchado canciones, lo hace una vez por hora.',
@@ -2018,4 +2018,5 @@ return array (
   'panel.done.recommendation_accept' => 'Aceptada: {name}',
   'panel.done.recommendation_spam' => 'Marcada como spam: {name}',
   'panel.done.recommendation_reject' => 'Quitada: {name}',
+  'panel.program.other_website' => 'El agente de este Mac trabaja para {old}, y esta descarga es de {new}. Solo puede trabajar para una web. 1: cambiarlo a {new}. Solo Intro: dejarlo como está.',
 );

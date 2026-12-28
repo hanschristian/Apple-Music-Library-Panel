@@ -1508,7 +1508,7 @@ return array (
   'panel.guide.use.3' => '項目3はエージェントを停止します。インストールしてある場合は、次のログインでまた起動します。',
   'panel.guide.use.4' => '「Macエージェント」の「一時停止」ボタンを使うと、Macに触らずにパネルから止められます。',
   'panel.guide.use.5' => '更新するには、もう一度ダウンロードして同じ項目を選びます。続きから動きます。',
-  'panel.guide.use.6' => '項目6は、ログイン項目とエージェントが保存したものをすべて削除します。音楽とサイトはそのままです。',
+  'panel.guide.use.6' => '項目7は、ログイン項目とエージェントが保存したものをすべて削除します。音楽とサイトはそのままです。',
   'panel.guide.use.7' => 'すべてユーザのLibrary/Application Support/Apple Music Library Panelフォルダにあります。agent.logファイルに、エージェントのしたことが書かれています。',
   'panel.guide.how.1' => '再生中の曲は15秒ごと、ライブラリは1分ごと、ファイルは5分ごとに確認します。',
   'panel.guide.how.2' => '変更が1分間なければ、ライブラリとサイトを比べ、違いだけを送ります。曲を聴いただけの場合は、1時間に1回です。',
@@ -1993,4 +1993,5 @@ return array (
   'panel.done.recommendation_accept' => '承認しました：{name}',
   'panel.done.recommendation_spam' => 'スパムにしました：{name}',
   'panel.done.recommendation_reject' => '取り除きました：{name}',
+  'panel.program.other_website' => 'このMacのエージェントは{old}用に動作しており、このダウンロードは{new}用です。対応できるウェブサイトは1つだけです。1：{new}に変更する。Returnのみ：そのままにする。',
 );

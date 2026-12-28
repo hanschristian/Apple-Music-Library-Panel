@@ -1531,7 +1531,7 @@ return array (
   'panel.guide.use.3' => 'Option 3 stops the agent. If it is installed, it starts again at the next login.',
   'panel.guide.use.4' => 'The button Pause of “Mac agent” stops it from the panel, without going to the Mac.',
   'panel.guide.use.5' => 'To update it, download it again and choose the same option. It goes on from where it was.',
-  'panel.guide.use.6' => 'Option 6 deletes the login item and everything the agent keeps. The music and the website stay as they are.',
+  'panel.guide.use.6' => 'Option 7 deletes the login item and everything the agent keeps. The music and the website stay as they are.',
   'panel.guide.use.7' => 'Everything is in the folder Library/Application Support/Apple Music Library Panel of the user. The file agent.log says what the agent does.',
   'panel.guide.how.1' => 'It looks at the song that plays every 15 seconds, at the library every minute and at the files every 5 minutes.',
   'panel.guide.how.2' => 'After one minute without changes, it compares the library with the website and sends only the differences. If songs were only played, it does so once an hour.',
@@ -2018,4 +2018,5 @@ return array (
   'panel.done.recommendation_accept' => 'Accepted: {name}',
   'panel.done.recommendation_spam' => 'Marked as spam: {name}',
   'panel.done.recommendation_reject' => 'Removed: {name}',
+  'panel.program.other_website' => 'The agent of this Mac works for {old}, and this download is of {new}. It can only work for one website. 1: change it to {new}. Only Return: leave it as it is.',
 );

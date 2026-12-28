@@ -1531,7 +1531,7 @@ return array (
   'panel.guide.use.3' => 'L’option 3 arrête l’agent. S’il est installé, il redémarre à la prochaine ouverture de session.',
   'panel.guide.use.4' => 'Le bouton Mettre en pause de « Agent du Mac » l’arrête depuis le panneau, sans aller sur le Mac.',
   'panel.guide.use.5' => 'Pour le mettre à jour, téléchargez-le de nouveau et choisissez la même option. Il reprend là où il était.',
-  'panel.guide.use.6' => 'L’option 6 supprime l’élément d’ouverture et tout ce que l’agent garde. La musique et le site restent tels quels.',
+  'panel.guide.use.6' => 'L’option 7 supprime l’élément d’ouverture et tout ce que l’agent garde. La musique et le site restent tels quels.',
   'panel.guide.use.7' => 'Tout est dans le dossier Library/Application Support/Apple Music Library Panel de l’utilisateur. Le fichier agent.log dit ce que fait l’agent.',
   'panel.guide.how.1' => 'Il regarde le morceau en cours toutes les 15 secondes, la bibliothèque chaque minute et les fichiers toutes les 5 minutes.',
   'panel.guide.how.2' => 'Après une minute sans changement, il compare la bibliothèque avec le site et n’envoie que les différences. Si des morceaux ont seulement été écoutés, il le fait une fois par heure.',
@@ -2018,4 +2018,5 @@ return array (
   'panel.done.recommendation_accept' => 'Acceptée : {name}',
   'panel.done.recommendation_spam' => 'Marquée comme spam : {name}',
   'panel.done.recommendation_reject' => 'Retirée : {name}',
+  'panel.program.other_website' => 'L’agent de ce Mac travaille pour {old}, et ce téléchargement est celui de {new}. Il ne peut travailler que pour un site. 1 : passer à {new}. Retour seul : ne rien changer.',
 );

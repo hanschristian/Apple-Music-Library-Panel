@@ -5645,7 +5645,7 @@ msgid "panel.guide.use.5"
 msgstr "Para actualizarlo, descárgalo de nuevo y elige la misma opción. Sigue desde donde estaba."
 
 msgid "panel.guide.use.6"
-msgstr "La opción 6 borra el ítem de inicio y todo lo que guarda el agente. La música y la web se quedan como están."
+msgstr "La opción 7 borra el ítem de inicio y todo lo que guarda el agente. La música y la web se quedan como están."
 
 msgid "panel.guide.use.7"
 msgstr "Todo está en la carpeta Library/Application Support/Apple Music Library Panel del usuario. El archivo agent.log dice qué hace el agente."
@@ -7417,3 +7417,6 @@ msgstr "Marcada como spam: {name}"
 #. Removed: {name}
 msgid "panel.done.recommendation_reject"
 msgstr "Quitada: {name}"
+
+msgid "panel.program.other_website"
+msgstr "El agente de este Mac trabaja para {old}, y esta descarga es de {new}. Solo puede trabajar para una web. 1: cambiarlo a {new}. Solo Intro: dejarlo como está."

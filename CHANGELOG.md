@@ -2,6 +2,15 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.27.1 · 28 Dec 2026
+
+### Added
+- The menu of the Mac agent 0.12.0 shows which website it works for, and asks before a download of another website takes its place.
+
+### Fixed
+- Options such as **Bring the images of the playlists** installed the new program and its address, but the agent that starts with the Mac went on with the earlier ones. It now starts again with them.
+- The guide gave the number of another option to remove the agent.
+
 ## 0.27.0 · 28 Dec 2026
 
 ### Removed

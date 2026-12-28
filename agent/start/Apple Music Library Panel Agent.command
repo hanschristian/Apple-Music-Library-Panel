@@ -6,6 +6,7 @@ FOLDER="$HOME/Library/Application Support/Apple Music Library Panel"
 NAME="apple-music-library-panel-agent"
 ITEM="$HOME/Library/LaunchAgents/$NAME.plist"
 PYTHON="$FOLDER/venv/bin/python"
+IS_STOPPED=                                      # the login item, while its program is replaced
 # shellcheck source=/dev/null
 . "$PROGRAM/texts.sh"
 
@@ -19,6 +20,17 @@ unload() {
     for _ in {1..40}; do is_loaded || return; sleep 0.5; done
 }
 
+load() { launchctl bootstrap "gui/$(id -u)" "$ITEM"; }
+# The login item goes on with the program and the website that it has now.
+go_on() {
+    [ -n "$IS_STOPPED" ] || return
+    IS_STOPPED=
+    load
+}
+trap go_on EXIT
+# Address of the website in the settings of a folder
+website() { sed -n 's/.*"address": *"\([^"]*\)".*/\1/p' "$1/config.json" 2>/dev/null; }
+
 find_python() {
     # The one of Apple comes with its developer tools. Without them, macOS offers to install them.
     local python
@@ -29,8 +41,24 @@ find_python() {
     return 1
 }
 
+# An agent works for one website. The download of another one takes its place only when the person says so.
+is_right_website() {
+    local old new text
+    old="$(website "$FOLDER")"
+    new="$(website "$PROGRAM")"
+    [ -z "$old" ] || [ "$old" = "$new" ] && return
+    text="${T_other_website//\{old\}/$old}"
+    ask "${text//\{new\}/$new}"
+    [ "$answer" = 1 ]
+}
+
 prepare() {
+    is_right_website || return 1
     mkdir -p -m 700 "$FOLDER" || return 1
+    if is_loaded; then
+        unload
+        IS_STOPPED=1
+    fi
     rm -rf "$FOLDER/program"
     cp -R "$PROGRAM" "$FOLDER/program" || return 1
     xattr -dr com.apple.quarantine "$FOLDER/program" 2>/dev/null
@@ -61,8 +89,9 @@ start_here() {
 }
 
 install_item() {
-    unload
     prepare || return
+    unload
+    IS_STOPPED=
     # The name of this file is the one in System Settings > General > Login Items.
     local launcher="$FOLDER/$NAME" path
     printf '#!/bin/bash\ncd "$(dirname "$0")" && exec venv/bin/python program/agent.py run\n' > "$launcher"
@@ -85,7 +114,7 @@ install_item() {
 </dict>
 </plist>
 PLIST
-    if launchctl bootstrap "gui/$(id -u)" "$ITEM"; then say "$T_installed"; else say "$T_not_installed"; fi
+    if load; then say "$T_installed"; else say "$T_not_installed"; fi
 }
 
 stop() {
@@ -127,7 +156,9 @@ remove() {
 }
 
 while true; do
+    go_on
     if is_loaded; then say "$T_title · $T_state_on"; else say "$T_title · $T_state_off"; fi
+    [ -f "$FOLDER/config.json" ] && website "$FOLDER"
     printf '  1  %s\n  2  %s\n  3  %s\n  4  %s\n  5  %s\n  6  %s\n  7  %s\n  8  %s\n' \
         "$T_start" "$T_install" "$T_stop" "$T_ids" "$T_lastfm" "$T_covers" "$T_remove" "$T_close"
     ask "$T_choose"

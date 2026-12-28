@@ -5645,7 +5645,7 @@ msgid "panel.guide.use.5"
 msgstr "Per aggiornarlo, scaricalo di nuovo e scegli la stessa opzione. Riprende da dov’era."
 
 msgid "panel.guide.use.6"
-msgstr "L’opzione 6 elimina l’elemento login e tutto quello che l’agente conserva. La musica e il sito restano come sono."
+msgstr "L’opzione 7 elimina l’elemento login e tutto quello che l’agente conserva. La musica e il sito restano come sono."
 
 msgid "panel.guide.use.7"
 msgstr "Tutto si trova nella cartella Library/Application Support/Apple Music Library Panel dell’utente. Il file agent.log dice che cosa fa l’agente."
@@ -7417,3 +7417,6 @@ msgstr "Segnato come spam: {name}"
 #. Removed: {name}
 msgid "panel.done.recommendation_reject"
 msgstr "Tolto: {name}"
+
+msgid "panel.program.other_website"
+msgstr "L’agente di questo Mac lavora per {old}, e questo download è di {new}. Può lavorare per un solo sito. 1: passare a {new}. Solo Invio: lasciare tutto com’è."

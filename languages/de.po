@@ -5645,7 +5645,7 @@ msgid "panel.guide.use.5"
 msgstr "Zum Aktualisieren lade ihn neu und wähle dieselbe Option. Er macht dort weiter, wo er war."
 
 msgid "panel.guide.use.6"
-msgstr "Option 6 löscht das Anmeldeobjekt und alles, was der Agent speichert. Musik und Website bleiben, wie sie sind."
+msgstr "Option 7 löscht das Anmeldeobjekt und alles, was der Agent speichert. Musik und Website bleiben, wie sie sind."
 
 msgid "panel.guide.use.7"
 msgstr "Alles liegt im Ordner Library/Application Support/Apple Music Library Panel des Benutzers. Die Datei agent.log sagt, was der Agent macht."
@@ -7417,3 +7417,6 @@ msgstr "Als Spam markiert: {name}"
 #. Removed: {name}
 msgid "panel.done.recommendation_reject"
 msgstr "Entfernt: {name}"
+
+msgid "panel.program.other_website"
+msgstr "Der Agent dieses Macs arbeitet für {old}, und dieser Download ist von {new}. Er kann nur für eine Website arbeiten. 1: auf {new} umstellen. Nur Return: alles so lassen."

@@ -10,6 +10,8 @@ It is not signed or notarised by Apple, so the first time it has to be allowed i
 
 `Apple Music Library Panel Agent.command` opens a menu: start it in the window, install it as a login item, stop it, write the [song IDs](song-ids.md), load a Last.fm export, bring the images of the playlists and remove everything.
 
+An agent works for one website, whose address the menu shows. When a download is of another one, such as the development copy, every option asks before it takes the place of the first one. Any option that installs the program stops the agent that starts with the Mac, and starts it again with the new one at the end.
+
 ## On the Mac
 
 | Where | What |
