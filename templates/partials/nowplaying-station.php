@@ -10,7 +10,7 @@
 $country = (string) $station['country'];
 ?>
 <section class="card np" data-nowplaying<?= $live ? '="live"' : '' ?> aria-labelledby="np-h"><?= $this->thumbnail($this->stationLogo($station)) ?>
-<div class="main"><p class="kicker" id="np-h"><?= $live ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '' ?><?= $this->t($live ? 'nowplaying.label' : 'nowplaying.last') ?></p>
+<div class="main"><h2 class="kicker" id="np-h"><?= $live ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '' ?><?= $this->link('radio/', $this->text->t($live ? 'nowplaying.label' : 'nowplaying.last'), $this->text->t('nav_titles.radios')) ?></h2>
 <?= $this->link($station['path'], $station['name'], null, ' class="t"') ?>
 
 <?php if ($onAir !== ''): ?>
@@ -23,5 +23,4 @@ $country = (string) $station['country'];
 <?php if ((string) $station['description'] !== ''): ?>
 <p class="np-about m"><?= $this->abbr($station['description']) ?></p>
 <?php endif ?>
-<p class="np-when m"><?= $this->time($time, true) ?></p></div>
-<?= $this->pill('radio/', 'radios', 'nav_titles.radios') ?></section>
+<p class="np-when m"><?= $this->time($time, true) ?></p></div></section>

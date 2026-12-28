@@ -4,7 +4,7 @@
 /** @param string $html of the list, or empty when there is nothing */
 $card = function (array $page, string $name, string $html): void {
     if ($html !== ''): ?>
-<section class="card" aria-labelledby="<?= strtr($name, '_', '-') ?>"><?= $this->head(strtr($name, '_', '-'), $this->text->t("modules.$name.title"), '', $name) ?>
+<section class="card" aria-labelledby="<?= strtr($name, '_', '-') ?>"><?= $this->head(strtr($name, '_', '-'), $this->text->t("modules.$name.title"), null, $name) ?>
 <?= $html ?>
 </section>
 <?php endif;

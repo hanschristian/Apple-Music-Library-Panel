@@ -566,42 +566,6 @@ msgstr "すべてのチャート：{period}"
 msgid "more.history"
 msgstr "すべての履歴 →"
 
-#. Full charts →
-msgid "more.charts"
-msgstr "すべてのチャート →"
-
-#. All albums →
-msgid "more.recent"
-msgstr "すべてのアルバム →"
-
-#. All loved →
-msgid "more.loved"
-msgstr "すべてのお気に入り →"
-
-#. All →
-msgid "more.all"
-msgstr "すべて →"
-
-#. All {n} →
-msgid "more.all_n"
-msgstr "全{n}件 →"
-
-#. All {n} →
-msgid "more.see_all_n"
-msgstr "すべて表示（{n}件）→"
-
-#. Charts →
-msgid "more.charts_short"
-msgstr "チャート →"
-
-#. All radios →
-msgid "more.radios"
-msgstr "すべてのラジオ →"
-
-#. Stats →
-msgid "more.stats"
-msgstr "統計 →"
-
 #. Breadcrumb
 msgid "crumbs.label"
 msgstr "パンくずリスト"
@@ -1748,10 +1712,6 @@ msgstr "ライブラリにあるのにほとんど聴いていないもの"
 msgid "titles.history_year"
 msgstr "{year}年に聴いたもの"
 
-#. Year by year →
-msgid "more.history_years"
-msgstr "年ごとに見る →"
-
 #. Genre
 msgid "table.genre"
 msgstr "ジャンル"
@@ -2502,9 +2462,6 @@ msgstr "関連度の高い順にすべての結果を表示"
 
 msgid "search.only_title"
 msgstr "「{kind}」の結果だけを表示"
-
-msgid "search.more"
-msgstr "{n}件すべて見る"
 
 msgid "search.corrected"
 msgstr "「{q}」の結果はありません。「{other}」の結果を表示しています。"
@@ -6763,10 +6720,6 @@ msgstr "投票"
 msgid "nav_titles.votes"
 msgstr "次に私が聴く曲に投票する"
 
-#. Vote →
-msgid "more.vote"
-msgstr "投票する →"
-
 #. Comments
 msgid "modules.comments.title"
 msgstr "コメント"
@@ -7395,3 +7348,6 @@ msgstr "取り除きました：{name}"
 
 msgid "panel.program.other_website"
 msgstr "このMacのエージェントは{old}用に動作しており、このダウンロードは{new}用です。対応できるウェブサイトは1つだけです。1：{new}に変更する。Returnのみ：そのままにする。"
+
+msgid "titles.see_all_n"
+msgstr "{n}件をすべて見る"

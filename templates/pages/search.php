@@ -55,9 +55,9 @@ $tab = fn (string $kind, string $name, string $title, int $total): string => '<l
     $name = $this->text->t("search.kinds.$kind");
     $isAll = $page['kind'] === '';
 ?>
-<section class="card" aria-labelledby="r-<?= $kind ?>"><div class="sechead"><h2 id="r-<?= $kind ?>"><?= self::e($name) ?></h2><?= $isAll && $total > count($rows)
-    ? $this->link(SearchPage::address($query, $kind), $this->text->t('search.more', ['n' => $this->text->number($total)]), $this->text->t('search.only_title', ['kind' => $name]), ' class="pill"')
-    : "<span class=\"m\">{$this->number($total)}</span>" ?></div>
+<section class="card" aria-labelledby="r-<?= $kind ?>"><div class="sechead"><h2 id="r-<?= $kind ?>"><?= $isAll && $total > count($rows)
+    ? $this->link(SearchPage::address($query, $kind), $name, $this->text->t('search.only_title', ['kind' => $name]))
+    : self::e($name) ?></h2><span class="m"><?= $this->number($total) ?></span></div>
 <?= $kind === 'album' && $isAll
     ? $this->partial('gallery', ['albums' => array_column($rows, 'item')])
     : $this->partial('results', ['rows' => $rows, 'mixed' => false]) ?>

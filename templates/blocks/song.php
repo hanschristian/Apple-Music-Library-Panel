@@ -109,7 +109,7 @@ return [
             $this->decade(MusicLibrary\Sync\LibraryBuilder::decade($why['year']))
         );
         if ($songs): ?>
-<section class="card" aria-labelledby="related-h"><?= $this->head('related-h', $this->text->t('modules.related_songs.title'), '', 'related_songs') ?>
+<section class="card" aria-labelledby="related-h"><?= $this->head('related-h', $this->text->t('modules.related_songs.title'), null, 'related_songs') ?>
 <ol class="rows">
 <?php foreach ($songs as $song): ?>
 <li><?= $this->cover($song['album_path']) ?><span class="main"><span class="t"><?= $this->song($song) ?></span><span class="s"><?= $this->artist($song) ?></span></span><span class="v why"><?= $why($song['why']) ?></span>

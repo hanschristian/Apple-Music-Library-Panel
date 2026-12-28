@@ -586,42 +586,6 @@ msgstr "Tops completos: {period}"
 msgid "more.history"
 msgstr "Histórico completo →"
 
-#. Full charts →
-msgid "more.charts"
-msgstr "Todos os tops →"
-
-#. All albums →
-msgid "more.recent"
-msgstr "Todos os álbuns →"
-
-#. All loved →
-msgid "more.loved"
-msgstr "Todas as favoritas →"
-
-#. All →
-msgid "more.all"
-msgstr "Tudo →"
-
-#. All {n} →
-msgid "more.all_n"
-msgstr "Todas as {n} →"
-
-#. All {n} →
-msgid "more.see_all_n"
-msgstr "Ver tudo ({n}) →"
-
-#. Charts →
-msgid "more.charts_short"
-msgstr "Tops →"
-
-#. All radios →
-msgid "more.radios"
-msgstr "Todas as rádios →"
-
-#. Stats →
-msgid "more.stats"
-msgstr "Estatísticas →"
-
 #. Breadcrumb
 msgid "crumbs.label"
 msgstr "Navegação estrutural"
@@ -1768,10 +1732,6 @@ msgstr "O que está na biblioteca e quase não se ouve"
 msgid "titles.history_year"
 msgstr "O que ouvi em {year}"
 
-#. Year by year →
-msgid "more.history_years"
-msgstr "Ano a ano →"
-
 #. Genre
 msgid "table.genre"
 msgstr "Género"
@@ -2522,9 +2482,6 @@ msgstr "Todos os resultados, os melhores primeiro"
 
 msgid "search.only_title"
 msgstr "Só os resultados de {kind}"
-
-msgid "search.more"
-msgstr "Ver todos ({n})"
 
 msgid "search.corrected"
 msgstr "Não há nada para «{q}». Estes são os resultados de «{other}»."
@@ -6788,10 +6745,6 @@ msgstr "Votações"
 msgid "nav_titles.votes"
 msgstr "Vote no que ouço a seguir"
 
-#. Vote →
-msgid "more.vote"
-msgstr "Votar →"
-
 #. Comments
 msgid "modules.comments.title"
 msgstr "Comentários"
@@ -7420,3 +7373,6 @@ msgstr "Retirada: {name}"
 
 msgid "panel.program.other_website"
 msgstr "O agente deste Mac trabalha para {old}, e esta transferência é de {new}. Só pode trabalhar para um site. 1: mudar para {new}. Só Return: deixar como está."
+
+msgid "titles.see_all_n"
+msgstr "Ver os {n}"

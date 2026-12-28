@@ -454,33 +454,6 @@ msgstr "Full charts: {period}"
 msgid "more.history"
 msgstr "Full history →"
 
-msgid "more.charts"
-msgstr "Full charts →"
-
-msgid "more.recent"
-msgstr "All albums →"
-
-msgid "more.loved"
-msgstr "All loved →"
-
-msgid "more.all"
-msgstr "All →"
-
-msgid "more.all_n"
-msgstr "All {n} →"
-
-msgid "more.see_all_n"
-msgstr "All {n} →"
-
-msgid "more.charts_short"
-msgstr "Charts →"
-
-msgid "more.radios"
-msgstr "All radios →"
-
-msgid "more.stats"
-msgstr "Stats →"
-
 msgid "crumbs.label"
 msgstr "Breadcrumb"
 
@@ -1344,9 +1317,6 @@ msgstr "What is in the library and is hardly heard"
 msgid "titles.history_year"
 msgstr "What I played in {year}"
 
-msgid "more.history_years"
-msgstr "Year by year →"
-
 msgid "table.genre"
 msgstr "Genre"
 
@@ -1928,9 +1898,6 @@ msgstr "All the results, the best first"
 
 msgid "search.only_title"
 msgstr "Only the results in {kind}"
-
-msgid "search.more"
-msgstr "See all {n}"
 
 msgid "search.corrected"
 msgstr "There is nothing for “{q}”. These are the results for “{other}”."
@@ -5350,9 +5317,6 @@ msgstr "Votes"
 msgid "nav_titles.votes"
 msgstr "Vote for what I listen to next"
 
-msgid "more.vote"
-msgstr "Vote →"
-
 msgid "modules.comments.title"
 msgstr "Comments"
 
@@ -5825,3 +5789,6 @@ msgstr "Removed: {name}"
 
 msgid "panel.program.other_website"
 msgstr "The agent of this Mac works for {old}, and this download is of {new}. It can only work for one website. 1: change it to {new}. Only Return: leave it as it is."
+
+msgid "titles.see_all_n"
+msgstr "See all {n}"

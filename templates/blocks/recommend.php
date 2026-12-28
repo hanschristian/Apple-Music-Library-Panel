@@ -12,7 +12,7 @@ return [
 
     'accepted' => function (array $page, array $block): void {
         $songs = $this->recommendations->listed('published', $this->catalog, $block['limit']); ?>
-<section class="card" aria-labelledby="accepted-h"><?= $this->head('accepted-h', $this->text->t('modules.accepted.title'), '', 'accepted') ?>
+<section class="card" aria-labelledby="accepted-h"><?= $this->head('accepted-h', $this->text->t('modules.accepted.title'), null, 'accepted') ?>
 <?php if ($songs): ?>
 <ul class="comments">
 <?php foreach ($songs as $item): ?>

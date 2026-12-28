@@ -3,7 +3,7 @@
 $blocks = [];
 $bars = function (string $list, string $kind, array $rows, array $block): void {
     if ($rows): ?>
-<section class="card" aria-labelledby="<?= $list ?>"><?= $this->head($list, $this->text->t("blocks.$list", ['n' => $block['limit']]), '', $list) ?>
+<section class="card" aria-labelledby="<?= $list ?>"><?= $this->head($list, $this->text->t("blocks.$list", ['n' => $block['limit']]), null, $list) ?>
 <?= $this->partial('bars', ['rows' => $rows, 'kind' => $kind, 'ranked' => $kind === 'plays']) ?>
 </section>
 <?php endif;

@@ -21,7 +21,7 @@ $comment = function (array $comment): string {
         . " {$this->time($comment['created_at'], true)}</p><div class=\"said\">{$this->paragraphs($comment['text'])}</div>";
 };
 ?>
-<section class="card" id="comments" aria-labelledby="comments-h"><?= $this->head('comments-h', $total ? $this->text->n('units.comment', $total) : $this->text->t('modules.comments.title'), '', 'comments') ?>
+<section class="card" id="comments" aria-labelledby="comments-h"><?= $this->head('comments-h', $total ? $this->text->n('units.comment', $total) : $this->text->t('modules.comments.title'), null, 'comments') ?>
 <?php if ($comments): ?>
 <ol class="comments">
 <?php foreach ($comments as $item): ?>

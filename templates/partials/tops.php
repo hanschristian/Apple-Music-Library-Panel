@@ -21,7 +21,7 @@ if (!$rows) {
 $id = strtr($list, '_', '-');
 $title = $this->text->t($name === '' ? "blocks.$list" : "blocks.{$list}_in", ['n' => $limit, 'name' => $name]);
 ?>
-<section class="card" aria-labelledby="<?= $id ?>"><?= $this->head($id, $title, '', $list) ?>
+<section class="card" aria-labelledby="<?= $id ?>"><?= $this->head($id, $title, null, $list) ?>
 <?= $albums
     ? $this->partial('albums', ['albums' => $rows, 'kind' => $kind])
     : $this->partial('songs', ['songs' => $rows, 'kind' => $kind, 'ranked' => $kind === 'plays']) ?>

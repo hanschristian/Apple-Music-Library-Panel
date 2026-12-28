@@ -2,6 +2,13 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.28.0 · 28 Dec 2026
+
+### Changed
+- The heading of a block is the link to its whole page. The buttons **See all**, **Full history** and the like are gone, and so is their space.
+- The text of a **?** button opens beside it, over the button and with the same right edge, and not in the middle of the screen. Where there is no space over it, it opens under it.
+- In **Now playing**, the link to Last.fm is beside the time.
+
 ## 0.27.1 · 28 Dec 2026
 
 ### Added

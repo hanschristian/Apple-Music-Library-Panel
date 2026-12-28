@@ -26,7 +26,7 @@ return [
             fn (array $s): bool => in_array($page['term']['path'], array_column($this->stationGenres($s), 'path'), true)
         ));
         if ($stations): ?>
-<section class="card" aria-labelledby="radios-h"><?= $this->head('radios-h', $this->text->t('blocks.genre_radios', ['name' => $page['name']]), $this->pill('radio/', 'radios', 'nav_titles.radios'), 'genre_radios') ?>
+<section class="card" aria-labelledby="radios-h"><?= $this->head('radios-h', $this->text->t('blocks.genre_radios', ['name' => $page['name']]), $this->more('radio/', 'nav_titles.radios'), 'genre_radios') ?>
 <?= $this->partial('stations', ['stations' => $stations]) ?>
 </section>
 <?php endif;

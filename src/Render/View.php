@@ -360,6 +360,12 @@ final class View
         return $this->link($path, $this->text->t("more.$text"), $this->text->t($title), ' class="pill"');
     }
 
+    /** @return array{string, string} path and title of the link of a heading */
+    public function more(string $path, string $title): array
+    {
+        return [$path, $this->text->t($title)];
+    }
+
     /** @param array<string, mixed> $song */
     public function song(array $song): string
     {
@@ -444,14 +450,15 @@ final class View
     // Parts of a card
 
     /**
-     * Heading of a card, with an optional link to see more and an optional help button.
+     * Heading of a card, which can be the link to all that the card has a part of, and an optional help button.
      *
-     * @param string $more link, from pill()
+     * @param array{string, string}|null $more path and title of the link: see more()
      * @param string $help key of the module
      */
-    public function head(string $id, string $title, string $more = '', string $help = ''): string
+    public function head(string $id, string $title, ?array $more = null, string $help = ''): string
     {
-        return "<div class=\"sechead\"><h2 id=\"$id\">" . self::e($title) . "</h2>$more"
+        $text = $more === null ? self::e($title) : $this->link($more[0], $title, $more[1]);
+        return "<div class=\"sechead\"><h2 id=\"$id\">$text</h2>"
             . ($help === '' ? '' : $this->help($help)) . '</div>';
     }
 
@@ -669,12 +676,8 @@ final class View
         }
         $id = strtr($list, '_', '-');
         $title = $this->text->t("modules.$list.title");
-        $more = $scope !== null || count($items) <= $block['limit'] ? '' : $this->link(
-            Discoveries::path($list),
-            $this->text->t('more.see_all_n', ['n' => $this->text->number(count($items))]),
-            $title,
-            ' class="pill"'
-        );
+        $more = $scope !== null || count($items) <= $block['limit'] ? null
+            : [Discoveries::path($list), $this->text->t('titles.see_all_n', ['n' => $this->text->number(count($items))])];
         return "<section class=\"card\" aria-labelledby=\"$id\">" . $this->head($id, $this->titleOf($page, $title), $more, $list)
             . "<p class=\"m\">{$this->t("modules.$list.intro")}</p>"
             . $this->discovered($list, array_slice($items, 0, $block['limit'])) . '</section>';
@@ -715,7 +718,7 @@ final class View
             . $this->head(
                 'recent-played',
                 $this->titleOf($page, $this->text->t('modules.recent_played.title')),
-                isset($page['scope']) ? '' : $this->pill('recent/', 'history', 'nav_titles.recent'),
+                isset($page['scope']) ? null : $this->more('recent/', 'nav_titles.recent'),
                 'recent_played'
             ) . $this->partial('songs', ['songs' => $songs, 'kind' => 'ago']) . '</section>';
     }

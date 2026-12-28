@@ -8,12 +8,7 @@ foreach (Statistics::CHARTS as $name) {
         $rows = Statistics::rows($name, $this);
         if ($rows):
             $title = $this->text->t("modules.stats.charts.$name.title");
-            $more = $this->link(
-                Statistics::path($name),
-                $this->text->t('more.see_all_n', ['n' => $this->text->number(count($rows))]),
-                $title,
-                ' class="pill"'
-            ); ?>
+            $more = [Statistics::path($name), $this->text->t('titles.see_all_n', ['n' => $this->text->number(count($rows))])]; ?>
 <section class="card" aria-labelledby="<?= $name ?>"><?= $this->head($name, $title, $more) ?>
 <?= $this->partial('bars', ['rows' => array_slice($rows, 0, $block['limit']), 'kind' => 'number']) ?>
 </section>

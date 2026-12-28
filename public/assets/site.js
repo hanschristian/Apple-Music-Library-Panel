@@ -330,12 +330,18 @@
 
   /* ---- 3. Help and menus ---- */
   function helps(root) {
+    // Beside its button, in the browsers whose styles cannot do it.
+    all(CSS.supports('position-area', 'top') ? 'none' : '.pop', root).forEach((help) => help.addEventListener('toggle', () => {
+      const box = document.querySelector(`[popovertarget=${help.id}]`).getBoundingClientRect();
+      const top = box.top - help.offsetHeight - 8;
+      help.style.cssText = `inset:auto;margin:0;top:${top < 8 ? box.bottom + 8 : top}px;left:${Math.max(8, box.right - help.offsetWidth)}px`;
+    }));
     if (!matchMedia('(hover: hover)').matches) return;
     all('button[popovertarget]', root).forEach((button) => {
       const help = document.getElementById(button.getAttribute('popovertarget'));
       if (!help.showPopover) return;
       let timer;
-      const show = () => { clearTimeout(timer); if (!help.matches(':popover-open')) help.showPopover(); };
+      const show = () => { clearTimeout(timer); if (!help.matches(':popover-open')) help.showPopover({ source: button }); };
       const hide = () => { timer = setTimeout(() => { if (help.matches(':popover-open')) help.hidePopover(); }, 250); };
       [button, help].forEach((node) => {
         node.addEventListener('mouseenter', show);

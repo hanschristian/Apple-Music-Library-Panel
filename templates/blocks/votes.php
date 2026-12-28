@@ -26,14 +26,14 @@ return [
 
     'ranking' => function (array $page, array $block): void {
         $songs = $this->votes->waiting($this->catalog, $block['limit']); ?>
-<section class="card" aria-labelledby="ranking-h"><?= $this->head('ranking-h', $this->text->t('modules.votes.title'), '', 'votes') ?>
+<section class="card" aria-labelledby="ranking-h"><?= $this->head('ranking-h', $this->text->t('modules.votes.title'), null, 'votes') ?>
 <?= $songs ? $this->partial('votes', ['songs' => $songs, 'isRanked' => true]) : '<p class="m">' . $this->t('votes.none') . '</p>' ?>
 </section>
 <?php },
 
     'listened' => function (array $page, array $block): void {
         if ($songs = $this->votes->played($this->catalog, $block['limit'])): ?>
-<section class="card" aria-labelledby="listened-h"><?= $this->head('listened-h', $this->text->t('modules.voted_listened.title'), '', 'voted_listened') ?>
+<section class="card" aria-labelledby="listened-h"><?= $this->head('listened-h', $this->text->t('modules.voted_listened.title'), null, 'voted_listened') ?>
 <?= $this->partial('songs', ['songs' => $songs, 'kind' => 'ago']) ?>
 </section>
 <?php endif;

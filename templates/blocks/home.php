@@ -6,9 +6,9 @@
 use MusicLibrary\Storage\Scope;
 use MusicLibrary\Storage\YearStore;
 
-/** @param string $more link to the page about the whole library */
-$card = function (array $page, string $id, string $module, string $more, string $content): void { ?>
-<section class="card" aria-labelledby="<?= $id ?>"><?= $this->head($id, $this->titleOf($page, $this->text->t("modules.$module.title")), isset($page['scope']) ? '' : $more, $module) ?>
+/** @param array{string, string}|null $more page about the whole library, from View::more() */
+$card = function (array $page, string $id, string $module, ?array $more, string $content): void { ?>
+<section class="card" aria-labelledby="<?= $id ?>"><?= $this->head($id, $this->titleOf($page, $this->text->t("modules.$module.title")), isset($page['scope']) ? null : $more, $module) ?>
 <?= $content ?>
 </section>
 <?php };
@@ -29,7 +29,7 @@ return [
 
     'recent_added' => function (array $page, array $block) use ($card): void {
         if ($albums = $this->insights->recentlyAdded($block['limit'], $page['scope'] ?? null)) {
-            $more = $this->pill('albums/', 'recent', 'titles.more_recent');
+            $more = $this->more('albums/', 'titles.more_recent');
             $card($page, 'recent-added', 'recent_added', $more, $this->partial('gallery', ['albums' => $albums]));
         }
     },
@@ -37,7 +37,7 @@ return [
     'top_songs' => function (array $page, array $block): void {
         $periods = $this->insights->charts($block['limit'])['periods'] ?? [];
         if ($periods): ?>
-<section class="card" aria-labelledby="top-songs"><?= $this->head('top-songs', $this->text->t('modules.charts.home_title'), $this->pill('charts/', 'charts', 'titles.more_charts'), 'charts') ?>
+<section class="card" aria-labelledby="top-songs"><?= $this->head('top-songs', $this->text->t('modules.charts.home_title'), $this->more('charts/', 'titles.more_charts'), 'charts') ?>
 <div class="tabs">
 <?php foreach (array_keys($periods) as $period): ?>
 <input type="radio" name="period" id="tab-<?= $period ?>" class="vh"<?= $period === 'all' ? ' checked' : '' ?>>
@@ -62,7 +62,7 @@ return [
 
     'top_albums' => function (array $page, array $block) use ($card): void {
         if ($albums = $this->insights->topAlbums(Scope::all(), $block['limit'])) {
-            $more = $this->pill('charts/', 'charts_short', 'titles.more_charts');
+            $more = $this->more('charts/', 'titles.more_charts');
             $card($page, 'top-albums', 'top_albums', $more, $this->partial('albums', ['albums' => $albums, 'kind' => 'plays']));
         }
     },
@@ -71,7 +71,7 @@ return [
         if ($rows = $this->artistBars(isset($page['scope'])
             ? $this->insights->topArtistsOf($page['scope'], $block['limit'])
             : $this->insights->topArtists($block['limit']))) {
-            $more = $this->pill('artists/', 'all', 'nav_titles.artists');
+            $more = $this->more('artists/', 'nav_titles.artists');
             $card($page, 'top-artists', 'top_artists', $more, $this->partial('bars', [
                 'rows' => $rows, 'kind' => 'plays', 'ranked' => true,
             ]));
@@ -80,14 +80,14 @@ return [
 
     'top_genres' => function (array $page, array $block) use ($card): void {
         if ($rows = $this->termBars($this->insights->topTerms('genre', $block['limit'], $page['scope'] ?? null, $page['term']['id'] ?? 0))) {
-            $more = $this->pill('genres/', 'all', 'nav_titles.genres');
+            $more = $this->more('genres/', 'nav_titles.genres');
             $card($page, 'top-genres', 'top_genres', $more, $this->partial('bars', ['rows' => $rows, 'kind' => 'plays']));
         }
     },
 
     'top_countries' => function (array $page, array $block) use ($card): void {
         if ($rows = $this->termBars($this->insights->topTerms('country', $block['limit'], $page['scope'] ?? null))) {
-            $more = $this->pill('country/', 'all', 'nav_titles.countries');
+            $more = $this->more('country/', 'nav_titles.countries');
             $card($page, 'top-countries', 'top_countries', $more, $this->partial('bars', ['rows' => $rows, 'kind' => 'plays']));
         }
     },
@@ -98,7 +98,7 @@ return [
         if ($total === 0) {
             return;
         } ?>
-<section class="card" aria-labelledby="listening-year"><?= $this->head('listening-year', $this->titleOf($page, $this->text->t('modules.listening_year.title_year', ['year' => $year])), isset($page['scope']) ? '' : $this->pill('stats/', 'stats', 'nav_titles.stats'), 'listening_year') ?>
+<section class="card" aria-labelledby="listening-year"><?= $this->head('listening-year', $this->titleOf($page, $this->text->t('modules.listening_year.title_year', ['year' => $year])), isset($page['scope']) ? null : $this->more('stats/', 'nav_titles.stats'), 'listening_year') ?>
 <p class="m"><?= $this->t('modules.listening_year.total', ['scrobbles' => $this->text->n('units.scrobble', $total)]) ?></p>
 <?= $this->partial('months', ['months' => $months]) ?>
 </section>
@@ -107,14 +107,14 @@ return [
     'on_this_day' => function (array $page, array $block) use ($card): void {
         if ($songs = $this->insights->onThisDay($block['limit'], $page['scope'] ?? null)) {
             $intro = $this->t('modules.on_this_day.intro', ['date' => $this->text->dayMonth(time())]);
-            $card($page, 'on-this-day', 'on_this_day', '', "<p class=\"m\">$intro</p>"
+            $card($page, 'on-this-day', 'on_this_day', null, "<p class=\"m\">$intro</p>"
                 . $this->partial('songs', ['songs' => $songs, 'kind' => 'year']));
         }
     },
 
     'rediscover' => function (array $page, array $block): void {
         if ($albums = $this->insights->rediscover($block['limit'])): ?>
-<section class="card highlight" aria-labelledby="rediscover"><?= $this->head('rediscover', $this->text->t('modules.rediscover.title'), '', 'rediscover') ?>
+<section class="card highlight" aria-labelledby="rediscover"><?= $this->head('rediscover', $this->text->t('modules.rediscover.title'), null, 'rediscover') ?>
 <p class="m"><?= $this->t('modules.rediscover.intro') ?></p>
 <?= $this->partial('gallery', ['albums' => $albums]) ?>
 </section>
@@ -123,7 +123,7 @@ return [
 
     'decades' => function (array $page): void {
         if ($decades = isset($page['scope']) ? $this->catalog->decadesOf($page['scope']) : $this->catalog->decades()): ?>
-<section class="card" aria-labelledby="decades"><?= $this->head('decades', $this->titleOf($page, $this->text->t('headings.by_decade')), isset($page['scope']) ? '' : $this->pill('date/', 'all', 'nav_titles.dates')) ?>
+<section class="card" aria-labelledby="decades"><?= $this->head('decades', $this->titleOf($page, $this->text->t('headings.by_decade')), isset($page['scope']) ? null : $this->more('date/', 'nav_titles.dates')) ?>
 <ul class="pills">
 <?php foreach (array_keys($decades) as $decade): ?>
 <li><?= $this->decade($decade) ?>
@@ -134,10 +134,8 @@ return [
     },
 
     'radios' => function (array $page, array $block): void {
-        if ($stations = $this->catalog->stations()):
-            $all = $this->text->t('more.all_n', ['n' => count($stations)]);
-            $more = $this->link('radio/', $all, $this->text->t('nav_titles.radios'), ' class="pill"'); ?>
-<section class="card" aria-labelledby="radios"><?= $this->head('radios', $this->text->t('nav.radios'), $more, 'radios') ?>
+        if ($stations = $this->catalog->stations()): ?>
+<section class="card" aria-labelledby="radios"><?= $this->head('radios', $this->text->t('nav.radios'), $this->more('radio/', 'nav_titles.radios'), 'radios') ?>
 <?= $this->partial('stations', ['stations' => array_slice($stations, 0, $block['limit'])]) ?>
 </section>
 <?php endif;
@@ -151,7 +149,7 @@ return [
             }
         }
         if ($songs) {
-            $more = $this->pill('loved/', 'loved', 'nav_titles.loved');
+            $more = $this->more('loved/', 'nav_titles.loved');
             $card($page, 'loved-recent', 'loved_recent', $more, $this->partial('songs', ['songs' => $songs, 'kind' => 'plays']));
         }
     },
@@ -168,7 +166,7 @@ return [
 <div><p class="t cl2"><?= $this->album($album) ?></p><p class="s"><?= $this->facts($this->artist($album), $this->year($album['year'])) ?></p>
 <p class="chips"><?= $this->terms($terms) ?></p></div></div>
 <?php
-        $card($page, 'random-album', 'random_album', '', (string) ob_get_clean());
+        $card($page, 'random-album', 'random_album', null, (string) ob_get_clean());
     },
 
     'plays_year' => function (array $page): void {
@@ -210,7 +208,7 @@ return [
             )];
         }
         if ($rows && count($totals) > 1) {
-            $more = $page['type'] === 'history' ? '' : $this->pill('history/', 'history_years', 'nav_titles.history');
+            $more = $page['type'] === 'history' ? null : $this->more('history/', 'nav_titles.history');
             $card($page, 'genres-by-year', 'genres_by_year', $more, "<p class=\"m\">{$this->t('modules.genres_by_year.intro')}</p>"
                 . $this->partial('by-year', ['years' => array_keys($totals), 'rows' => $rows, 'heading' => 'table.genre', 'kind' => 'part']));
         }
@@ -231,7 +229,7 @@ return [
             )];
         }
         if ($rows && count($artists) > 1) {
-            $more = $page['type'] === 'history' ? '' : $this->pill('history/', 'history_years', 'nav_titles.history');
+            $more = $page['type'] === 'history' ? null : $this->more('history/', 'nav_titles.history');
             $card($page, 'artists-by-year', 'artists_by_year', $more, "<p class=\"m\">{$this->t('modules.artists_by_year.intro')}</p>"
                 . $this->partial('by-year', ['years' => array_keys($artists), 'rows' => $rows, 'heading' => 'table.artist', 'kind' => 'place']));
         }
@@ -240,7 +238,7 @@ return [
     'votes' => function (array $page, array $block): void {
         $songs = $this->votes->waiting($this->catalog, $block['limit']);
         if ($songs || $this->takes('votes')): ?>
-<section class="card" aria-labelledby="votes-h"><?= $this->head('votes-h', $this->text->t('modules.votes.title'), $this->pill('votes/', 'vote', 'nav_titles.votes'), 'votes') ?>
+<section class="card" aria-labelledby="votes-h"><?= $this->head('votes-h', $this->text->t('modules.votes.title'), $this->more('votes/', 'nav_titles.votes'), 'votes') ?>
 <?= $songs ? $this->partial('votes', ['songs' => $songs, 'isRanked' => true]) : '<p class="m">' . $this->t('votes.none') . '</p>' ?>
 </section>
 <?php endif;
