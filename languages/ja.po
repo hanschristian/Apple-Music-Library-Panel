@@ -2718,9 +2718,9 @@ msgstr "ラジオ局の順序、情報、ロゴ"
 msgid "panel.nav_titles.names"
 msgstr "表記、共同名義、アーティストの国"
 
-#. Review which Discogs record each album is
+#. Link the albums to their Discogs record, to show more data on the website
 msgid "panel.nav_titles.discogs"
-msgstr "各アルバムのDiscogs対応を確認"
+msgstr "アルバムをDiscogsのレコードに結び付け、サイトに表示するデータを増やす"
 
 #. Title, icon, languages and texts
 msgid "panel.nav_titles.site"
@@ -3037,13 +3037,9 @@ msgstr "DB-IP：各訪問の国を示す無料リスト"
 msgid "panel.bots.disguised"
 msgstr "ブラウザを名乗るボット"
 
-#. Add country
-msgid "panel.add_country"
-msgstr "国を追加"
-
-#. Write the country of {name}
-msgid "panel.add_country_title"
-msgstr "{name}の国を入力"
+#. Country of {name}
+msgid "panel.country_of"
+msgstr "{name}の国"
 
 #. Songs
 msgid "panel.figures.songs"
@@ -3097,9 +3093,9 @@ msgstr "年は音声ファイルのタグです。"
 msgid "panel.attention.artists_country"
 msgstr "国のないアルバムアーティスト"
 
-#. MusicBrainz does not have their country. It can be written by hand.
+#. MusicBrainz does not have their country. Write it, choose it from the list and press Enter: it is saved at once.
 msgid "panel.attention.artists_country_help"
-msgstr "MusicBrainzに国の情報がありません。手入力できます。"
+msgstr "MusicBrainzに国の情報がありません。国を書き、一覧から選んでEnterキーを押すと、すぐに保存されます。"
 
 #. Artists with several spellings
 msgid "panel.attention.artist_spellings"
@@ -3497,6 +3493,14 @@ msgstr "統一した名前"
 msgid "panel.cards.aliases.help"
 msgstr "同じ名前の異なる表記をサイトで一つにまとめます。ファイルは変わりません。"
 
+#. Duplicate genres
+msgid "panel.cards.genres.title"
+msgstr "重複したジャンル"
+
+#. A genre with hyphens or other signs is replaced by the same one without them, only when your library has both, such as Italo-Disco and Italo Disco. Genres that have no version without signs, such as R&B, stay as they are. Each correction is in Correct songs > Changes, where it can be undone. While this is on, what you undo is corrected again when the Mac sends that song.
+msgid "panel.cards.genres.help"
+msgstr "ハイフンなどの記号があるジャンルは、Italo-DiscoとItalo Discoのようにライブラリに両方ある場合だけ、記号のないものに置き換えられます。R&Bのように記号のない形がないものは、そのままです。修正は曲の変更一覧にあり、取り消せます。オンの間は、取り消したものもMacがその曲を送ると再び修正されます。"
+
 #. Unify a name
 msgid "panel.cards.new_alias.title"
 msgstr "名前を統一"
@@ -3525,17 +3529,17 @@ msgstr "曲にある名義と、そのアーティスト。"
 msgid "panel.cards.countries.title"
 msgstr "アーティストの国"
 
-#. A country written here goes before the one of MusicBrainz. Its name is in English, and the website translates it.
+#. A country written here goes before the one of MusicBrainz. The website shows its name in the language of each visitor.
 msgid "panel.cards.countries.help"
-msgstr "ここに書いた国がMusicBrainzより優先されます。英語名で入力するとサイトが翻訳します。"
+msgstr "ここに書いた国はMusicBrainzの国より優先されます。サイトは訪問者の言語で国名を表示します。"
 
 #. Albums
 msgid "panel.cards.discogs.title"
 msgstr "アルバム"
 
-#. Discogs gives the original year, the genres and the styles of an album. When there are several candidates, the choice is yours, and no import changes it.
+#. The website takes data from the Discogs record of each album, such as the original year, the styles, the label and the credits. Nothing changes in your audio files or in Music. What you choose here is not changed by any import.
 msgid "panel.cards.discogs.help"
-msgstr "Discogsからアルバムの原盤年、ジャンル、スタイルを得ます。候補が複数ある場合の選択は、読み込みでも変わりません。"
+msgstr "サイトは各アルバムのDiscogsのレコードから、原盤年、スタイル、レーベル、クレジットなどを取り込みます。オーディオファイルとミュージックは何も変わりません。ここでの選択は、読み込みでも変わりません。"
 
 #. Visits
 msgid "panel.cards.visits.title"
@@ -3780,6 +3784,22 @@ msgstr "取り消す"
 #. Forget the choice: the album goes back to its list
 msgid "panel.buttons.undo_title"
 msgstr "選択を取り消し、アルバムを元の一覧に戻す"
+
+#. Correct them always
+msgid "panel.buttons.genres_on"
+msgstr "常に修正する"
+
+#. Correct the duplicate genres now and from now on, also in the audio files and in Music
+msgid "panel.buttons.genres_on_title"
+msgstr "重複したジャンルを今と今後、オーディオファイルとミュージックでも修正する"
+
+#. Stop correcting them
+msgid "panel.buttons.genres_off"
+msgstr "修正をやめる"
+
+#. Leave the genres as they come from the files
+msgid "panel.buttons.genres_off_title"
+msgstr "ジャンルをファイルのままにする"
 
 #. Change
 msgid "panel.buttons.change"
@@ -4795,6 +4815,22 @@ msgstr "アーティスト"
 msgid "panel.names.members_hint"
 msgstr "1行に1人。"
 
+#. These genres are in your library also without signs. When you turn on the correction, the Mac writes the change in the audio files and in Music, now and each time that a new one arrives.
+msgid "panel.names.genres_found"
+msgstr "これらのジャンルは、記号のない形もライブラリにあります。修正をオンにすると、今回と、新しいものが届くたびに、Macがオーディオファイルとミュージックに書き込みます。"
+
+#. There are none now. You can have the ones that arrive later corrected, in the audio files and in Music too.
+msgid "panel.names.genres_none"
+msgstr "今はありません。今後届くものを、オーディオファイルとミュージックも含めて修正するようにできます。"
+
+#. The correction is on: each time that the Mac sends songs, their duplicate genres are corrected on the website, in the audio files and in Music.
+msgid "panel.names.genres_on"
+msgstr "修正はオンです。Macが曲を送るたびに、重複したジャンルがサイト、オーディオファイル、ミュージックで修正されます。"
+
+#. {old} → {new}: {songs}
+msgid "panel.names.genre_change"
+msgstr "{old} → {new}:{songs}"
+
 #. Artist
 msgid "panel.names.artist"
 msgstr "アーティスト"
@@ -4803,25 +4839,33 @@ msgstr "アーティスト"
 msgid "panel.names.country"
 msgstr "国"
 
-#. Its name in English, such as Spain.
+#. Write it and choose it from the list.
 msgid "panel.names.country_hint"
-msgstr "英語名。例：Spain"
+msgstr "入力して一覧から選びます。"
 
-#. To review
+#. Choose the record
 msgid "panel.discogs.review"
-msgstr "確認待ち"
+msgstr "レコードを選ぶ"
 
-#. Albums with several candidates
+#. Albums that can be several Discogs records
 msgid "panel.discogs.review_title"
-msgstr "候補が複数あるアルバム"
+msgstr "Discogsのレコードの候補が複数あるアルバム"
 
-#. Not found
+#. Discogs has several records that can be each of these albums. Choose the right one, and the website shows its data. If you leave them, only that data is missing. Your files do not change.
+msgid "panel.discogs.review_help"
+msgstr "これらのアルバムには、Discogsに候補のレコードが複数あります。正しいものを選ぶと、サイトにそのデータが表示されます。そのままでも、足りないのはそのデータだけです。ファイルは変わりません。"
+
+#. Without a Discogs record
 msgid "panel.discogs.none"
-msgstr "見つからない"
+msgstr "Discogsのレコードなし"
 
-#. Albums without candidates
+#. Albums that are not linked to any Discogs record
 msgid "panel.discogs.none_title"
-msgstr "候補のないアルバム"
+msgstr "Discogsのどのレコードにも結び付いていないアルバム"
+
+#. These albums are in your library, but they are not linked to any Discogs record: none was found, or they have not been looked for yet. If you know which one it is, paste its address. If not, you can leave them: only the data of Discogs is missing on the website.
+msgid "panel.discogs.none_help"
+msgstr "ライブラリにあるものの、Discogsのどのレコードにも結び付いていないアルバムです。見つからなかったか、まだ探していません。わかる場合はアドレスを貼り付けてください。そのままでも、サイトに足りないのはDiscogsのデータだけです。"
 
 #. Chosen by you
 msgid "panel.discogs.chosen"
@@ -4831,6 +4875,10 @@ msgstr "自分で選択"
 msgid "panel.discogs.chosen_title"
 msgstr "パネルで決めたアルバム"
 
+#. What you have decided here. Undo sends the album back to the list where it was.
+msgid "panel.discogs.chosen_help"
+msgstr "ここで決めたものです。取り消すと、アルバムは元の一覧に戻ります。"
+
 #. Address or number on Discogs
 msgid "panel.discogs.address"
 msgstr "Discogsのアドレスまたは番号"
@@ -4838,6 +4886,10 @@ msgstr "Discogsのアドレスまたは番号"
 #. Only when it is not one of the candidates.
 msgid "panel.discogs.address_hint"
 msgstr "候補にない場合のみ。"
+
+#. Address or number of its record on Discogs
+msgid "panel.discogs.address_none"
+msgstr "Discogsのレコードのアドレスまたは番号"
 
 #. Open it on Discogs
 msgid "panel.discogs.open"
@@ -4967,6 +5019,18 @@ msgstr "アプリに今表示されているコード、または復旧コード
 msgid "panel.done.saved"
 msgstr "保存しました"
 
+#. Saved: {name}, {country}
+msgid "panel.done.country_saved"
+msgstr "保存しました:{name}、{country}"
+
+#. Turned on. Corrected now: {songs}.
+msgid "panel.done.genres_on"
+msgstr "オンにしました。今回の修正:{songs}。"
+
+#. Turned off. What was corrected stays.
+msgid "panel.done.genres_off"
+msgstr "オフにしました。修正済みのものはそのままです。"
+
 #. Removed
 msgid "panel.done.removed"
 msgstr "取り除きました"
@@ -5090,10 +5154,6 @@ msgstr "有効なアドレスではありません。http://またはhttps://で
 #. No album artist has this name.
 msgid "panel.errors.artist"
 msgstr "この名前のアルバムアーティストはいません。"
-
-#. It is not the English name of a country.
-msgid "panel.errors.country"
-msgstr "国の英語名ではありません。"
 
 #. There is no country with this name. Choose it from the list.
 msgid "panel.errors.country_unknown"
@@ -6048,8 +6108,9 @@ msgstr "1曲または複数の曲のデータを、サイトとミュージッ�
 msgid "panel.cards.song_filter.title"
 msgstr "曲を探す"
 
+#. The search looks in the data as it is in the files. With a missing datum, such as the language, the list has only the songs without it. Both can be used together.
 msgid "panel.cards.song_filter.help"
-msgstr "ファイルにあるとおりのタイトル、アーティスト、アルバム、ジャンル、年から言葉を探します。2つ目の項目は、その項目が空の曲だけを残します。"
+msgstr "検索はファイルにあるとおりのデータを対象にします。言語など足りないデータを選ぶと、それがない曲だけの一覧になります。両方を同時に使えます。"
 
 msgid "panel.cards.song_rows.title"
 msgstr "1曲ずつ"
@@ -6069,17 +6130,32 @@ msgstr "変更"
 msgid "panel.songs.changes_title"
 msgstr "修正した内容、Macでの進み具合、取り消しの方法"
 
+#. Correct here the data of your songs: genre, language, year, artist and so on. Find the songs, choose one or several, and write the new value. The website changes at once, and the Mac writes it in the audio files and in Music.
+msgid "panel.songs.about"
+msgstr "曲のデータ(ジャンル、言語、年、アーティストなど)をここで修正します。曲を探し、1曲または複数を選んで、新しい値を書きます。サイトはすぐに変わり、Macがオーディオファイルとミュージックに書き込みます。"
+
 msgid "panel.songs.old_agent"
 msgstr "Macのエージェントはまだミュージックに書き込めません。ここで修正した内容は、新しいバージョンをインストールするまで待機します。"
 
+#. Search
 msgid "panel.songs.words"
-msgstr "言葉"
+msgstr "検索"
 
+#. Title, artist, album, genre or year.
+msgid "panel.songs.words_hint"
+msgstr "タイトル、アーティスト、アルバム、ジャンル、年。"
+
+#. Missing data
 msgid "panel.songs.missing"
-msgstr "空の項目"
+msgstr "足りないデータ"
 
+#. Shows only the songs that do not have it, to complete them.
+msgid "panel.songs.missing_hint"
+msgstr "そのデータがない曲だけを表示し、補えるようにします。"
+
+#. Does not matter
 msgid "panel.songs.any"
-msgstr "すべての曲"
+msgstr "指定しない"
 
 msgid "panel.songs.all"
 msgstr "すべての曲"

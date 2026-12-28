@@ -24,6 +24,7 @@
     if (styles.getAttribute('href') !== others.getAttribute('href')) styles.href = others.getAttribute('href');
     const active = document.activeElement;
     const focus = active?.name ? [active.name, active.type === 'submit' || active.type === 'radio' ? active.value : null] : null;
+    const place = focus && all('[name]').filter((e) => e.name === focus[0]).indexOf(active);
     const next = page.getElementById('message');
     const cards = document.querySelector('.cards');
     cards.replaceWith(main.querySelector('.cards'));
@@ -34,7 +35,8 @@
     if (focus) {
       const same = all('[name]').filter((e) => e.name === focus[0]);
       const block = focus[1] && all('[data-id]').find((e) => e.dataset.id === focus[1].split(':')[1]);
-      (focus[1] === null ? same[0] : same.find((e) => e.value === focus[1]) || block?.querySelector('button'))?.focus();
+      // What was saved can have left its list: the next one takes its place.
+      (focus[1] === null ? same[Math.min(place, same.length - 1)] : same.find((e) => e.value === focus[1]) || block?.querySelector('button'))?.focus();
     }
     if (text) say(text, 'good');
     else if (next.textContent) say(next.textContent, next.className);

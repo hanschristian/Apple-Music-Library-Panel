@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Panel;
 
+use Collator;
+use MusicLibrary\I18n\Languages;
+use MusicLibrary\I18n\Names;
 use MusicLibrary\Render\PageCache;
 use MusicLibrary\Render\View;
 use MusicLibrary\Storage\AgentStore;
@@ -82,6 +85,19 @@ final class Desk
         $base = $this->view->base;
         $path = str_starts_with($text, $base) ? substr($text, strlen($base)) : null;
         return $path !== null && (new Pages($this->view))->find($path) !== null ? $path : null;
+    }
+
+    /** @return list<string> names of all the countries in the language of the panel, from A to Z */
+    public function countries(): array
+    {
+        $names = [];
+        foreach (array_unique(Names::codes('country')) as $code) {
+            if ($name = Names::country($code)) {
+                $names[] = $this->view->text->term('country', $name);
+            }
+        }
+        (new Collator(Languages::locale($this->view->text->language)))->sort($names);
+        return $names;
     }
 
     /** Works out the library again after a change of names, countries, songs or playlists. */

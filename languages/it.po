@@ -2738,9 +2738,9 @@ msgstr "Ordine, dati e logo delle stazioni"
 msgid "panel.nav_titles.names"
 msgstr "Grafie, crediti congiunti e paesi degli artisti"
 
-#. Review which Discogs record each album is
+#. Link the albums to their Discogs record, to show more data on the website
 msgid "panel.nav_titles.discogs"
-msgstr "Verificare a quale disco di Discogs corrisponde ogni album"
+msgstr "Collegare gli album al loro disco su Discogs, per mostrare più dati sul sito"
 
 #. Title, icon, languages and texts
 msgid "panel.nav_titles.site"
@@ -3057,13 +3057,9 @@ msgstr "DB-IP, l’elenco gratuito che indica il paese di ogni visita"
 msgid "panel.bots.disguised"
 msgstr "Bot che dicono di essere un browser"
 
-#. Add country
-msgid "panel.add_country"
-msgstr "Aggiungi paese"
-
-#. Write the country of {name}
-msgid "panel.add_country_title"
-msgstr "Scrivi il paese di {name}"
+#. Country of {name}
+msgid "panel.country_of"
+msgstr "Paese di {name}"
 
 #. Songs
 msgid "panel.figures.songs"
@@ -3117,9 +3113,9 @@ msgstr "L’anno è un tag del file audio."
 msgid "panel.attention.artists_country"
 msgstr "Artisti dell’album senza paese"
 
-#. MusicBrainz does not have their country. It can be written by hand.
+#. MusicBrainz does not have their country. Write it, choose it from the list and press Enter: it is saved at once.
 msgid "panel.attention.artists_country_help"
-msgstr "MusicBrainz non ha il loro paese. Si può scrivere a mano."
+msgstr "MusicBrainz non ha il loro paese. Scrivilo, sceglilo dalla lista e premi Invio: si salva subito."
 
 #. Artists with several spellings
 msgid "panel.attention.artist_spellings"
@@ -3517,6 +3513,14 @@ msgstr "Nomi unificati"
 msgid "panel.cards.aliases.help"
 msgstr "Le diverse grafie dello stesso nome diventano una sola sul sito. I file non cambiano."
 
+#. Duplicate genres
+msgid "panel.cards.genres.title"
+msgstr "Generi duplicati"
+
+#. A genre with hyphens or other signs is replaced by the same one without them, only when your library has both, such as Italo-Disco and Italo Disco. Genres that have no version without signs, such as R&B, stay as they are. Each correction is in Correct songs > Changes, where it can be undone. While this is on, what you undo is corrected again when the Mac sends that song.
+msgid "panel.cards.genres.help"
+msgstr "Un genere con trattini o altri segni è sostituito dallo stesso senza di essi, solo quando la tua libreria li ha entrambi, come Italo-Disco e Italo Disco. Quelli senza una versione priva di segni, come R&B, restano come sono. Ogni correzione è tra le modifiche dei brani, dove si può annullare. Finché è attivo, ciò che annulli viene corretto di nuovo quando il Mac invia quel brano."
+
 #. Unify a name
 msgid "panel.cards.new_alias.title"
 msgstr "Unifica un nome"
@@ -3545,17 +3549,17 @@ msgstr "Il nome così com’è nei brani e i suoi artisti."
 msgid "panel.cards.countries.title"
 msgstr "Paesi degli artisti"
 
-#. A country written here goes before the one of MusicBrainz. Its name is in English, and the website translates it.
+#. A country written here goes before the one of MusicBrainz. The website shows its name in the language of each visitor.
 msgid "panel.cards.countries.help"
-msgstr "Un paese scritto qui prevale su quello di MusicBrainz. Il nome è in inglese e il sito lo traduce."
+msgstr "Un paese scritto qui ha la precedenza su quello di MusicBrainz. Il sito mostra il suo nome nella lingua di ogni visitatore."
 
 #. Albums
 msgid "panel.cards.discogs.title"
 msgstr "Album"
 
-#. Discogs gives the original year, the genres and the styles of an album. When there are several candidates, the choice is yours, and no import changes it.
+#. The website takes data from the Discogs record of each album, such as the original year, the styles, the label and the credits. Nothing changes in your audio files or in Music. What you choose here is not changed by any import.
 msgid "panel.cards.discogs.help"
-msgstr "Discogs fornisce l’anno originale, i generi e gli stili di un album. Se ci sono più candidati, scegli tu e nessuna importazione lo cambia."
+msgstr "Il sito prende dati dal disco di ogni album su Discogs, come l’anno originale, gli stili, l’etichetta e i crediti. Non cambia nulla nei tuoi file audio né in Musica. Nessuna importazione cambia ciò che scegli qui."
 
 #. Visits
 msgid "panel.cards.visits.title"
@@ -3800,6 +3804,22 @@ msgstr "Annulla"
 #. Forget the choice: the album goes back to its list
 msgid "panel.buttons.undo_title"
 msgstr "Dimentica la scelta: l’album torna nel suo elenco"
+
+#. Correct them always
+msgid "panel.buttons.genres_on"
+msgstr "Correggerli sempre"
+
+#. Correct the duplicate genres now and from now on, also in the audio files and in Music
+msgid "panel.buttons.genres_on_title"
+msgstr "Correggere i generi duplicati ora e in futuro, anche nei file audio e in Musica"
+
+#. Stop correcting them
+msgid "panel.buttons.genres_off"
+msgstr "Non correggerli più"
+
+#. Leave the genres as they come from the files
+msgid "panel.buttons.genres_off_title"
+msgstr "Lasciare i generi come arrivano dai file"
 
 #. Change
 msgid "panel.buttons.change"
@@ -4815,6 +4835,22 @@ msgstr "Artisti"
 msgid "panel.names.members_hint"
 msgstr "Uno per riga."
 
+#. These genres are in your library also without signs. When you turn on the correction, the Mac writes the change in the audio files and in Music, now and each time that a new one arrives.
+msgid "panel.names.genres_found"
+msgstr "Questi generi sono nella tua libreria anche senza segni. Quando attivi la correzione, il Mac scrive la modifica nei file audio e in Musica, ora e ogni volta che ne arriva uno nuovo."
+
+#. There are none now. You can have the ones that arrive later corrected, in the audio files and in Music too.
+msgid "panel.names.genres_none"
+msgstr "Ora non ce n’è nessuno. Puoi far correggere quelli che arriveranno in seguito, anche nei file audio e in Musica."
+
+#. The correction is on: each time that the Mac sends songs, their duplicate genres are corrected on the website, in the audio files and in Music.
+msgid "panel.names.genres_on"
+msgstr "La correzione è attiva: ogni volta che il Mac invia brani, i loro generi duplicati vengono corretti sul sito, nei file audio e in Musica."
+
+#. {old} → {new}: {songs}
+msgid "panel.names.genre_change"
+msgstr "{old} → {new}: {songs}"
+
 #. Artist
 msgid "panel.names.artist"
 msgstr "Artista"
@@ -4823,25 +4859,33 @@ msgstr "Artista"
 msgid "panel.names.country"
 msgstr "Paese"
 
-#. Its name in English, such as Spain.
+#. Write it and choose it from the list.
 msgid "panel.names.country_hint"
-msgstr "Il nome in inglese, come Spain."
+msgstr "Scrivilo e sceglilo dalla lista."
 
-#. To review
+#. Choose the record
 msgid "panel.discogs.review"
-msgstr "Da verificare"
+msgstr "Scegliere il disco"
 
-#. Albums with several candidates
+#. Albums that can be several Discogs records
 msgid "panel.discogs.review_title"
-msgstr "Album con più candidati"
+msgstr "Album che possono essere più dischi di Discogs"
 
-#. Not found
+#. Discogs has several records that can be each of these albums. Choose the right one, and the website shows its data. If you leave them, only that data is missing. Your files do not change.
+msgid "panel.discogs.review_help"
+msgstr "Discogs ha più dischi che possono essere ciascuno di questi album. Scegli quello giusto e il sito mostra i suoi dati. Se li lasci così, mancano solo quei dati. I tuoi file non cambiano."
+
+#. Without a Discogs record
 msgid "panel.discogs.none"
-msgstr "Non trovati"
+msgstr "Senza disco su Discogs"
 
-#. Albums without candidates
+#. Albums that are not linked to any Discogs record
 msgid "panel.discogs.none_title"
-msgstr "Album senza candidati"
+msgstr "Album che non sono collegati a nessun disco di Discogs"
+
+#. These albums are in your library, but they are not linked to any Discogs record: none was found, or they have not been looked for yet. If you know which one it is, paste its address. If not, you can leave them: only the data of Discogs is missing on the website.
+msgid "panel.discogs.none_help"
+msgstr "Questi album sono nella tua libreria, ma non sono collegati a nessun disco di Discogs: non è stato trovato, o non è ancora stato cercato. Se sai qual è, incolla il suo indirizzo. Altrimenti puoi lasciarli così: sul sito mancano solo i dati di Discogs."
 
 #. Chosen by you
 msgid "panel.discogs.chosen"
@@ -4851,6 +4895,10 @@ msgstr "Scelti da te"
 msgid "panel.discogs.chosen_title"
 msgstr "Album decisi nel pannello"
 
+#. What you have decided here. Undo sends the album back to the list where it was.
+msgid "panel.discogs.chosen_help"
+msgstr "Ciò che hai deciso qui. Annulla riporta l’album nella lista in cui era."
+
 #. Address or number on Discogs
 msgid "panel.discogs.address"
 msgstr "Indirizzo o numero su Discogs"
@@ -4858,6 +4906,10 @@ msgstr "Indirizzo o numero su Discogs"
 #. Only when it is not one of the candidates.
 msgid "panel.discogs.address_hint"
 msgstr "Solo se non è uno dei candidati."
+
+#. Address or number of its record on Discogs
+msgid "panel.discogs.address_none"
+msgstr "Indirizzo o numero del suo disco su Discogs"
 
 #. Open it on Discogs
 msgid "panel.discogs.open"
@@ -4987,6 +5039,18 @@ msgstr "Quello che l’app mostra ora, o un codice di recupero."
 msgid "panel.done.saved"
 msgstr "Salvato"
 
+#. Saved: {name}, {country}
+msgid "panel.done.country_saved"
+msgstr "Salvato: {name}, {country}"
+
+#. Turned on. Corrected now: {songs}.
+msgid "panel.done.genres_on"
+msgstr "Attivato. Corretto ora: {songs}."
+
+#. Turned off. What was corrected stays.
+msgid "panel.done.genres_off"
+msgstr "Disattivato. Ciò che è stato corretto resta."
+
 #. Removed
 msgid "panel.done.removed"
 msgstr "Rimosso"
@@ -5110,10 +5174,6 @@ msgstr "Non è un indirizzo valido. Inizia con http:// o https://."
 #. No album artist has this name.
 msgid "panel.errors.artist"
 msgstr "Nessun artista dell’album ha questo nome."
-
-#. It is not the English name of a country.
-msgid "panel.errors.country"
-msgstr "Non è il nome inglese di un paese."
 
 #. There is no country with this name. Choose it from the list.
 msgid "panel.errors.country_unknown"
@@ -6071,8 +6131,9 @@ msgstr "Correggere i dati di uno o più brani, sul sito e in Musica"
 msgid "panel.cards.song_filter.title"
 msgstr "Trovare brani"
 
+#. The search looks in the data as it is in the files. With a missing datum, such as the language, the list has only the songs without it. Both can be used together.
 msgid "panel.cards.song_filter.help"
-msgstr "Cerca le parole nel titolo, nell’artista, nell’album, nel genere e nell’anno, così come sono nei file. Il secondo campo lascia solo i brani in cui è vuoto."
+msgstr "La ricerca guarda i dati così come sono nei file. Con un dato mancante, come la lingua, la lista ha solo i brani che ne sono privi. Si possono usare insieme."
 
 msgid "panel.cards.song_rows.title"
 msgstr "Uno per uno"
@@ -6092,17 +6153,32 @@ msgstr "Modifiche"
 msgid "panel.songs.changes_title"
 msgstr "Che cosa è stato corretto, a che punto è il Mac e come annullarlo"
 
+#. Correct here the data of your songs: genre, language, year, artist and so on. Find the songs, choose one or several, and write the new value. The website changes at once, and the Mac writes it in the audio files and in Music.
+msgid "panel.songs.about"
+msgstr "Correggi qui i dati dei tuoi brani: genere, lingua, anno, artista e così via. Cerca i brani, scegline uno o più e scrivi il nuovo valore. Il sito cambia subito, e il Mac lo scrive nei file audio e in Musica."
+
 msgid "panel.songs.old_agent"
 msgstr "L’agente del Mac non può ancora scrivere in Musica. Quello che si corregge qui aspetta che sia installata la nuova versione."
 
+#. Search
 msgid "panel.songs.words"
-msgstr "Parole"
+msgstr "Cerca"
 
+#. Title, artist, album, genre or year.
+msgid "panel.songs.words_hint"
+msgstr "Titolo, artista, album, genere o anno."
+
+#. Missing data
 msgid "panel.songs.missing"
-msgstr "Senza"
+msgstr "Dato mancante"
 
+#. Shows only the songs that do not have it, to complete them.
+msgid "panel.songs.missing_hint"
+msgstr "Mostra solo i brani che non ce l’hanno, per completarli."
+
+#. Does not matter
 msgid "panel.songs.any"
-msgstr "Tutti i brani"
+msgstr "Non importa"
 
 msgid "panel.songs.all"
 msgstr "Tutti i brani"

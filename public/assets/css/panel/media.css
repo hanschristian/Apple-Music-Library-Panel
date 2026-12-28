@@ -101,6 +101,15 @@
 	.links li > span {
 		grid-area: 1/2/3/3;
 		}
+
+	.panel td > .inline {
+		flex-wrap: wrap;
+		}
+
+	.panel td > .inline input {
+		min-width: 0;
+		width: 100%;
+		}
 	}
 
 /* @end */

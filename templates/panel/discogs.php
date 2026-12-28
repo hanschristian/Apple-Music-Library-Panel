@@ -15,6 +15,7 @@ $external = fn (string $kind, int $id): string => $this->external("https://www.d
 <?php endforeach ?>
 </nav>
 <section class="card" aria-labelledby="discogs-h"><?= $form->head('discogs') ?>
+<p><?= $form->t("discogs.{$list}_help") ?></p>
 <p class="hint"><?= $this->n('panel.matched_alone', $counts['matched']) ?></p>
 <?php if (!$albums): ?>
 <p><?= $form->t('nothing') ?></p>
@@ -35,7 +36,7 @@ $external = fn (string $kind, int $id): string => $this->external("https://www.d
 <?php foreach ($album['candidates'] as $i => $master): ?>
 <label class="check"><input type="radio" name="master" value="<?= $master['id'] ?>"<?= $i === 0 ? ' checked' : '' ?>><span><?= $master['title'] === null ? '' : self::e("{$master['title']} · {$master['artist']}") . ($master['year'] ? " · {$master['year']}" : '') ?> <small><?= $external('master', $master['id']) ?></small></span></label>
 <?php endforeach ?>
-<?= $form->input('address', 'discogs.address', '', ['placeholder' => 'https://www.discogs.com/master/…']) ?>
+<?= $form->input('address', $list === 'none' ? 'discogs.address_none' : 'discogs.address', '', ['placeholder' => 'https://www.discogs.com/master/…']) ?>
 <p class="actions"><?= $form->button('choose', 'small primary') ?><?= $list === 'review' ? $form->button('no_match', 'small', ' name="action" value="none"') : '' ?></p></form>
 <?php endif ?>
 </div></li>

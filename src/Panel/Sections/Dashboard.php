@@ -34,6 +34,8 @@ final class Dashboard extends Section
                     : array_slice($items, $start, self::PAGE),
                 'pager' => ['number' => $number, 'total' => $pages, 'base' => "?list=$list"],
                 'parent' => ['', $this->t('nav.dashboard')],
+                'countries' => $list === 'artists_country' ? $this->desk->countries() : [],
+                'sent' => ['artist' => $request->field('artist', 300), 'country' => $request->field('country', 100)],
             ];
         }
         $attention = [];
@@ -56,6 +58,9 @@ final class Dashboard extends Section
 
     public function act(string $action, Request $request): Outcome
     {
+        if ($action === 'country') {
+            return (new Names($this->desk))->act($action, $request);
+        }
         if ($action !== 'refresh') {
             return Outcome::error('form');
         }

@@ -478,6 +478,15 @@
 	margin-top: 0;
 	}
 
+.panel td > .inline {
+	align-items: center;
+	flex-wrap: nowrap;
+	}
+
+.panel td > .inline input {
+	min-width: 9rem;
+	}
+
 /* @end */
 
 /* @group Comments */

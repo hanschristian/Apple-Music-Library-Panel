@@ -11,6 +11,15 @@ The tags of the songs are corrected once, in **Correct songs** of the [panel](pa
 
 `admin/songs/?of=` and the address of a page of the website, such as `album/the-lanterns/harbour-lights/` or a combination, opens its songs.
 
+## Duplicate genres
+
+**Names and countries** lists the genres that are written with hyphens or other signs when the library also has the same one without them, such as Italo-Disco and Italo Disco. **Correct them always** writes the one without signs in those songs, now and each time that the agent sends songs. Until it is pressed, nothing changes.
+
+- A genre without another version, such as R&B or Hip-Hop, stays as it is.
+- If there are several without signs, the one with the most songs stays.
+- They are orders like any other correction, in **Changes**. What is undone there is corrected again when the agent sends that song, unless this is turned off.
+- The choice belongs to each copy of the website: publishing does not take it to the server.
+
 ## What is written, and where
 
 | Fields | Audio file | Music |
@@ -84,6 +93,7 @@ The second one puts back all the tags of the copy, after making another copy. Th
 | File | What it has |
 |---|---|
 | `src/Panel/Sections/Songs.php` | The list, the forms and the changes |
+| `src/Sync/Genres.php` | Which genres are duplicate, and their correction |
 | `src/Storage/OrderStore.php` | Orders, how they are undone, and what goes before the agent |
 | `src/Panel/Sections/Playlists.php`, `Radios.php` | The forms of the playlists, folders and stations |
 | `agent/orders.py` | Does the orders and keeps the old values |

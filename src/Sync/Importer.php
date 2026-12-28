@@ -108,6 +108,9 @@ final class Importer
             $this->library->updatePlaylists($playlists, $items);
             $this->library->removePlaylists($removed['playlists'] ?? []);
             $this->plays($changes);
+            if ($rebuild === self::ALL && $this->settings->get(Genres::AUTOMATIC)) {
+                (new Genres($this->db))->correct(time());
+            }
             match ($rebuild) {
                 self::ALL => $this->rebuild(),
                 self::STATIONS => $this->rebuildStations(),

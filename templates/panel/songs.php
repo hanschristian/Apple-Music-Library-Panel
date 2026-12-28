@@ -26,16 +26,17 @@ $label = fn (string $field): string => $this->text->t(match (true) {
 <?= $this->render('panel/song-changes', ['form' => $form, 'batches' => $batches, 'pager' => $pager, 'label' => $label, 'folders' => $folders]) ?>
 <?php return; endif ?>
 <section class="card" aria-labelledby="song_filter-h"><?= $form->head('song_filter') ?>
+<p><?= $form->t('songs.about') ?></p>
 <form method="get" class="inline">
 <?php if (isset($filter['of'])): ?>
 <input type="hidden" name="of" value="<?= self::e($filter['of']) ?>">
 <?php endif ?>
-<div class="field"><label for="song-q"><?= $form->t('songs.words') ?></label><input id="song-q" type="search" name="q" value="<?= self::e($filter['q'] ?? '') ?>" maxlength="100"></div>
-<div class="field"><label for="song-missing"><?= $form->t('songs.missing') ?></label><select id="song-missing" name="missing"><option value=""><?= $form->t('songs.any') ?></option>
+<div class="field"><label for="song-q"><?= $form->t('songs.words') ?></label><input id="song-q" type="search" name="q" value="<?= self::e($filter['q'] ?? '') ?>" maxlength="100" aria-describedby="song-q-hint"><p class="hint" id="song-q-hint"><?= $form->t('songs.words_hint') ?></p></div>
+<div class="field"><label for="song-missing"><?= $form->t('songs.missing') ?></label><select id="song-missing" name="missing" aria-describedby="song-missing-hint"><option value=""><?= $form->t('songs.any') ?></option>
 <?php foreach (Songs::MISSING as $field): ?>
 <option value="<?= $field ?>"<?= $field === ($filter['missing'] ?? '') ? ' selected' : '' ?>><?= self::e($label($field)) ?></option>
 <?php endforeach ?>
-</select></div>
+</select><p class="hint" id="song-missing-hint"><?= $form->t('songs.missing_hint') ?></p></div>
 <?= $form->button('filter') ?>
 
 </form>
@@ -46,7 +47,7 @@ $label = fn (string $field): string => $this->text->t(match (true) {
 <?php endif ?>
 <?php if ($songs): ?>
 <?php if ($canEditAll): ?>
-<p><a class="btn" href="<?= self::e($this->url('admin/songs/?' . http_build_query($filter + ['edit' => 'all']))) ?>" title="<?= $form->t('songs.edit_all_title') ?>"><?= $form->t('songs.edit_all', ['songs' => $this->text->n('units.song', $total)]) ?></a></p>
+<p><a class="btn" href="<?= $this->url('admin/songs/?' . http_build_query($filter + ['edit' => 'all'])) ?>" title="<?= $form->t('songs.edit_all_title') ?>"><?= $form->t('songs.edit_all', ['songs' => $this->text->n('units.song', $total)]) ?></a></p>
 <?php endif ?>
 <form method="get"><input type="hidden" name="edit" value="chosen">
 <?php foreach ($filter as $key => $value): ?>
@@ -56,7 +57,7 @@ $label = fn (string $field): string => $this->text->t(match (true) {
 <thead><tr><th scope="col"><span class="vh"><?= $form->t('songs.choose') ?></span></th><th scope="col"><?= $this->t('table.title') ?></th><th scope="col"><?= $this->t('table.artist') ?></th><th scope="col"><?= $this->t('table.album') ?></th><th scope="col"><?= $this->t('fields.genre.label') ?></th><th scope="col"><?= $this->t('fields.language.label') ?></th><th scope="col" class="n"><?= $this->t('table.year') ?></th></tr></thead>
 <tbody>
 <?php foreach ($songs as $song): ?>
-<tr><td><input type="checkbox" name="songs[]" value="<?= $song['id'] ?>" aria-label="<?= $form->t('songs.choose_song', ['title' => $song['title']]) ?>"></td><td><a href="<?= self::e($this->url('admin/songs/?' . http_build_query($filter + ['edit' => 'chosen', 'songs' => [$song['id']]]))) ?>" title="<?= $form->t('edit_title', ['name' => $song['title']]) ?>"><?= self::e($song['title']) ?></a><?= $song['state'] === null ? '' : ' <small>' . $form->t("songs.states.{$song['state']}") . '</small>' ?></td><td><?= self::e($song['artist']) ?></td><td><?= self::e($song['album']) ?></td><td><?= self::e($song['genre']) ?></td><td><?= self::e($song['language']) ?></td><td class="n"><?= $song['year'] ?></td></tr>
+<tr><td><input type="checkbox" name="songs[]" value="<?= $song['id'] ?>" aria-label="<?= $form->t('songs.choose_song', ['title' => $song['title']]) ?>"></td><td><a href="<?= $this->url('admin/songs/?' . http_build_query($filter + ['edit' => 'chosen', 'songs' => [$song['id']]])) ?>" title="<?= $form->t('edit_title', ['name' => $song['title']]) ?>"><?= self::e($song['title']) ?></a><?= $song['state'] === null ? '' : ' <small>' . $form->t("songs.states.{$song['state']}") . '</small>' ?></td><td><?= self::e($song['artist']) ?></td><td><?= self::e($song['album']) ?></td><td><?= self::e($song['genre']) ?></td><td><?= self::e($song['language']) ?></td><td class="n"><?= $song['year'] ?></td></tr>
 <?php endforeach ?>
 </tbody></table></div>
 <p><?= $form->button('edit_chosen', 'primary') ?></p>

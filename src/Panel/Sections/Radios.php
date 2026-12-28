@@ -3,9 +3,7 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Panel\Sections;
 
-use Collator;
 use MusicLibrary\I18n\Cities;
-use MusicLibrary\I18n\Languages;
 use MusicLibrary\I18n\Names;
 use MusicLibrary\Panel\Outcome;
 use MusicLibrary\Panel\Section;
@@ -57,7 +55,7 @@ final class Radios extends Section
             'isNew' => $isNew, 'imported' => json_decode($station['imported'] ?? 'null', true) ?? [],
             'genres' => Terms::values($station['genre']), 'place' => $this->place($station),
             'suggested' => [
-                'genre' => $this->genres($store), 'country' => $this->countries(), 'language' => $store->terms('language'),
+                'genre' => $this->genres($store), 'country' => $this->desk->countries(), 'language' => $store->terms('language'),
             ],
             'parent' => ['radios/', $this->t('nav.radios')],
         ];
@@ -272,19 +270,6 @@ final class Radios extends Section
         }
         ksort($names);
         return array_values($names);
-    }
-
-    /** @return list<string> names of all the countries in the language of the panel, from A to Z */
-    private function countries(): array
-    {
-        $names = [];
-        foreach (array_unique(Names::codes('country')) as $code) {
-            if ($name = Names::country($code)) {
-                $names[] = $this->desk->view->text->term('country', $name);
-            }
-        }
-        (new Collator(Languages::locale($this->desk->view->text->language)))->sort($names);
-        return $names;
     }
 
     private function cities(): Cities

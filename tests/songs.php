@@ -6,6 +6,7 @@ declare(strict_types=1);
 $library->run('DELETE FROM orders');
 
 use MusicLibrary\Storage\OrderStore;
+use MusicLibrary\Sync\Genres;
 
 $orders = new OrderStore($library);
 /** @return array<string, mixed> the song as it is on the website */
@@ -31,6 +32,13 @@ same('songs of an album', 3, substr_count(panel('songs/?of=album/the-lanterns/ha
 same('words in any order', 2, substr_count(panel('songs/?q=tide+LANTERNS')->body, 'name="songs[]"'));
 same('songs without a year', 1, substr_count(panel('songs/?missing=year')->body, 'name="songs[]"'));
 same('songs of a combination', 1, substr_count(panel('songs/?of=' . rawurlencode('combine/?genre=ambient&decade=1990s'))->body, 'name="songs[]"'));
+// The links of the list are the ones that a browser follows
+preg_match_all('~href="/music/admin/(songs/\?[^"]*edit=(?:chosen|all)[^"]*)"~', panel('songs/?q=lanterns&missing=lyrics')->body, $links);
+same('there are links to edit', true, count($links[1]) > 1);
+same('each one opens its songs', [], array_filter(
+    $links[1],
+    static fn (string $link): bool => !str_contains(panel(html_entity_decode($link))->body, 'name="seen"')
+));
 same('a page that is not there', 404, panel('songs/?of=album/nobody/nothing/')->status);
 
 // The bar of the owner leads to the songs of the page
@@ -158,5 +166,42 @@ foreach (array_keys(MusicLibrary\I18n\Languages::ALL) as $language) {
 same('pages of the corrections', [], $wrong);
 foreach ($library->rows("SELECT DISTINCT batch FROM orders WHERE state IN ('waiting', 'failed') ORDER BY batch DESC") as $row) {
     edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $row['batch']]);
+}
+$import();
+
+// Genres that are written in several ways
+same('which genre stays', ['Synth-Pop' => 'Synth Pop', 'Synth-pop' => 'Synth Pop', 'G-Funk' => 'GFunk', 'Dance-Pop' => 'DancePop'], Genres::replacements([
+    'Synth-Pop' => 26, 'Synth Pop' => 3, 'Synth-pop' => 1, 'G-Funk' => 9, 'GFunk' => 1, 'R&B' => 5, 'Hip-Hop' => 8,
+    'Dance-Pop' => 1, 'Dance pop' => 1, 'DancePop' => 2, 'Latin Pop' => 1,
+]));
+$library->run('DELETE FROM orders');
+$tags = $library->pairs('SELECT uid, genre_tag FROM songs');
+$library->run('UPDATE songs SET genre_tag = NULL');
+$library->run("UPDATE songs SET genre_tag = 'Pop/ Italo-Disco/ Italo Disco' WHERE uid = ?", [$uid(1)]);
+$library->run("UPDATE songs SET genre_tag = 'Italo Disco' WHERE uid = ?", [$uid(2)]);
+$library->run("UPDATE songs SET genre_tag = 'Hip-Hop' WHERE uid = ?", [$uid(3)]);
+same('what would change is shown', true, str_contains(panel('names/')->body, 'Italo-Disco → Italo Disco'));
+same('nothing changes until it is asked for', 0, $orders->counts()['waiting']);
+same('they are corrected', true, edit('names/', ['action' => 'genres', 'automatic' => '1'])['ok']);
+same('each genre once, and only the ones with another spelling', ['Pop/ Italo Disco', 'Italo Disco', 'Hip-Hop'], [
+    $song($uid(1))['genre_tag'], $song($uid(2))['genre_tag'], $song($uid(3))['genre_tag'],
+]);
+same('the Mac is asked for them', [[$uid(1), ['genre' => 'Pop/ Italo Disco']]], array_map(
+    static fn (array $o): array => [$o['uid'], (array) $o['values']],
+    $orders->waiting(9)
+));
+$send = static function (string $genre) use ($library, $uid): void {
+    $record = ['id' => $uid(2), 'title' => 'Slow Tide', 'artist' => 'The Lanterns', 'album_artist' => 'The Lanterns', 'album' => 'Harbour Lights'];
+    $folder = package(static fn (string $kind, array $records): array => $kind === 'songs' ? [$record + ['genre' => $genre]] : []);
+    (new MusicLibrary\Sync\Importer($library))->update(MusicLibrary\Sync\Sources::open($folder));
+};
+$send('Italo-disco');
+same('also what the Mac sends later', ['Italo Disco', 2], [$song($uid(2))['genre_tag'], $orders->counts()['waiting']]);
+$answer();
+edit('names/', ['action' => 'genres', 'automatic' => '0']);
+$send('Italo-disco');
+same('until it is turned off', ['Italo-disco', 0], [$song($uid(2))['genre_tag'], $orders->counts()['waiting']]);
+foreach ($tags as $id => $tag) {
+    $library->run('UPDATE songs SET genre_tag = ? WHERE uid = ?', [$tag, $id]);
 }
 $import();

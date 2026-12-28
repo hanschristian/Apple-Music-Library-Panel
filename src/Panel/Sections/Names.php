@@ -8,6 +8,7 @@ use MusicLibrary\Panel\Outcome;
 use MusicLibrary\Panel\Section;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\PanelStore;
+use MusicLibrary\Sync\Genres;
 use MusicLibrary\Sync\Importer;
 use MusicLibrary\Sync\Text;
 
@@ -23,12 +24,14 @@ final class Names extends Section
         $store = new PanelStore($this->desk->db);
         $tab = $this->tab($request);
         return ['template' => 'names', 'title' => $this->t('nav.names'), 'tab' => $tab] + match ($tab) {
-            'aliases' => ['aliases' => $store->aliases()],
+            'aliases' => [
+                'aliases' => $store->aliases(), 'genres' => (new Genres($this->desk->db))->found(),
+                'isAutomatic' => (bool) $this->desk->settings->get(Genres::AUTOMATIC),
+            ],
             'credits' => ['credits' => $store->credits()],
             'countries' => [
                 'countries' => $store->ownCountries(), 'artists' => $store->albumArtists(),
-                'known' => array_keys(TermNames::codes('country')), 'missing' => $store->countAttention('artists_country'),
-                'artist' => $request->text('artist'),
+                'known' => $this->desk->countries(), 'missing' => $store->countAttention('artists_country'),
             ],
         };
     }
@@ -39,6 +42,7 @@ final class Names extends Section
             'alias', 'alias-delete' => $this->alias($request, $action === 'alias-delete'),
             'credit', 'credit-delete' => $this->credit($request, $action === 'credit-delete'),
             'country', 'country-delete' => $this->country($request, $action === 'country-delete'),
+            'genres' => $this->genres($request->field('automatic') === '1'),
             default => Outcome::error('form'),
         };
     }
@@ -126,15 +130,32 @@ final class Names extends Section
         if ($name === '' || $artist === null) {
             return Outcome::error('artist', field: 'artist');
         }
-        $country = $request->field('country', 100);
-        if (!$isDeleted && !isset(TermNames::codes('country')[$country])) {
-            return Outcome::error('country', field: 'country');
+        $country = TermNames::countryCalled($request->field('country', 100));
+        if (!$isDeleted && $country === null) {
+            return Outcome::error('country_unknown', field: 'country');
         }
         $this->desk->db->transaction(function () use ($store, $artist, $country, $isDeleted): void {
             $store->setCountry($artist['id'], $isDeleted ? null : $country);
             $this->desk->rebuild();
         });
-        return $isDeleted ? Outcome::done('deleted', ['name' => $artist['name']]) : Outcome::done();
+        return $isDeleted ? Outcome::done('deleted', ['name' => $artist['name']])
+            : Outcome::done('country_saved', ['name' => $artist['name'], 'country' => $this->desk->view->text->term('country', $country)]);
+    }
+
+    /** Corrects the genres that are written in several ways, now and each time that the Mac sends songs, or stops doing it. */
+    private function genres(bool $isAutomatic): Outcome
+    {
+        $count = $this->desk->db->transaction(function () use ($isAutomatic): int {
+            $this->desk->settings->edit(Genres::AUTOMATIC, $isAutomatic ?: null);
+            $count = $isAutomatic ? (new Genres($this->desk->db))->correct($this->desk->now) : 0;
+            if ($count) {
+                $this->desk->rebuild();
+            }
+            return $count;
+        });
+        return $isAutomatic
+            ? Outcome::done('genres_on', ['songs' => $this->desk->view->text->n('units.song', $count)])
+            : Outcome::done('genres_off');
     }
 
     /** @return list<string> */

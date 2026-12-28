@@ -314,6 +314,17 @@ same('country', true, edit('names/?tab=countries', ['action' => 'country', 'arti
 $import();
 same('country after an import', 'Iceland', $countryOf());
 edit('names/?tab=countries', ['action' => 'country-delete', 'artist' => $artist]);
+// The same, in the list of the ones without a country
+$library->run('UPDATE artists SET country_id = NULL WHERE name = ?', [$artist]);
+$page = panel('?list=artists_country')->body;
+same('a country for each artist', [true, false], [
+    str_contains($page, 'name="artist" value="' . $artist . '"'), str_contains($page, $reference['panel.detail_column']),
+]);
+$wrong = panel('?list=artists_country', ['action' => 'country', 'token' => token(), 'artist' => $artist, 'country' => 'Atlantis']);
+same('an unknown one is explained once', [422, 1], [$wrong->status, substr_count($wrong->body, 'id="form-error"')]);
+same('in any language', true, edit('?list=artists_country', ['action' => 'country', 'artist' => $artist, 'country' => 'Islandia'])['ok']);
+same('it is saved', 'Iceland', $countryOf());
+edit('names/?tab=countries', ['action' => 'country-delete', 'artist' => $artist]);
 same('country of the import again', $before, $countryOf());
 edit('names/', ['action' => 'alias', 'kind' => 'artist', 'name' => 'Lanterns', 'variants' => "The Lanterns"]);
 $import();

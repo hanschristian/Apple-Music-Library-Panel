@@ -4,6 +4,8 @@
  * @var array<string, array<string, list<string>>> $aliases
  * @var array<string, list<string>> $credits
  * @var list<array<string, mixed>> $countries
+ * @var list<array{old: string, new: string, songs: int}> $genres that are written in several ways
+ * @var bool $isAutomatic whether they are corrected without asking
  */
 use MusicLibrary\Panel\Form;
 use MusicLibrary\Panel\Sections\Names;
@@ -20,6 +22,18 @@ $lines = static fn (array $values): string => implode("\n", $values);
 <?php endforeach ?>
 </nav>
 <?php if ($tab === 'aliases'): ?>
+<section class="card" aria-labelledby="genres-h"><?= $form->head('genres') ?>
+<p><?= $form->t($isAutomatic ? 'names.genres_on' : ($genres ? 'names.genres_found' : 'names.genres_none')) ?></p>
+<?php if ($genres): ?>
+<ul>
+<?php foreach ($genres as $genre): ?>
+<li><?= $form->t('names.genre_change', ['old' => $genre['old'], 'new' => $genre['new'], 'songs' => $this->text->n('units.song', $genre['songs'])]) ?></li>
+<?php endforeach ?>
+</ul>
+<?php endif ?>
+<?= $form->open('genres', 'data-live') ?><?= $form->hidden('automatic', $isAutomatic ? 0 : 1) ?>
+<p><?= $isAutomatic ? $form->button('genres_off', 'small') : $form->button('genres_on', 'primary') ?></p></form>
+</section>
 <section class="card" aria-labelledby="aliases-h"><?= $form->head('aliases') ?>
 <?= $aliases ? '' : "<p>{$form->t('nothing')}</p>" ?>
 <?php foreach ($aliases as $kind => $names): ?>
@@ -57,7 +71,7 @@ $lines = static fn (array $values): string => implode("\n", $values);
 <?php else: ?>
 <section class="card" aria-labelledby="countries-h"><?= $form->head('countries') ?>
 <?= $form->open('country', 'data-live') ?>
-<div class="fields"><?= $form->input('artist', 'names.artist', $artist, ['required' => true, 'list' => 'artists']) ?><?= $form->input('country', 'names.country', '', ['required' => true, 'list' => 'countries', 'autocomplete' => 'off']) ?></div>
+<div class="fields"><?= $form->input('artist', 'names.artist', '', ['required' => true, 'list' => 'artists']) ?><?= $form->input('country', 'names.country', '', ['required' => true, 'list' => 'countries', 'autocomplete' => 'off']) ?></div>
 <?= Form::suggestions('artists', $artists) . Form::suggestions('countries', $known) ?>
 <p><?= $form->button('save', 'primary') ?></p></form>
 <?php if ($missing): ?>

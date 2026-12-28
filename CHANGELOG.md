@@ -2,6 +2,19 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.43.0 · 28 Dec 2026
+
+### Added
+- The country of an artist is written in the list of the artists without one, with the suggestions of the radio stations and in any language of the website. Enter saves it and goes to the next one.
+- **Names and countries** corrects the genres that are written with hyphens or other signs when the library also has them without, such as Italo-Disco and Italo Disco, also in the files and in Music. It shows what would change, and does nothing until it is turned on. [How it works](docs/corrections.md#duplicate-genres).
+
+### Changed
+- **Correct songs** and **Discogs** say on the page what they are for, what each field does and what each list has.
+- The lists of the dashboard have no column of details when there are none.
+
+### Fixed
+- The songs of **Correct songs** can be opened again, and all the ones of a list too: the page was not found.
+
 ## 0.42.1 · 28 Dec 2026
 
 ### Fixed
