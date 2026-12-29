@@ -31,4 +31,4 @@ An issue is closed when every point that applies to it is met.
 ## Release
 
 - [ ] `CHANGELOG.md` has a new numbered version.
-- [ ] The commit message ends with `Closes #N`, where `N` is the issue number.
+- [ ] The person responsible for the project has approved it. Until then, the issue stays open.

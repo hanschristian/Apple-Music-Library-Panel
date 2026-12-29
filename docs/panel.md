@@ -34,7 +34,7 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Menus | [Links of the header and of the footer](#menus), and the text of the footer |
 | Site settings | Title, tagline, time zone, icon, languages and texts, with their translations |
 | Theme | Colours, gradients, lights, glass, [fonts](#fonts), sizes and lists |
-| SEO | [Site map, search engines, robots.txt and redirects](#search-engines) |
+| SEO | [Site map, search engines and redirects](#search-engines) |
 | Mac agent | State of the [agent](agent.md), its download, its token and its jobs |
 | Listeners | Who can [listen to the songs of the Mac](listening.md), and how many at the same time |
 | Comments | What the visitors write: [which comments are published](visitors.md#comments), answers and words that are not wanted |
@@ -63,14 +63,11 @@ The website adds no link by itself. The page of the photo credits, `credits/`, i
 **SEO**, in the group Website, has:
 
 - **Site map:** every page of the website, with a link. The ones of songs, albums, artists and the like are only counted.
-- **Search engines:** whether they can show the website, which kinds of pages are left out, and whether they can show large images. Each page says it in its `<meta name="robots">`, and the ones that are left out are not in `sitemap.xml`.
+- **Search engines:** whether they can show the website, which kinds of pages are left out, and whether they can show large images. Each page says it in its `<meta name="robots">`, and the ones that are left out are not in `sitemap.xml`. There is also a switch to have no `sitemap.xml`.
 - **Webmaster tools:** the codes of Google, Bing and Yandex, which go in the home page. The whole `<meta>` can be pasted.
-- **robots.txt and sitemap.xml:** more lines for the first one, and whether there is a site map. The bots that are blocked in **Analytics** are added by themselves.
 - **Redirects:** from an address without a page to a page of the website, or to another address, with the code 301. The addresses that change with the library, or in **Pages**, already lead to the new ones.
 
-Search engines only read the `robots.txt` at the root of the domain. A website in a folder, such as `/music/`, has its own at `/music/robots.txt`, whose lines have to be copied to the one of the domain. The rest works in any folder.
-
-A website that is closed to the search engines is not closed in `robots.txt`: they would not read the `<meta>` that says so.
+The website has no `robots.txt`. Search engines only read the one at the root of the domain, which belongs to the owner of the domain and can have a line with the address of the site map: `Sitemap: https://example.com/music/sitemap.xml`. It should not close the website, because then they would not read the `<meta>` of its pages. The bots that are blocked in **Analytics** [get no page](website.md#bots), whatever it says.
 
 `src/Render/Seo.php` reads these settings, and the redirects are in `site.redirects`. The one of `artist/various-artists/`, from before 0.24.0, is in that list since 0.32.0, and the owner can remove it.
 

@@ -7613,26 +7613,14 @@ msgstr "Bing Webmaster Tools"
 msgid "panel.settings.site.verify.yandex"
 msgstr "Yandex Webmaster"
 
-msgid "panel.cards.robots.title"
-msgstr "robots.txt と sitemap.xml"
-
-msgid "panel.cards.robots.help"
-msgstr "ロボット向けの 2 つのファイルです。robots.txt は取得してほしくないものを伝え、アクセス解析でブロックしたボットも含みます。sitemap.xml には検索エンジンが表示できる各ページのアドレスが入ります。"
-
 msgid "panel.settings.site.sitemap"
 msgstr "sitemap.xml を提供する"
 
-msgid "panel.settings.site.robots_rules"
-msgstr "robots.txt に追加する行"
-
-msgid "panel.settings.site.robots_rules_hint"
-msgstr "1 行に 1 つの規則を書きます（例：「Disallow: /music/song/」）。「User-agent:」の行までは、すべてのロボットが対象です。"
+msgid "panel.settings.site.sitemap_hint"
+msgstr "sitemap.xml には検索エンジンが表示できる各ページのアドレスが入ります。"
 
 msgid "panel.seo.open"
 msgstr "{name} を開く"
-
-msgid "panel.seo.root"
-msgstr "ロボットが読むのはドメイン直下の {address} だけで、このサイトはフォルダーの中にあります。これらの行をそこにコピーしてください。"
 
 msgid "panel.cards.redirects.title"
 msgstr "リダイレクト"
@@ -7660,9 +7648,6 @@ msgstr "そのアドレスにはページがあります。転送できるのは
 
 msgid "panel.errors.redirects_full"
 msgstr "リダイレクトはこれ以上追加できません。"
-
-msgid "panel.errors.robots_rule"
-msgstr "robots.txt の行ではありません：{line}"
 
 msgid "panel.errors.code_meta"
 msgstr "コードではありません。コードまたはメタタグ全体を貼り付けてください。"

@@ -2,6 +2,14 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.47.0 · 29 Dec 2026
+
+### Removed
+- The website no longer has a `robots.txt`, nor lines for it in **SEO**. Search engines only read the one at the root of the domain, which does that work. The bots that are blocked in **Analytics** are still blocked, and the switch of `sitemap.xml` is now in **Search engines**.
+
+### Changed
+- New screenshots of the website and of the control panel, and the description and the documentation of the project say what it does today.
+
 ## 0.46.0 · 28 Dec 2026
 
 ### Fixed

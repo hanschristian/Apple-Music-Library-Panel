@@ -56,22 +56,6 @@ final class Seo
         return $metas;
     }
 
-    /**
-     * Content of robots.txt. A website that is not for the search engines is not closed here, because they would not
-     * see the <meta> that says so.
-     */
-    public function robots(string $sitemap): string
-    {
-        $groups = [trim("User-agent: *\nDisallow:\n" . ($this->settings['site.robots_rules'] ?? ''))];
-        if ($bots = $this->settings['site.blocked_bots'] ?? []) {
-            $groups[] = implode('', array_map(static fn (string $bot): string => "User-agent: $bot\n", $bots)) . "Disallow: $this->base";
-        }
-        if ($this->hasSitemap()) {
-            $groups[] = "Sitemap: $sitemap";
-        }
-        return implode("\n\n", $groups) . "\n";
-    }
-
     /** Where the owner sends an address that is not of a page, as it is in the setting. */
     public function redirect(string $path): ?string
     {

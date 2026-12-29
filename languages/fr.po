@@ -7638,26 +7638,14 @@ msgstr "Bing Webmaster Tools"
 msgid "panel.settings.site.verify.yandex"
 msgstr "Yandex Webmaster"
 
-msgid "panel.cards.robots.title"
-msgstr "robots.txt et sitemap.xml"
-
-msgid "panel.cards.robots.help"
-msgstr "Deux fichiers pour les robots. robots.txt dit ce qu’ils ne doivent pas demander : les robots bloqués dans les statistiques de visites y sont aussi. sitemap.xml contient l’adresse de chaque page que les moteurs peuvent afficher."
-
 msgid "panel.settings.site.sitemap"
 msgstr "Proposer sitemap.xml"
 
-msgid "panel.settings.site.robots_rules"
-msgstr "Autres lignes pour robots.txt"
-
-msgid "panel.settings.site.robots_rules_hint"
-msgstr "Une règle par ligne, comme « Disallow: /music/song/ ». Les premières valent pour tous les robots, jusqu’à une ligne « User-agent: »."
+msgid "panel.settings.site.sitemap_hint"
+msgstr "sitemap.xml contient l’adresse de chaque page que les moteurs peuvent afficher."
 
 msgid "panel.seo.open"
 msgstr "Ouvrir {name}"
-
-msgid "panel.seo.root"
-msgstr "Les robots ne lisent que {address}, à la racine du domaine, et le site est dans un dossier. Copiez-y ces lignes."
 
 msgid "panel.cards.redirects.title"
 msgstr "Redirections"
@@ -7685,9 +7673,6 @@ msgstr "Il y a une page à cette adresse. Seules les adresses sans page peuvent 
 
 msgid "panel.errors.redirects_full"
 msgstr "Il n’y a plus de place pour d’autres redirections."
-
-msgid "panel.errors.robots_rule"
-msgstr "Ceci n’est pas une ligne de robots.txt : {line}"
 
 msgid "panel.errors.code_meta"
 msgstr "Ce n’est pas un code. Collez le code ou la balise meta entière."

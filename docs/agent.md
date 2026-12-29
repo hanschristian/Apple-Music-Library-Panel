@@ -51,7 +51,7 @@ The files of Discogs are read in the Mac, only when the panel asks for it, and d
 
 | File | What it has |
 |---|---|
-| `agent.py` | The main process and its commands: `run`, `sync`, `job`, `orders`, `tags`, `ids`, `lastfm` |
+| `agent.py` | The main process and its commands: `run`, `sync`, `job`, `orders`, `covers`, `listen`, `tags`, `ids`, `lastfm` |
 | `music.py` | Everything that is asked to Music |
 | `tags.py`, `pictures.py` | Tags and covers of the files |
 | `orders.py`, `tag_writer.py` | What the panel asks to change, and the tags of one file |

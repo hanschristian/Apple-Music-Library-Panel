@@ -12,7 +12,7 @@ A page is written to disk on its first visit, in each language and theme, and al
 
 ## It works without JavaScript
 
-The website is <abbr title="HyperText Markup Language">HTML</abbr> with forms and links. JavaScript only adds comfort, such as suggestions in the search, dragging blocks or saving each field as it is edited. In the panel, only the passkeys need it, because browsers offer them in no other way.
+The website is <abbr title="HyperText Markup Language">HTML</abbr> with forms and links. JavaScript only adds comfort, such as suggestions in the search, dragging blocks or saving each field as it is edited. In the panel, only the passkeys need it, because browsers offer them in no other way. On the website, only the player of YouTube does.
 
 ## One address in every language
 

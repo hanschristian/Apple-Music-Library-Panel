@@ -44,7 +44,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.46.0';
+    public const VERSION = '0.47.0';
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -120,11 +120,6 @@ final class App
     {
         if ($redirect = $this->mainHost($request)) {
             return $redirect;
-        }
-        // The search engines read the one of the domain, which only arrives here when the website is not in a folder.
-        if (in_array($request->path, ['/robots.txt', "{$this->base}robots.txt"], true)) {
-            $this->open();
-            return $this->answer($request, $this->seo()->robots($this->address('sitemap.xml')), type: 'text/plain');
         }
         if (!str_starts_with($request->path, $this->base)) {
             return $request->path . '/' === $this->base || $this->devel

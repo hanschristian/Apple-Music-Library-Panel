@@ -14,7 +14,7 @@ The agent only works on macOS 10.15 Catalina or later, where the Music app repla
 
 ## Can it replace Last.fm?
 
-For your own statistics, yes. The agent records what you play in Music on the Mac, and your history of Last.fm can be added from an export. Everything stays in a database of yours. It has no social part and no recommendations from other people.
+For your own statistics, yes. The agent records what you play in Music on the Mac, and your history of Last.fm can be added from an export. Everything stays in a database of yours. It has no friends or groups, but the visitors of your website can [comment, vote and recommend songs](visitors.md).
 
 ## Do I need a Last.fm account?
 
@@ -22,7 +22,7 @@ No. It only serves to add what you played before.
 
 ## Is my music uploaded?
 
-No. The agent sends tags, lyrics, covers, play counts, playlists and the song that plays. It never sends the sound, nor the names of files and folders. To find photos, countries and links, it looks up the names of artists, songs and albums in services such as MusicBrainz and Deezer.
+Not by default. The agent sends tags, lyrics, covers, play counts, playlists and the song that plays, never the names of files and folders. It only sends the sound if you turn on [Listeners](listening.md): then each song that you, or the people you choose, ask for goes to your server, and is deleted there after 6 hours without use. To find photos, countries and links, it looks up the names of artists, songs and albums in services such as MusicBrainz and Deezer.
 
 ## Does it need MySQL or Docker?
 
@@ -30,7 +30,7 @@ No. The data is in one SQLite file, which comes inside PHP, so ordinary web host
 
 ## Does it need JavaScript?
 
-Not to visit the website. In the control panel, only the passkeys need it.
+Not to visit the website, except for the player of YouTube, which plays nothing without it. In the control panel, only the passkeys need it.
 
 ## Is it free?
 

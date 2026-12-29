@@ -137,7 +137,6 @@ final class Form
             'text' => $this->input($name, $label, $value, ['maxlength' => $field->most]
                 + ($field->isRequired ? ['required' => true] : [])),
             'html' => $this->area($name, $label, $value, ['data-editor' => true, 'rows' => 6]),
-            'rules' => $this->area($name, $label, $value, ['rows' => 5, 'spellcheck' => 'false']),
             'code' => $this->input($name, $label, $value, ['maxlength' => 300, 'spellcheck' => 'false']),
             'words' => $this->area($name, $label, implode("\n", $value), ['rows' => 5]),
             'length' => $this->input($name, $label, $value, ['size' => 8]),

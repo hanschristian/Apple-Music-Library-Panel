@@ -69,7 +69,6 @@ final class Fields
             'site.large_images' => new Field('switch', false),
             'site.unindexed' => new Field('choices', [], options: array_keys(Seo::KINDS)),
             'site.sitemap' => new Field('switch', true),
-            'site.robots_rules' => new Field('rules', null, 0, 5000),
             'nowplaying.idle_minutes' => new Field('choice', 30, options: ['30', '120', '0']),
             'related.weights.terms' => $weight(1),
             'related.weights.artist' => $weight(3),

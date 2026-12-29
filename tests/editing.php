@@ -542,20 +542,8 @@ same('original header', $before, $head());
 // Search engines and redirects
 $seo = static fn (array $form): Response => panel('seo/', $form + ['token' => token()]);
 $set = static fn (string $name, mixed $value): int => $seo(['action' => 'settings', 's' => [$name => $value]])->status;
-$robots = static fn (string $path = '/music/robots.txt', string $agent = ''): Response => $app->handle(
-    new Request($path, [], 'GET', [], [], ['host' => 'example.com', 'user-agent' => $agent])
-);
 $map = static fn (): string => visit('sitemap.xml')->body;
-same('robots.txt', "User-agent: *\nDisallow:\n\nSitemap: https://example.com/music/sitemap.xml\n", $robots()->body);
-$settings->edit('site.blocked_bots', ['GPTBot']);
-same('a bot that is blocked can read it', [200, true], [
-    $robots('/robots.txt', 'GPTBot/1.0')->status, str_contains($robots()->body, "User-agent: GPTBot\nDisallow: /music/\n"),
-]);
-$settings->edit('site.blocked_bots', null);
-same('more lines', [303, true], [$set('site.robots_rules', "Disallow: /music/song/\r\nCrawl-delay: 5"),
-    str_contains($robots()->body, "Disallow:\nDisallow: /music/song/\nCrawl-delay: 5\n\nSitemap")]);
-same('not a line of robots.txt', 422, $set('site.robots_rules', '<b>no</b>'));
-$set('site.robots_rules', '');
+same('robots.txt is of the domain', 404, visit('robots.txt')->status);
 $song = (string) $library->value('SELECT path FROM songs WHERE path IS NOT NULL ORDER BY id LIMIT 1');
 $isLeftOut = static fn (string $path): bool => str_contains(visit($path)->body, '<meta name="robots" content="noindex');
 same('a song in the search engines', [false, true], [$isLeftOut($song), str_contains($map(), "/music/$song<")]);
@@ -563,7 +551,7 @@ $set('site.unindexed', ['', 'song']);
 same('songs left out', [true, false, false], [$isLeftOut($song), $isLeftOut('songs/'), str_contains($map(), "/music/$song<")]);
 $set('site.unindexed', ['']);
 $set('site.sitemap', '0');
-same('without a site map', [404, false], [visit('sitemap.xml')->status, str_contains($robots()->body, 'Sitemap')]);
+same('without a site map', 404, visit('sitemap.xml')->status);
 $set('site.sitemap', '1');
 $set('site.search_engines', '0');
 same('nothing for the search engines', [true, true, 404], [$isLeftOut(''), $isLeftOut($song), visit('sitemap.xml')->status]);

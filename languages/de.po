@@ -7638,26 +7638,14 @@ msgstr "Bing Webmaster Tools"
 msgid "panel.settings.site.verify.yandex"
 msgstr "Yandex Webmaster"
 
-msgid "panel.cards.robots.title"
-msgstr "robots.txt und sitemap.xml"
-
-msgid "panel.cards.robots.help"
-msgstr "Zwei Dateien für Robots. robots.txt sagt, was sie nicht abrufen sollen: Auch die bei den Besuchen gesperrten Bots stehen dort. sitemap.xml enthält die Adresse jeder Seite, die Suchmaschinen zeigen dürfen."
-
 msgid "panel.settings.site.sitemap"
 msgstr "sitemap.xml anbieten"
 
-msgid "panel.settings.site.robots_rules"
-msgstr "Weitere Zeilen für robots.txt"
-
-msgid "panel.settings.site.robots_rules_hint"
-msgstr "Eine Regel pro Zeile, etwa „Disallow: /music/song/“. Die ersten gelten für alle Robots, bis zu einer Zeile mit „User-agent:“."
+msgid "panel.settings.site.sitemap_hint"
+msgstr "sitemap.xml enthält die Adresse jeder Seite, die Suchmaschinen zeigen dürfen."
 
 msgid "panel.seo.open"
 msgstr "{name} öffnen"
-
-msgid "panel.seo.root"
-msgstr "Robots lesen nur {address} im Stammverzeichnis der Domain, und die Website liegt in einem Ordner. Kopieren Sie diese Zeilen dorthin."
 
 msgid "panel.cards.redirects.title"
 msgstr "Weiterleitungen"
@@ -7685,9 +7673,6 @@ msgstr "Unter dieser Adresse gibt es eine Seite. Nur Adressen ohne Seite können
 
 msgid "panel.errors.redirects_full"
 msgstr "Es ist kein Platz für weitere Weiterleitungen."
-
-msgid "panel.errors.robots_rule"
-msgstr "Das ist keine Zeile von robots.txt: {line}"
 
 msgid "panel.errors.code_meta"
 msgstr "Das ist kein Code. Fügen Sie den Code oder das ganze Meta-Tag ein."

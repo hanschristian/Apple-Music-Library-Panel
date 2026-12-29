@@ -1,32 +1,46 @@
 # Apple Music Library Panel
 
-**Turn your Apple Music library and your Last.fm history into your own website.** Self-hosted, fast and accessible: artists, albums, songs, genres, playlists, charts and listening statistics, with a control panel, and an agent on the Mac that keeps everything up to date.
+**Your own Last.fm, with your own data under your control, and a better way to explore your music library.** It turns the Apple Music library of a Mac and its listening history into a self-hosted, fast and accessible website: artists, albums, songs, genres, playlists, radio stations, charts and statistics, with a control panel, and an agent on the Mac that keeps everything up to date.
 
 PHP 8 and one SQLite file. No framework, no database server, no cookies to track anyone, and every page works without JavaScript.
 
 **[See it live](https://hanschristian.net/music/)**, with a library of 8,700 songs and 219,000 plays · **[Install it](docs/install.md)** without a terminal · **[Latest version](https://github.com/hanschristian/Apple-Music-Library-Panel/releases/latest)** · **[Questions](docs/faq.md)**
 
-[![Home page of the website, with the figures of the library, the song that is playing and the plays of each month](docs/images/home.jpg)](https://hanschristian.net/music/)
+[![Home page of the website, with the figures of the library, the last song that was played and the lists of recent songs](docs/images/home.jpg)](https://hanschristian.net/music/)
 
-| An album | Statistics |
+| An artist | An album |
 |---|---|
-| ![Page of an album, with its cover, its songs with their plays, links to listening services and other albums of the artist](docs/images/album.jpg) | ![Statistics page, with bars for the songs of each genre and each decade](docs/images/statistics.jpg) |
+| ![Page of an artist, with a photo, a biography, the most played songs and the last ones played, over an image chosen by the owner](docs/images/artist.jpg) | ![Page of an album, with its cover, its genres, its year and its songs with their plays](docs/images/album.jpg) |
+| **A song** | **Statistics** |
+| ![Page of a song, with its cover, its data, a button to play it and links to listening services](docs/images/song.jpg) | ![Statistics page, with bars for the songs of each genre and each decade](docs/images/statistics.jpg) |
+| **Radio stations** | **Playlists** |
+| ![Page of the radio stations, with a map of the world that has a point in each of their cities](docs/images/radio.jpg) | ![Page of the playlists, with their images in a block for each folder](docs/images/playlists.jpg) |
+
+## Why
+
+Last.fm keeps the listening history of many people, on its servers and by its rules. This project keeps the one of one person in a file of their own, joins it to the library that it comes from, and makes both easy to explore. It was made for [a real library](https://hanschristian.net/music/), and anyone with a Mac and web hosting can use it. It is free and it is not a commercial product.
 
 ## What it does
 
 - **Your library as a website:** artists, albums, songs, genres, languages, countries, decades, playlists and radio stations, each one with its own page.
-- **Your listening history, in your hands:** charts, statistics, what is playing now and what you played on this day in other years. It keeps recording what you play in Music, and the history of Last.fm can be added from an export.
+- **Your listening history, in your hands:** charts, statistics, what is playing now and what you played on this day in other years. It keeps recording what you play in Music on the Mac, and the history of Last.fm can be added from an export.
+- **What you have forgotten:** a [musical history](docs/website.md#musical-history) year by year, and [discoveries](docs/website.md#discoveries) among the albums and artists that you hardly play.
 - **Find anything:** a genre, a decade, a country and a language [at the same time](docs/website.md#combinations), and a [search](docs/search.md) that reads names, lyrics, biographies and credits, also with typing mistakes.
 - **Tags corrected once:** what is corrected in the panel, in one song or in hundreds, is written [in the audio files and in Music](docs/corrections.md), and can be undone.
+- **Radio stations** on a [map of the world](docs/website.md#radio-stations), which play on the website.
 - **Songs that play:** a song that is on YouTube Music has its player, which goes on in a corner while other pages are opened. The owner and the people they choose can also [listen to the songs of the Mac](docs/listening.md) on the website.
 - **Visitors take part:** they [comment, react, vote](docs/visitors.md) for what the owner listens to next and recommend songs, without an account here. The owner decides what is published.
 - **Always up to date:** the [Mac agent](docs/agent.md) reads Music and sends only what changes. It is downloaded from the panel, which also explains how to use it.
-- **A [control panel](docs/panel.md)** where each field is saved as it is edited: playlists made of rules, radio stations, colours, languages and texts. It has passkeys and a second step to enter.
+- **A [control panel](docs/panel.md)** where each field is saved as it is edited: playlists made of rules, radio stations, menus, colours, fonts, languages, texts, redirects and what search engines can show. It has passkeys and a second step to enter.
 - **[Pages that are changed in place](docs/editing.md)**: blocks are dragged, added and removed on the website itself, each page can have texts of the owner, any picture can be replaced, and there can be new pages, such as "About".
 - **Seven languages:** English, Spanish, French, German, European Portuguese, Italian and Japanese.
 - **[Analytics](docs/analytics.md) without tracking:** they are read from the access log of the server.
 
-![Control panel, where the blocks of the page of an album are put in order, in two columns](docs/images/panel.jpg)
+![Dashboard of the control panel, with the figures of the library, what needs attention and how much data has been found](docs/images/panel.jpg)
+
+| Theme | Analytics |
+|---|---|
+| ![Section Theme of the control panel, with each colour of the light and the dark theme](docs/images/theme.jpg) | ![Section Analytics of the control panel, with the visits of the last 30 days, the bots and the most viewed pages](docs/images/analytics.jpg) |
 
 ## Requirements
 
@@ -41,16 +55,16 @@ The [installation guide](docs/install.md) has the details and what it has been t
 - **Server:** PHP 8 and one SQLite file. There is no framework and no database server.
 - **Page cache:** each page is written to disk on its first visit, in each language and theme, and all of them are removed when the data changes.
 - **Light files:** styles, scripts and pages are sent without comments or spare spaces, and images as WebP copies of the size that the page needs. The sources stay readable, and there is nothing to build.
-- **Languages:** each page has one address. The visitor chooses the language in the footer, and a cookie remembers it. Until then, the page is in the language of the browser. Search engines see the default language.
+- **Languages:** each page has one address. The visitor chooses the language in the footer, and a cookie remembers it. Until then, the page is in the language of the browser. `?hl=es` after the address opens it in Spanish, and search engines find every language with it.
 - **Mac agent:** it reads the Music library and the tags of the audio files, then sends only the differences to an authenticated API, and writes back what is corrected in the panel. [How it works](docs/agent.md).
 - **Analytics:** a cron job reads the access log of the server. There are no cookies, and no <abbr title="Internet Protocol">IP</abbr> address is kept. [How it works](docs/analytics.md).
-- **JavaScript:** optional wherever possible. Without it, the panel shows a Save button.
+- **JavaScript:** optional wherever possible. Without it, the panel shows a Save button. Only the passkeys and the player of YouTube need it.
 
 ## Folders
 
 | Folder | Contents |
 |---|---|
-| `public/` | Site, `admin/`, `api/` and `assets/`. The only folder that is served |
+| `public/` | `index.php`, which answers every address, also the ones of `admin/` and `api/`, and `assets/`. The only folder that is served |
 | `src/` | `Storage/`, `Render/`, `I18n/`, `Panel/`, `Analytics/`, `Sync/` and `Install/`. Only the storage layer knows the database engine |
 | `templates/` | Plain PHP templates |
 | `languages/` | Interface texts: one `.po` per language, and the `.php` that `tools/i18n.php` writes from it. `en.po` has all the texts |
@@ -58,7 +72,7 @@ The [installation guide](docs/install.md) has the details and what it has been t
 | `agent/` | Mac agent, in Python. It is not served, but the panel needs it to make the download |
 | `sample/` | Invented library, for development and tests |
 | `tests/` | Tests, which use only the invented library |
-| `tools/` | Command line tools: translations, database installation, import, reading of the access log, backups, publication, download of each version and reset of the account of the panel |
+| `tools/` | Command line tools: translations, database installation, import, reading of the access log, backups, publication, download of each version, copies of the images, language of the songs, places of the map and reset of the account of the panel |
 | `docs/` | Documentation, which is also the [website of the project](https://hanschristian.github.io/Apple-Music-Library-Panel/) |
 
 ## Song IDs

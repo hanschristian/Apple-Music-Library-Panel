@@ -33,8 +33,6 @@ final class Seo extends Section
             'template' => 'seo', 'title' => $this->t('nav.seo'), 'map' => $this->map($menu, $rules),
             'kinds' => array_map($view->pageName(...), Rules::KINDS), 'redirects' => $redirects,
             'targets' => $menu->targets(), 'hasSitemap' => $rules->hasSitemap(),
-            'robots' => $rules->robots($this->desk->origin . $view->base . 'sitemap.xml'),
-            'rootRobots' => $view->base === '/' ? null : $this->desk->origin . '/robots.txt',
         ];
     }
 

@@ -58,7 +58,6 @@ final class Field
             'switch' => $text === '1',
             'choice' => in_array($text, $this->options, true) ? $this->likeDefault($text) : throw new InvalidValue('choice'),
             'words' => self::words($text, (int) $this->most),
-            'rules' => self::rules(is_string($input) ? $input : '', (int) $this->most),
             'code' => self::code($text),
             'colour' => self::colour($text),
             'length' => preg_match('/^\d{1,4}(\.\d{1,3})?(px|rem|em|%)$/', $text) ? $text : throw new InvalidValue('length'),
@@ -125,18 +124,6 @@ final class Field
         $lines = array_map(static fn (string $line): string => mb_substr(trim($line), 0, 100), explode("\n", $text));
         $words = array_filter($lines, static fn (string $line): bool => mb_strlen($line) > 2 || preg_match('/^\p{Lo}+$/u', $line));
         return array_slice(array_values(array_unique($words)), 0, $most);
-    }
-
-    /** Lines of robots.txt. */
-    private static function rules(string $text, int $most): string
-    {
-        $lines = array_map(trim(...), explode("\n", mb_substr($text, 0, $most)));
-        foreach ($lines as $line) {
-            if (!preg_match('/^(#[^\x00-\x08\x0B-\x1F\x7F]*|(user-agent|allow|disallow|crawl-delay|sitemap)\s*:[^\x00-\x1F\x7F]*)?$/i', $line)) {
-                throw new InvalidValue('robots_rule', ['line' => mb_substr(mb_scrub($line), 0, 60)]);
-            }
-        }
-        return trim(implode("\n", $lines));
     }
 
     /** The code of a service that asks for one. Its whole <meta> can be pasted. */
