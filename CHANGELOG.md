@@ -2,6 +2,15 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.49.0 · 30 Dec 2026
+
+### Added
+- The styles and the scripts that the website sends start with the name of the project, its author, its licence and its link.
+- The footer of the website and the menu of the panel link the MIT licence.
+
+### Changed
+- The copyright line of the licence has the address of the project. It has to stay in every copy.
+
 ## 0.48.0 · 30 Dec 2026
 
 ### Added

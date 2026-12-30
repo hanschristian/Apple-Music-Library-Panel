@@ -44,10 +44,15 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.48.0';
+    public const VERSION = '0.49.0';
 
     /** Website of the project. */
     public const WEBSITE = 'https://hanschristian.net/music/';
+
+    public const LICENSE = 'https://github.com/hanschristian/Apple-Music-Library-Panel/blob/main/LICENSE';
+
+    /** First line of the styles and scripts that are sent, which are copies of the program without its LICENSE. */
+    private const NOTICE = '/*! Music Library | Copyright (c) 2026 Hans Christian | MIT License | ' . self::WEBSITE . " */\n";
 
     private const THEMES = ['system', 'light', 'dark'];
 
@@ -891,7 +896,7 @@ final class App
         $key = self::VERSION . "|$type|" . sha1($source);
         $stored = $this->cache->get($key);
         if ($stored === null) {
-            $stored = (string) gzencode($type === 'text/css' ? Minify::css($source) : Minify::js($source), 9);
+            $stored = (string) gzencode(self::NOTICE . ($type === 'text/css' ? Minify::css($source) : Minify::js($source)), 9);
             $this->cache->put($key, $stored);
         }
         return $stored;

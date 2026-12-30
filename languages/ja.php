@@ -2088,4 +2088,7 @@ return array (
   'powered.name' => 'Music Library',
   'powered.title' => 'Music Library：Apple Musicライブラリのためのウェブサイト',
   'panel.version' => 'バージョン {number}',
+  'powered.license' => 'MITライセンス',
+  'powered.license_title' => 'Music Libraryのライセンスを読む',
+  'abbr.MIT' => 'Massachusetts Institute of Technology',
 );

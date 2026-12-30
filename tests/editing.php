@@ -500,7 +500,7 @@ same('an address that is not one', 422, $footer('link-add', ['to' => 'other', 'a
 $footer('links', ['do' => 'save', 'to' => [1 => [0 => 'credits/', 1 => 'x']]]);
 same('a link goes to another page', ['credits/', 'combine/'], array_slice($links($foot()), 5, 2));
 same('column with links', true, str_contains($foot(), '>Me</h2>'));
-same('its links', ['about/', 'https://example.com/x'], array_slice(array_values(preg_grep('~\?hl=~', $links($foot()), PREG_GREP_INVERT)), -3, 2));
+same('its links', ['about/', 'https://example.com/x'], array_slice(array_values(preg_grep('~\?hl=~', $links($foot()), PREG_GREP_INVERT)), -4, 2));
 same('a page has its title in each language', true, str_contains($foot('es'), '>Sobre mí</a>'));
 $footer('links', ['do' => 'save', 'title' => [2 => 'Yo'], 'text' => [2 => [1 => 'Mi otra web']]], 'es');
 same('texts by language', [true, true], [str_contains($foot('es'), '>Mi otra web</a>'), str_contains($foot(), '>My other website</a>')]);

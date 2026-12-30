@@ -7694,3 +7694,15 @@ msgstr "Music Library：Apple Musicライブラリのためのウェブサイト
 #. Version {number}
 msgid "panel.version"
 msgstr "バージョン {number}"
+
+#. MIT licence
+msgid "powered.license"
+msgstr "MITライセンス"
+
+#. Read the licence of Music Library
+msgid "powered.license_title"
+msgstr "Music Libraryのライセンスを読む"
+
+#. Massachusetts Institute of Technology
+msgid "abbr.MIT"
+msgstr "Massachusetts Institute of Technology"

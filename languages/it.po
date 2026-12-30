@@ -7719,3 +7719,15 @@ msgstr "Music Library: un sito web per una libreria di Apple Music"
 #. Version {number}
 msgid "panel.version"
 msgstr "Versione {number}"
+
+#. MIT licence
+msgid "powered.license"
+msgstr "Licenza MIT"
+
+#. Read the licence of Music Library
+msgid "powered.license_title"
+msgstr "Leggi la licenza di Music Library"
+
+#. Massachusetts Institute of Technology
+msgid "abbr.MIT"
+msgstr "Massachusetts Institute of Technology"

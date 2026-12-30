@@ -305,7 +305,14 @@ final class View
         return self::explain($this->text, $text);
     }
 
-    /** The same, for the pages that have no view. */
+    /** Link to the licence of the program. */
+    public function license(): string
+    {
+        return '<a href="' . App::LICENSE . "\" title=\"{$this->t('powered.license_title')}\">"
+            . $this->abbr($this->text->t('powered.license')) . '</a>';
+    }
+
+    /** The same as abbr(), for the pages that have no view. */
     public static function explain(Translator $translator, string $text): string
     {
         $names = $translator->section('abbr.');

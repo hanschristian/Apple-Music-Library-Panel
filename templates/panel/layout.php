@@ -40,7 +40,7 @@ $item = function (string $name, string $address) use ($path, $waiting, $form): s
 <?php if (!$isDoor): ?>
 <header class="side">
 <p class="brand"><?= $form->t('name') ?></p>
-<p class="version"><?= $form->t('version', ['number' => App::VERSION]) ?></p>
+<p class="version"><?= $form->t('version', ['number' => App::VERSION]) ?> · <?= $this->license() ?></p>
 <nav aria-label="<?= $form->t('nav_label') ?>">
 <?php foreach (Panel::MENU as $group => $sections): ?>
 <h2><?= $form->t("nav_groups.$group") ?></h2>

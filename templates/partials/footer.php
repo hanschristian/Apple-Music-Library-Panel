@@ -60,4 +60,4 @@ $hasThemes = $this->settings['site.footer_themes'] ?? true;
 </div>
 <p class="powered"><?= strtr($this->t('powered.text'), [
     '{name}' => '<a href="' . App::WEBSITE . "\" title=\"{$this->t('powered.title')}\">{$this->t('powered.name')}</a>",
-]) ?></p>
+]) ?> · <?= $this->license() ?></p>

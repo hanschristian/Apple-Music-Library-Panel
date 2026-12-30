@@ -135,6 +135,10 @@ edit('site/', ['action' => 'settings', 's' => ['site.translations.en.title' => '
 same('unless it has texts', true, str_contains(panel('site/')->body, 's[site.translations.en.title]'));
 edit('site/', ['action' => 'settings', 's' => ['site.translations.en.title' => '']]);
 same('until they are empty', false, str_contains(panel('site/')->body, 's[site.translations.en.title]'));
+foreach (['style.css', 'site.js'] as $file) {
+    same("notice of $file", 1, preg_match('~^/\*! Music Library \| .* MIT License .*' . App::WEBSITE . ' \*/\n~', visit($file)->body));
+}
+same('licence', [true, true], [str_contains(visit('')->body, App::LICENSE), str_contains(panel()->body, App::LICENSE)]);
 same('version in the panel', true, str_contains(panel()->body, App::VERSION));
 same('name of the project in the footer', true, str_contains(visit('')->body, 'Powered by <a href="' . App::WEBSITE . '"'));
 same('clean texts', false, str_contains((string) $settings->get('site.footer'), 'x('));

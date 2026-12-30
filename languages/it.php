@@ -2113,4 +2113,7 @@ return array (
   'powered.name' => 'Music Library',
   'powered.title' => 'Music Library: un sito web per una libreria di Apple Music',
   'panel.version' => 'Versione {number}',
+  'powered.license' => 'Licenza MIT',
+  'powered.license_title' => 'Leggi la licenza di Music Library',
+  'abbr.MIT' => 'Massachusetts Institute of Technology',
 );

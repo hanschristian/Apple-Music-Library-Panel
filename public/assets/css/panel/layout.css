@@ -107,6 +107,10 @@
 	margin: 0 12px 14px;
 	}
 
+.side .version a {
+	text-decoration: underline;
+	}
+
 /* @end */
 
 /* @group Account */
