@@ -47,7 +47,7 @@
 		}
 
 	.side .brand {
-		margin: 0 6px 8px;
+		margin: 0 6px;
 		}
 
 	.side h2 {
@@ -71,6 +71,10 @@
 
 	.side ul {
 		display: flex;
+		}
+
+	.side .version {
+		margin: 0 6px 8px;
 		}
 	}
 

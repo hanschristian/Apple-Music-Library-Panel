@@ -6,6 +6,8 @@
  * @var array<string, mixed> $page
  * @var array<string, mixed> $site
  */
+use MusicLibrary\Render\App;
+
 $data = $footer->data();
 $links = static fn (array $links): array => array_map($footer::html(...), $footer->links($links));
 $columns = array_filter($data['columns'], static fn (array $column): bool => $links($column['links']) !== []);
@@ -56,3 +58,6 @@ $hasThemes = $this->settings['site.footer_themes'] ?? true;
 <p>© <?= self::e($this->custom('title')) ?></p>
 <?php endif ?>
 </div>
+<p class="powered"><?= strtr($this->t('powered.text'), [
+    '{name}' => '<a href="' . App::WEBSITE . "\" title=\"{$this->t('powered.title')}\">{$this->t('powered.name')}</a>",
+]) ?></p>

@@ -1,6 +1,8 @@
 <?php
-/** @var array<int, string>|null $icon */
-use MusicLibrary\I18n\Languages;
+/**
+ * @var array<int, string>|null $icon
+ * @var array<string, string> $translations names of the languages that the texts can be translated into, by code
+ */
 use MusicLibrary\Panel\Fields;
 
 $variables = ['site_title', 'tagline', 'updated', 'year', 'songs', 'albums', 'artists', 'genres', 'scrobbles'];
@@ -20,7 +22,7 @@ $variables = ['site_title', 'tagline', 'updated', 'year', 'songs', 'albums', 'ar
 </div>
 </section>
 <section class="card" aria-labelledby="languages-h"><?= $form->head('languages') ?>
-<?= $form->open('settings', 'data-autosave', 'fields') ?>
+<?= $form->open('settings', 'data-autosave data-refresh', 'fields') ?>
 <?= $form->setting('site.languages.enabled') ?><div><?= $form->setting('site.languages.default') ?><?= $form->setting('site.languages.detect') ?><?= $form->setting('site.languages.links') ?></div>
 <?= $form->save() ?>
 </section>
@@ -43,7 +45,7 @@ $variables = ['site_title', 'tagline', 'updated', 'year', 'songs', 'albums', 'ar
 </dl></details>
 </section>
 <section class="card" aria-labelledby="translations-h"><?= $form->head('translations') ?>
-<?php foreach (Languages::ALL as $code => $name): ?>
+<?php foreach ($translations as $code => $name): ?>
 <details><summary lang="<?= $code ?>" title="<?= $form->t('texts_in', ['name' => $name]) ?>"><?= $name ?></summary>
 <?= $form->open('settings', 'data-autosave') ?>
 <?php foreach (Fields::TRANSLATED as $field): ?>

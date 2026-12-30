@@ -922,7 +922,7 @@ return array (
   'panel.cards.content.title' => 'Texte',
   'panel.cards.content.help' => 'Fett, kursiv, Links und Listen sind möglich. Sie erscheinen in allen Sprachen, sofern unten keine Übersetzung steht.',
   'panel.cards.translations.title' => 'Übersetzungen',
-  'panel.cards.translations.help' => 'Eigene Texte in jeder Sprache. Ein leeres Feld zeigt den Text von oben.',
+  'panel.cards.translations.help' => 'Eigene Texte in den anderen Sprachen. Ein leeres Feld zeigt den Text von oben.',
   'panel.cards.weights.help' => 'Wie stark jede Gemeinsamkeit bei der Auswahl ähnlicher Titel zählt. Von 0 (ignoriert) bis 20.',
   'panel.cards.colours.title' => 'Farben',
   'panel.cards.colours.help' => 'Farben der Website und dieser Verwaltung. Auf genug Kontrast zwischen Text und Glas achten.',
@@ -2109,4 +2109,8 @@ return array (
   'panel.edit.usual_order' => 'Die übliche dieser Seite',
   'panel.edit.periods' => 'Reiter zur Wahl des Zeitraums',
   'panel.edit.lists' => 'Angezeigte Listen',
+  'powered.text' => 'Erstellt mit {name}',
+  'powered.name' => 'Music Library',
+  'powered.title' => 'Music Library: eine Website für eine Mediathek von Apple Music',
+  'panel.version' => 'Version {number}',
 );

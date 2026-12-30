@@ -922,7 +922,7 @@ return array (
   'panel.cards.content.title' => 'Texts',
   'panel.cards.content.help' => 'They can have bold, italics, links and lists. They are shown in every language, unless there is a translation below.',
   'panel.cards.translations.title' => 'Translations',
-  'panel.cards.translations.help' => 'Your own texts in each language. An empty field shows the text from above.',
+  'panel.cards.translations.help' => 'Your own texts in the other languages. An empty field shows the text from above.',
   'panel.cards.weights.help' => 'How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20.',
   'panel.cards.colours.title' => 'Colours',
   'panel.cards.colours.help' => 'Colours of the website and of this panel. Keep enough contrast between the texts and the glass.',
@@ -2109,4 +2109,8 @@ return array (
   'panel.edit.usual_order' => 'The usual one of this page',
   'panel.edit.periods' => 'Tabs to choose the period',
   'panel.edit.lists' => 'Lists that it shows',
+  'powered.text' => 'Powered by {name}',
+  'powered.name' => 'Music Library',
+  'powered.title' => 'Music Library: a website for an Apple Music library',
+  'panel.version' => 'Version {number}',
 );

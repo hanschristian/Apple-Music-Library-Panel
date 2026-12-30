@@ -2,6 +2,19 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.48.0 · 30 Dec 2026
+
+### Added
+- A text that is pasted in the editor, in the panel and on the pages of the website, keeps its bold, italics, links, headings, lists and quotations. The rest of its format is left out. [How it works](docs/editing.md#texts).
+- The control panel says the version of the website, under its name.
+- The footer of the website names the project, with a link, under the text of the owner.
+
+### Changed
+- **Translations**, in **Site settings**, no longer has the default language, whose texts are the ones of **Texts**. It is only there if it already had texts of its own, until they are emptied.
+
+### Fixed
+- A list inside another one keeps its place when it is saved.
+
 ## 0.47.0 · 29 Dec 2026
 
 ### Removed

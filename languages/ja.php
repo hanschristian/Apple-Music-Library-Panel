@@ -902,7 +902,7 @@ return array (
   'panel.cards.content.title' => '文章',
   'panel.cards.content.help' => '太字、斜体、リンク、リストが使えます。下に翻訳がなければ全言語で表示されます。',
   'panel.cards.translations.title' => '翻訳',
-  'panel.cards.translations.help' => '各言語の独自の文章。空欄なら上の文章を表示します。',
+  'panel.cards.translations.help' => '他の言語の独自の文章。空欄なら上の文章を表示します。',
   'panel.cards.weights.help' => '関連する曲を選ぶ際の各共通点の重み。0（無視）から20まで。',
   'panel.cards.colours.title' => '色',
   'panel.cards.colours.help' => 'サイトとこのパネルの色。文字とガラスのコントラストを十分に保ってください。',
@@ -2084,4 +2084,8 @@ return array (
   'panel.edit.usual_order' => 'このページの標準',
   'panel.edit.periods' => '期間を選ぶタブ',
   'panel.edit.lists' => '表示するリスト',
+  'powered.text' => 'Powered by {name}',
+  'powered.name' => 'Music Library',
+  'powered.title' => 'Music Library：Apple Musicライブラリのためのウェブサイト',
+  'panel.version' => 'バージョン {number}',
 );

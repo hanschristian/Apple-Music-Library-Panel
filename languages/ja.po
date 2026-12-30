@@ -3349,9 +3349,9 @@ msgstr "太字、斜体、リンク、リストが使えます。下に翻訳が
 msgid "panel.cards.translations.title"
 msgstr "翻訳"
 
-#. Your own texts in each language. An empty field shows the text from above.
+#. Your own texts in the other languages. An empty field shows the text from above.
 msgid "panel.cards.translations.help"
-msgstr "各言語の独自の文章。空欄なら上の文章を表示します。"
+msgstr "他の言語の独自の文章。空欄なら上の文章を表示します。"
 
 #. How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20.
 msgid "panel.cards.weights.help"
@@ -7678,3 +7678,19 @@ msgstr "期間を選ぶタブ"
 
 msgid "panel.edit.lists"
 msgstr "表示するリスト"
+
+#. Powered by {name}
+msgid "powered.text"
+msgstr "Powered by {name}"
+
+#. Music Library
+msgid "powered.name"
+msgstr "Music Library"
+
+#. Music Library: a website for an Apple Music library
+msgid "powered.title"
+msgstr "Music Library：Apple Musicライブラリのためのウェブサイト"
+
+#. Version {number}
+msgid "panel.version"
+msgstr "バージョン {number}"

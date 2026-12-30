@@ -26,6 +26,8 @@ A page is made of rows. The buttons of each one say its columns: one of full wid
 
 **+ Add > Add text** puts a text of the owner on that page only: that artist, that album, that genre. It has an optional title, and headings, lists, quotations and links. It is written in the language in which the website is being read, and only shown in the languages in which it is written. It is one more block, so it moves with the same buttons.
 
+A text that is pasted, from another page or program, keeps the format that the editor has: bold, italics, links, headings, lists and quotations. Colours, fonts, images and tables are left out, and the links to this website lose its domain. The server checks it again when it is saved, in `src/Panel/HtmlCleaner.php`. To paste only the words, paste without format, with the keys of the browser. The texts of the control panel have the same editor.
+
 A removed text waits in **+ Add**, and comes back from there. A text stays on its page when the library changes the name or the address of the page.
 
 Every change is saved at once and visitors see it immediately. Without JavaScript, everything works with the buttons and a Save button in each text.

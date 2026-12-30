@@ -127,6 +127,16 @@ same('the message is shown', true, str_contains(panel('site/')->body, $reference
 same('only once', false, str_contains(panel('site/')->body, '>' . $reference['panel.done.saved'] . '<'));
 edit('site/', ['action' => 'settings', 's' => ['site.languages.detect' => '1', 'site.footer' => '<p onclick="x()">Hi <script>x</script><b>there</b></p>']]);
 same('a default value is not kept', null, $settings->get('site.languages.detect'));
+same('the default language is not a translation', [false, true], array_map(
+    static fn (string $code): bool => str_contains(panel('site/')->body, "s[site.translations.$code.title]"),
+    ['en', 'es']
+));
+edit('site/', ['action' => 'settings', 's' => ['site.translations.en.title' => 'Mine']]);
+same('unless it has texts', true, str_contains(panel('site/')->body, 's[site.translations.en.title]'));
+edit('site/', ['action' => 'settings', 's' => ['site.translations.en.title' => '']]);
+same('until they are empty', false, str_contains(panel('site/')->body, 's[site.translations.en.title]'));
+same('version in the panel', true, str_contains(panel()->body, App::VERSION));
+same('name of the project in the footer', true, str_contains(visit('')->body, 'Powered by <a href="' . App::WEBSITE . '"'));
 same('clean texts', false, str_contains((string) $settings->get('site.footer'), 'x('));
 foreach (
     [
@@ -134,6 +144,8 @@ foreach (
         '<blockquote><p>a</p></blockquote><h3></h3>' => '<blockquote><p>a</p></blockquote>',
         '<ul><li>a<li>b</ul><table>c</table>' => '<ul><li>a</li><li>b</li></ul>c',
         '<a href="/x/" title="Y" class="z">a</a>' => '<a href="/x/" title="Y">a</a>',
+        '<h6><span style="font-weight:700">a</span></h6>' => '<h3>a</h3>',
+        '<ul><li>a<ol><li>b<li>c</ol><li>d</ul>' => '<ul><li>a<ol><li>b</li><li>c</li></ol></li><li>d</li></ul>',
     ] as $input => $clean
 ) {
     same("cleaner: $input", $clean, HtmlCleaner::clean($input));

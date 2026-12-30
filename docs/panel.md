@@ -32,7 +32,7 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Names and countries | Spellings that become one name, [genres without hyphens](corrections.md#genres-without-hyphens), joint credits and countries of the artists |
 | Discogs | Which Discogs record each album is, when none has its same title. Of several with it, the oldest one is chosen. The website shows its data, and no tag changes |
 | Menus | [Links of the header and of the footer](#menus), and the text of the footer |
-| Site settings | Title, tagline, time zone, icon, languages and texts, with their translations |
+| Site settings | Title, tagline, time zone, icon, languages and texts, with their translations into the languages that are not the default one |
 | Theme | Colours, gradients, lights, glass, [fonts](#fonts), sizes and lists |
 | SEO | [Site map, search engines and redirects](#search-engines) |
 | Mac agent | State of the [agent](agent.md), its download, its token and its jobs |
@@ -54,7 +54,7 @@ The blocks, the texts and the images of each page are changed [on the page itsel
 
 The header has links in its bar and drop-down menus. The footer has columns of links and a last line. Each link is chosen from a list with every page of the website, or is another address, and can be changed later in the same way. They are dragged or moved with their arrows. An empty title or text is the usual one, and each language has its own.
 
-The website adds no link by itself. The page of the photo credits, `credits/`, is linked where the owner wants it: in a menu, or in the text of the footer. Some licences of the photos ask for their credits, so a website that shows them should link it.
+The website adds no link by itself, except the one of the project, under the text of the footer. The page of the photo credits, `credits/`, is linked where the owner wants it: in a menu, or in the text of the footer. Some licences of the photos ask for their credits, so a website that shows them should link it.
 
 `src/Render/Menu.php` reads the menus from the settings `site.header_links` and `site.footer_links`. While they are empty, the menus have the sections of the website. `src/Panel/MenuEditor.php` changes them.
 

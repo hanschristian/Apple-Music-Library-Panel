@@ -2575,7 +2575,7 @@ msgid "panel.cards.translations.title"
 msgstr "Translations"
 
 msgid "panel.cards.translations.help"
-msgstr "Your own texts in each language. An empty field shows the text from above."
+msgstr "Your own texts in the other languages. An empty field shows the text from above."
 
 msgid "panel.cards.weights.help"
 msgstr "How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20."
@@ -6095,3 +6095,15 @@ msgstr "Tabs to choose the period"
 
 msgid "panel.edit.lists"
 msgstr "Lists that it shows"
+
+msgid "powered.text"
+msgstr "Powered by {name}"
+
+msgid "powered.name"
+msgstr "Music Library"
+
+msgid "powered.title"
+msgstr "Music Library: a website for an Apple Music library"
+
+msgid "panel.version"
+msgstr "Version {number}"

@@ -922,7 +922,7 @@ return array (
   'panel.cards.content.title' => 'Textos',
   'panel.cards.content.help' => 'Podem ter negrito, itálico, ligações e listas. Aparecem em todos os idiomas, salvo se houver uma tradução abaixo.',
   'panel.cards.translations.title' => 'Traduções',
-  'panel.cards.translations.help' => 'Os seus próprios textos em cada idioma. Um campo vazio mostra o texto de cima.',
+  'panel.cards.translations.help' => 'Os seus próprios textos nos outros idiomas. Um campo vazio mostra o texto de cima.',
   'panel.cards.weights.help' => 'Quanto conta cada coisa em comum ao escolher as músicas relacionadas. De 0, que a ignora, a 20.',
   'panel.cards.colours.title' => 'Cores',
   'panel.cards.colours.help' => 'Cores do site e deste painel. Mantenha contraste suficiente entre os textos e o vidro.',
@@ -2109,4 +2109,8 @@ return array (
   'panel.edit.usual_order' => 'A habitual desta página',
   'panel.edit.periods' => 'Separadores para escolher o período',
   'panel.edit.lists' => 'Listas que mostra',
+  'powered.text' => 'Criado com {name}',
+  'powered.name' => 'Music Library',
+  'powered.title' => 'Music Library: um site para uma biblioteca do Apple Music',
+  'panel.version' => 'Versão {number}',
 );

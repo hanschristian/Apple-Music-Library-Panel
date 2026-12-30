@@ -6,7 +6,7 @@ namespace MusicLibrary\Panel;
 /** Leaves in a text only the elements of the editor. Everything else becomes plain text or is dropped. */
 final class HtmlCleaner
 {
-    private const NAMES = ['b' => 'strong', 'i' => 'em', 'div' => 'p', 'h1' => 'h2', 'h4' => 'h3'];
+    private const NAMES = ['b' => 'strong', 'i' => 'em', 'div' => 'p', 'h1' => 'h2', 'h4' => 'h3', 'h5' => 'h3', 'h6' => 'h3'];
 
     private const BLOCKS = ['p', 'h2', 'h3', 'ul', 'ol', 'blockquote'];
 
@@ -46,9 +46,15 @@ final class HtmlCleaner
             } elseif ($name === 'br') {
                 $clean .= '<br>';
             } elseif ($name !== 'li' || array_intersect($open, ['ul', 'ol'])) {
-                // A line cannot have blocks inside, a link has no links and an item ends where the next one starts.
-                foreach (in_array($name, self::BLOCKS, true) ? self::LINES : array_intersect(['a', 'li'], [$name]) as $before) {
-                    $close($before);
+                // A line cannot have blocks inside, a link has no links and an item ends where the next one of its list starts.
+                $lists = array_intersect($open, ['ul', 'ol', 'li']);
+                $before = match (true) {
+                    in_array($name, self::BLOCKS, true) => self::LINES,
+                    $name === 'a', $name === 'li' && end($lists) === 'li' => [$name],
+                    default => [],
+                };
+                foreach ($before as $ended) {
+                    $close($ended);
                 }
                 $element = $name === 'a' ? self::link($part) : "<$name>";
                 if ($element !== '') {

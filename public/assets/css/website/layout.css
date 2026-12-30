@@ -260,6 +260,10 @@
 	margin: 0;
 	}
 
+.foot .powered {
+	margin: -12px 0 0;
+	}
+
 .foot .seg a {
 	text-decoration: none;
 	}

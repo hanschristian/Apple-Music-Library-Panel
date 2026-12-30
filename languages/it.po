@@ -3369,9 +3369,9 @@ msgstr "Possono avere grassetto, corsivo, link ed elenchi. Appaiono in tutte le 
 msgid "panel.cards.translations.title"
 msgstr "Traduzioni"
 
-#. Your own texts in each language. An empty field shows the text from above.
+#. Your own texts in the other languages. An empty field shows the text from above.
 msgid "panel.cards.translations.help"
-msgstr "I tuoi testi in ogni lingua. Un campo vuoto mostra il testo sopra."
+msgstr "I tuoi testi nelle altre lingue. Un campo vuoto mostra il testo sopra."
 
 #. How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20.
 msgid "panel.cards.weights.help"
@@ -7703,3 +7703,19 @@ msgstr "Schede per scegliere il periodo"
 
 msgid "panel.edit.lists"
 msgstr "Elenchi mostrati"
+
+#. Powered by {name}
+msgid "powered.text"
+msgstr "Realizzato con {name}"
+
+#. Music Library
+msgid "powered.name"
+msgstr "Music Library"
+
+#. Music Library: a website for an Apple Music library
+msgid "powered.title"
+msgstr "Music Library: un sito web per una libreria di Apple Music"
+
+#. Version {number}
+msgid "panel.version"
+msgstr "Versione {number}"

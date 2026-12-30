@@ -44,7 +44,10 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.47.0';
+    public const VERSION = '0.48.0';
+
+    /** Website of the project. */
+    public const WEBSITE = 'https://hanschristian.net/music/';
 
     private const THEMES = ['system', 'light', 'dark'];
 
