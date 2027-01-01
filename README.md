@@ -24,7 +24,7 @@ Last.fm keeps the listening history of many people, on its servers and by its ru
 
 - **Your library as a website:** artists, albums, songs, genres, languages, countries, decades, playlists and radio stations, each one with its own page.
 - **Your listening history, in your hands:** charts, statistics, what is playing now and what you played on this day in other years. It keeps recording what you play in Music on the Mac, and the history of Last.fm can be added from an export.
-- **What you have forgotten:** a [musical history](docs/website.md#musical-history) year by year, and [discoveries](docs/website.md#discoveries) among the albums and artists that you hardly play.
+- **What you have forgotten:** [how your music changes](docs/website.md#statistics) year by year, and [discoveries](docs/website.md#discoveries) among the albums and artists that you hardly play.
 - **Find anything:** up to four genres, a decade, a country and a language [at the same time](docs/website.md#combinations), and a [search](docs/search.md) that reads names, lyrics, biographies and credits, also with typing mistakes.
 - **Tags corrected once:** what is corrected in the panel, in one song or in hundreds, is written [in the audio files and in Music](docs/corrections.md), and can be undone.
 - **Radio stations** on a [map of the world](docs/website.md#radio-stations), which play on the website.

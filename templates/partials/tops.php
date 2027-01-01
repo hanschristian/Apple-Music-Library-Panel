@@ -5,6 +5,7 @@
  * @var string $list top_albums, top_songs, last_albums or last_songs
  * @var MusicLibrary\Storage\Scope $scope
  * @var int $limit
+ * @var string $view of the albums: see View::albumsAs()
  * @var string $name of the part, or empty for the whole library
  */
 $albums = str_ends_with($list, 'albums');
@@ -23,6 +24,6 @@ $title = $this->text->t($name === '' ? "blocks.$list" : "blocks.{$list}_in", ['n
 ?>
 <section class="card" aria-labelledby="<?= $id ?>"><?= $this->head($id, $title, $name === '' && str_starts_with($list, 'top') ? $this->more('charts/', 'titles.more_charts') : null, $list) ?>
 <?= $albums
-    ? $this->partial('albums', ['albums' => $rows, 'kind' => $kind])
+    ? $this->albumsAs($view, $rows, $kind, $kind === 'plays')
     : $this->partial('songs', ['songs' => $rows, 'kind' => $kind, 'ranked' => $kind === 'plays']) ?>
 </section>

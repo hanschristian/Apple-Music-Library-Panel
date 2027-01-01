@@ -10,6 +10,7 @@
  * @var bool $canShare it can be beside another block in its column
  * @var array<string, string> $columns of its table, or lists of its card, that can be hidden
  * @var array<string, string> $orders that its list can have
+ * @var list<string> $views ways in which it can show its items
  * @var int $most items that it can have
  * @var list<string> $options settings that are only about this block
  * @var string $name
@@ -28,8 +29,15 @@ $version = $text['versions'][$this->text->language] ?? [];
 <label class="limit"><?= $form->t('items') ?> <input type="number" form="<?= PageEditor::FORM ?>" name="limit[<?= $id ?>]" value="<?= $block['limit'] ?>" min="1" max="<?= $most ?>" required aria-label="<?= $form->t('items_of', ['name' => $name]) ?>"></label>
 <?php endif ?>
 <span><?= $editor->button('up', $id, '↑', $name) ?><?= $editor->button('down', $id, '↓', $name) ?><?= $canCross ? $editor->button('cross', $id, '⇄', $name) : '' ?><?= $canShare ? $editor->button('half', $id, isset($block['half']) ? '1' : '½', $name, isset($block['half']) ? 'whole' : 'half') : '' ?><?= $editor->button('remove', $id, '×', $name) ?></span></div>
-<?php if ($columns || $orders || isset($block['periods']) || $options): ?>
+<?php if ($columns || $orders || $views || isset($block['periods']) || $options): ?>
 <details class="edit-options own"><summary title="<?= $form->t('edit.options_title', ['name' => $name]) ?>"><?= $form->t('edit.options') ?></summary>
+<?php if ($views): ?>
+<fieldset class="checks"><legend><?= $form->t(isset(Layout::CHARTS[$id]) ? 'edit.view_albums' : 'edit.view') ?></legend>
+<?php foreach ($views as $view): ?>
+<label class="check"><input type="radio" form="<?= PageEditor::FORM ?>" name="view[<?= $id ?>]" value="<?= $view ?>"<?= $view === $block['view'] ? ' checked' : '' ?>><span><?= $form->t("edit.views.$view") ?></span></label>
+<?php endforeach ?>
+</fieldset>
+<?php endif ?>
 <?php if ($orders): ?>
 <p><label for="order-<?= $id ?>"><?= $form->t('edit.order') ?></label> <select id="order-<?= $id ?>" form="<?= PageEditor::FORM ?>" name="order[<?= $id ?>]">
 <?php foreach ($orders as $order => $label): ?>
@@ -47,7 +55,7 @@ $version = $text['versions'][$this->text->language] ?? [];
 <?php endforeach ?>
 </fieldset>
 <?php endif ?>
-<?php if ($columns || $orders || isset($block['periods'])): ?>
+<?php if ($columns || $orders || $views || isset($block['periods'])): ?>
 <p class="save"><button class="btn small" form="<?= PageEditor::FORM ?>" name="do" value="save" title="<?= $form->t('buttons.save_title') ?>"><?= $form->t('buttons.save') ?></button></p>
 <?php endif ?>
 <?php if ($options): ?>

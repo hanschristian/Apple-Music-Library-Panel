@@ -107,7 +107,7 @@ return [
     'more_by' => function (array $page, array $block): void {
         if ($page['album']['more']): ?>
 <section class="card" aria-labelledby="more-h"><h2 id="more-h"><?= $this->t('headings.more_by', ['name' => $page['album']['artist']]) ?></h2>
-<?= $this->partial('gallery', ['albums' => array_slice($page['album']['more'], 0, $block['limit']), 'artist' => false]) ?>
+<?= $this->albumsAs($block['view'], array_slice($page['album']['more'], 0, $block['limit']), artist: false) ?>
 </section>
 <?php endif;
     },

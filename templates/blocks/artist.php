@@ -80,10 +80,10 @@ return [
 </div></section>
 <?php },
 
-    'appears_on' => function (array $page): void {
+    'appears_on' => function (array $page, array $block): void {
         if ($page['artist']['appears_on']): ?>
 <section class="card" aria-labelledby="appears-h"><h2 id="appears-h"><?= $this->t('headings.appears_on') ?></h2>
-<?= $this->partial('gallery', ['albums' => $page['artist']['appears_on']]) ?>
+<?= $this->albumsAs($block['view'], $page['artist']['appears_on']) ?>
 </section>
 <?php endif;
     },

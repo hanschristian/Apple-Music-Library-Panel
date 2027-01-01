@@ -75,7 +75,7 @@ return [
 
     'year_albums' => function (array $page, array $block) use ($card, $top): void {
         $albums = $top($page, $block['limit'])['albums'];
-        $card($page, 'year_albums', $albums ? $this->partial('albums', ['albums' => $albums, 'kind' => 'plays']) : '');
+        $card($page, 'year_albums', $albums ? $this->albumsAs($block['view'], $albums, 'plays', true) : '');
     },
 
     'year_songs' => function (array $page, array $block) use ($card, $top): void {

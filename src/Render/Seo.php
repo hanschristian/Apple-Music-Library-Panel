@@ -9,7 +9,10 @@ final class Seo
     /** Setting with the redirects: {"<path>": "<path, own:ID or address>"}. */
     public const REDIRECTS = 'site.redirects';
 
-    /** Kinds of pages that can be left out of the search engines: the first part of their addresses, and their index. */
+    /**
+     * Kinds of pages that can be left out of the search engines: the first part of their addresses, and their index.
+     * The years of history/ have no index of their own: they are in the statistics.
+     */
     public const KINDS = [
         'song' => 'songs/', 'album' => 'albums/', 'artist' => 'artists/', 'genre' => 'genres/', 'grouping' => 'grouping/',
         'date' => 'date/', 'language' => 'language/', 'country' => 'country/', 'playlist' => 'playlist/', 'radio' => 'radio/',

@@ -8,11 +8,12 @@
  * @var string $title
  * @var bool $isShort the lists are short, so there is room for the four of them side by side
  * @var bool $isLinked the title goes to the page of the charts
+ * @var string $view of the albums: see View::albumsAs()
  * @var list<string> $without lists that are not shown
  */
 $lists = [
     'songs' => fn (array $rows): string => $this->partial('songs', ['songs' => $rows, 'kind' => 'plays', 'ranked' => true]),
-    'albums' => fn (array $rows): string => $this->partial('albums', ['albums' => $rows, 'kind' => 'plays']),
+    'albums' => fn (array $rows): string => $this->albumsAs($view, $rows, 'plays', true),
     'artists' => fn (array $rows): string => $this->partial('bars', [
         'rows' => $this->artistBars($rows), 'kind' => 'plays', 'ranked' => true,
     ]),

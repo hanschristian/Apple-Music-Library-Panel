@@ -2,6 +2,25 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.52.0 · 1 Jan 2027
+
+### Added
+- Every block that shows albums can be a grid of covers or a list. The owner chooses it in the options of the block, and every visitor sees the same. [How it works](docs/editing.md#blocks).
+- **Last played**, a new order of the lists of songs, which then show when each one was last played.
+- **Albums by year**, in the statistics: the place of each album among the most played ones of every year.
+- `recent/plays/`, with the whole listening history, play by play.
+- The home page, the pages of the owner and the other general pages can have the charts of the statistics, the summary of each year, the map of the radios, the playlists by folder, the loved songs and albums, the sections to explore, the box that combines genres, the songs listened to after the votes and the accepted recommendations.
+
+### Changed
+- **+ Add** has the blocks in groups, by what they are about. The statistics no longer offer the last played songs, albums, artists and genres, which are in **Recently played**.
+- `recent/` has each song once, by its last play, in a table like the one of all the songs, with the last artists, albums and genres. It is in the menus that the owner has not changed.
+- **Recently played** is a table, except on the home page. Its options can make it a list.
+- **Last artists**, **Last genres** and **Rediscover** are about the songs of the page, on the pages that are about some songs.
+
+### Removed
+- The page `history/`. Its address goes to `stats/`, which has its tables and the summary of each year, also when the owner had arranged its blocks. The pages of each year do not change.
+- The button of the visitors that changed the albums from covers to a table, and the address `?view=list`.
+
 ## 0.51.0 · 1 Jan 2027
 
 ### Added

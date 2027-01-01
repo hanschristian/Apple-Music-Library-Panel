@@ -6,19 +6,22 @@
  * @var int|null $start number of the first song, when they are numbered
  * @var list<string> $without columns that are not shown: see Layout::columns()
  * @var bool $hasSource whether each song says where it is loved
+ * @var bool $hasHeard whether each song says when it was last played. In a list of plays, each one has its date in value
  * @var array<string, mixed>|null $sort order of the list, when it can be changed: see View::column()
  */
 $start ??= null;
 $without ??= [];
 $sort ??= null;
 $hasSource ??= false;
-$columns = array_diff_key(['artist' => '', 'album' => '', 'year' => 'n', 'time' => 'n', 'plays' => 'n'] + ($hasSource ? ['source' => ''] : []), array_flip($without));
+$hasHeard ??= false;
+$columns = array_diff_key(($hasHeard ? ['heard' => ''] : []) + ['artist' => '', 'album' => '', 'year' => 'n', 'time' => 'n', 'plays' => 'n'] + ($hasSource ? ['source' => ''] : []), array_flip($without));
 $cell = fn (string $column, array $song): string => match ($column) {
     'artist' => $this->artist($song),
     'album' => $this->album($song),
     'year' => $this->year($song['year']),
     'time' => $this->text->length($song['length']),
     'plays' => $song['plays'] ? $this->number($song['plays']) : '',
+    'heard' => ($song['value'] ?? $song['heard_at'] ?? 0) ? $this->time($song['value'] ?? $song['heard_at'], true) : '',
     'source' => $this->facts($song['apple'] ? $this->t('loved.apple') : '', $song['lastfm'] ? $this->t('loved.lastfm') : ''),
 };
 ?>

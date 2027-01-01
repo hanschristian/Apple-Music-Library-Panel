@@ -443,8 +443,8 @@
   });
   document.addEventListener('click', async (event) => {
     // The other pages of a list in an order that is not in the address. The rest have their own address.
-    // And the change between covers and table, and the parts of the map.
-    const link = event.target.closest('.list .pager a[href*="?"], .list .sort a, .map .seg a');
+    // And the parts of the map.
+    const link = event.target.closest('.list .pager a[href*="?"], .map .seg a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const result = await change(`#${link.closest('.list, .map').id}`, link.href);

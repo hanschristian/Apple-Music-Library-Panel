@@ -1,5 +1,5 @@
 <?php
-/** Blocks of the page of one list of the discoveries, with all its items. */
+/** Blocks of the page of one list of the discoveries, with all its items, as they are in discover/. */
 return [
     'header' => function (array $page): void {
         echo $this->partial('header', [
@@ -14,7 +14,7 @@ return [
 
     'list' => function (array $page): void { ?>
 <section class="card" aria-label="<?= self::e($page['name']) ?>">
-<?= $page['items'] ? $this->discovered($page['list'], $page['items']) : '<p class="m">' . $this->t('discover.empty') . '</p>' ?>
+<?= $page['items'] ? $this->discovered($page['list'], $page['items'], $this->layout->block('discover', $page['list'])['view'] ?? 'list') : '<p class="m">' . $this->t('discover.empty') . '</p>' ?>
 <?= $this->partial('pager', ['pager' => $page['pager']]) ?>
 </section>
 <?php },

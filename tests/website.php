@@ -80,7 +80,7 @@ $paths = array_merge($paths, [
     '', 'artists/', 'albums/', 'combine/', 'songs/', 'songs/page/2/', 'genres/', 'grouping/', 'language/',
     'country/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/', 'recent/', 'radio/', 'playlist/',
     'credits/', 'search/', 'stats/genres/', 'stats/decades/', 'stats/languages/', 'stats/countries/', 'stats/added-year/',
-    'stats/added-month/', 'stats/listen-year/', 'history/', 'history/2025/', 'discover/', 'discover/half-heard/',
+    'stats/added-month/', 'stats/listen-year/', 'recent/plays/', 'history/2025/', 'discover/', 'discover/half-heard/',
     'discover/never-heard/', 'discover/quiet-artists/', 'votes/', 'recommend/',
 ]);
 foreach (array_keys(Languages::ALL) as $language) {
@@ -171,6 +171,19 @@ same('year in the time zone of the website', [2021 => 4, 2023 => 3], (new YearSt
 $empty = new Db(':memory:');
 $empty->migrate("$root/sql/sqlite");
 same('no history', [[], []], [($years = new YearStore($empty, new DateTimeZone('UTC')))->totals(), $years->artists()]);
+same('the musical history is in the statistics', [301, '/music/stats/', 301], [
+    visit('history/')->status, visit('history/')->headers['Location'] ?? null, visit('history')->status,
+]);
+same('the years are there', true, str_contains(visit('stats/')->body, 'href="/music/history/2025/"'));
+(new PageCache("$folder/cache"))->clear();
+$recent = visit('recent/')->body;
+preg_match_all('~<tr><td>.*?href="/music/(song/[^"]+)"~', $recent, $match);
+same('each song once, by its last play', array_column(
+    $library->rows('SELECT path FROM songs WHERE path IS NOT NULL AND heard_at > 0 ORDER BY heard_at DESC, sort, id LIMIT 50'),
+    'path'
+), $match[1]);
+same('with the link to every play', true, str_contains($recent, 'href="/music/recent/plays/"'));
+same('every play', min(250, (int) $library->value('SELECT COUNT(*) FROM plays WHERE duplicate = 0')), substr_count(explode('</ol>', explode('<ol class="rows">', visit('recent/plays/')->body)[1])[0], '<li>'));
 same('a year without plays', 404, visit('history/1999/')->status);
 $scoped = static fn (string $sql): array => array_column($library->rows($sql), 'id');
 $scope = Scope::songs($scoped("SELECT id FROM songs WHERE title = 'Paper Boats'"));
@@ -380,9 +393,8 @@ $album = visit('album/the-lanterns/harbour-lights/')->body;
 same('and its album has a player', [true, true], [str_contains($album, $embed('abcDEF_-123')), str_contains($album, '<template><aside id="player"')]);
 same('a button before the title', true, (bool) preg_match('~<a class="play" href="/music/song/the-lanterns/paper-boats/" title="[^"]+"></a><a href="/music/song/the-lanterns/paper-boats/"~', $album));
 same('the same in the tables', [true, true], array_map(
-    static fn (string $path, array $query): bool => (bool) preg_match('~<td><a class="play" href="[^"]+" title="[^"]+"></a><a ~', visit($path, query: $query)->body),
-    ['songs/', 'albums/'],
-    [[], ['view' => 'list']]
+    static fn (string $path): bool => (bool) preg_match('~<td><a class="play" href="[^"]+" title="[^"]+"></a><a ~', visit($path)->body),
+    ['songs/', 'recent/']
 ));
 same('its place stays without a player', true, str_contains(visit('songs/')->body, '<td><span class="play"></span><a '));
 same('an album plays its songs in order', 'https://www.youtube-nocookie.com/embed/aaaaaaaaaaa?autoplay=1&playsinline=1&playlist=aaaaaaaaaaa,bbbbbbbbbbb', MusicLibrary\Render\Services::player([
@@ -412,6 +424,22 @@ same('player in changed blocks', [
     'left' => [$block('cover'), $block('listen')], 'right' => [$block('header'), $block('lyrics'), $block('related') + ['limit' => 4]],
 ]));
 $without = ['left' => [$block('cover')], 'right' => [$block('header'), $block('lyrics')]];
+$history = static function (?array $rows) use ($library, $root): array {
+    $settings = new SettingsStore($library);
+    $settings->set('blocks.stats', $rows === null ? null : ['rows' => $rows]);
+    $library->run("INSERT INTO texts (page, place, after, created_at) VALUES ('page:history/', 'after', 'year_list', 1)");
+    foreach (explode(";\n", (string) file_get_contents("$root/sql/sqlite/022_history_in_stats.sql")) as $sql) {
+        trim($sql) === '' || $library->run($sql);
+    }
+    $changed = (new SettingsStore($library))->all();
+    $settings->set('blocks.stats', null);
+    $texts = (int) $library->value("SELECT COUNT(*) FROM texts WHERE page = 'page:stats/'");
+    $library->run("DELETE FROM texts WHERE page = 'page:stats/'");
+    return [(new MusicLibrary\Render\Layout($changed))->names('stats'), $texts];
+};
+$rows = [['size' => 'half', 'columns' => [[$block('genres')], [$block('genres_by_year')]]]];
+same('changed statistics get the blocks of the history', [['genres', 'genres_by_year', 'artists_by_year', 'albums_by_year', 'year_list'], 1], $history($rows));
+same('the ones that were not changed have them', 12, count($history(null)[0]));
 same('a removed block does not come back', $without, $arrange('blocks.song', $without));
 same('player in earlier blocks', ['header', 'listen', 'lyrics'], $arrange('layouts.song.right', ['header', 'lyrics']));
 same('and not in their other column', ['cover', 'details'], $arrange('layouts.song.left', ['cover', 'listen', 'details']));

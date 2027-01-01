@@ -18,7 +18,7 @@ final class Menu
     public const FOOTER = 'footer';
 
     /** Pages that are not a section, and can be linked. */
-    private const OTHERS = ['recent/', Pages::COMPILATIONS, 'grouping/', 'credits/', 'search/'];
+    private const OTHERS = [Pages::PLAYS, Pages::COMPILATIONS, 'grouping/', 'credits/', 'search/'];
 
     /** @var array<string, string> names of the sections by path */
     private readonly array $sections;
@@ -49,7 +49,8 @@ final class Menu
         $library = array_filter($this->all, is_string(...));
         $isHeader = $this->place === self::HEADER;
         $groups = ($isHeader ? [] : ['library' => $library]) + array_filter($this->all, is_array(...));
-        return $this->view->settings[$this->setting()] ?? [
+        $saved = $this->view->settings[$this->setting()] ?? null;
+        return $saved !== null ? self::withoutMoved($saved) : [
             'columns' => array_map(
                 static fn (string $name, array $paths): array => ['name' => $name, 'titles' => [], 'links' => $links($paths)],
                 array_keys($groups),
@@ -57,6 +58,33 @@ final class Menu
             ),
             'line' => $links($isHeader ? $library : []),
         ];
+    }
+
+    /**
+     * A link to a section that is now in another one goes there, unless the menu already has that link beside it.
+     *
+     * @param array{columns: list<array<string, mixed>>, line: list<array<string, mixed>>} $data
+     * @return array{columns: list<array<string, mixed>>, line: list<array<string, mixed>>}
+     */
+    private static function withoutMoved(array $data): array
+    {
+        $clean = static function (array $links): array {
+            $all = array_column($links, 'to');
+            $kept = [];
+            foreach ($links as $link) {
+                $to = App::MOVED[$link['to']] ?? null;
+                if ($to === null) {
+                    $kept[] = $link;
+                } elseif (!in_array($to, $all, true)) {
+                    $kept[] = ['to' => $to, 'texts' => []];
+                }
+            }
+            return $kept;
+        };
+        foreach ($data['columns'] as &$column) {
+            $column['links'] = $clean($column['links']);
+        }
+        return ['line' => $clean($data['line'])] + $data;
     }
 
     /** @param array<string, mixed> $column */

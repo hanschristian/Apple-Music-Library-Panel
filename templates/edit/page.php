@@ -6,7 +6,7 @@
  * @var MusicLibrary\Panel\Form $form
  * @var list<array<string, mixed>> $rows from Layout::rows(), with the html of each column
  * @var string $type
- * @var array<string, string> $available names of the blocks that are not on the page
+ * @var array<string, array<string, string>> $available names of the blocks that are not on the page, by what they are about
  * @var list<array{id: int, name: string}> $deleted texts
  * @var array<string, mixed>|null $own the page, when the owner has written it
  */

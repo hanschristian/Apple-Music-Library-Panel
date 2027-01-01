@@ -297,8 +297,12 @@ msgstr "{n}年代"
 msgid "language_names.Instrumental"
 msgstr "インストゥルメンタル"
 
-#. Listening history
+#. Recently played
 msgid "nav.recent"
+msgstr "最近聴いた曲"
+
+#. Listening history
+msgid "nav.plays"
 msgstr "再生履歴"
 
 #. Artists
@@ -372,9 +376,13 @@ msgstr "ライブラリ"
 msgid "nav.combine"
 msgstr "組み合わせ"
 
-#. Everything I have listened to, newest first
+#. Every song that I have played, by the last time
 msgid "nav_titles.recent"
-msgstr "これまでに聴いたすべての曲（新しい順）"
+msgstr "聴いたことのあるすべての曲（最後に聴いた順）"
+
+#. Everything I have listened to, play by play, newest first
+msgid "nav_titles.plays"
+msgstr "これまでの再生を1回ずつすべて（新しい順）"
 
 #. Browse every artist in the library
 msgid "nav_titles.artists"
@@ -565,6 +573,10 @@ msgstr "すべてのチャート：{period}"
 #. Full history →
 msgid "more.history"
 msgstr "すべての履歴 →"
+
+#. Recently played →
+msgid "more.recent"
+msgstr "最近聴いた曲 →"
 
 #. Breadcrumb
 msgid "crumbs.label"
@@ -969,6 +981,10 @@ msgstr "時間"
 #. Plays
 msgid "table.plays"
 msgstr "再生回数"
+
+#. Last played
+msgid "table.heard"
+msgstr "最後に聴いた日"
 
 #. Country
 msgid "table.country"
@@ -1764,14 +1780,6 @@ msgstr "以前よく聴いていて、2年以上再生していないアルバ�
 
 # Musical history and discoveries
 
-#. Musical history
-msgid "nav.history"
-msgstr "音楽の歴史"
-
-#. How my genres and artists have changed, year by year
-msgid "nav_titles.history"
-msgstr "ジャンルとアーティストの年ごとの移り変わり"
-
 #. Discoveries
 msgid "nav.discover"
 msgstr "未発見の音楽"
@@ -1788,10 +1796,6 @@ msgstr "{year}年に聴いたもの"
 msgid "table.genre"
 msgstr "ジャンル"
 
-#. How my genres and artists have changed, year by year.
-msgid "pages.history_description"
-msgstr "ジャンルとアーティストの年ごとの移り変わり。"
-
 #. My {year} in music
 msgid "pages.history_year"
 msgstr "{year}年の音楽"
@@ -1803,10 +1807,6 @@ msgstr "{year}年に最もよく聴いたアーティスト、ジャンル、ア
 #. Albums that I have never heard or only in part, and artists with many songs and few plays.
 msgid "pages.discover_description"
 msgstr "一度も聴いていないアルバム、途中までのアルバム、曲は多いのに再生が少ないアーティスト。"
-
-#. How the music that I listen to has changed since the first play that I have noted down.
-msgid "history.intro"
-msgstr "記録に残る最初の再生から、聴く音楽がどう変わってきたか。"
 
 #. Years
 msgid "history.years"
@@ -1879,6 +1879,18 @@ msgstr "その年によく聴いたアーティストの中での順位。空欄
 #. The artists that have filled the largest part of my years, with their place in each one. A year with few plays counts as much as the others.
 msgid "modules.artists_by_year.help"
 msgstr "毎年の再生で大きな割合を占めてきたアーティストと、各年の順位。再生の少ない年もほかの年と同じ重みで数えます。"
+
+#. Albums by year
+msgid "modules.albums_by_year.title"
+msgstr "年ごとのアルバム"
+
+#. Place of each album among the most played ones of the year. Empty: below the first 100.
+msgid "modules.albums_by_year.intro"
+msgstr "その年によく聴いたアルバムの中での順位。空欄は100位より下です。"
+
+#. The albums that have filled the largest part of my years, with their place in each one. Only the plays of songs that are in the library count. A year with few plays counts as much as the others.
+msgid "modules.albums_by_year.help"
+msgstr "毎年の再生で大きな割合を占めてきたアルバムと、各年の順位。ライブラリにある曲の再生だけを数えます。再生の少ない年もほかの年と同じ重みで数えます。"
 
 #. Each year
 msgid "modules.year_list.title"
@@ -1996,6 +2008,10 @@ msgstr "年ごとのジャンル"
 msgid "panel.blocks.artists_by_year"
 msgstr "年ごとのアーティスト"
 
+#. Albums by year
+msgid "panel.blocks.albums_by_year"
+msgstr "年ごとのアルバム"
+
 #. Each year
 msgid "panel.blocks.year_list"
 msgstr "各年"
@@ -2036,13 +2052,9 @@ msgstr "一度も聴いていないアルバム"
 msgid "panel.blocks.quiet_artists"
 msgstr "あまり聴いていないアーティスト"
 
-#. Musical history
-msgid "panel.page_types.history"
-msgstr "音楽の歴史"
-
-#. The years of the musical history
+#. The years of the statistics
 msgid "panel.page_types.history_year"
-msgstr "音楽の歴史の各年"
+msgstr "統計の各年"
 
 #. Discoveries
 msgid "panel.page_types.discover"
@@ -2151,9 +2163,9 @@ msgstr "ライブラリを検索。"
 msgid "pages.stats.title"
 msgstr "統計"
 
-#. The library in numbers: genres, decades, languages, countries, additions and listening.
+#. The library in numbers: genres, decades, languages, countries and additions, and how my artists, albums and genres have changed, year by year.
 msgid "pages.stats.description"
-msgstr "数字で見るライブラリ：ジャンル、年代、言語、国、追加と再生。"
+msgstr "数字で見るライブラリ：ジャンル、年代、言語、国、追加と、アーティスト、アルバム、ジャンルの年ごとの移り変わり。"
 
 #. Decades run from the year ending in 1 to the year ending in 0: the 1960s are 1961 to 1970.
 msgid "pages.dates_note"
@@ -2211,8 +2223,12 @@ msgstr "私の再生記録：期間別チャートとお気に入りの曲とア
 msgid "pages.loved_description"
 msgstr "お気に入り：{songs}、{albums}。"
 
-#. Listening history: {plays}.
+#. Everything that I have listened to, by the last time: {songs}.
 msgid "pages.recent_description"
+msgstr "聴いたことのあるすべての曲（最後に聴いた順）：{songs}。"
+
+#. Listening history: {plays}.
+msgid "pages.plays_description"
 msgstr "再生履歴：{plays}。"
 
 #. {songs} on {albums} by {artists}.
@@ -2254,22 +2270,6 @@ msgstr "コンピレーション"
 #. The library has {albums} by various artists or marked as a compilation.
 msgid "compilations.description"
 msgstr "ライブラリには、さまざまなアーティストによる、またはコンピレーションに指定された{albums}があります。"
-
-#. View as a list
-msgid "album_views.list"
-msgstr "リストで表示"
-
-#. Show the albums in a table
-msgid "album_views.list_title"
-msgstr "アルバムを表で表示"
-
-#. View as covers
-msgid "album_views.covers"
-msgstr "ジャケットで表示"
-
-#. Show the albums with their covers
-msgid "album_views.covers_title"
-msgstr "アルバムをジャケットで表示"
 
 #. Sort the list
 msgid "sort.label"
@@ -2316,6 +2316,10 @@ msgstr "アーティスト"
 
 msgid "sort.plays"
 msgstr "再生回数"
+
+#. Last played
+msgid "sort.heard"
+msgstr "最後に聴いた日"
 
 msgid "sort.position"
 msgstr "位置"
@@ -3980,8 +3984,12 @@ msgstr "統計のグラフ"
 msgid "panel.page_types.loved"
 msgstr "お気に入りの曲"
 
-#. Listening history
+#. Recently played
 msgid "panel.page_types.recent"
+msgstr "最近聴いた曲"
+
+#. Listening history
+msgid "panel.page_types.plays"
 msgstr "再生履歴"
 
 #. All radio stations
@@ -4176,13 +4184,13 @@ msgstr "表"
 msgid "panel.blocks.list"
 msgstr "一覧"
 
-#. Loved songs
+#. Loved songs and albums
 msgid "panel.blocks.loved"
-msgstr "お気に入りの曲"
+msgstr "お気に入りの曲とアルバム"
 
-#. Sections
+#. Sections to explore
 msgid "panel.blocks.sections"
-msgstr "セクション"
+msgstr "探索するセクション"
 
 #. Plays
 msgid "panel.blocks.plays"
@@ -7694,6 +7702,66 @@ msgstr "期間を選ぶタブ"
 
 msgid "panel.edit.lists"
 msgstr "表示するリスト"
+
+#. Shown as
+msgid "panel.edit.view"
+msgstr "表示方法"
+
+#. Albums shown as
+msgid "panel.edit.view_albums"
+msgstr "アルバムの表示方法"
+
+#. Grid
+msgid "panel.edit.views.grid"
+msgstr "グリッド"
+
+#. List
+msgid "panel.edit.views.list"
+msgstr "リスト"
+
+#. Table
+msgid "panel.edit.views.table"
+msgstr "表"
+
+#. Only of this kind of page
+msgid "panel.edit.themes.page"
+msgstr "この種類のページだけ"
+
+#. Now and recently played
+msgid "panel.edit.themes.playing"
+msgstr "再生中と最近"
+
+#. Most played
+msgid "panel.edit.themes.top"
+msgstr "よく聴くもの"
+
+#. Year by year
+msgid "panel.edit.themes.years"
+msgstr "年ごと"
+
+#. The library in numbers
+msgid "panel.edit.themes.figures"
+msgstr "数字で見るライブラリ"
+
+#. The library
+msgid "panel.edit.themes.library"
+msgstr "ライブラリ"
+
+#. Loved
+msgid "panel.edit.themes.loved"
+msgstr "お気に入り"
+
+#. To discover
+msgid "panel.edit.themes.discover"
+msgstr "発見"
+
+#. Radio stations
+msgid "panel.edit.themes.radios"
+msgstr "ラジオ"
+
+#. From the visitors
+msgid "panel.edit.themes.visitors"
+msgstr "訪問者から"
 
 #. Powered by {name}
 msgid "powered.text"

@@ -1,14 +1,17 @@
 <?php
 /**
- * List of albums with cover, artist, year and a value.
+ * List of albums with cover, artist, year and a note: see View::albumsAs().
  *
  * @var list<array<string, mixed>> $albums
- * @var string $kind plays or ago
+ * @var callable(array<string, mixed>): string $note HTML
+ * @var bool $ranked
+ * @var bool $artist false when all of them are by the artist of the page
  */
-$ranked = $kind === 'plays';
 ?>
 <ol class="rows<?= $ranked ? ' ranked' : '' ?>">
 <?php foreach ($albums as $i => $album): ?>
-<li><?= $ranked ? '<span class="i n">' . $i + 1 . '</span>' : '' ?><?= $this->playable($album) ?><span class="main"><span class="t"><?= $this->album($album) ?></span><span class="s"><?= $this->facts($this->artist($album), $this->year($album['year'])) ?></span></span><span class="v"><?= $this->value($album['value'], $kind) ?></span>
+<?php $value = $note($album) ?>
+<li><?= $ranked ? '<span class="i n">' . $i + 1 . '</span>' : '' ?><?= $this->playable($album) ?><span class="main"><span class="t"><?= $this->album($album) ?></span><span class="s"><?= $this->facts($artist ? $this->artist($album) : '', $this->year($album['year'])) ?></span></span><?= $value === '' ? '' : "<span class=\"v\">$value</span>" ?>
+
 <?php endforeach ?>
 </ol>

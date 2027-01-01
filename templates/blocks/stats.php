@@ -7,9 +7,10 @@ foreach (Statistics::CHARTS as $name) {
     $blocks[$name] = function (array $page, array $block) use ($name): void {
         $rows = Statistics::rows($name, $this);
         if ($rows):
+            $id = 'stats-' . strtr($name, '_', '-');
             $title = $this->text->t("modules.stats.charts.$name.title");
             $more = [Statistics::path($name), $this->text->t('titles.see_all_n', ['n' => $this->text->number(count($rows))])]; ?>
-<section class="card" aria-labelledby="<?= $name ?>"><?= $this->head($name, $title, $more) ?>
+<section class="card" aria-labelledby="<?= $id ?>"><?= $this->head($id, $title, $more) ?>
 <?= $this->partial('bars', ['rows' => array_slice($rows, 0, $block['limit']), 'kind' => 'number']) ?>
 </section>
 <?php endif;

@@ -4,7 +4,7 @@
  *
  * @var MusicLibrary\Panel\Form $form
  * @var string $place row and column
- * @var array<string, string> $available names of the blocks that are not on the page
+ * @var array<string, array<string, string>> $available names of the blocks that are not on the page, by what they are about
  * @var list<array{id: int, name: string}> $deleted texts
  */
 use MusicLibrary\Panel\PageEditor;
@@ -16,11 +16,16 @@ $button = static fn (string $do, string $title, string $name): string => '<li><b
 <ul class="pills">
 <?= $button('add:text', $form->t('edit.add_text_title'), $form->t('edit.add_text')) ?>
 
-<?php foreach ($available as $block => $name): ?>
+</ul>
+<?php foreach ($available as $theme => $blocks): ?>
+<p class="label"><?= $form->t("edit.themes.$theme") ?></p>
+<ul class="pills">
+<?php foreach ($blocks as $block => $name): ?>
 <?= $button("add:$block", $form->t('block_buttons.add', ['name' => $name]), self::e($name)) ?>
 
 <?php endforeach ?>
 </ul>
+<?php endforeach ?>
 <?php if ($deleted): ?>
 <p class="label"><?= $form->t('edit.deleted') ?></p>
 <ul class="pills">

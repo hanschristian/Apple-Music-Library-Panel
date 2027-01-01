@@ -10,7 +10,7 @@ final class Order
     public const COLUMNS = [
         'songs' => [
             'title' => 'text', 'artist' => 'text', 'album' => 'text', 'year' => 'date', 'time' => 'number',
-            'plays' => 'number',
+            'plays' => 'number', 'heard' => 'date',
         ],
         'albums' => ['added' => 'date', 'year' => 'date', 'name' => 'text', 'artist' => 'text', 'plays' => 'number'],
         'artists' => [
@@ -18,7 +18,7 @@ final class Order
         ],
         'loved' => [
             'title' => 'text', 'artist' => 'text', 'album' => 'text', 'year' => 'date', 'time' => 'number', 'plays' => 'number',
-            'source' => 'text',
+            'heard' => 'date', 'source' => 'text',
         ],
         'playlist' => ['position' => 'place'],
         'terms' => ['name' => 'text', 'songs' => 'number', 'plays' => 'number'],

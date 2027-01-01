@@ -251,6 +251,9 @@ msgid "language_names.Instrumental"
 msgstr "Instrumental"
 
 msgid "nav.recent"
+msgstr "Recently played"
+
+msgid "nav.plays"
 msgstr "Listening history"
 
 msgid "nav.artists"
@@ -308,7 +311,10 @@ msgid "nav.combine"
 msgstr "Combine"
 
 msgid "nav_titles.recent"
-msgstr "Everything I have listened to, newest first"
+msgstr "Every song that I have played, by the last time"
+
+msgid "nav_titles.plays"
+msgstr "Everything I have listened to, play by play, newest first"
 
 msgid "nav_titles.artists"
 msgstr "Browse every artist in the library"
@@ -453,6 +459,9 @@ msgstr "Full charts: {period}"
 
 msgid "more.history"
 msgstr "Full history →"
+
+msgid "more.recent"
+msgstr "Recently played →"
 
 msgid "crumbs.label"
 msgstr "Breadcrumb"
@@ -759,6 +768,9 @@ msgstr "Time"
 
 msgid "table.plays"
 msgstr "Plays"
+
+msgid "table.heard"
+msgstr "Last played"
 
 msgid "table.country"
 msgstr "Country"
@@ -1356,12 +1368,6 @@ msgstr "Albums I used to play that have not been played for more than two years,
 
 # Musical history and discoveries
 
-msgid "nav.history"
-msgstr "Musical history"
-
-msgid "nav_titles.history"
-msgstr "How my genres and artists have changed, year by year"
-
 msgid "nav.discover"
 msgstr "Discoveries"
 
@@ -1374,9 +1380,6 @@ msgstr "What I played in {year}"
 msgid "table.genre"
 msgstr "Genre"
 
-msgid "pages.history_description"
-msgstr "How my genres and artists have changed, year by year."
-
 msgid "pages.history_year"
 msgstr "My {year} in music"
 
@@ -1385,9 +1388,6 @@ msgstr "Artists, genres, albums and songs that I played the most in {year}: {pla
 
 msgid "pages.discover_description"
 msgstr "Albums that I have never heard or only in part, and artists with many songs and few plays."
-
-msgid "history.intro"
-msgstr "How the music that I listen to has changed since the first play that I have noted down."
 
 msgid "history.years"
 msgstr "Years"
@@ -1442,6 +1442,15 @@ msgstr "Place of each artist among the most played ones of the year. Empty: belo
 
 msgid "modules.artists_by_year.help"
 msgstr "The artists that have filled the largest part of my years, with their place in each one. A year with few plays counts as much as the others."
+
+msgid "modules.albums_by_year.title"
+msgstr "Albums by year"
+
+msgid "modules.albums_by_year.intro"
+msgstr "Place of each album among the most played ones of the year. Empty: below the first 100."
+
+msgid "modules.albums_by_year.help"
+msgstr "The albums that have filled the largest part of my years, with their place in each one. Only the plays of songs that are in the library count. A year with few plays counts as much as the others."
 
 msgid "modules.year_list.title"
 msgstr "Each year"
@@ -1530,6 +1539,9 @@ msgstr "Genres by year"
 msgid "panel.blocks.artists_by_year"
 msgstr "Artists by year"
 
+msgid "panel.blocks.albums_by_year"
+msgstr "Albums by year"
+
 msgid "panel.blocks.year_list"
 msgstr "Each year"
 
@@ -1560,11 +1572,8 @@ msgstr "Albums never heard"
 msgid "panel.blocks.quiet_artists"
 msgstr "Artists that play little"
 
-msgid "panel.page_types.history"
-msgstr "Musical history"
-
 msgid "panel.page_types.history_year"
-msgstr "The years of the musical history"
+msgstr "The years of the statistics"
 
 msgid "panel.page_types.discover"
 msgstr "Discoveries"
@@ -1648,7 +1657,7 @@ msgid "pages.stats.title"
 msgstr "Statistics"
 
 msgid "pages.stats.description"
-msgstr "The library in numbers: genres, decades, languages, countries, additions and listening."
+msgstr "The library in numbers: genres, decades, languages, countries and additions, and how my artists, albums and genres have changed, year by year."
 
 msgid "pages.dates_note"
 msgstr "Decades run from the year ending in 1 to the year ending in 0: the 1960s are 1961 to 1970."
@@ -1693,6 +1702,9 @@ msgid "pages.loved_description"
 msgstr "Loved: {songs} and {albums}."
 
 msgid "pages.recent_description"
+msgstr "Everything that I have listened to, by the last time: {songs}."
+
+msgid "pages.plays_description"
 msgstr "Listening history: {plays}."
 
 msgid "pages.term_summary"
@@ -1724,18 +1736,6 @@ msgstr "Compilations"
 
 msgid "compilations.description"
 msgstr "The library has {albums} by various artists or marked as a compilation."
-
-msgid "album_views.list"
-msgstr "View as a list"
-
-msgid "album_views.list_title"
-msgstr "Show the albums in a table"
-
-msgid "album_views.covers"
-msgstr "View as covers"
-
-msgid "album_views.covers_title"
-msgstr "Show the albums with their covers"
 
 msgid "sort.label"
 msgstr "Sort the list"
@@ -1781,6 +1781,9 @@ msgstr "Artist"
 
 msgid "sort.plays"
 msgstr "Plays"
+
+msgid "sort.heard"
+msgstr "Last played"
 
 msgid "sort.position"
 msgstr "Position"
@@ -3049,6 +3052,9 @@ msgid "panel.page_types.loved"
 msgstr "Loved songs"
 
 msgid "panel.page_types.recent"
+msgstr "Recently played"
+
+msgid "panel.page_types.plays"
 msgstr "Listening history"
 
 msgid "panel.page_types.radios"
@@ -3196,10 +3202,10 @@ msgid "panel.blocks.list"
 msgstr "List"
 
 msgid "panel.blocks.loved"
-msgstr "Loved songs"
+msgstr "Loved songs and albums"
 
 msgid "panel.blocks.sections"
-msgstr "Sections"
+msgstr "Sections to explore"
 
 msgid "panel.blocks.plays"
 msgstr "Plays"
@@ -6107,6 +6113,51 @@ msgstr "Tabs to choose the period"
 
 msgid "panel.edit.lists"
 msgstr "Lists that it shows"
+
+msgid "panel.edit.view"
+msgstr "Shown as"
+
+msgid "panel.edit.view_albums"
+msgstr "Albums shown as"
+
+msgid "panel.edit.views.grid"
+msgstr "Grid"
+
+msgid "panel.edit.views.list"
+msgstr "List"
+
+msgid "panel.edit.views.table"
+msgstr "Table"
+
+msgid "panel.edit.themes.page"
+msgstr "Only of this kind of page"
+
+msgid "panel.edit.themes.playing"
+msgstr "Now and recently played"
+
+msgid "panel.edit.themes.top"
+msgstr "Most played"
+
+msgid "panel.edit.themes.years"
+msgstr "Year by year"
+
+msgid "panel.edit.themes.figures"
+msgstr "The library in numbers"
+
+msgid "panel.edit.themes.library"
+msgstr "The library"
+
+msgid "panel.edit.themes.loved"
+msgstr "Loved"
+
+msgid "panel.edit.themes.discover"
+msgstr "To discover"
+
+msgid "panel.edit.themes.radios"
+msgstr "Radio stations"
+
+msgid "panel.edit.themes.visitors"
+msgstr "From the visitors"
 
 msgid "powered.text"
 msgstr "Powered by {name}"

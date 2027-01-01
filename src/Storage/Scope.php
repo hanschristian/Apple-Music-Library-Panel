@@ -51,6 +51,11 @@ final class Scope
             SELECT song_id FROM playlist_items WHERE song_id IS NOT NULL AND playlist_id IN (SELECT id FROM inside))', [$id]);
     }
 
+    public static function heard(): self
+    {
+        return new self('s.path IS NOT NULL AND s.heard_at > 0');
+    }
+
     public static function loved(): self
     {
         return new self('s.path IS NOT NULL AND (s.loved = 1 OR s.id IN (SELECT song_id FROM lastfm_loved WHERE song_id IS NOT NULL))');

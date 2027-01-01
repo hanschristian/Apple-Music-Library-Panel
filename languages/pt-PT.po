@@ -317,8 +317,12 @@ msgstr "Década de {n}"
 msgid "language_names.Instrumental"
 msgstr "Instrumental"
 
-#. Listening history
+#. Recently played
 msgid "nav.recent"
+msgstr "Ouvido recentemente"
+
+#. Listening history
+msgid "nav.plays"
 msgstr "Histórico de audição"
 
 #. Artists
@@ -392,9 +396,13 @@ msgstr "Biblioteca"
 msgid "nav.combine"
 msgstr "Cruzamentos"
 
-#. Everything I have listened to, newest first
+#. Every song that I have played, by the last time
 msgid "nav_titles.recent"
-msgstr "Tudo o que ouvi, do mais recente para o mais antigo"
+msgstr "Cada música que ouvi, pela última vez"
+
+#. Everything I have listened to, play by play, newest first
+msgid "nav_titles.plays"
+msgstr "Tudo o que ouvi, reprodução a reprodução, do mais recente para o mais antigo"
 
 #. Browse every artist in the library
 msgid "nav_titles.artists"
@@ -585,6 +593,10 @@ msgstr "Tops completos: {period}"
 #. Full history →
 msgid "more.history"
 msgstr "Histórico completo →"
+
+#. Recently played →
+msgid "more.recent"
+msgstr "Ouvido recentemente →"
 
 #. Breadcrumb
 msgid "crumbs.label"
@@ -989,6 +1001,10 @@ msgstr "Duração"
 #. Plays
 msgid "table.plays"
 msgstr "Reprod."
+
+#. Last played
+msgid "table.heard"
+msgstr "Última audição"
 
 #. Country
 msgid "table.country"
@@ -1784,14 +1800,6 @@ msgstr "Álbuns que costumava ouvir e que não tocam há mais de dois anos, dos 
 
 # Musical history and discoveries
 
-#. Musical history
-msgid "nav.history"
-msgstr "História musical"
-
-#. How my genres and artists have changed, year by year
-msgid "nav_titles.history"
-msgstr "Como mudaram os meus géneros e artistas, ano a ano"
-
 #. Discoveries
 msgid "nav.discover"
 msgstr "Por descobrir"
@@ -1808,10 +1816,6 @@ msgstr "O que ouvi em {year}"
 msgid "table.genre"
 msgstr "Género"
 
-#. How my genres and artists have changed, year by year.
-msgid "pages.history_description"
-msgstr "Como mudaram os meus géneros e artistas, ano a ano."
-
 #. My {year} in music
 msgid "pages.history_year"
 msgstr "O meu {year} em música"
@@ -1823,10 +1827,6 @@ msgstr "Os artistas, géneros, álbuns e canções que mais ouvi em {year}: {pla
 #. Albums that I have never heard or only in part, and artists with many songs and few plays.
 msgid "pages.discover_description"
 msgstr "Álbuns que nunca ouvi ou que ouvi só em parte, e artistas com muitas canções e poucas reproduções."
-
-#. How the music that I listen to has changed since the first play that I have noted down.
-msgid "history.intro"
-msgstr "Como mudou a música que ouço desde a primeira reprodução registada."
 
 #. Years
 msgid "history.years"
@@ -1899,6 +1899,18 @@ msgstr "Lugar de cada artista entre os mais ouvidos do ano. Vazio: abaixo dos 10
 #. The artists that have filled the largest part of my years, with their place in each one. A year with few plays counts as much as the others.
 msgid "modules.artists_by_year.help"
 msgstr "Os artistas que mais encheram os meus anos, com o seu lugar em cada um. Um ano com poucas reproduções conta tanto como os outros."
+
+#. Albums by year
+msgid "modules.albums_by_year.title"
+msgstr "Álbuns por ano"
+
+#. Place of each album among the most played ones of the year. Empty: below the first 100.
+msgid "modules.albums_by_year.intro"
+msgstr "Lugar de cada álbum entre os mais ouvidos do ano. Vazio: abaixo dos 100 primeiros."
+
+#. The albums that have filled the largest part of my years, with their place in each one. Only the plays of songs that are in the library count. A year with few plays counts as much as the others.
+msgid "modules.albums_by_year.help"
+msgstr "Os álbuns que mais encheram os meus anos, com o seu lugar em cada um. Só contam as reproduções de músicas que estão na biblioteca. Um ano com poucas reproduções conta tanto como os outros."
 
 #. Each year
 msgid "modules.year_list.title"
@@ -2016,6 +2028,10 @@ msgstr "Géneros por ano"
 msgid "panel.blocks.artists_by_year"
 msgstr "Artistas por ano"
 
+#. Albums by year
+msgid "panel.blocks.albums_by_year"
+msgstr "Álbuns por ano"
+
 #. Each year
 msgid "panel.blocks.year_list"
 msgstr "Cada ano"
@@ -2056,13 +2072,9 @@ msgstr "Álbuns nunca ouvidos"
 msgid "panel.blocks.quiet_artists"
 msgstr "Artistas que tocam pouco"
 
-#. Musical history
-msgid "panel.page_types.history"
-msgstr "História musical"
-
-#. The years of the musical history
+#. The years of the statistics
 msgid "panel.page_types.history_year"
-msgstr "Os anos da história musical"
+msgstr "Os anos das estatísticas"
 
 #. Discoveries
 msgid "panel.page_types.discover"
@@ -2171,9 +2183,9 @@ msgstr "Pesquisar na biblioteca."
 msgid "pages.stats.title"
 msgstr "Estatísticas"
 
-#. The library in numbers: genres, decades, languages, countries, additions and listening.
+#. The library in numbers: genres, decades, languages, countries and additions, and how my artists, albums and genres have changed, year by year.
 msgid "pages.stats.description"
-msgstr "A biblioteca em números: géneros, décadas, línguas, países, adições e audições."
+msgstr "A biblioteca em números: géneros, décadas, línguas, países e adições, e como mudaram os meus artistas, álbuns e géneros, ano a ano."
 
 #. Decades run from the year ending in 1 to the year ending in 0: the 1960s are 1961 to 1970.
 msgid "pages.dates_note"
@@ -2231,8 +2243,12 @@ msgstr "O que oiço: tops por período e músicas e álbuns favoritos."
 msgid "pages.loved_description"
 msgstr "Favoritas: {songs} e {albums}."
 
-#. Listening history: {plays}.
+#. Everything that I have listened to, by the last time: {songs}.
 msgid "pages.recent_description"
+msgstr "Tudo o que ouvi, pela última vez: {songs}."
+
+#. Listening history: {plays}.
+msgid "pages.plays_description"
 msgstr "Histórico de audição: {plays}."
 
 #. {songs} on {albums} by {artists}.
@@ -2274,22 +2290,6 @@ msgstr "Compilações"
 #. The library has {albums} by various artists or marked as a compilation.
 msgid "compilations.description"
 msgstr "A biblioteca tem {albums} de vários artistas ou marcados como compilação."
-
-#. View as a list
-msgid "album_views.list"
-msgstr "Ver como lista"
-
-#. Show the albums in a table
-msgid "album_views.list_title"
-msgstr "Mostrar os álbuns numa tabela"
-
-#. View as covers
-msgid "album_views.covers"
-msgstr "Ver como capas"
-
-#. Show the albums with their covers
-msgid "album_views.covers_title"
-msgstr "Mostrar os álbuns com as suas capas"
 
 #. Sort the list
 msgid "sort.label"
@@ -2336,6 +2336,10 @@ msgstr "Artista"
 
 msgid "sort.plays"
 msgstr "Reproduções"
+
+#. Last played
+msgid "sort.heard"
+msgstr "Última audição"
 
 msgid "sort.position"
 msgstr "Posição"
@@ -4000,9 +4004,13 @@ msgstr "Gráfico das estatísticas"
 msgid "panel.page_types.loved"
 msgstr "Músicas favoritas"
 
-#. Listening history
+#. Recently played
 msgid "panel.page_types.recent"
-msgstr "Histórico de audições"
+msgstr "Ouvido recentemente"
+
+#. Listening history
+msgid "panel.page_types.plays"
+msgstr "Histórico de audição"
 
 #. All radio stations
 msgid "panel.page_types.radios"
@@ -4196,13 +4204,13 @@ msgstr "Tabela"
 msgid "panel.blocks.list"
 msgstr "Lista"
 
-#. Loved songs
+#. Loved songs and albums
 msgid "panel.blocks.loved"
-msgstr "Músicas favoritas"
+msgstr "Músicas e álbuns favoritos"
 
-#. Sections
+#. Sections to explore
 msgid "panel.blocks.sections"
-msgstr "Secções"
+msgstr "Secções para explorar"
 
 #. Plays
 msgid "panel.blocks.plays"
@@ -7719,6 +7727,66 @@ msgstr "Separadores para escolher o período"
 
 msgid "panel.edit.lists"
 msgstr "Listas que mostra"
+
+#. Shown as
+msgid "panel.edit.view"
+msgstr "Mostrar como"
+
+#. Albums shown as
+msgid "panel.edit.view_albums"
+msgstr "Mostrar os álbuns como"
+
+#. Grid
+msgid "panel.edit.views.grid"
+msgstr "Grelha"
+
+#. List
+msgid "panel.edit.views.list"
+msgstr "Lista"
+
+#. Table
+msgid "panel.edit.views.table"
+msgstr "Tabela"
+
+#. Only of this kind of page
+msgid "panel.edit.themes.page"
+msgstr "Só deste tipo de página"
+
+#. Now and recently played
+msgid "panel.edit.themes.playing"
+msgstr "Agora e há pouco"
+
+#. Most played
+msgid "panel.edit.themes.top"
+msgstr "Mais ouvidos"
+
+#. Year by year
+msgid "panel.edit.themes.years"
+msgstr "Ano a ano"
+
+#. The library in numbers
+msgid "panel.edit.themes.figures"
+msgstr "A biblioteca em números"
+
+#. The library
+msgid "panel.edit.themes.library"
+msgstr "A biblioteca"
+
+#. Loved
+msgid "panel.edit.themes.loved"
+msgstr "Favoritas"
+
+#. To discover
+msgid "panel.edit.themes.discover"
+msgstr "Por descobrir"
+
+#. Radio stations
+msgid "panel.edit.themes.radios"
+msgstr "Rádios"
+
+#. From the visitors
+msgid "panel.edit.themes.visitors"
+msgstr "Dos visitantes"
 
 #. Powered by {name}
 msgid "powered.text"

@@ -21,7 +21,7 @@
     const opened = all('.edit-options[open]').map((e) => e.parentElement.id);
     const button = active?.closest('.edit') && active.name === 'do' ? active.value : null;
     const field = active?.name && button === null ? active.name : null;
-    const isCheck = active?.type === 'checkbox';
+    const isCheck = ['checkbox', 'radio'].includes(active?.type);
     const { value } = active || {};
     document.body.className = page.body.className;
     document.body.setAttribute('style', page.body.getAttribute('style') || '');
@@ -56,7 +56,7 @@
     send(event.target, event.submitter?.name, event.submitter?.value);
   });
 
-  // How many items a list has, its columns and its order
+  // How many items a list has, how it shows them, its columns and its order
   document.addEventListener('change', (event) => {
     const { form, name, validity } = event.target;
     if (form?.id === 'edit-blocks' && /^(limit|columns|order|periods)\[/.test(name) && validity.valid) send(form, 'do', 'save');

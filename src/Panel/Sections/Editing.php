@@ -105,6 +105,12 @@ final class Editing extends Section
                 $editor->set($block, 'order', $chosen === null ? null : (string) $chosen);
             }
         }
+        $views = $request->form['view'] ?? [];
+        foreach (is_array($views) ? array_intersect_key($views, $current) : [] as $block => $view) {
+            if (in_array($view, Layout::views($block), true)) {
+                $editor->set($block, 'view', $view);
+            }
+        }
         $periods = $request->form['periods'] ?? [];
         foreach (is_array($periods) ? array_intersect_key($periods, $current) : [] as $block => $isOn) {
             if (isset($current[$block]['periods'])) {

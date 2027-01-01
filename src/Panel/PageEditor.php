@@ -91,6 +91,7 @@ final class PageEditor
             'editor' => $this, 'form' => $this->form, 'block' => $block, 'html' => trim($html),
             'canCross' => Layout::ROWS[$size] > 1, 'canShare' => $total > 1 && Layout::isWide($size, $column),
             'columns' => $this->columns($type, $block['block']), 'orders' => $this->orders($type, $block['block']), 'most' => Editing::most($block['block']),
+            'views' => Layout::views($block['block']),
             'options' => $block['block'] === 'nowplaying' ? ['nowplaying.idle_minutes'] : Fields::BLOCK_OPTIONS[$type][$block['block']] ?? [],
             'name' => $text === null
                 ? $this->blockName($this->page['type'], $block['block'])
@@ -200,18 +201,17 @@ final class PageEditor
         return "<svg width=\"20\" height=\"14\" viewBox=\"0 0 20 14\" fill=\"currentColor\" aria-hidden=\"true\">$html</svg>";
     }
 
-    /** @return array<string, string> names of the blocks that are not on the page */
+    /** @return array<string, array<string, string>> names of the blocks that are not on the page, by what they are about */
     private function available(string $type): array
     {
-        $names = [];
-        $used = $this->view->layout->names($type);
-        foreach (array_diff(Layout::catalogue($type), $used) as $block) {
-            $names[$block] = $this->blockName($type, $block);
+        $all = [...Layout::catalogue($type), ...($type === 'radios' ? array_keys($this->view->radioGenres()) : [])];
+        $groups = [];
+        foreach (Layout::offered($type, array_diff($all, $this->view->layout->names($type))) as $theme => $blocks) {
+            foreach ($blocks as $block) {
+                $groups[$theme][$block] = $this->blockName($type, $block);
+            }
         }
-        foreach ($type === 'radios' ? array_diff(array_keys($this->view->radioGenres()), $used) : [] as $block) {
-            $names[$block] = $this->blockName($type, $block);
-        }
-        return $names;
+        return $groups;
     }
 
     private function blockName(string $type, string $block): string

@@ -22,7 +22,7 @@ use MusicLibrary\Sync\LibraryBuilder;
  * it out of the search engines; canonical, the path of the page it is a copy of; pager; key, which
  * identifies it for what the owner writes on it; scope, the songs that it is about, when it is not all of
  * them, and scope_name, when it is not the name of the page; sort, with the order of its list, when it has one;
- * is_table, for a list of albums that is asked for as a table; lists, the other lists of the page, by the name of
+ * is_table, for a list of albums that the owner shows as a table; lists, the other lists of the page, by the name of
  * their block, each one with its items, pager and sort; return, its address when it has a query; combination, on
  * the page of the combinations; crossing, the combination with only what the page is about, so that the links to
  * other genres, countries and decades keep it; and mix, the genres of the box that combines them.
@@ -37,11 +37,14 @@ final class Pages
     /** Page of the compilations, which is also the one of Various Artists. */
     public const COMPILATIONS = 'albums/compilations/';
 
+    /** Page of every play, one by one. */
+    public const PLAYS = 'recent/plays/';
+
     /** Rows of the tables of artists, songs and albums, when the settings do not say it. */
     public const LIST_ROWS = 50;
 
     /** What the address says of the lists whose pages are not in it: see Layout::main(). */
-    public const LISTS = ['albums', 'albums-sort', 'albums-view', 'songs', 'songs-sort'];
+    public const LISTS = ['albums', 'albums-sort', 'songs', 'songs-sort'];
 
     /** Genres of each album in the table of albums. */
     private const ALBUM_GENRES = 3;
@@ -80,10 +83,11 @@ final class Pages
         }
         if ($this->number === 1 && isset($page['type'])) {
             $page['lists'] = $this->lists($list, $page);
+            $page += $this->mix($list, $page['type']);
         }
         $isOther = array_filter($page['lists'] ?? [], static fn (array $l): bool => $l['pager']['query'] !== '' || $l['pager']['number'] > 1);
-        if ((isset($page['sort']['asked']) || !empty($page['is_table']) || $isOther) && !isset($page['combination'])) {
-            // The same things in another order, or in a table, or another page of a list that has no address of its own.
+        if ((isset($page['sort']['asked']) || $isOther) && !isset($page['combination'])) {
+            // The same things in another order, or another page of a list that has no address of its own.
             $page['index'] = false;
             $page['canonical'] ??= $path;
         }
@@ -108,7 +112,7 @@ final class Pages
     {
         $sections = [
             '', 'artists/', 'albums/', 'songs/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/',
-            'recent/', 'radio/', 'playlist/', 'votes/', 'recommend/', 'credits/', 'search/', 'combine/', 'history/', 'discover/',
+            'recent/', self::PLAYS, 'radio/', 'playlist/', 'votes/', 'recommend/', 'credits/', 'search/', 'combine/', 'discover/',
         ];
         yield from array_merge($sections, array_values(self::TERMS), array_map(Statistics::path(...), Statistics::CHARTS));
         yield from array_map(Discoveries::path(...), array_keys(Discoveries::LISTS));
@@ -131,7 +135,7 @@ final class Pages
             $sort = $this->sort(Order::COLUMNS['terms'], $this->view->layout->block($type, 'list')['order']);
             $terms = $this->sortedTerms($kind, $sort['order']);
             $total = $this->text->n("units.$kind", count($terms));
-            return $sort['page'] + ($type === 'genres' ? $this->mix($path) : []) + [
+            return $sort['page'] + [
                 'type' => $type, 'name' => $t("index.$kind"), 'kind' => $kind, 'terms' => $terms, 'summary' => $total,
                 'description' => $t('pages.terms_description', ['count' => $total]),
                 'pager' => $this->pager($path, 1, 1, $sort['query']),
@@ -170,16 +174,13 @@ final class Pages
                 'type' => 'stats', 'name' => $t('pages.stats.title'),
                 'description' => $t('pages.stats.description'),
             ],
-            'history/' => [
-                'type' => 'history', 'name' => $t('nav.history'), 'crumbs' => $personal(),
-                'description' => $t('pages.history_description'),
-            ],
             'discover/' => [
                 'type' => 'discover', 'name' => $t('nav.discover'), 'description' => $t('pages.discover_description'),
                 'crumbs' => [$this->view->section('explore', 'explore/')],
             ],
             'loved/' => $this->loved() + ['crumbs' => $personal()],
             'recent/' => $this->recent() + ['crumbs' => $personal()],
+            self::PLAYS => $this->plays() + ['crumbs' => [...$personal(), $this->view->section('recent', 'recent/')]],
             'radio/' => $this->mapView() + [
                 'type' => 'radios', 'name' => $t('nav.radios'),
                 'description' => $t('pages.radios_description', [
@@ -258,7 +259,7 @@ final class Pages
         return $plays === null ? null : [
             'type' => 'history_year', 'name' => $this->text->t('pages.history_year', ['year' => $year]),
             'year' => $year, 'plays' => $plays,
-            'crumbs' => [$this->view->section('personal', 'personal/'), $this->view->section('history', 'history/')],
+            'crumbs' => [$this->view->section('personal', 'personal/'), $this->view->section('stats', 'stats/')],
             'description' => $this->text->t('pages.history_year_description', [
                 'year' => $year, 'plays' => $this->text->n('units.play', $plays),
             ]),
@@ -359,18 +360,18 @@ final class Pages
     private function albumPages(string $path, string $type, Scope $scope, int $total, string $query = '', bool $isOther = false): array
     {
         $prefix = $isOther ? 'albums-' : '';
-        $isTable = ($this->query["{$prefix}view"] ?? null) === 'list';
         $block = $this->view->layout->block($type, 'albums');
+        $isTable = $block['view'] === 'list';
         $sort = $this->sort(
             Layout::sorts($type, 'albums'),
             $block['order'],
-            implode('&', array_filter([$query, $isTable ? "{$prefix}view=list" : ''])),
+            $query,
             $prefix
         );
         $pager = $this->pager($path, $total, $block['limit'], $sort['query'], $isOther ? 'albums' : null);
         $albums = $this->catalog->albums($scope, $sort['order'], $pager['size'], $pager['start']);
         return $sort['page'] + [
-            'pager' => $pager, 'albums' => $albums, 'is_table' => $isTable, 'view' => "{$prefix}view",
+            'pager' => $pager, 'albums' => $albums, 'is_table' => $isTable,
             'genres' => $isTable ? $this->catalog->genresOf(array_column($albums, 'id'), self::ALBUM_GENRES) : [],
         ];
     }
@@ -417,12 +418,24 @@ final class Pages
     /** @return array<string, mixed> */
     private function recent(): array
     {
+        $scope = Scope::heard();
+        $total = $this->catalog->count($scope)['songs'];
+        // Without the scope: the other blocks are about the whole library.
+        return $this->songPages('recent/', 'recent', $scope, $total) + [
+            'type' => 'recent', 'name' => $this->text->t('nav.recent'), 'total' => $total,
+            'description' => $this->text->t('pages.recent_description', ['songs' => $this->text->n('units.song', $total)]),
+        ];
+    }
+
+    /** @return array<string, mixed> every play, also those of songs that are not in the library */
+    private function plays(): array
+    {
         $history = $this->insights->history();
-        $pager = $this->pager('recent/', $history['total'], $this->view->layout->block('recent', 'plays')['limit']);
+        $pager = $this->pager(self::PLAYS, $history['total'], $this->view->layout->block('plays', 'plays')['limit']);
         return [
-            'type' => 'recent', 'name' => $this->text->t('nav.recent'), 'pager' => $pager, 'history' => $history,
+            'type' => 'plays', 'name' => $this->text->t('nav.plays'), 'pager' => $pager, 'history' => $history,
             'plays' => $this->insights->plays($pager['size'], $pager['start']),
-            'description' => $this->text->t('pages.recent_description', [
+            'description' => $this->text->t('pages.plays_description', [
                 'plays' => $this->text->n('units.play', $history['total']),
             ]),
         ];
@@ -580,6 +593,16 @@ final class Pages
     /** @return array<string, mixed> */
     private function playlists(): array
     {
+        [$folders, $total] = $this->playlistFolders();
+        return [
+            'type' => 'playlists', 'name' => $this->text->t('nav.playlists'), 'folders' => $folders,
+            'total' => $total, 'description' => $this->text->t('pages.playlists_description'),
+        ];
+    }
+
+    /** @return array{0: list<array<string, mixed>>, 1: int} the folders with their playlists, the ones without a folder at the end, and number of playlists */
+    public function playlistFolders(): array
+    {
         [$children, $total] = $this->playlistTree();
         $folders = [];
         $add = static function (string $uid) use (&$add, &$folders, $children): void {
@@ -595,10 +618,7 @@ final class Pages
         if ($others = self::withoutFolders($children[''] ?? [])) {
             $folders[] = ['playlists' => $others];
         }
-        return [
-            'type' => 'playlists', 'name' => $this->text->t('nav.playlists'), 'folders' => $folders,
-            'total' => $total, 'description' => $this->text->t('pages.playlists_description'),
-        ];
+        return [$folders, $total];
     }
 
     /**
@@ -731,14 +751,14 @@ final class Pages
     }
 
     /**
-     * The box that combines genres, in their page. Its button goes to the page of the combinations. The address of
+     * The box that combines genres, in the pages that have it. Its button goes to the page of the combinations. The address of
      * this one can have genres too: then each field only offers what has songs with them, which is what site.js asks for.
      *
      * @return array<string, mixed>
      */
-    private function mix(string $path): array
+    private function mix(string $path, string $type): array
     {
-        if (!$this->view->layout->has('genres', 'mix')) {
+        if (!$this->view->layout->has($type, 'mix')) {
             return [];
         }
         $slots = array_intersect(Combination::SLOTS, ['genre']);

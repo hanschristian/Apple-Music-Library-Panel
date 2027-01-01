@@ -83,7 +83,7 @@ same('an earlier session goes on', [200, $session], [$earlier->status, $earlier-
 // Every kind of page, in every language
 $wrong = [];
 $paths = ['', 'artists/', 'albums/', 'songs/', 'genres/', 'grouping/', 'date/', 'explore/', 'combine/', 'personal/', 'charts/', 'stats/', 'loved/', 'recent/',
-    'radio/', 'playlist/', 'credits/', $artist, 'playlist/moods/', 'history/', 'history/2025/', 'discover/', 'discover/half-heard/'];
+    'radio/', 'playlist/', 'credits/', $artist, 'playlist/moods/', 'recent/plays/', 'history/2025/', 'discover/', 'discover/half-heard/'];
 foreach (['albums', 'songs', 'stations'] as $table) {
     $paths[] = $library->value("SELECT path FROM $table WHERE path IS NOT NULL");
 }
@@ -134,8 +134,8 @@ change('songs/', ['do' => 'save', 'columns' => ['songs' => ['', 'artist', 'album
 same('all of them again', $all, $columns('songs/', 'songs-h'));
 restart('songs');
 foreach (['artists/' => ['artists', 'table'], 'loved/' => ['loved', 'songs'], 'albums/' => ['albums', 'albums'], $artist => ['artist', 'songs']] as $path => [$type, $block]) {
-    change($path, ['do' => 'save', 'columns' => [$block => ['']]]);
-    preg_match_all('~<th ~', visit($path, query: ['view' => 'list'])->body, $match);
+    change($path, ['do' => 'save', 'columns' => [$block => ['']]] + ($block === 'albums' ? ['view' => ['albums' => 'list']] : []));
+    preg_match_all('~<th ~', visit($path)->body, $match);
     same("a table with only its first column: $path", 1, count($match[0]));
     restart($type);
 }
@@ -145,6 +145,47 @@ same('wrong limit', '422', change($artist, ['do' => 'save', 'limit' => ['top_son
 same('unknown block', '/music/artist/the-lanterns/?edit#edit-lyrics', change($artist, ['do' => 'add:lyrics']));
 same('it is not added', false, (new Layout($settings->all()))->has('artist', 'lyrics'));
 same('unknown page', '422', change('nothing/', ['do' => 'up:songs']));
+
+// What can be added, by what it is about
+$offered = static function (string $path): array {
+    preg_match('~<details class="edit-add.*?</details>~s', owner($path, ['edit' => ''])->body, $menu);
+    preg_match_all('~value="add:([a-z_-]+):~', $menu[0] ?? '', $match);
+    return $match[1];
+};
+$playing = ['last_songs', 'last_artists', 'last_genres', 'recent_played'];
+same('the statistics do not offer the last plays', [], array_values(array_intersect($playing, $offered('stats/'))));
+same('recent/ does, and not the years', ['last_songs', 'recent_played'], array_values(array_intersect(['last_songs', 'recent_played', 'plays_year', 'stats_genres'], $offered('recent/'))));
+same('the themes have a title', true, str_contains(owner('', ['edit' => ''])->body, '<p class="label">The library in numbers</p>'));
+$empty = ['nowplaying', 'mix'];
+foreach (['' => 'home', 'personal/' => 'personal', 'loved/' => 'loved', 'recent/' => 'recent', 'stats/' => 'stats', $artist => 'artist', 'album/the-lanterns/harbour-lights/' => 'album'] as $path => $type) {
+    $all = Layout::catalogue($type);
+    same("every block of $type is offered or on the page", [], array_values(array_diff($all, [
+        ...$offered($path), ...(new Layout($settings->all()))->names($type), ...($type === 'stats' ? ['nowplaying', 'last_played', 'last_albums', ...$playing] : []),
+        ...($type === 'recent' ? [
+            'listening_year', 'plays_year', 'artists_by_year', 'albums_by_year', 'genres_by_year', 'year_list', 'on_this_day',
+            'stats_genres', 'stats_decades', 'stats_languages', 'stats_countries', 'stats_added_year', 'stats_added_month',
+        ] : []),
+    ])));
+    foreach ([0, 1] as $n) {
+        $items = array_map(static fn (string $block): array => ['block' => $block] + (isset(Layout::views($block)[$n]) ? ['view' => Layout::views($block)[$n]] : []), $all);
+        $settings->edit("blocks.$type", ['rows' => [['size' => 'full', 'columns' => [$items]]]]);
+        $page = owner($path, ['edit' => '']);
+        preg_match_all('~ id="([^"]+)"~', $page->body, $ids);
+        same("all of them on $type, view $n", [200, count($all), [], 0], [
+            $page->status, substr_count($page->body, 'class="edit"'), array_keys(array_filter(array_count_values($ids[1]), static fn (int $n): bool => $n > 1)),
+            preg_match('~[>"](?:panel|modules|blocks|sort|table)\.[a-z_.]+[<"]~', $page->body),
+        ]);
+    }
+    restart($type);
+}
+$shown = static function (string $view) use ($settings): array {
+    change('', ['do' => 'save', 'view' => ['top_albums' => $view]]);
+    preg_match('~id="top-albums".*?</section>~s', visit('')->body, $card);
+    return [(new Layout($settings->all()))->block('home', 'top_albums')['view'], str_contains($card[0] ?? '', 'class="grid"')];
+};
+same('a list of albums becomes a grid, and a list again', [['grid', true], ['list', false], ['list', false]], [$shown('grid'), $shown('list'), $shown('x')]);
+restart('home');
+
 $option = static fn (string $type, string $block, string $name): mixed => (new Layout($settings->all()))->block($type, $block)[$name] ?? null;
 $titles = static function (string $path, string $list = 'songs-h'): array {
     preg_match('~id="' . $list . '".*?</section>~s', visit($path)->body, $card);

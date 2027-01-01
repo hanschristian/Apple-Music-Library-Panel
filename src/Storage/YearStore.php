@@ -116,6 +116,17 @@ final class YearStore
         );
     }
 
+    /** @return array<int, array<int, int>> plays of each album by year, the most played one first, by ID */
+    public function albums(?Scope $scope = null): array
+    {
+        return $this->counted(
+            'albums',
+            'SELECT c.year, s.album_id AS item, SUM(c.plays) AS plays',
+            'JOIN songs s ON s.id = c.song_id AND s.path IS NOT NULL',
+            $scope
+        );
+    }
+
     /** @return array<int, int> plays by year of the songs that are in the library: the ones whose genre is known */
     public function known(?Scope $scope = null): array
     {

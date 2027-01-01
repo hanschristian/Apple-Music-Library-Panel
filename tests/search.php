@@ -57,21 +57,24 @@ same('the pages keep the order', true, str_contains($page, '?sort=title-asc'));
 same('no links to other orders', 0, preg_match('~href="[^"]*\?sort=~', $body('songs/') . $body('albums/')));
 same('another order is not kept', false, str_contains($body('songs/'), 'content="noindex'));
 
-// Albums as a table
-$page = $body('albums/', ['view' => 'list']);
-same('table of albums', [true, true, false], [
-    str_contains($page, '<th scope="col">Genres</th>'), str_contains($page, 'href="/music/genre/bossa-nova/"'), str_contains($page, 'class="grid"'),
+// Albums as a table, which only the owner chooses
+$asTable = static function (bool $isOn) use ($library): void {
+    (new MusicLibrary\Storage\SettingsStore($library))->set('blocks.albums', $isOn ? ['rows' => [
+        ['size' => 'full', 'columns' => [[['block' => 'albums', 'view' => 'list']]]],
+    ]] : null);
+    (new MusicLibrary\Render\PageCache(getenv('MUSIC_STORAGE_CACHE')))->clear();
+};
+same('covers, whatever the address says', [true, false], [
+    str_contains($page = $body('albums/', ['view' => 'list']), 'class="grid"'), str_contains($page, 'view=list'),
 ]);
-same('it is the same page', [true, true], [
-    str_contains($page, 'content="noindex'), str_contains($page, '<link rel="canonical" href="https://example.com/music/albums/'),
+$asTable(true);
+$page = $body('albums/');
+same('table of albums', [true, true, false, false], [
+    str_contains($page, '<th scope="col">Genres</th>'), str_contains($page, 'href="/music/genre/bossa-nova/"'),
+    str_contains($page, 'class="grid"'), str_contains($page, 'content="noindex'),
 ]);
-same('it is not kept', true, str_contains($body('albums/'), 'href="/music/albums/?view=list"'));
-$page = $body('albums/', ['view' => 'list', 'sort' => 'name-asc']);
-same('the order stays with the covers', true, str_contains($page, 'href="/music/albums/?sort=name-asc"'));
-same('the table stays with another order', [true, true], [
-    str_contains($page, '<input type="hidden" name="view" value="list">'), str_contains($page, 'aria-sort="ascending"'),
-]);
-same('and with the covers', true, str_contains($body('albums/', ['sort' => 'name-asc']), '?view=list&amp;sort=name-asc"'));
+same('it can have another order', true, str_contains($body('albums/', ['sort' => 'name-asc']), 'aria-sort="ascending"'));
+$asTable(false);
 
 // Rows of the tables of artists, songs and albums
 $rows = static fn (string $path, array $query = []): int => substr_count($body($path, $query), '<tr><td>');
@@ -82,8 +85,10 @@ $set = static function (string $name, mixed $value) use ($library): void {
 $before = $rows('genre/bossa-nova/');
 $set('paging.list_rows', 2);
 $set('paging.gallery_items', 3);
-same('rows', [2, 2, 3, $before], [$rows('artists/'), $rows('songs/'), $rows('albums/', ['view' => 'list']), $rows('genre/bossa-nova/')]);
-same('the next page is a table too', true, str_contains($body('albums/', ['view' => 'list']), 'href="/music/albums/page/2/?view=list"'));
+same('rows', [2, 2, $before], [$rows('artists/'), $rows('songs/'), $rows('genre/bossa-nova/')]);
+$asTable(true);
+same('rows of the albums', 3, $rows('albums/'));
+$asTable(false);
 same('as many covers as rows', 3, substr_count(explode('class="pager"', explode('id="list"', $body('albums/'))[1])[0], '<li>'));
 $set('paging.gallery_items', null);
 $set('paging.list_rows', null);

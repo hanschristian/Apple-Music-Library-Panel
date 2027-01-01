@@ -508,6 +508,15 @@
 	z-index: 1;
 	}
 
+/* The artist of an album */
+.heat tbody th .m {
+	display: block;
+	font-size: .8125rem;
+	font-weight: 400;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	}
+
 .heat tbody tr td {
 	background: color-mix(in srgb, var(--accent2) var(--v, 0%), color-mix(in srgb, var(--inner) var(--row-a), transparent));
 	border-radius: 10px;

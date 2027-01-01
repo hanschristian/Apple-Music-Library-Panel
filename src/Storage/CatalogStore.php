@@ -40,6 +40,8 @@ final class CatalogStore
         'year' => 's.year IS NULL, s.year %1$s, s.sort, s.id',
         'time' => 'COALESCE(s.length, 0) %1$s, s.sort, s.id',
         'plays' => 's.plays %1$s, s.sort, s.id',
+        // Songs that have not been played go last in both directions.
+        'heard' => 'COALESCE(s.heard_at, 0) = 0, s.heard_at %1$s, s.sort, s.id',
         'position' => 'i.position %1$s',
     ];
 

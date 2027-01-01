@@ -58,8 +58,14 @@ final class InsightStore
     /** @return list<array<string, mixed>> artists of the songs of a scope, by the plays of those songs */
     public function topArtistsOf(Scope $scope, int $limit): array
     {
+        return $this->artistsOf('SUM(s.plays)', $scope, $limit);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function artistsOf(string $value, Scope $scope, int $limit): array
+    {
         return $this->db->rows(
-            "SELECT a.name AS artist, a.path AS artist_path, SUM(s.plays) AS value FROM songs s
+            "SELECT a.name AS artist, a.path AS artist_path, $value AS value FROM songs s
              JOIN artists a ON a.id = s.artist_id WHERE {$scope->condition} AND a.is_various = 0
              GROUP BY a.id HAVING value > 0 ORDER BY value DESC, a.sort LIMIT ?",
             [...$scope->values, $limit]
@@ -67,9 +73,9 @@ final class InsightStore
     }
 
     /** @return list<array<string, mixed>> */
-    public function lastArtists(int $limit): array
+    public function lastArtists(int $limit, ?Scope $scope = null): array
     {
-        return $this->artists('heard_at', $limit);
+        return $scope === null ? $this->artists('heard_at', $limit) : $this->artistsOf('MAX(s.heard_at)', $scope, $limit);
     }
 
     /**
@@ -79,8 +85,14 @@ final class InsightStore
      */
     public function topTerms(string $kind, int $limit, ?Scope $scope = null, array $except = []): array
     {
-        return $scope === null ? $this->terms('plays', $kind, $limit) : $this->db->rows(
-            "SELECT t.kind, t.name, t.path, SUM(s.plays) AS value FROM songs s
+        return $scope === null ? $this->terms('plays', $kind, $limit) : $this->termsOf('SUM(s.plays)', $kind, $limit, $scope, $except);
+    }
+
+    /** @param list<int> $except as in topTerms() @return list<array<string, mixed>> */
+    private function termsOf(string $value, string $kind, int $limit, Scope $scope, array $except): array
+    {
+        return $this->db->rows(
+            "SELECT t.kind, t.name, t.path, $value AS value FROM songs s
              JOIN song_terms l ON l.song_id = s.id JOIN terms t ON t.id = l.term_id
              WHERE {$scope->condition} AND t.kind = ? AND t.id NOT IN (SELECT value FROM json_each(?))
              GROUP BY t.id HAVING value > 0 ORDER BY value DESC, t.name LIMIT ?",
@@ -88,10 +100,10 @@ final class InsightStore
         );
     }
 
-    /** @return list<array<string, mixed>> */
-    public function lastTerms(string $kind, int $limit): array
+    /** @param list<int> $except as in topTerms() @return list<array<string, mixed>> */
+    public function lastTerms(string $kind, int $limit, ?Scope $scope = null, array $except = []): array
     {
-        return $this->terms('heard_at', $kind, $limit);
+        return $scope === null ? $this->terms('heard_at', $kind, $limit) : $this->termsOf('MAX(s.heard_at)', $kind, $limit, $scope, $except);
     }
 
     /**
@@ -255,12 +267,13 @@ final class InsightStore
     }
 
     /** @return list<array<string, mixed>> albums that were played, but not in the last two years */
-    public function rediscover(int $limit): array
+    public function rediscover(int $limit, ?Scope $scope = null): array
     {
+        $albums = $scope === null ? Scope::allAlbums() : Scope::albumsWith($scope);
         return $this->db->rows(
-            CatalogStore::ALBUM . ' WHERE b.path IS NOT NULL AND b.plays > 0 AND b.heard_at < ?
-                 AND b.cover_song_id IS NOT NULL ORDER BY b.plays DESC, b.title LIMIT ?',
-            [$this->now->modify('-2 years')->getTimestamp(), $limit]
+            CatalogStore::ALBUM . " WHERE {$albums->condition} AND b.path IS NOT NULL AND b.plays > 0 AND b.heard_at < ?
+                 AND b.cover_song_id IS NOT NULL ORDER BY b.plays DESC, b.title LIMIT ?",
+            [...$albums->values, $this->now->modify('-2 years')->getTimestamp(), $limit]
         );
     }
 
@@ -314,18 +327,19 @@ final class InsightStore
             'year' => 'by_year IS NULL, by_year %1$s, by_title, id',
             'time' => 'by_time IS NULL, by_time %1$s, by_title, id',
             'plays' => 'by_plays IS NULL, by_plays %1$s, by_title, id',
+            'heard' => 'COALESCE(by_heard, 0) = 0, by_heard %1$s, by_title, id',
             'source' => '(1 - apple) * 2 + lastfm %1$s, at DESC, id',
         ][$order->column]);
         $rows = $this->db->rows(
             "SELECT * FROM (SELECT s.id AS song_id, a.name AS artist, s.title,
-                 s.sort AS by_title, a.sort AS by_artist, b.sort AS by_album, s.year AS by_year, s.length AS by_time, s.plays AS by_plays, 1 AS apple,
+                 s.sort AS by_title, a.sort AS by_artist, b.sort AS by_album, s.year AS by_year, s.length AS by_time, s.plays AS by_plays, s.heard_at AS by_heard, 1 AS apple,
                  EXISTS (SELECT 1 FROM lastfm_loved l WHERE l.song_id = s.id) AS lastfm,
                  s.added_at AS at, s.id AS id
              FROM songs s JOIN artists a ON a.id = s.artist_id JOIN albums b ON b.id = s.album_id
              WHERE s.loved = 1 AND s.path IS NOT NULL
              UNION ALL
              SELECT l.song_id, l.artist, l.title,
-                 COALESCE(s.sort, LOWER(l.title)), COALESCE(a.sort, LOWER(l.artist)), b.sort, s.year, s.length, s.plays, 0, 1, MAX(COALESCE(l.loved_at, 0)), l.id
+                 COALESCE(s.sort, LOWER(l.title)), COALESCE(a.sort, LOWER(l.artist)), b.sort, s.year, s.length, s.plays, s.heard_at, 0, 1, MAX(COALESCE(l.loved_at, 0)), l.id
              FROM lastfm_loved l LEFT JOIN songs s ON s.id = l.song_id LEFT JOIN albums b ON b.id = s.album_id
              LEFT JOIN artists a ON a.id = s.artist_id
              WHERE COALESCE(s.loved, 0) = 0 GROUP BY COALESCE(l.song_id, -l.id))

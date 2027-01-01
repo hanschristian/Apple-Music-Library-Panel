@@ -14,12 +14,33 @@ $card = function (array $page, string $id, string $module, ?array $more, string 
 <?php };
 
 /** Artists or genres by their last play. */
-$last = function (string $list, array $rows, array $block): void {
+$last = function (array $page, string $list, array $rows, array $block): void {
     if ($rows): ?>
-<section class="card" aria-labelledby="<?= $list ?>"><?= $this->head($list, $this->text->t("blocks.$list", ['n' => $block['limit']]), null, $list) ?>
+<section class="card" aria-labelledby="<?= $list ?>"><?= $this->head($list, $this->titleOf($page, $this->text->t("blocks.$list", ['n' => $block['limit']])), null, $list) ?>
 <?= $this->partial('bars', ['rows' => $rows, 'kind' => 'ago', 'ranked' => false]) ?>
 </section>
 <?php endif;
+};
+
+/**
+ * Table with the place of each artist or album among the most played ones of every year.
+ *
+ * @param array<int, array<int|string, int>> $plays of each one by year, the most played first
+ * @param callable(list<int|string>): list<string> $names HTML of their names
+ */
+$places = function (array $page, array $block, string $list, string $heading, array $plays, callable $names) use ($card): void {
+    $ids = YearStore::largest($plays, $this->years->totals($page['scope'] ?? null), $block['limit']);
+    if (!$ids || count($plays) < 2) {
+        return;
+    }
+    $places = array_map(static fn (array $year): array => array_combine(array_keys($year), range(1, count($year))), $plays);
+    $rows = array_map(static fn (int|string $id, string $name): array => [$name, array_map(
+        static fn (array $year): ?int => $year[$id] ?? null,
+        array_values($places)
+    )], $ids, $names($ids));
+    $more = $page['type'] === 'stats' ? null : $this->more('stats/', 'nav_titles.stats');
+    $card($page, strtr($list, '_', '-'), $list, $more, "<p class=\"m\">{$this->t("modules.$list.intro")}</p>"
+        . $this->partial('by-year', ['years' => array_keys($plays), 'rows' => $rows, 'heading' => $heading, 'kind' => 'place']));
 };
 
 return [
@@ -39,7 +60,8 @@ return [
     'recent_added' => function (array $page, array $block) use ($card): void {
         if ($albums = $this->insights->recentlyAdded($block['limit'], $page['scope'] ?? null)) {
             $more = $this->more('albums/', 'titles.more_recent');
-            $card($page, 'recent-added', 'recent_added', $more, $this->partial('gallery', ['albums' => $albums]));
+            $albums = array_map(static fn (array $a): array => $a + ['value' => $a['added_at']], $albums);
+            $card($page, 'recent-added', 'recent_added', $more, $this->albumsAs($block['view'], $albums, $block['view'] === 'list' ? 'ago' : null));
         }
     },
 
@@ -59,11 +81,11 @@ return [
     },
 
     'last_artists' => function (array $page, array $block) use ($last): void {
-        $last('last_artists', $this->artistBars($this->insights->lastArtists($block['limit'])), $block);
+        $last($page, 'last_artists', $this->artistBars($this->insights->lastArtists($block['limit'], $page['scope'] ?? null)), $block);
     },
 
     'last_genres' => function (array $page, array $block) use ($last): void {
-        $last('last_genres', $this->termBars($this->insights->lastTerms('genre', $block['limit'])), $block);
+        $last($page, 'last_genres', $this->termBars($this->insights->lastTerms('genre', $block['limit'], $page['scope'] ?? null, self::shared($page))), $block);
     },
 
     'top_genres' => function (array $page, array $block) use ($card): void {
@@ -101,10 +123,10 @@ return [
     },
 
     'rediscover' => function (array $page, array $block): void {
-        if ($albums = $this->insights->rediscover($block['limit'])): ?>
-<section class="card highlight" aria-labelledby="rediscover"><?= $this->head('rediscover', $this->text->t('modules.rediscover.title'), null, 'rediscover') ?>
+        if ($albums = $this->insights->rediscover($block['limit'], $page['scope'] ?? null)): ?>
+<section class="card highlight" aria-labelledby="rediscover"><?= $this->head('rediscover', $this->titleOf($page, $this->text->t('modules.rediscover.title')), null, 'rediscover') ?>
 <p class="m"><?= $this->t('modules.rediscover.intro') ?></p>
-<?= $this->partial('gallery', ['albums' => $albums]) ?>
+<?= $this->albumsAs($block['view'], $albums) ?>
 </section>
 <?php endif;
     },
@@ -199,32 +221,53 @@ return [
             )];
         }
         if ($rows && count($totals) > 1) {
-            $more = $page['type'] === 'history' ? null : $this->more('history/', 'nav_titles.history');
+            $more = $page['type'] === 'stats' ? null : $this->more('stats/', 'nav_titles.stats');
             $card($page, 'genres-by-year', 'genres_by_year', $more, "<p class=\"m\">{$this->t('modules.genres_by_year.intro')}</p>"
                 . $this->crossForm($page, $this->partial('by-year', ['years' => array_keys($totals), 'rows' => $rows, 'heading' => 'table.genre', 'kind' => 'part'])));
         }
     },
 
-    'artists_by_year' => function (array $page, array $block) use ($card): void {
-        $scope = $page['scope'] ?? null;
-        $artists = $this->years->artists($scope);
-        $places = array_map(
-            static fn (array $year): array => array_combine(array_keys($year), range(1, count($year))),
-            $artists
-        );
-        $rows = [];
-        foreach (YearStore::largest($artists, $this->years->totals($scope), $block['limit']) as $key) {
-            $rows[] = [$this->artist($this->years->artist($key)), array_map(
-                static fn (array $year): ?int => $year[$key] ?? null,
-                array_values($places)
-            )];
-        }
-        if ($rows && count($artists) > 1) {
-            $more = $page['type'] === 'history' ? null : $this->more('history/', 'nav_titles.history');
-            $card($page, 'artists-by-year', 'artists_by_year', $more, "<p class=\"m\">{$this->t('modules.artists_by_year.intro')}</p>"
-                . $this->partial('by-year', ['years' => array_keys($artists), 'rows' => $rows, 'heading' => 'table.artist', 'kind' => 'place']));
-        }
+    'artists_by_year' => function (array $page, array $block) use ($places): void {
+        $artists = $this->years->artists($page['scope'] ?? null);
+        $places($page, $block, 'artists_by_year', 'table.artist', $artists, fn (array $keys): array => array_map(
+            fn (int|string $key): string => $this->artist($this->years->artist($key)),
+            $keys
+        ));
     },
+
+    'albums_by_year' => function (array $page, array $block) use ($places): void {
+        $plays = $this->years->albums($page['scope'] ?? null);
+        $places($page, $block, 'albums_by_year', 'table.album', $plays, function (array $ids): array {
+            $albums = $this->catalog->albumsById($ids);
+            return array_map(fn (int $id): string => isset($albums[$id])
+                ? "{$this->album($albums[$id])} <span class=\"m\">{$this->artist($albums[$id])}</span>" : '', $ids);
+        });
+    },
+
+    'year_list' => function (): void {
+        $totals = $this->years->totals();
+        if (!$totals) {
+            return;
+        }
+        $artists = $this->years->artists();
+        $genres = $this->years->genres();
+        $terms = array_column($this->catalog->terms('genre'), null, 'id');
+        $names = fn (array $keys): string => $this->artists(array_map($this->years->artist(...), array_slice($keys, 0, 3))); ?>
+<section class="card" aria-labelledby="year-list"><?= $this->head('year-list', $this->text->t('modules.year_list.title')) ?>
+<ol class="yearly">
+<?php foreach (array_reverse($totals, true) as $year => $plays): ?>
+<li class="inner"><h3><?= $this->history($year) ?> <span class="m"><?= $this->n('units.play', $plays) ?></span></h3>
+<dl class="meta">
+<?= $this->fact('year_artists', $names(array_keys($artists[$year] ?? []))) ?>
+
+<?= $this->fact('year_genres', $this->terms(array_map(static fn (int $id): array => $terms[$id], array_slice(array_keys($genres[$year] ?? []), 0, 3)), ', ')) ?>
+
+<?= $this->fact('year_new', $names(array_keys($this->years->firstHeard($year)))) ?>
+
+</dl>
+<?php endforeach ?>
+</ol></section>
+<?php },
 
     'votes' => function (array $page, array $block): void {
         $songs = $this->votes->waiting($this->catalog, $block['limit']);

@@ -7,7 +7,7 @@ return [
 
     // A card for each folder with playlists, and one for the playlists without a folder.
     'tree' => function (array $page): void {
-        foreach ($page['folders'] as $i => $folder):
+        foreach ($page['folders'] ?? (new MusicLibrary\Render\Pages($this))->playlistFolders()[0] as $i => $folder):
             $title = $folder['name'] ?? $this->text->t('headings.other_playlists');
             $more = isset($folder['path']) ? [$folder['path'], $this->text->t('titles.folder')] : null; ?>
 <section class="card" aria-labelledby="folder-<?= $i ?>"><?= $this->head("folder-$i", $title, $more) ?>

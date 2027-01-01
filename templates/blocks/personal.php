@@ -5,7 +5,7 @@ return [
         echo $this->partial('header', [
             'title' => $this->text->t('nav.personal'),
             'text' => ($this->custom('personal_intro') === '' ? '' : "<div class=\"lead\">{$this->customHtml('personal_intro')}</div>")
-                . '<p>' . $this->pill('recent/', 'history', 'nav_titles.recent') . '</p>',
+                . '<p>' . $this->pill('recent/', 'recent', 'nav_titles.recent') . '</p>',
         ]);
     },
 
@@ -24,7 +24,7 @@ return [
 <?php endif ?>
 <?php if ($albums): ?>
 <h3><?= $this->t('headings.albums') ?></h3>
-<?= $this->partial('gallery', ['albums' => $albums]) ?>
+<?= $this->albumsAs($block['view'], $albums) ?>
 <?php endif ?>
 <?= $songs || $albums ? '' : '<p class="m">' . $this->t('loved.empty') . '</p>' ?>
 </section>

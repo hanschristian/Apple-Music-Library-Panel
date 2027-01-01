@@ -33,7 +33,7 @@ These are buttons and not links, so that search engines do not go through every 
 
 ## Lists of albums
 
-`albums/` shows covers, and `?view=list` a table with the album, the artist, the year and the genres. The order stays when one becomes the other. As with the orders, the table is not kept in the cache and its canonical address is the one of the covers.
+`albums/` shows covers. The owner can make it a table, with the album, the artist, the year and the genres, in the [options of the block](editing.md#blocks): every visitor sees the same one. The same choice is in every block that shows albums.
 
 `albums/compilations/` is the same list with only the compilations: the albums by Various Artists, and those with a song that has the mark "Compilation" of Music. It is also the page of Various Artists, so `artist/various-artists/` is a redirect to it. The addresses of its albums and songs do not change. `src/Sync/LibraryBuilder.php` decides which albums are compilations.
 
@@ -45,15 +45,20 @@ One list of each kind of page has its pages in the address, such as `songs/page/
 
 `stats/` has a block for each chart, with its first values: the largest ones or, in the charts of dates, the most recent ones. How many are shown is changed [on the page itself](editing.md#blocks). Each chart has a page with all of them, such as `stats/genres/`. `src/Render/Statistics.php` has the charts.
 
-## Musical history
-
-`history/` shows how genres and artists change: the part of each genre in the plays of every year, the place of each artist among the most played ones, and a summary of each year. `history/<year>/` has the months, artists, genres, albums and songs of one year, with the places that artists and genres went up or down, and the artists that had not been played before. The first year of the history has none of these, because all of them would be new.
+It also shows how the music changes year by year: the place of each artist and of each album among the most played ones, the part of each genre in the plays of every year, and a summary of each year. `history/<year>/` has the months, artists, genres, albums and songs of one year, with the places that artists and genres went up or down, and the artists that had not been played before. The first year has none of these, because all of them would be new. Until 0.52.0 this was in `history/`, which is now a redirect to `stats/`.
 
 - The plays of songs that are not in the library count for the artists, by their name. Their genre is not known, so the genres only count the songs of the library.
-- The genres and artists of both tables are the ones that fill the largest part of the years. A year with few plays counts as much as the others.
+- The albums only count the plays of songs of the library too.
+- The genres, artists and albums of the tables are the ones that fill the largest part of the years. A year with few plays counts as much as the others.
 - A year starts in the time zone of the website.
 
 `src/Storage/YearStore.php` adds up the plays by year once for each page, in a temporary table. With 219,000 plays, a page took about 0.6 seconds in tests, and then it is in the cache.
+
+## Recently played
+
+`recent/` has each song once, by its last play, in a table like the one of all the songs, with the last artists, albums and genres. `recent/plays/` is the whole listening history, play by play, also with the songs that are not in the library.
+
+**Last played** is also an order of every list of songs. A list in that order shows when each song was last played, and the ones that have never been played go last.
 
 ## Discoveries
 
@@ -65,7 +70,7 @@ One list of each kind of page has its pages in the address, such as `songs/page/
 | Albums never heard | No play of any song | The ones added earliest first |
 | Artists that play little | Ten songs or more, with less than half of the plays that are usual for a song of the library | The most plays below the usual first |
 
-These lists and both tables by year are also blocks that other pages can have. On the page of a genre, a country or a playlist, among others, they are only about its songs.
+These lists and the tables by year are also blocks that other pages can have. On the page of a genre, a country or a playlist, among others, they are only about its songs.
 
 ## Radio stations
 

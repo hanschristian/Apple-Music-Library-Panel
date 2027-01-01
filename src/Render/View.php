@@ -164,7 +164,9 @@ final class View
         if (isset($block['text'])) {
             return $this->ownText($block['text']);
         }
+        [$file, $shared] = in_array($name, Layout::own($type), true) ? [null, $name] : Layout::SHARED[$name] ?? [null, $name];
         $function = match (true) {
+            $file !== null => $this->functions(Layout::blocks($file))[$shared],
             Layout::isGenreBlock($type, $name) => $this->functions($type)['genre'],
             in_array($name, Layout::own($type), true) => $this->functions(Layout::blocks($type))[$name] ?? null,
             default => null,
@@ -215,7 +217,7 @@ final class View
     public function pageName(string $path): string
     {
         $entry = array_search($path, [...array_filter(App::MENU, is_string(...)), ...App::MENU['explore'], ...App::MENU['personal'],
-            'recent' => 'recent/'], true);
+            'plays' => Pages::PLAYS], true);
         return match (true) {
             $path === '' => $this->custom('title'),
             $entry !== false => $this->text->t("nav.$entry"),
@@ -224,6 +226,7 @@ final class View
             $path === 'credits/' => $this->text->t('credits.title'),
             Statistics::find($path) !== null => $this->text->t('modules.stats.charts.' . Statistics::find($path) . '.title'),
             Discoveries::find($path) !== null => $this->text->t('modules.' . Discoveries::find($path) . '.title'),
+            $path === 'history/' => $this->text->t('modules.year_list.title'),
             preg_match('~^history/(\d{4})/$~', $path, $match) === 1 => $this->text->t('pages.history_year', ['year' => $match[1]]),
             default => rtrim($path, '/'),
         };
@@ -747,7 +750,7 @@ final class View
             ]);
         }
         return $this->partial('tops', [
-            'list' => $list, 'scope' => self::scope($page), 'limit' => $block['limit'],
+            'list' => $list, 'scope' => self::scope($page), 'limit' => $block['limit'], 'view' => $block['view'] ?? 'list',
             'name' => $isWhole ? '' : $page['scope_name'] ?? $page['name'],
         ]);
     }
@@ -767,6 +770,7 @@ final class View
         return $chart === null ? '' : $this->partial('chart', [
             'page' => $page, 'chart' => $chart, 'period' => $period, 'title' => $this->titleOf($page, $this->text->t("panel.blocks.chart_$period")),
             'isShort' => $block['limit'] <= 5, 'isLinked' => $page['type'] !== 'charts' && !isset($page['scope']), 'without' => $page['without'],
+            'view' => $block['view'],
         ]);
     }
 
@@ -802,6 +806,7 @@ final class View
             . $this->sortable($page, ($page['pager']['total'] > 1 || count($page['songs']) > 1 ? $this->sortBar($page['sort']) : '') . $this->partial('table', [
                 'songs' => $page['songs'], 'sort' => $page['sort'], 'start' => $page['type'] === 'playlist' ? $page['pager']['start'] + 1 : null,
                 'without' => [...$page['without'], ...$isByOne ? ['artist'] : []], 'hasSource' => $page['type'] === 'loved',
+                'hasHeard' => $page['type'] === 'recent' || $page['sort']['order']?->column === 'heard',
             ])) . '</section>';
     }
 
@@ -872,7 +877,7 @@ final class View
     {
         return match ($column) {
             'source' => 'loved.source',
-            'added', 'name', 'plays', 'position' => "sort.$column",
+            'added', 'name', 'plays', 'heard', 'position' => "sort.$column",
             default => "table.$column",
         };
     }
@@ -900,16 +905,32 @@ final class View
      * Pressing the one that is on turns the order around.
      *
      * @param array{columns: array<string, string>, order: ?Order, name: string} $sort
-     * @param string $more HTML beside the buttons
      */
-    public function sortBar(array $sort, string $more = ''): string
+    public function sortBar(array $sort): string
     {
         $buttons = '';
         foreach (array_keys($sort['columns']) as $name) {
             $state = $name === $sort['order']?->column ? " aria-pressed=\"true\" data-order=\"{$sort['order']->direction()}\"" : '';
             $buttons .= $this->sortButton($name, self::sortName($name), $sort, $state);
         }
-        return "<div class=\"sort\"><div class=\"seg\" role=\"group\" aria-label=\"{$this->t('sort.label')}\">$buttons</div>$more</div>";
+        return "<div class=\"sort\"><div class=\"seg\" role=\"group\" aria-label=\"{$this->t('sort.label')}\">$buttons</div></div>";
+    }
+
+    /**
+     * Albums as the owner has chosen in their block.
+     *
+     * @param string $view grid, with their covers, or list
+     * @param list<array<string, mixed>> $albums with a value or a note, when they have something to say
+     * @param string|null $kind of the value, as in value(). Null: it is not shown
+     * @param bool $artist false when all of them are by the artist of the page
+     */
+    public function albumsAs(string $view, array $albums, ?string $kind = null, bool $ranked = false, bool $artist = true): string
+    {
+        $note = fn (array $album): string => isset($album['note']) ? self::e($album['note'])
+            : ($kind === null ? '' : $this->value($album['value'], $kind));
+        return $this->partial($view === 'grid' ? 'gallery' : 'albums', [
+            'albums' => $albums, 'note' => $note, 'ranked' => $ranked, 'artist' => $artist,
+        ]);
     }
 
     /**
@@ -931,15 +952,17 @@ final class View
             : [Discoveries::path($list), $this->text->t('titles.see_all_n', ['n' => $this->text->number(count($items))])];
         return "<section class=\"card\" aria-labelledby=\"$id\">" . $this->head($id, $this->titleOf($page, $title), $more, $list)
             . "<p class=\"m\">{$this->t("modules.$list.intro")}</p>"
-            . $this->discovered($list, array_slice($items, 0, $block['limit']), $page['without']) . '</section>';
+            . $this->discovered($list, array_slice($items, 0, $block['limit']), $block['view'] ?? 'list', $page['without']) . '</section>';
     }
 
     /** @param list<array<string, mixed>> $items of Discoveries::items() @param list<string> $without columns */
-    public function discovered(string $list, array $items, array $without = []): string
+    public function discovered(string $list, array $items, string $view, array $without = []): string
     {
         return match ($list) {
-            'half_heard' => $this->partial('half-heard', ['albums' => $items]),
-            'never_heard' => $this->partial('gallery', ['albums' => $items]),
+            'half_heard' => $this->albumsAs($view, array_map(fn (array $a): array => $a + ['note' => $this->text->t('discover.heard', [
+                'n' => $this->text->number($a['heard']), 'total' => $this->text->number($a['songs']),
+            ])], $items)),
+            'never_heard' => $this->albumsAs($view, $items),
             'quiet_artists' => $this->partial('quiet-artists', ['artists' => $items, 'without' => $without]),
         };
     }
@@ -971,7 +994,9 @@ final class View
                 $this->titleOf($page, $this->text->t('modules.recent_played.title')),
                 isset($page['scope']) ? null : $this->more('recent/', 'nav_titles.recent'),
                 'recent_played'
-            ) . $this->partial('songs', ['songs' => $songs, 'kind' => 'ago']) . '</section>';
+            ) . ($block['view'] === 'table'
+                ? $this->partial('table', ['songs' => $songs, 'without' => ['year', 'time', 'plays'], 'hasHeard' => true])
+                : $this->partial('songs', ['songs' => $songs, 'kind' => 'ago'])) . '</section>';
     }
 
     /**
