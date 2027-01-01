@@ -80,7 +80,7 @@ final class CatalogStore
     public function songs(Scope $scope, Order $order, int $limit, int $offset = 0): array
     {
         return $this->db->rows(
-            self::SONG . " WHERE {$scope->condition} ORDER BY " . $order->sql(self::SONG_ORDERS[$order->column])
+            $scope->read(self::SONG) . " WHERE {$scope->condition} ORDER BY " . $order->sql(self::SONG_ORDERS[$order->column])
             . ' LIMIT ? OFFSET ?',
             [...$scope->values, $limit, $offset]
         );
@@ -90,7 +90,7 @@ final class CatalogStore
     public function count(Scope $scope): array
     {
         return $this->db->rows(
-            "SELECT COUNT(*) AS songs, COALESCE(SUM(s.length), 0) AS length FROM songs s WHERE {$scope->condition}",
+            $scope->read("SELECT COUNT(*) AS songs, COALESCE(SUM(s.length), 0) AS length FROM songs s WHERE {$scope->condition}"),
             $scope->values
         )[0];
     }
@@ -99,10 +99,10 @@ final class CatalogStore
     public function summary(Scope $scope): array
     {
         return $this->db->rows(
-            "SELECT COUNT(*) AS songs, COUNT(DISTINCT s.album_id) AS albums, COUNT(DISTINCT s.artist_id) AS artists,
+            $scope->read("SELECT COUNT(*) AS songs, COUNT(DISTINCT s.album_id) AS albums, COUNT(DISTINCT s.artist_id) AS artists,
                  COALESCE(SUM(s.length), 0) AS length, COALESCE(SUM(s.plays), 0) AS plays,
                  COALESCE(SUM(s.loved), 0) AS loved
-             FROM songs s WHERE {$scope->condition}",
+             FROM songs s WHERE {$scope->condition}"),
             $scope->values
         )[0];
     }
@@ -361,6 +361,12 @@ final class CatalogStore
     public function term(string $path): ?array
     {
         return $this->row('SELECT * FROM terms WHERE path = ?', [$path]);
+    }
+
+    /** @param string $kind artist, album or playlist @return array<string, mixed>|null only its id, name and path */
+    public function named(string $kind, string $path): ?array
+    {
+        return $this->row('SELECT id, ' . ($kind === 'album' ? 'title' : 'name') . " AS name, path FROM {$kind}s WHERE path = ?", [$path]);
     }
 
     /** @return list<array<string, mixed>> terms of the songs of a scope, with their number of songs there */

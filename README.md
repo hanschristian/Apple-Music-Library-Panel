@@ -25,7 +25,7 @@ Last.fm keeps the listening history of many people, on its servers and by its ru
 - **Your library as a website:** artists, albums, songs, genres, languages, countries, decades, playlists and radio stations, each one with its own page.
 - **Your listening history, in your hands:** charts, statistics, what is playing now and what you played on this day in other years. It keeps recording what you play in Music on the Mac, and the history of Last.fm can be added from an export.
 - **What you have forgotten:** [how your music changes](docs/website.md#statistics) year by year, and [discoveries](docs/website.md#discoveries) among the albums and artists that you hardly play.
-- **Find anything:** up to four genres, a decade, a country and a language [at the same time](docs/website.md#combinations), and a [search](docs/search.md) that reads names, lyrics, biographies and credits, also with typing mistakes.
+- **Find anything:** up to four genres, a decade, a country, a language and the year of listening [at the same time](docs/website.md#combinations), and a [search](docs/search.md) that reads names, lyrics, biographies and credits, also with typing mistakes.
 - **Tags corrected once:** what is corrected in the panel, in one song or in hundreds, is written [in the audio files and in Music](docs/corrections.md), and can be undone.
 - **Radio stations** on a [map of the world](docs/website.md#radio-stations), which play on the website.
 - **Songs that play:** a song that is on YouTube Music has its player, which goes on in a corner while other pages are opened. The owner and the people they choose can also [listen to the songs of the Mac](docs/listening.md) on the website.

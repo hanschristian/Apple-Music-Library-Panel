@@ -616,6 +616,12 @@ msgstr "Country"
 msgid "kind.decade"
 msgstr "Decade"
 
+msgid "kind.heard"
+msgstr "Played in"
+
+msgid "kind.loved"
+msgstr "Loved"
+
 msgid "kind.year"
 msgstr "Year"
 
@@ -4661,10 +4667,31 @@ msgid "combine.mix_intro"
 msgstr "Choose up to 4 genres. The numbers say how many songs there are with what is already chosen."
 
 msgid "combine.cross_title"
-msgstr "Songs that are {names} at the same time"
+msgstr "Songs that have all of this: {names}"
 
 msgid "combine.any.grouping"
 msgstr "Any grouping"
+
+msgid "combine.any.year"
+msgstr "Any year"
+
+msgid "combine.any.artist"
+msgstr "Any artist"
+
+msgid "combine.any.album"
+msgstr "Any album"
+
+msgid "combine.any.playlist"
+msgstr "Any playlist"
+
+msgid "combine.any.loved"
+msgstr "All songs"
+
+msgid "combine.any.heard"
+msgstr "Any time"
+
+msgid "combine.heard_in"
+msgstr "Played in {year}"
 
 msgid "combine.genre_n"
 msgstr "Genre {n}"

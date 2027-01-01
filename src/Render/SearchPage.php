@@ -69,7 +69,7 @@ final class SearchPage
             'return' => self::address($asked, $kind, $number),
             'total' => count($found['results']), 'totals' => array_map(count(...), $byKind),
             'corrected' => $found['corrected'], 'partial' => $found['partial'],
-            'combination' => Combination::from($this->index->combination($asked), $this->view->catalog),
+            'combination' => Combination::from($this->index->combination($asked), $this->view->catalog, $this->view->years),
             'best' => $this->rows($best, $found['query']),
             'groups' => array_map(fn (array $results): array => $this->rows($results, $found['query']), $groups),
         ];

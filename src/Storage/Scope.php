@@ -6,9 +6,29 @@ namespace MusicLibrary\Storage;
 /** The songs that a list is about: a condition over the table songs, called s. Or the albums, over the table albums, called b. */
 final class Scope
 {
-    /** @param list<int|string> $values */
-    private function __construct(public readonly string $condition, public readonly array $values = [])
+    /**
+     * @param list<int|string> $values
+     * @param string $songs table where its songs are read: one of YearStore::heard() has only the plays of a year
+     * @param array{int, int}|null $span first second of that year, and of the next one
+     */
+    private function __construct(
+        public readonly string $condition,
+        public readonly array $values = [],
+        private readonly string $songs = 'songs',
+        public readonly ?array $span = null,
+    ) {
+    }
+
+    /** A query over the table songs, with the one of the scope in its place. */
+    public function read(string $sql): string
     {
+        return str_replace('FROM songs s', "FROM $this->songs s", $sql);
+    }
+
+    /** Condition for the plays, called p, when only the ones of a year count. */
+    public function during(): string
+    {
+        return $this->span === null ? '' : " AND p.played_at >= {$this->span[0]} AND p.played_at < {$this->span[1]}";
     }
 
     public static function all(): self
@@ -19,10 +39,19 @@ final class Scope
     /** Only the songs that are in all of them. */
     public static function both(self ...$scopes): self
     {
+        $heard = array_values(array_filter($scopes, static fn (self $s): bool => $s->span !== null))[0] ?? null;
         return new self(
             implode(' AND ', array_map(static fn (self $s): string => $s->condition, $scopes)),
-            array_merge(...array_map(static fn (self $s): array => $s->values, $scopes))
+            array_merge(...array_map(static fn (self $s): array => $s->values, $scopes)),
+            $heard->songs ?? 'songs',
+            $heard?->span
         );
+    }
+
+    /** @param string $table with the songs that were played in a year @param array{int, int} $span of that year */
+    public static function heardIn(string $table, array $span): self
+    {
+        return new self("s.path IS NOT NULL AND s.id IN (SELECT id FROM $table)", [], $table, $span);
     }
 
     public static function term(int $id): self

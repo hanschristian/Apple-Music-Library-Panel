@@ -174,7 +174,7 @@
 	transition: opacity .15s .15s;
 	}
 
-.bars button, th button {
+.bars button, th button, .yearly button {
 	background: none;
 	border: 0;
 	cursor: pointer;
@@ -187,6 +187,16 @@
 	color: inherit;
 	padding: 4px 0;
 	text-align: left;
+	}
+
+.yearly button {
+	color: var(--link);
+	padding: 0;
+	text-align: left;
+	}
+
+.yearly button:hover {
+	text-decoration: underline;
 	}
 
 .bars button:hover, .pills button:hover, th button:hover {

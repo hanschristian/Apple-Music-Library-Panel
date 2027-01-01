@@ -778,6 +778,12 @@ msgstr "国"
 msgid "kind.decade"
 msgstr "年代"
 
+msgid "kind.heard"
+msgstr "聴いた年"
+
+msgid "kind.loved"
+msgstr "お気に入り"
+
 #. Year
 msgid "kind.year"
 msgstr "年"
@@ -5934,11 +5940,32 @@ msgstr "ジャンルを4つまで選んでください。数字は、現在の�
 
 #. Songs that are {names} at the same time
 msgid "combine.cross_title"
-msgstr "{names}のすべてに当てはまる曲"
+msgstr "すべてに当てはまる曲：{names}"
 
 #. Any grouping
 msgid "combine.any.grouping"
 msgstr "すべてのグループ"
+
+msgid "combine.any.year"
+msgstr "すべての年"
+
+msgid "combine.any.artist"
+msgstr "すべてのアーティスト"
+
+msgid "combine.any.album"
+msgstr "すべてのアルバム"
+
+msgid "combine.any.playlist"
+msgstr "すべてのプレイリスト"
+
+msgid "combine.any.loved"
+msgstr "すべての曲"
+
+msgid "combine.any.heard"
+msgstr "すべての年"
+
+msgid "combine.heard_in"
+msgstr "{year}年に聴いた曲"
 
 #. Genre {n}
 msgid "combine.genre_n"

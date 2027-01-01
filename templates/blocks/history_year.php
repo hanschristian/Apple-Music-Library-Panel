@@ -23,7 +23,7 @@ $ranking = function (array $page, array $counts, int $limit, callable $name): st
     foreach (array_slice($counts[$page['year']] ?? [], 0, $limit, true) as $id => $plays) {
         $rows[] = [$name($id), $plays, $before ? $this->change(count($rows) + 1, $places[$id] ?? null, $page['year'] - 1) : ''];
     }
-    return $rows ? $this->partial('bars', ['rows' => $rows, 'kind' => 'plays', 'ranked' => true]) : '';
+    return $rows ? $this->crossForm($page, $this->partial('bars', ['rows' => $rows, 'kind' => 'plays', 'ranked' => true])) : '';
 };
 
 $top = function (array $page, int $limit): array {
@@ -63,13 +63,13 @@ return [
     },
 
     'year_artists' => function (array $page, array $block) use ($card, $ranking): void {
-        $name = fn (int|string $key): string => $this->artist($this->years->artist($key));
+        $name = fn (int|string $key): string => $this->crossArtist($page, $this->years->artist($key));
         $card($page, 'year_artists', $ranking($page, $this->years->artists(), $block['limit'], $name));
     },
 
     'year_genres' => function (array $page, array $block) use ($card, $ranking): void {
         $terms = array_column($this->catalog->terms('genre'), null, 'id');
-        $name = fn (int $id): string => $this->term($terms[$id]);
+        $name = fn (int $id): string => $this->cross($page, $terms[$id]);
         $card($page, 'year_genres', $ranking($page, $this->years->genres(), $block['limit'], $name));
     },
 
@@ -86,8 +86,8 @@ return [
     'first_heard' => function (array $page, array $block) use ($card): void {
         $rows = [];
         foreach (array_slice($this->years->firstHeard($page['year']), 0, $block['limit'], true) as $key => $plays) {
-            $rows[] = [$this->artist($this->years->artist($key)), $plays];
+            $rows[] = [$this->crossArtist($page, $this->years->artist($key)), $plays];
         }
-        $card($page, 'first_heard', $rows ? $this->partial('bars', ['rows' => $rows, 'kind' => 'plays']) : '');
+        $card($page, 'first_heard', $rows ? $this->crossForm($page, $this->partial('bars', ['rows' => $rows, 'kind' => 'plays'])) : '');
     },
 ];

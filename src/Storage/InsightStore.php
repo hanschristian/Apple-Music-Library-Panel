@@ -65,9 +65,9 @@ final class InsightStore
     private function artistsOf(string $value, Scope $scope, int $limit): array
     {
         return $this->db->rows(
-            "SELECT a.name AS artist, a.path AS artist_path, $value AS value FROM songs s
+            $scope->read("SELECT a.name AS artist, a.path AS artist_path, $value AS value FROM songs s
              JOIN artists a ON a.id = s.artist_id WHERE {$scope->condition} AND a.is_various = 0
-             GROUP BY a.id HAVING value > 0 ORDER BY value DESC, a.sort LIMIT ?",
+             GROUP BY a.id HAVING value > 0 ORDER BY value DESC, a.sort LIMIT ?"),
             [...$scope->values, $limit]
         );
     }
@@ -92,10 +92,10 @@ final class InsightStore
     private function termsOf(string $value, string $kind, int $limit, Scope $scope, array $except): array
     {
         return $this->db->rows(
-            "SELECT t.kind, t.name, t.path, $value AS value FROM songs s
+            $scope->read("SELECT t.kind, t.name, t.path, $value AS value FROM songs s
              JOIN song_terms l ON l.song_id = s.id JOIN terms t ON t.id = l.term_id
              WHERE {$scope->condition} AND t.kind = ? AND t.id NOT IN (SELECT value FROM json_each(?))
-             GROUP BY t.id HAVING value > 0 ORDER BY value DESC, t.name LIMIT ?",
+             GROUP BY t.id HAVING value > 0 ORDER BY value DESC, t.name LIMIT ?"),
             [...$scope->values, $kind, json_encode($except), $limit]
         );
     }
@@ -182,7 +182,7 @@ final class InsightStore
         if ($start === null) {
             $songs = $scope ?? Scope::all();
             return [
-                'total' => (int) $this->db->value("SELECT SUM(s.plays) FROM songs s WHERE {$songs->condition}", $songs->values),
+                'total' => (int) $this->db->value($songs->read("SELECT SUM(s.plays) FROM songs s WHERE {$songs->condition}"), $songs->values),
                 'songs' => $this->topSongs($songs, $limit),
                 'albums' => $this->topAlbums($songs, $limit),
                 'artists' => $scope === null ? $this->topArtists($limit) : $this->topArtistsOf($scope, $limit),
@@ -265,10 +265,10 @@ final class InsightStore
         );
     }
 
-    /** @return array{year: int, months: array<string, int>} plays of each month of a year: by default, this one */
+    /** @return array{year: int, months: array<string, int>} plays of each month of a year: by default, the one of the scope or this one */
     public function listeningYear(?Scope $scope = null, ?int $year = null): array
     {
-        $year ??= (int) $this->now->format('Y');
+        $year ??= (int) ($scope?->span ? $this->now->setTimestamp($scope->span[0]) : $this->now)->format('Y');
         $months = array_map(fn (int $m): DateTimeImmutable => $this->now->setDate($year, $m, 1)->setTime(0, 0), range(1, 13));
         $starts = array_map(static fn (DateTimeImmutable $m): int => $m->getTimestamp(), $months);
         $sums = [];
@@ -383,14 +383,14 @@ final class InsightStore
     /** Condition for the plays of the songs of a scope, after HEARD. */
     private static function among(?Scope $scope): string
     {
-        return $scope === null ? '' : " AND h.song_id IN (SELECT s.id FROM songs s WHERE {$scope->condition})";
+        return $scope === null ? '' : " AND h.song_id IN (SELECT s.id FROM songs s WHERE {$scope->condition}){$scope->during()}";
     }
 
     /** @return list<array<string, mixed>> */
     private function songs(string $value, Scope $scope, string $condition, string $order, int $limit): array
     {
         return $this->db->rows(
-            str_replace(' FROM songs s', ", $value AS value FROM songs s", CatalogStore::SONG)
+            $scope->read(str_replace(' FROM songs s', ", $value AS value FROM songs s", CatalogStore::SONG))
             . " WHERE {$scope->condition} AND $condition ORDER BY $order LIMIT ?",
             [...$scope->values, $limit]
         );
@@ -400,8 +400,8 @@ final class InsightStore
     private function albums(string $value, Scope $scope, int $limit): array
     {
         return $this->withAlbums($this->db->rows(
-            "SELECT s.album_id, $value AS value FROM songs s JOIN albums b ON b.id = s.album_id
-             WHERE {$scope->condition} GROUP BY s.album_id HAVING value > 0 ORDER BY value DESC, b.key LIMIT ?",
+            $scope->read("SELECT s.album_id, $value AS value FROM songs s JOIN albums b ON b.id = s.album_id
+             WHERE {$scope->condition} GROUP BY s.album_id HAVING value > 0 ORDER BY value DESC, b.key LIMIT ?"),
             [...$scope->values, $limit]
         ), 'value');
     }

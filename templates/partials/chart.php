@@ -14,9 +14,9 @@
 $lists = [
     'songs' => fn (array $rows): string => $this->partial('songs', ['songs' => $rows, 'kind' => 'plays', 'ranked' => true]),
     'albums' => fn (array $rows): string => $this->albumsAs($view, $rows, 'plays', true),
-    'artists' => fn (array $rows): string => $this->partial('bars', [
-        'rows' => $this->artistBars($rows), 'kind' => 'plays', 'ranked' => true,
-    ]),
+    'artists' => fn (array $rows): string => $this->crossForm($page, $this->partial('bars', [
+        'rows' => $this->artistBars($rows, $page), 'kind' => 'plays', 'ranked' => true,
+    ])),
     'genres' => fn (array $rows): string => $this->crossForm($page, $this->partial('bars', [
         'rows' => $this->termBars($rows, $page), 'kind' => 'plays', 'ranked' => true,
     ])),

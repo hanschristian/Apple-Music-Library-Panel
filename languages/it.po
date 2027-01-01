@@ -798,6 +798,12 @@ msgstr "Paese"
 msgid "kind.decade"
 msgstr "Decennio"
 
+msgid "kind.heard"
+msgstr "Ascoltati nel"
+
+msgid "kind.loved"
+msgstr "Preferiti"
+
 #. Year
 msgid "kind.year"
 msgstr "Anno"
@@ -5957,11 +5963,32 @@ msgstr "Scegli fino a 4 generi. I numeri dicono quanti brani ci sono con quello 
 
 #. Songs that are {names} at the same time
 msgid "combine.cross_title"
-msgstr "Brani che sono {names} allo stesso tempo"
+msgstr "Brani che hanno tutto questo: {names}"
 
 #. Any grouping
 msgid "combine.any.grouping"
 msgstr "Qualsiasi raggruppamento"
+
+msgid "combine.any.year"
+msgstr "Qualsiasi anno"
+
+msgid "combine.any.artist"
+msgstr "Qualsiasi artista"
+
+msgid "combine.any.album"
+msgstr "Qualsiasi album"
+
+msgid "combine.any.playlist"
+msgstr "Qualsiasi playlist"
+
+msgid "combine.any.loved"
+msgstr "Tutti i brani"
+
+msgid "combine.any.heard"
+msgstr "Qualsiasi anno"
+
+msgid "combine.heard_in"
+msgstr "Ascoltati nel {year}"
 
 #. Genre {n}
 msgid "combine.genre_n"

@@ -11,6 +11,7 @@ use MusicLibrary\Panel\PageEditor;
 use MusicLibrary\Panel\Section;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\Combination;
+use MusicLibrary\Storage\Order;
 use MusicLibrary\Storage\OrderStore;
 use MusicLibrary\Storage\PanelStore;
 use MusicLibrary\Storage\Scope;
@@ -274,11 +275,9 @@ final class Songs extends Section
     {
         if (str_starts_with($path, 'combine/?')) {
             parse_str(substr($path, 9), $query);
-            $combination = Combination::from($query, $this->desk->view->catalog);
-            $names = array_map(
-                fn (array $c): string => isset($c['id']) ? $this->desk->view->text->term($c['kind'], $c['name']) : $c['name'],
-                $combination->chosen
-            );
+            $view = $this->desk->view;
+            $combination = Combination::from($query, $view->catalog, $view->years);
+            $names = array_map($view->nameOf(...), $combination->chosen);
             return [$combination->scope(), implode(' · ', $names), false];
         }
         $path = (new UrlStore($this->desk->db))->find($path)['path'] ?? $path;
@@ -321,7 +320,7 @@ final class Songs extends Section
             ? $this->desk->view->catalog->playlist($request->text('of', 1000)) : null;
         if ($playlist !== null) {
             $order = array_flip(array_column(
-                $this->desk->view->catalog->playlistSongs($playlist['id'], -1, 0),
+                $this->desk->view->catalog->playlistSongs($playlist['id'], Order::by('position', Order::COLUMNS['playlist']), -1, 0),
                 'id'
             ));
             usort($songs, static fn (array $a, array $b): int => ($order[$a['id']] ?? 0) <=> ($order[$b['id']] ?? 0));

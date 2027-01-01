@@ -2,6 +2,7 @@
 /**
  * Table with a column for each year. The colour of a cell says how strong it is in its row, or its place.
  *
+ * @var array<string, mixed> $page that the years are crossed with: see View::cross()
  * @var list<int> $years
  * @var list<array{0: string, 1: list<int|float|null>}> $rows HTML of the name, and value of each year
  * @var string $heading of the names
@@ -10,7 +11,7 @@
 $last = 100;
 ?>
 <div class="scroll"><table class="heat">
-<thead><tr><th scope="col"><?= $this->t($heading) ?></th><?php foreach ($years as $year): ?><th scope="col" class="n"><?= $this->history($year) ?></th><?php endforeach ?></tr></thead>
+<thead><tr><th scope="col"><?= $this->t($heading) ?></th><?php foreach ($years as $year): ?><th scope="col" class="n"><?= $this->crossHeard($page, $year) ?></th><?php endforeach ?></tr></thead>
 <tbody>
 <?php foreach ($rows as [$name, $values]): ?>
 <?php $most = max($values) ?>

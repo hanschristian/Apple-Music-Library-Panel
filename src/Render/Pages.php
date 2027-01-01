@@ -25,7 +25,7 @@ use MusicLibrary\Sync\LibraryBuilder;
  * is_table, for a list of albums that the owner shows as a table; lists, the other lists of the page, by the name of
  * their block, each one with its items, pager and sort; return, its address when it has a query; combination, on
  * the page of the combinations; crossing, the combination with only what the page is about, so that the links to
- * other genres, countries and decades keep it; and mix, the genres of the box that combines them.
+ * other genres, countries, decades, artists and years of listening keep it; and mix, the genres of the box that combines them.
  */
 final class Pages
 {
@@ -254,7 +254,7 @@ final class Pages
         $plays = $this->view->years->totals()[$year] ?? null;
         return $plays === null ? null : [
             'type' => 'history_year', 'name' => $this->text->t('pages.history_year', ['year' => $year]),
-            'year' => $year, 'plays' => $plays,
+            'year' => $year, 'plays' => $plays, 'crossing' => $this->crossing('heard', "history/$year/"),
             'crumbs' => [$this->view->section('personal', 'personal/'), $this->view->section('stats', 'stats/')],
             'description' => $this->text->t('pages.history_year_description', [
                 'year' => $year, 'plays' => $this->text->n('units.play', $plays),
@@ -402,7 +402,7 @@ final class Pages
             'path' => null, 'artist_path' => null, 'album_path' => null,
         ]) + ['apple' => $row['apple'], 'lastfm' => $row['lastfm']], $this->insights->loved($sort['order'], $pager['size'], $pager['start']));
         return $sort['page'] + [
-            'type' => 'loved', 'scope' => Scope::loved(), 'name' => $this->text->t('nav.loved'), 'pager' => $pager, 'totals' => $totals,
+            'type' => 'loved', 'scope' => Scope::loved(), 'crossing' => $this->crossing('loved', 'loved/'), 'name' => $this->text->t('nav.loved'), 'pager' => $pager, 'totals' => $totals,
             'album_total' => $albums, 'songs' => $songs,
             'description' => $this->text->t('pages.loved_description', [
                 'songs' => $this->text->n('units.song', $totals['songs']),
@@ -444,7 +444,7 @@ final class Pages
         }
         $scope = Scope::artist($artist['id']);
         return $this->songPages($path, 'artist', $scope, $artist['songs']) + [
-            'type' => 'artist', 'scope' => $scope, 'name' => $artist['name'], 'artist' => $artist,
+            'type' => 'artist', 'scope' => $scope, 'crossing' => $this->crossing('artist', $path), 'name' => $artist['name'], 'artist' => $artist,
             'crumbs' => [$this->view->section('artists', 'artists/')],
             'description' => $this->text->t('pages.artist_description', [
                 'name' => $artist['name'],
@@ -459,7 +459,7 @@ final class Pages
     {
         $album = $this->catalog->album($path);
         return !$album ? null : [
-            'type' => 'album', 'scope' => Scope::album($album['id']), 'name' => $album['title'], 'album' => $album,
+            'type' => 'album', 'scope' => Scope::album($album['id']), 'crossing' => $this->crossing('album', $path), 'name' => $album['title'], 'album' => $album,
             'crumbs' => [$this->view->section('albums', 'albums/')],
             'title' => $this->text->t('pages.album_title', ['title' => $album['title'], 'artist' => $album['artist']]),
             'description' => $this->text->t('pages.album_description', [
@@ -479,6 +479,7 @@ final class Pages
             'type' => 'song', 'name' => $song['title'], 'song' => $song,
             // What it can have besides itself is about its artist.
             'scope' => Scope::artist($song['artist_id']), 'scope_name' => $song['artist'],
+            'crossing' => $this->crossing('artist', (string) $song['artist_path']),
             'crumbs' => [$this->view->artist([
                 'artist' => $song['album_artist'], 'artist_path' => $song['album_artist_path'],
             ])],
@@ -504,7 +505,7 @@ final class Pages
         return $this->songPages($path, $kind, $scope, $term['songs']) + [
             'type' => $kind, 'scope' => $scope, 'name' => $name, 'term' => $term, 'album_total' => $albums,
             'artists' => $this->catalog->termArtists($term),
-            'decades' => $this->mainDecades($scope), 'crossing' => Combination::from([$kind => basename($path)], $this->catalog),
+            'decades' => $this->mainDecades($scope), 'crossing' => Combination::from([$kind => basename($path)], $this->catalog, $this->view->years),
             'crumbs' => [$this->view->link(
                 self::TERMS[$kind],
                 $this->text->t("index.$kind"),
@@ -544,7 +545,7 @@ final class Pages
         return $this->songPages("date/{$first}s/", 'decade', $scope, $totals['songs']) + [
             'type' => 'decade', 'name' => $this->text->decade("{$first}s"), 'start' => $first + 1, 'years' => $years,
             'scope' => $scope, 'totals' => $totals, 'crumbs' => [$this->view->section('dates', 'date/')],
-            'crossing' => Combination::from(['decade' => "{$first}s"], $this->catalog),
+            'crossing' => Combination::from(['decade' => "{$first}s"], $this->catalog, $this->view->years),
             'description' => $this->text->t('pages.decade_description', [
                 'start' => $first + 1, 'end' => $first + 10,
                 'songs' => $this->text->n('units.song', $totals['songs']),
@@ -563,7 +564,7 @@ final class Pages
         $albums = $this->catalog->countAlbums(Scope::albumsWith($scope));
         return $this->songPages("date/$decade/$year/", 'year', $scope, $totals['songs']) + [
             'type' => 'year', 'name' => (string) $year, 'decade' => $decade, 'scope' => $scope, 'totals' => $totals,
-            'album_total' => $albums,
+            'album_total' => $albums, 'crossing' => $this->crossing('year', "date/$decade/$year/"),
             'crumbs' => [$this->view->section('dates', 'date/'), $this->view->decade($decade)],
             'description' => $this->text->t('pages.year_description', [
                 'year' => $year, 'songs' => $this->text->n('units.song', $totals['songs']),
@@ -642,6 +643,7 @@ final class Pages
         }
         $page = [
             'name' => $playlist['name'], 'playlist' => $playlist, 'scope' => Scope::playlist($playlist['id']),
+            'crossing' => $this->crossing('playlist', $path),
             'crumbs' => [$this->view->section('playlists', 'playlist/'), ...$crumbs],
         ];
         if ($playlist['kind'] === 'folder') {
@@ -682,10 +684,17 @@ final class Pages
         ];
     }
 
+    /** The combination with only what a page is about. Null: it cannot be combined, as the page of Various Artists. */
+    private function crossing(string $kind, string $path): ?Combination
+    {
+        $combination = Combination::from([$kind => Combination::slug($kind, $path)], $this->catalog, $this->view->years);
+        return $combination->chosen ? $combination : null;
+    }
+
     /** @return array<string, mixed> */
     private function combine(): array
     {
-        $combination = Combination::from($this->query, $this->catalog);
+        $combination = Combination::from($this->query, $this->catalog, $this->view->years);
         $scope = $combination->scope();
         $totals = $scope === null ? null : $this->catalog->summary($scope);
         $page = [
@@ -714,22 +723,47 @@ final class Pages
         foreach ($slots as $slot) {
             $kind = Combination::SLOTS[$slot];
             $rest = $combination->without($slot);
-            $rows = $kind === 'decade' ? [] : $this->catalog->termsOf($kind, $rest);
-            foreach ($kind === 'decade' ? $this->catalog->decadesOf($rest) : [] as $decade => $songs) {
-                $rows[] = ['kind' => $kind, 'name' => $decade, 'path' => "date/$decade/", 'songs' => $songs];
-            }
             $chosen = $combination->chosen[$slot] ?? null;
+            $rows = match ($kind) {
+                'decade', 'year', 'heard' => $this->dates($kind, $rest, array_diff_key($combination->chosen, [$slot => 0]) === []),
+                // There are too many to offer all of them.
+                'artist', 'album', 'playlist', 'loved' => [['songs' => $this->catalog->count($combination->scope())['songs']] + $chosen],
+                default => $this->catalog->termsOf($kind, $rest),
+            };
             if ($chosen && !in_array($chosen['path'], array_column($rows, 'path'), true)) {
                 $rows[] = ['songs' => 0] + $chosen;
             }
             $others = array_column(array_diff_key($combination->chosen, [$slot => 0]), 'path');
             $rows = array_map(
-                fn (array $row): array => ['slug' => basename($row['path']), 'label' => $this->view->nameOf($row)] + $row,
+                fn (array $row): array => [
+                    'slug' => Combination::slug($kind, $row['path']),
+                    'label' => $kind === 'heard' ? (string) $row['name'] : $this->view->nameOf($row),
+                ] + $row,
                 array_values(array_filter($rows, static fn (array $row): bool => !in_array($row['path'], $others, true)))
             );
-            $choices[$slot] = $kind === 'decade' ? $rows : $this->text->sorted($rows, 'label');
+            $choices[$slot] = in_array($kind, ['decade', 'year', 'heard'], true) ? $rows : $this->text->sorted($rows, 'label');
         }
         return $choices;
+    }
+
+    /** @return list<array<string, mixed>> decades, years or years of listening of a scope, as in choices() */
+    private function dates(string $kind, Scope $scope, bool $isAll): array
+    {
+        $songs = match ($kind) {
+            'decade' => $this->catalog->decadesOf($scope),
+            'year' => $this->catalog->songYears($scope),
+            'heard' => array_reverse($this->view->years->songs($isAll ? null : $scope), true),
+        };
+        $path = static fn (int|string $date): string => match ($kind) {
+            'decade' => "date/$date/",
+            'year' => 'date/' . LibraryBuilder::decade($date) . "/$date/",
+            'heard' => "history/$date/",
+        };
+        return array_map(
+            static fn (int|string $date, int $n): array => ['kind' => $kind, 'name' => (string) $date, 'path' => $path($date), 'songs' => $n],
+            array_keys($songs),
+            $songs
+        );
     }
 
     /**
@@ -744,7 +778,7 @@ final class Pages
             return [];
         }
         $slots = array_intersect(Combination::SLOTS, ['genre']);
-        $mix = Combination::from(array_intersect_key($this->query, $slots), $this->catalog);
+        $mix = Combination::from(array_intersect_key($this->query, $slots), $this->catalog, $this->view->years);
         $fields = array_intersect(array_keys($slots), ['genre', 'genre2', ...$mix->fields()]);
         return ['mix' => $mix, 'choices' => $this->choices($mix, $fields)]
             + ($mix->chosen ? ['index' => false, 'canonical' => $path] : []);

@@ -338,7 +338,8 @@ $scope = MusicLibrary\Storage\Scope::playlist($playlist['id']);
 $inside = array_column($library->rows("SELECT DISTINCT t.path FROM songs s JOIN song_terms l ON l.song_id = s.id JOIN terms t ON t.id = l.term_id
     WHERE t.kind = 'genre' AND s.plays > 0 AND $scope->condition", $scope->values), 'path');
 preg_match('~<section[^>]*aria-labelledby="top-genres".*?</section>~s', $body($playlist['path']), $card);
-preg_match_all('~href="/music/(genre/[^"]+)"~', $card[0] ?? '', $links);
+preg_match_all('~<button name="genre" value="([^"]+)"~', $card[0] ?? '', $links);
+$inside = array_map(basename(...), $inside);
 sort($inside);
 sort($links[1]);
 same('genres of a playlist', [true, $inside, true], [$inside !== [], $links[1], str_contains($card[0], htmlspecialchars(": {$playlist['name']}"))]);

@@ -437,10 +437,16 @@ final class View
         return implode($separator, array_map($this->term(...), $terms));
     }
 
-    /** Name of a genre, grouping, language, country or decade, not escaped. @param array<string, mixed> $item kind and name */
+    /** Name of something that can be combined, not escaped. @param array<string, mixed> $item kind and name: see Combination */
     public function nameOf(array $item): string
     {
-        return $item['kind'] === 'decade' ? $this->text->decade($item['name']) : $this->text->term($item['kind'], $item['name']);
+        return match ($item['kind']) {
+            'decade' => $this->text->decade($item['name']),
+            'heard' => $this->text->t('combine.heard_in', ['year' => $item['name']]),
+            'loved' => $this->text->t('nav.loved'),
+            'artist', 'album', 'playlist', 'year' => $item['name'],
+            default => $this->text->term($item['kind'], $item['name']),
+        };
     }
 
     /** @param array<string, array<string, mixed>> $chosen of a Combination */
@@ -458,11 +464,11 @@ final class View
     /** @param array<string, mixed> $page @return list<int> IDs of the terms that all the songs of the page have */
     public static function shared(array $page): array
     {
-        return array_column(self::crossing($page)->chosen ?? [], 'id');
+        return self::crossing($page)?->terms() ?? [];
     }
 
     /**
-     * A genre, country or decade in a block about the songs of a page. When these can be combined with it, it is a button
+     * A genre, country, decade, artist or year of listening in a block about the songs of a page. When these can be combined with it, it is a button
      * that does it, and not a link, so that the robots do not ask for every combination. It goes inside crossForm().
      *
      * @param array<string, mixed> $page
@@ -473,14 +479,39 @@ final class View
         $crossing = self::crossing($page);
         $slot = $crossing?->free($item['kind']);
         if ($slot === null || $item['path'] === null || in_array($item['path'], array_column($crossing->chosen, 'path'), true)) {
-            return $item['kind'] === 'decade' ? $this->decade($item['name']) : $this->term($item);
+            return match ($item['kind']) {
+                'decade' => $this->decade($item['name']),
+                'artist' => $this->artist(['artist' => $item['name'], 'artist_path' => $item['path']]),
+                'heard' => $this->history($item['name']),
+                default => $this->term($item),
+            };
         }
         $name = $this->nameOf($item);
-        $slug = self::e(basename($item['path']));
+        $slug = self::e(Combination::slug($item['kind'], $item['path']));
         [$attributes, $title] = isset($page['combination'])
             ? ["form=\"combine\" name=\"add\" value=\"{$item['kind']}:$slug\"", $this->t('combine.add_title', ['name' => $name])]
             : ["name=\"$slot\" value=\"$slug\"", $this->t('combine.cross_title', ['names' => $this->namesOf([...array_values($crossing->chosen), $item])])];
-        return "<button $attributes title=\"$title\">" . self::e($name) . '</button>';
+        $label = match ($item['kind']) {
+            'heard' => $item['name'],
+            'artist' => $this->cut($name),
+            default => $name,
+        };
+        return "<button $attributes title=\"$title\">" . self::e($label) . '</button>';
+    }
+
+    /** An artist in those blocks: see cross(). @param array<string, mixed> $page @param array<string, mixed> $item as in artist() */
+    public function crossArtist(array $page, array $item): string
+    {
+        // The page of Various Artists is the one of the compilations.
+        return str_starts_with((string) $item['artist_path'], 'artist/')
+            ? $this->cross($page, ['kind' => 'artist', 'name' => $item['artist'], 'path' => $item['artist_path']])
+            : $this->artist($item);
+    }
+
+    /** A year of listening in those blocks: see cross(). @param array<string, mixed> $page */
+    public function crossHeard(array $page, int $year): string
+    {
+        return $this->cross($page, ['kind' => 'heard', 'name' => (string) $year, 'path' => "history/$year/"]);
     }
 
     /** The form of the buttons of cross(), when the page needs one. @param array<string, mixed> $page */
@@ -1000,11 +1031,12 @@ final class View
 
     /**
      * @param list<array<string, mixed>> $artists with a value
+     * @param array<string, mixed> $page that they are crossed with: see cross()
      * @return list<array{0: string, 1: int}> rows of templates/partials/bars.php
      */
-    public function artistBars(array $artists): array
+    public function artistBars(array $artists, array $page = []): array
     {
-        return array_map(fn (array $a): array => [$this->artist($a), $a['value']], $artists);
+        return array_map(fn (array $a): array => [$this->crossArtist($page, $a), $a['value']], $artists);
     }
 
     /**

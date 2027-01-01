@@ -3,6 +3,7 @@
  * Blocks of the home page. The other pages can have most of them too: on a page about some songs, which is
  * $page['scope'], they are only about those songs.
  */
+use MusicLibrary\Storage\Combination;
 use MusicLibrary\Storage\Scope;
 use MusicLibrary\Storage\YearStore;
 
@@ -17,7 +18,7 @@ $card = function (array $page, string $id, string $module, ?array $more, string 
 $last = function (array $page, string $list, array $rows, array $block): void {
     if ($rows): ?>
 <section class="card" aria-labelledby="<?= $list ?>"><?= $this->head($list, $this->titleOf($page, $this->text->t("blocks.$list", ['n' => $block['limit']])), null, $list) ?>
-<?= $this->partial('bars', ['rows' => $rows, 'kind' => 'ago', 'ranked' => false]) ?>
+<?= $this->crossForm($page, $this->partial('bars', ['rows' => $rows, 'kind' => 'ago', 'ranked' => false])) ?>
 </section>
 <?php endif;
 };
@@ -40,7 +41,9 @@ $places = function (array $page, array $block, string $list, string $heading, ar
     )], $ids, $names($ids));
     $more = $page['type'] === 'stats' ? null : $this->more('stats/', 'nav_titles.stats');
     $card($page, strtr($list, '_', '-'), $list, $more, "<p class=\"m\">{$this->t("modules.$list.intro")}</p>"
-        . $this->partial('by-year', ['years' => array_keys($plays), 'rows' => $rows, 'heading' => $heading, 'kind' => 'place']));
+        . $this->crossForm($page, $this->partial('by-year', [
+            'page' => $page, 'years' => array_keys($plays), 'rows' => $rows, 'heading' => $heading, 'kind' => 'place',
+        ])));
 };
 
 return [
@@ -72,20 +75,20 @@ return [
     'top_artists' => function (array $page, array $block) use ($card): void {
         if ($rows = $this->artistBars(isset($page['scope'])
             ? $this->insights->topArtistsOf($page['scope'], $block['limit'])
-            : $this->insights->topArtists($block['limit']))) {
+            : $this->insights->topArtists($block['limit']), $page)) {
             $more = $this->more('artists/', 'nav_titles.artists');
-            $card($page, 'top-artists', 'top_artists', $more, $this->partial('bars', [
+            $card($page, 'top-artists', 'top_artists', $more, $this->crossForm($page, $this->partial('bars', [
                 'rows' => $rows, 'kind' => 'plays', 'ranked' => true,
-            ]));
+            ])));
         }
     },
 
     'last_artists' => function (array $page, array $block) use ($last): void {
-        $last($page, 'last_artists', $this->artistBars($this->insights->lastArtists($block['limit'], $page['scope'] ?? null)), $block);
+        $last($page, 'last_artists', $this->artistBars($this->insights->lastArtists($block['limit'], $page['scope'] ?? null), $page), $block);
     },
 
     'last_genres' => function (array $page, array $block) use ($last): void {
-        $last($page, 'last_genres', $this->termBars($this->insights->lastTerms('genre', $block['limit'], $page['scope'] ?? null, self::shared($page))), $block);
+        $last($page, 'last_genres', $this->termBars($this->insights->lastTerms('genre', $block['limit'], $page['scope'] ?? null, self::shared($page)), $page), $block);
     },
 
     'top_genres' => function (array $page, array $block) use ($card): void {
@@ -183,12 +186,14 @@ return [
     },
 
     'plays_year' => function (array $page): void {
-        if ($years = $this->years->totals($page['scope'] ?? null)): ?>
+        $years = $this->years->totals($page['scope'] ?? null);
+        // When only the plays of a year count, there is nothing to compare.
+        if ($years && !isset($page['scope']->span)): ?>
 <section class="card" aria-labelledby="plays-year"><h2 id="plays-year" title="<?= $this->t('modules.stats.charts.listen_year.help') ?>"><?= self::e($this->titleOf($page, $this->text->t('modules.stats.charts.listen_year.title'))) ?></h2>
-<?= $this->partial('bars', [
-    'rows' => array_map(fn (int $year, int $plays): array => [$this->history($year), $plays], array_keys($years), $years),
+<?= $this->crossForm($page, $this->partial('bars', [
+    'rows' => array_map(fn (int $year, int $plays): array => [$this->crossHeard($page, $year), $plays], array_keys($years), $years),
     'kind' => 'number',
-]) ?>
+])) ?>
 </section>
 <?php endif;
     },
@@ -223,14 +228,14 @@ return [
         if ($rows && count($totals) > 1) {
             $more = $page['type'] === 'stats' ? null : $this->more('stats/', 'nav_titles.stats');
             $card($page, 'genres-by-year', 'genres_by_year', $more, "<p class=\"m\">{$this->t('modules.genres_by_year.intro')}</p>"
-                . $this->crossForm($page, $this->partial('by-year', ['years' => array_keys($totals), 'rows' => $rows, 'heading' => 'table.genre', 'kind' => 'part'])));
+                . $this->crossForm($page, $this->partial('by-year', ['page' => $page, 'years' => array_keys($totals), 'rows' => $rows, 'heading' => 'table.genre', 'kind' => 'part'])));
         }
     },
 
     'artists_by_year' => function (array $page, array $block) use ($places): void {
         $artists = $this->years->artists($page['scope'] ?? null);
         $places($page, $block, 'artists_by_year', 'table.artist', $artists, fn (array $keys): array => array_map(
-            fn (int|string $key): string => $this->artist($this->years->artist($key)),
+            fn (int|string $key): string => $this->crossArtist($page, $this->years->artist($key)),
             $keys
         ));
     },
@@ -252,19 +257,26 @@ return [
         $artists = $this->years->artists();
         $genres = $this->years->genres();
         $terms = array_column($this->catalog->terms('genre'), null, 'id');
-        $names = fn (array $keys): string => $this->artists(array_map($this->years->artist(...), array_slice($keys, 0, 3))); ?>
+        $names = fn (array $page, array $keys): string => implode(', ', array_map(
+            fn (int|string $key): string => $this->crossArtist($page, $this->years->artist($key)),
+            array_slice($keys, 0, 3)
+        )); ?>
 <section class="card" aria-labelledby="year-list"><?= $this->head('year-list', $this->text->t('modules.year_list.title')) ?>
 <ol class="yearly">
 <?php foreach (array_reverse($totals, true) as $year => $plays): ?>
+<?php $heard = ['crossing' => Combination::from(['heard' => (string) $year], $this->catalog, $this->years)] ?>
 <li class="inner"><h3><?= $this->history($year) ?> <span class="m"><?= $this->n('units.play', $plays) ?></span></h3>
+<?php ob_start() ?>
 <dl class="meta">
-<?= $this->fact('year_artists', $names(array_keys($artists[$year] ?? []))) ?>
+<?= $this->fact('year_artists', $names($heard, array_keys($artists[$year] ?? []))) ?>
 
-<?= $this->fact('year_genres', $this->terms(array_map(static fn (int $id): array => $terms[$id], array_slice(array_keys($genres[$year] ?? []), 0, 3)), ', ')) ?>
+<?= $this->fact('year_genres', implode(', ', array_map(fn (int $id): string => $this->cross($heard, $terms[$id]), array_slice(array_keys($genres[$year] ?? []), 0, 3)))) ?>
 
-<?= $this->fact('year_new', $names(array_keys($this->years->firstHeard($year)))) ?>
+<?= $this->fact('year_new', $names($heard, array_keys($this->years->firstHeard($year)))) ?>
 
 </dl>
+<?= $this->crossForm($heard, (string) ob_get_clean()) ?>
+
 <?php endforeach ?>
 </ol></section>
 <?php },

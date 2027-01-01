@@ -18,6 +18,12 @@ final class YearStore
     /** @var array<int, array{int, int}>|null first second of each year, and of the next one */
     private ?array $years = null;
 
+    /** Columns of the songs in the tables of heard(), besides their plays. */
+    private const SONG = 'id, uid, persistent_id, title, title_key, path, sort, loved, year, length, track, disc, added_at, artist_id, album_id';
+
+    /** @var array<int, Scope> of heard() */
+    private array $heard = [];
+
     /** What the table year_plays has now: name() of a scope. */
     private ?string $prepared = null;
 
@@ -46,6 +52,34 @@ final class YearStore
             }
         }
         return $this->years;
+    }
+
+    /** The songs that were played in a year, where plays and heard_at only count that year. Null: there is no such year. */
+    public function heard(int $year): ?Scope
+    {
+        $span = $this->years()[$year] ?? null;
+        if ($span === null || isset($this->heard[$year])) {
+            return $this->heard[$year] ?? null;
+        }
+        $table = "temp.heard_$year";
+        $this->db->run("DROP TABLE IF EXISTS $table");
+        $this->db->run("CREATE TEMP TABLE heard_$year AS SELECT " . self::SONG . ", y.plays, y.heard_at FROM songs JOIN (
+            SELECT h.song_id, COUNT(*) AS plays, MAX(p.played_at) AS heard_at FROM plays p CROSS JOIN heard h ON h.id = p.heard_id
+            WHERE p.duplicate = 0 AND p.played_at >= $span[0] AND p.played_at < $span[1] AND h.song_id IS NOT NULL GROUP BY h.song_id
+            ) y ON y.song_id = songs.id WHERE path IS NOT NULL");
+        $this->db->run("CREATE UNIQUE INDEX temp.heard_{$year}_id ON heard_$year (id)");
+        return $this->heard[$year] = Scope::heardIn($table, $span);
+    }
+
+    /** @return array<int, int> songs of a scope that were played in each year */
+    public function songs(?Scope $scope = null): array
+    {
+        return array_map(static fn (array $year): int => $year[0], $this->counted(
+            'songs',
+            'SELECT c.year, 0 AS item, COUNT(DISTINCT c.song_id) AS plays',
+            'JOIN songs s ON s.id = c.song_id AND s.path IS NOT NULL',
+            $scope
+        ));
     }
 
     /** @return array<int, int> plays of each year that has some, the first one first */
@@ -218,7 +252,7 @@ final class YearStore
             ? 'y CROSS JOIN plays p ON p.played_at >= y.start AND p.played_at < y.stop CROSS JOIN heard h ON h.id = p.heard_id
                WHERE p.duplicate = 0'
             : "heard h CROSS JOIN plays p ON p.heard_id = h.id CROSS JOIN y ON p.played_at >= y.start AND p.played_at < y.stop
-               WHERE p.duplicate = 0 AND h.song_id IN (SELECT s.id FROM songs s WHERE {$scope->condition})";
+               WHERE p.duplicate = 0 AND h.song_id IN (SELECT s.id FROM songs s WHERE {$scope->condition}){$scope->during()}";
         $this->db->run('DROP TABLE IF EXISTS temp.year_plays');
         $this->db->run('CREATE TEMP TABLE year_plays (year INTEGER, song_id INTEGER, artist TEXT, plays INTEGER)');
         $this->db->run(

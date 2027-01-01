@@ -2,8 +2,12 @@
 /** Tests of the orders, the combinations and the search. run.php loads this file, which uses the functions of website.php. */
 declare(strict_types=1);
 
+use MusicLibrary\Storage\CatalogStore;
+use MusicLibrary\Storage\Combination;
 use MusicLibrary\Storage\Order;
 use MusicLibrary\Storage\SearchIndex;
+use MusicLibrary\Storage\YearStore;
+use MusicLibrary\Sync\LibraryBuilder;
 
 $body = static fn (string $path, array $query = [], string $language = 'en'): string => visit($path, ['lang' => $language], [], $query)->body;
 /** Names of the elements of the list of a page, in their order. */
@@ -191,6 +195,42 @@ $page = $body('genres/', ['genre' => $one, 'genre2' => $other]);
 same('box with two genres', [true, false, true], [
     str_contains($page, 'name="genre3"'), str_contains($page, 'name="genre4"'), str_contains($page, 'content="noindex'),
 ]);
+// The year in which something was played is one more, and then only its plays count
+$span = [gmmktime(0, 0, 0, 1, 1, 2020), gmmktime(0, 0, 0, 1, 1, 2021)];
+$library->run("UPDATE plays SET played_at = {$span[0]} + id WHERE id = (SELECT MIN(p.id) FROM plays p JOIN heard h ON h.id = p.heard_id
+    JOIN songs s ON s.id = h.song_id WHERE p.duplicate = 0 AND s.path IS NOT NULL)");
+$played = $library->rows("SELECT s.id, s.year, s.plays, a.path AS artist, b.path AS album FROM plays p JOIN heard h ON h.id = p.heard_id
+    JOIN songs s ON s.id = h.song_id JOIN artists a ON a.id = s.artist_id JOIN albums b ON b.id = s.album_id
+    WHERE p.played_at >= ? AND p.played_at < ?", $span)[0];
+$inYear = new YearStore($library, new DateTimeZone('UTC'));
+$choices = [
+    'heard' => ['heard' => '2020'], 'year and heard' => ['year' => (string) $played['year'], 'heard' => '2020'],
+    'artist and heard' => ['artist' => Combination::slug('artist', $played['artist']), 'heard' => '2020'],
+    'album and heard' => ['album' => Combination::slug('album', $played['album']), 'heard' => '2020'],
+];
+foreach ($choices as $case => $query) {
+    $combination = Combination::from($query, new CatalogStore($library), $inYear);
+    $summary = (new CatalogStore($library))->summary($combination->scope());
+    same("plays of $case", [true, 1, 1, [2020 => 1]], [$combination->isClean(), $summary['songs'], $summary['plays'], $inYear->totals($combination->scope())]);
+    same("page of $case", true, str_contains($body('combine/', $query), '<option value="2020" selected>2020 (1)</option>'));
+}
+same('a year leaves out the decade', ['year' => (string) $played['year']], Combination::from(
+    ['year' => (string) $played['year'], 'decade' => '1990s'],
+    new CatalogStore($library),
+    $inYear
+)->slugs());
+same('a year without plays', [], Combination::from(['heard' => '1900'], new CatalogStore($library), $inYear)->slugs());
+same('the year of listening keeps its artists', 1, preg_match(
+    '~<input type="hidden" name="heard" value="2020"><ol class="bars">.*?<button name="artist" value="' . preg_quote($choices['artist and heard']['artist']) . '"~s',
+    $body('history/2020/')
+));
+foreach (['genre/bossa-nova/', "date/" . LibraryBuilder::decade($played['year']) . "/$played[year]/", $played['artist']] as $path) {
+    $library->run('INSERT OR REPLACE INTO settings (name, value) VALUES (?, ?)', ['blocks.' . ['g' => 'genre', 'd' => 'year', 'a' => 'artist'][$path[0]], json_encode(['rows' => [
+        ['size' => 'full', 'columns' => [[['block' => 'header'], ['block' => 'plays_year']]]],
+    ]])]);
+    same("plays by year of $path", [true, false], [str_contains($html = $body($path), '<button name="heard" value="'), str_contains($html, 'href="/music/history/')]);
+}
+$library->run("DELETE FROM settings WHERE name IN ('blocks.genre', 'blocks.year', 'blocks.artist')");
 same('no links to combinations', 0, preg_match('~href="[^"]*combine/\?~', $body('combine/', $both) . $body('genre/bossa-nova/')));
 foreach (['es' => 'Portugal', 'ja' => 'ポルトガル'] as $language => $country) {
     same("combination in $language", true, str_contains($body('combine/', $both, $language), "Bossa Nova + $country"));

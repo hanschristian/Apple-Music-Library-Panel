@@ -798,6 +798,12 @@ msgstr "Land"
 msgid "kind.decade"
 msgstr "Jahrzehnt"
 
+msgid "kind.heard"
+msgstr "Gehört im Jahr"
+
+msgid "kind.loved"
+msgstr "Lieblingstitel"
+
 #. Year
 msgid "kind.year"
 msgstr "Jahr"
@@ -5957,11 +5963,32 @@ msgstr "Wähle bis zu 4 Genres. Die Zahlen zeigen, wie viele Titel es mit der bi
 
 #. Songs that are {names} at the same time
 msgid "combine.cross_title"
-msgstr "Titel, die zugleich {names} sind"
+msgstr "Titel, auf die all das zutrifft: {names}"
 
 #. Any grouping
 msgid "combine.any.grouping"
 msgstr "Alle Gruppierungen"
+
+msgid "combine.any.year"
+msgstr "Alle Jahre"
+
+msgid "combine.any.artist"
+msgstr "Alle Künstler"
+
+msgid "combine.any.album"
+msgstr "Alle Alben"
+
+msgid "combine.any.playlist"
+msgstr "Alle Playlists"
+
+msgid "combine.any.loved"
+msgstr "Alle Titel"
+
+msgid "combine.any.heard"
+msgstr "Alle Jahre"
+
+msgid "combine.heard_in"
+msgstr "Gehört {year}"
 
 #. Genre {n}
 msgid "combine.genre_n"

@@ -1,5 +1,5 @@
 <?php
-/** Blocks of the page that combines genres, a decade, a country and a language. */
+/** Blocks of the page of the combinations: see MusicLibrary\Storage\Combination. */
 use MusicLibrary\Storage\Combination;
 use MusicLibrary\Storage\Scope;
 
@@ -37,6 +37,9 @@ return [
         $charts = [];
         foreach (array_diff_key($page['choices'], $page['combination']->chosen) as $slot => $rows) {
             $kind = Combination::SLOTS[$slot];
+            if (!isset($titles[$kind])) {
+                continue;
+            }
             if ($kind !== 'decade') {
                 usort($rows, static fn (array $a, array $b): int => $b['songs'] <=> $a['songs']);
                 $rows = array_slice($rows, 0, 10);

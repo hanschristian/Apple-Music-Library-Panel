@@ -2,6 +2,17 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.57.0 · 1 Jan 2027
+
+### Added
+- The year in which the songs were played can be combined with the rest: the songs of 2001 played in 2026, or the pop of 2026. Only the plays of that year count there. [How it works](docs/website.md#combinations).
+
+### Changed
+- On every page about some songs, the artists, the genres, the countries and the years of listening of its blocks lead to their combination with the page, and no longer to their own page. It is the same in the summary of each year, in **Each year**, and on the pages of an artist, an album, a playlist, a year and the loved songs.
+
+### Fixed
+- **Correct songs** failed with all the songs of a playlist.
+
 ## 0.56.0 · 1 Jan 2027
 
 ### Changed
