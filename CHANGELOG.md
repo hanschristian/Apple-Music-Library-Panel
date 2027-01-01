@@ -2,6 +2,15 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.50.0 · 1 Jan 2027
+
+### Added
+- **Combine genres**, in the page of the genres: a box that crosses up to 4 genres. Each field only offers the genres that have songs with the ones already chosen. It is a block, so it can be moved or removed.
+- The combinations have up to 4 genres, such as `combine/?genre=pachanga&genre2=pop`, and a grouping when they come from its page. [How they work](docs/website.md#combinations).
+
+### Changed
+- On the page of a genre, a language, a country, a grouping or a decade, the genres, countries and decades of its blocks show the songs that are both things: **Pop** in the page of Pachanga shows Pachanga + Pop, and **2000s** in the page of English shows the songs in English of the 2000s. They are buttons, so the robots do not ask for every combination.
+
 ## 0.49.0 · 30 Dec 2026
 
 ### Added

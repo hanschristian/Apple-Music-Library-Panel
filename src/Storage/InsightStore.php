@@ -74,17 +74,17 @@ final class InsightStore
 
     /**
      * @param Scope|null $scope null: the whole library
-     * @param int $except ID of a term that is left out: the one of its own page
+     * @param list<int> $except IDs of the terms that are left out: the ones that all the songs of the scope have
      * @return list<array<string, mixed>> by the plays of the songs of the scope
      */
-    public function topTerms(string $kind, int $limit, ?Scope $scope = null, int $except = 0): array
+    public function topTerms(string $kind, int $limit, ?Scope $scope = null, array $except = []): array
     {
         return $scope === null ? $this->terms('plays', $kind, $limit) : $this->db->rows(
             "SELECT t.kind, t.name, t.path, SUM(s.plays) AS value FROM songs s
              JOIN song_terms l ON l.song_id = s.id JOIN terms t ON t.id = l.term_id
-             WHERE {$scope->condition} AND t.kind = ? AND t.id <> ?
+             WHERE {$scope->condition} AND t.kind = ? AND t.id NOT IN (SELECT value FROM json_each(?))
              GROUP BY t.id HAVING value > 0 ORDER BY value DESC, t.name LIMIT ?",
-            [...$scope->values, $kind, $except, $limit]
+            [...$scope->values, $kind, json_encode($except), $limit]
         );
     }
 

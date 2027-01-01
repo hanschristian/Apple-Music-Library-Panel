@@ -6,6 +6,7 @@ namespace MusicLibrary\Render;
 use MusicLibrary\I18n\Translator;
 use MusicLibrary\Panel\PageEditor;
 use MusicLibrary\Storage\CatalogStore;
+use MusicLibrary\Storage\Combination;
 use MusicLibrary\Storage\CommentStore;
 use MusicLibrary\Storage\DiscoveryStore;
 use MusicLibrary\Storage\InsightStore;
@@ -434,6 +435,70 @@ final class View
         return implode($separator, array_map($this->term(...), $terms));
     }
 
+    /** Name of a genre, grouping, language, country or decade, not escaped. @param array<string, mixed> $item kind and name */
+    public function nameOf(array $item): string
+    {
+        return $item['kind'] === 'decade' ? $this->text->decade($item['name']) : $this->text->term($item['kind'], $item['name']);
+    }
+
+    /** @param array<string, array<string, mixed>> $chosen of a Combination */
+    public function namesOf(array $chosen): string
+    {
+        return implode(' + ', array_map($this->nameOf(...), $chosen));
+    }
+
+    /** What the genres, countries and decades of a page are combined with, if anything. @param array<string, mixed> $page */
+    private static function crossing(array $page): ?Combination
+    {
+        return $page['combination'] ?? $page['crossing'] ?? null;
+    }
+
+    /** @param array<string, mixed> $page @return list<int> IDs of the terms that all the songs of the page have */
+    public static function shared(array $page): array
+    {
+        return array_column(self::crossing($page)->chosen ?? [], 'id');
+    }
+
+    /**
+     * A genre, country or decade in a block about the songs of a page. When these can be combined with it, it is a button
+     * that does it, and not a link, so that the robots do not ask for every combination. It goes inside crossForm().
+     *
+     * @param array<string, mixed> $page
+     * @param array<string, mixed> $item kind, name and path
+     */
+    public function cross(array $page, array $item): string
+    {
+        $crossing = self::crossing($page);
+        $slot = $crossing?->free($item['kind']);
+        if ($slot === null || $item['path'] === null || in_array($item['path'], array_column($crossing->chosen, 'path'), true)) {
+            return $item['kind'] === 'decade' ? $this->decade($item['name']) : $this->term($item);
+        }
+        $name = $this->nameOf($item);
+        $slug = self::e(basename($item['path']));
+        [$attributes, $title] = isset($page['combination'])
+            ? ["form=\"combine\" name=\"add\" value=\"{$item['kind']}:$slug\"", $this->t('combine.add_title', ['name' => $name])]
+            : ["name=\"$slot\" value=\"$slug\"", $this->t('combine.cross_title', ['names' => $this->namesOf([...array_values($crossing->chosen), $item])])];
+        return "<button $attributes title=\"$title\">" . self::e($name) . '</button>';
+    }
+
+    /** The form of the buttons of cross(), when the page needs one. @param array<string, mixed> $page */
+    public function crossForm(array $page, string $html): string
+    {
+        return isset($page['crossing'])
+            ? "<form action=\"{$this->url('combine/')}\">" . self::hidden($page['crossing']) . "$html</form>"
+            : $html;
+    }
+
+    /** Fields of a form with what is chosen. */
+    private static function hidden(?Combination $combination): string
+    {
+        $fields = '';
+        foreach ($combination?->slugs() ?? [] as $slot => $slug) {
+            $fields .= "<input type=\"hidden\" name=\"$slot\" value=\"" . self::e($slug) . '">';
+        }
+        return $fields;
+    }
+
     public function year(?int $year): string
     {
         $path = isset($this->catalog->years()[$year ?? 0]) ? 'date/' . LibraryBuilder::decade($year) . "/$year/" : null;
@@ -700,7 +765,7 @@ final class View
         }
         $chart = $this->insights->period($period, $block['limit'], $page['scope'] ?? null);
         return $chart === null ? '' : $this->partial('chart', [
-            'chart' => $chart, 'period' => $period, 'title' => $this->titleOf($page, $this->text->t("panel.blocks.chart_$period")),
+            'page' => $page, 'chart' => $chart, 'period' => $period, 'title' => $this->titleOf($page, $this->text->t("panel.blocks.chart_$period")),
             'isShort' => $block['limit'] <= 5, 'isLinked' => $page['type'] !== 'charts' && !isset($page['scope']), 'without' => $page['without'],
         ]);
     }
@@ -769,10 +834,7 @@ final class View
      */
     public function sortable(array $page, string $list): string
     {
-        $fields = '';
-        foreach (isset($page['combination']) ? $page['combination']->chosen : [] as $kind => $item) {
-            $fields .= "<input type=\"hidden\" name=\"$kind\" value=\"" . self::e($item['slug']) . '">';
-        }
+        $fields = self::hidden($page['combination'] ?? null);
         $id = isset($page['pager']['name']) ? "{$page['pager']['name']}-list" : 'list';
         $place = $id === 'list' ? '' : "#$id";
         return "<form class=\"list\" id=\"$id\" action=\"{$this->url($page['pager']['base'] . $place)}\">$fields$list"
@@ -923,11 +985,12 @@ final class View
 
     /**
      * @param list<array<string, mixed>> $terms with a value
+     * @param array<string, mixed> $page that they are crossed with: see cross()
      * @return list<array{0: string, 1: int}> rows of templates/partials/bars.php
      */
-    public function termBars(array $terms): array
+    public function termBars(array $terms, array $page = []): array
     {
-        return array_map(fn (array $t): array => [$this->term($t), $t['value']], $terms);
+        return array_map(fn (array $t): array => [$this->cross($page, $t), $t['value']], $terms);
     }
 
     /**

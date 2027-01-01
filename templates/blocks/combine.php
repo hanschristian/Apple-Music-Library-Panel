@@ -1,42 +1,16 @@
 <?php
-/** Blocks of the page that combines a genre, a decade, a country and a language. */
+/** Blocks of the page that combines genres, a decade, a country and a language. */
 use MusicLibrary\Storage\Combination;
 use MusicLibrary\Storage\Scope;
 
-/** What can be chosen of each kind, with the same columns for terms and decades. */
-$options = function (array $page, string $kind): array {
-    $chosen = $page['combination']->chosen[$kind] ?? null;
-    $options = [];
-    foreach ($page['choices'][$kind] as $decade => $item) {
-        $options[] = $kind === 'decade'
-            ? ['slug' => $decade, 'name' => $this->text->decade($decade), 'songs' => $item]
-            : ['slug' => basename($item['path']), 'name' => $this->text->term($kind, $item['name']), 'songs' => $item['songs']];
-    }
-    if ($chosen && !in_array($chosen['slug'], array_column($options, 'slug'), true)) {
-        $name = $kind === 'decade' ? $this->text->decade($chosen['name']) : $this->text->term($kind, $chosen['name']);
-        $options[] = ['slug' => $chosen['slug'], 'name' => $name, 'songs' => 0];
-    }
-    return $kind === 'decade' ? $options : $this->text->sorted($options, 'name');
-};
 return [
-    'header' => function (array $page) use ($options): void {
+    'header' => function (array $page): void {
         $chosen = $page['combination']->chosen;
         $totals = $page['totals'];
         $library = $this->catalog->summary(Scope::all()); ?>
 <section class="card highlight" aria-labelledby="combine-h"><?= $chosen ? "<p class=\"kicker\">{$this->t('combine.title')}</p>" : '' ?><h1 id="combine-h" class="cl2"><?= self::e($page['name']) ?></h1>
 <?= $chosen ? '' : "<p class=\"lead\">{$this->t('combine.intro')}</p>" ?>
-<form class="combine" id="combine" action="<?= $this->url('combine/') ?>">
-<?php foreach (Combination::KINDS as $kind): ?>
-<label><?= $this->t("kind.$kind") ?>
-
-<select name="<?= $kind ?>"><option value=""><?= $this->t("combine.any.$kind") ?></option>
-<?php foreach ($options($page, $kind) as $option): ?>
-<option value="<?= self::e($option['slug']) ?>"<?= $option['slug'] === ($chosen[$kind]['slug'] ?? null) ? ' selected' : '' ?>><?= self::e($option['name']) ?> (<?= $this->number($option['songs']) ?>)</option>
-<?php endforeach ?>
-</select></label>
-<?php endforeach ?>
-<button class="btn primary" title="<?= $this->t('combine.button_title') ?>"><?= $this->t('combine.button') ?></button>
-</form>
+<?= $this->partial('combine', ['id' => 'combine', 'choices' => $page['choices'], 'chosen' => $page['combination']->slugs()]) ?>
 <?php if ($totals && $totals['songs']): ?>
 <dl class="figures">
 <?php foreach (['songs', 'albums', 'artists', 'plays'] as $name): ?>
@@ -58,20 +32,16 @@ return [
 </section>
 <?php },
 
-    'breakdown' => function (array $page) use ($options): void {
+    'breakdown' => function (array $page): void {
         $titles = ['genre' => 'genres', 'decade' => 'decades', 'country' => 'countries', 'language' => 'languages'];
         $charts = [];
-        foreach (array_diff(Combination::KINDS, array_keys($page['combination']->chosen)) as $kind) {
-            $rows = $options($page, $kind);
+        foreach (array_diff_key($page['choices'], $page['combination']->chosen) as $slot => $rows) {
+            $kind = Combination::SLOTS[$slot];
             if ($kind !== 'decade') {
                 usort($rows, static fn (array $a, array $b): int => $b['songs'] <=> $a['songs']);
                 $rows = array_slice($rows, 0, 10);
             }
-            $charts[$kind] = array_map(fn (array $row): array => [
-                "<button form=\"combine\" name=\"add\" value=\"$kind:" . self::e($row['slug']) . '" title="'
-                    . $this->t('combine.add_title', ['name' => $row['name']]) . '">' . self::e($row['name']) . '</button>',
-                $row['songs'],
-            ], $rows);
+            $charts[$kind] = array_map(fn (array $row): array => [$this->cross($page, $row), $row['songs']], $rows);
         }
         $charts = array_filter($charts);
         if ($charts): ?>

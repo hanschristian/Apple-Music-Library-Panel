@@ -203,9 +203,8 @@ final class Songs extends Section
             parse_str(substr($path, 9), $query);
             $combination = Combination::from($query, $this->desk->view->catalog);
             $names = array_map(
-                fn (array $c, string $kind): string => isset($c['id']) ? $this->desk->view->text->term($kind, $c['name']) : $c['name'],
-                $combination->chosen,
-                array_keys($combination->chosen)
+                fn (array $c): string => isset($c['id']) ? $this->desk->view->text->term($c['kind'], $c['name']) : $c['name'],
+                $combination->chosen
             );
             return [$combination->scope(), implode(' · ', $names), false];
         }

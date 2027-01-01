@@ -11,12 +11,11 @@ return [
 <section <?= $this->highlight() ?> aria-labelledby="term-h"><div class="htext"><p class="kicker"><?= $this->t("kind.{$term['kind']}") ?></p>
 <h1 id="term-h" class="cl2"><?= self::e($page['name']) ?></h1>
 <p class="m"><?= $this->facts($summary, self::e($this->text->totalLength($term['length'])), $this->pageOf($page['pager'])) ?></p>
-<?php if ($page['decades']): ?>
-<p class="chips"><?= implode(' ', array_map($this->decade(...), $page['decades'])) ?></p>
-<?php endif ?>
-<?php if ($term['kind'] !== 'grouping'): ?>
-<form action="<?= $this->url('combine/') ?>"><button class="btn small" name="<?= $term['kind'] ?>" value="<?= self::e(basename($term['path'])) ?>" title="<?= $this->t('combine.from_title', ['name' => $page['name']]) ?>"><?= $this->t('combine.from') ?></button></form>
-<?php endif ?>
+<?= $this->crossForm($page, ($page['decades'] ? '<p class="chips">' . implode(' ', array_map(
+    fn (string $decade): string => $this->cross($page, ['kind' => 'decade', 'name' => $decade, 'path' => "date/$decade/"]),
+    $page['decades']
+)) . '</p>' : '') . "<button class=\"btn small\" title=\"{$this->t('combine.from_title', ['name' => $page['name']])}\">{$this->t('combine.from')}</button>") ?>
+
 </div></section>
 <?php },
 

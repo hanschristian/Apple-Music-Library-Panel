@@ -4064,6 +4064,10 @@ msgstr "Artisti più ascoltati"
 msgid "panel.blocks.top_genres"
 msgstr "Generi più ascoltati"
 
+#. Combine genres
+msgid "panel.blocks.mix"
+msgstr "Incrocia generi"
+
 #. This year
 msgid "panel.blocks.listening_year"
 msgstr "Quest’anno"
@@ -5921,7 +5925,7 @@ msgid "combine.description"
 msgstr "Brani, album e artisti che condividono genere, decennio, paese e lingua, con le statistiche."
 
 msgid "combine.intro"
-msgstr "Scegline uno o più, in qualsiasi ordine. I numeri dicono quanti brani ci sono con quello già scelto."
+msgstr "Scegline uno o più, in qualsiasi ordine, con un massimo di 4 generi. I numeri dicono quanti brani ci sono con quello già scelto."
 
 msgid "combine.any.genre"
 msgstr "Qualsiasi genere"
@@ -5961,6 +5965,22 @@ msgstr "Incrocia con…"
 
 msgid "combine.from_title"
 msgstr "Incrocia {name} con un genere, un decennio, un paese o una lingua"
+
+#. Choose up to 4 genres. The numbers say how many songs there are with what is already chosen.
+msgid "combine.mix_intro"
+msgstr "Scegli fino a 4 generi. I numeri dicono quanti brani ci sono con quello già scelto."
+
+#. Songs that are {names} at the same time
+msgid "combine.cross_title"
+msgstr "Brani che sono {names} allo stesso tempo"
+
+#. Any grouping
+msgid "combine.any.grouping"
+msgstr "Qualsiasi raggruppamento"
+
+#. Genre {n}
+msgid "combine.genre_n"
+msgstr "Genere {n}"
 
 #. Tools of the owner
 msgid "panel.edit.bar"

@@ -154,7 +154,7 @@ final class Layout
         'albums' => [[], ['header', 'top_albums', 'last_albums', 'albums']],
         'compilations' => [[], ['header', 'albums']],
         'songs' => [[], ['header', 'top_songs', 'last_songs', 'songs']],
-        'genres' => [[], ['header', 'top_genres', 'last_genres', 'list']],
+        'genres' => [[], ['header', 'mix', 'top_genres', 'last_genres', 'list']],
         'combine' => [[], [
             'header', 'breakdown', 'top_artists', 'plays_year', 'top_albums', 'top_songs', 'songs',
         ]],

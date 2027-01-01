@@ -2,6 +2,7 @@
 /**
  * Card with the most played songs, albums, artists and genres of one period.
  *
+ * @var array<string, mixed> $page
  * @var array<string, mixed> $chart from InsightStore::chart()
  * @var string $period
  * @var string $title
@@ -15,9 +16,9 @@ $lists = [
     'artists' => fn (array $rows): string => $this->partial('bars', [
         'rows' => $this->artistBars($rows), 'kind' => 'plays', 'ranked' => true,
     ]),
-    'genres' => fn (array $rows): string => $this->partial('bars', [
-        'rows' => $this->termBars($rows), 'kind' => 'plays', 'ranked' => true,
-    ]),
+    'genres' => fn (array $rows): string => $this->crossForm($page, $this->partial('bars', [
+        'rows' => $this->termBars($rows, $page), 'kind' => 'plays', 'ranked' => true,
+    ])),
 ];
 $shown = array_filter(array_diff_key($lists, array_flip($without)), static fn (string $list): bool => (bool) $chart[$list], ARRAY_FILTER_USE_KEY);
 ?>

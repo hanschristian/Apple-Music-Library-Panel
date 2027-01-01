@@ -23,7 +23,9 @@ use MusicLibrary\Sync\LibraryBuilder;
  * identifies it for what the owner writes on it; scope, the songs that it is about, when it is not all of
  * them, and scope_name, when it is not the name of the page; sort, with the order of its list, when it has one;
  * is_table, for a list of albums that is asked for as a table; lists, the other lists of the page, by the name of
- * their block, each one with its items, pager and sort; and return, its address when it has a query.
+ * their block, each one with its items, pager and sort; return, its address when it has a query; combination, on
+ * the page of the combinations; crossing, the combination with only what the page is about, so that the links to
+ * other genres, countries and decades keep it; and mix, the genres of the box that combines them.
  */
 final class Pages
 {
@@ -129,7 +131,7 @@ final class Pages
             $sort = $this->sort(Order::COLUMNS['terms'], $this->view->layout->block($type, 'list')['order']);
             $terms = $this->sortedTerms($kind, $sort['order']);
             $total = $this->text->n("units.$kind", count($terms));
-            return $sort['page'] + [
+            return $sort['page'] + ($type === 'genres' ? $this->mix($path) : []) + [
                 'type' => $type, 'name' => $t("index.$kind"), 'kind' => $kind, 'terms' => $terms, 'summary' => $total,
                 'description' => $t('pages.terms_description', ['count' => $total]),
                 'pager' => $this->pager($path, 1, 1, $sort['query']),
@@ -507,7 +509,7 @@ final class Pages
         return $this->songPages($path, $kind, $scope, $term['songs']) + [
             'type' => $kind, 'scope' => $scope, 'name' => $name, 'term' => $term, 'album_total' => $albums,
             'artists' => $this->catalog->termArtists($term),
-            'decades' => $this->mainDecades($scope),
+            'decades' => $this->mainDecades($scope), 'crossing' => Combination::from([$kind => basename($path)], $this->catalog),
             'crumbs' => [$this->view->link(
                 self::TERMS[$kind],
                 $this->text->t("index.$kind"),
@@ -547,6 +549,7 @@ final class Pages
         return $this->songPages("date/{$first}s/", 'decade', $scope, $totals['songs']) + [
             'type' => 'decade', 'name' => $this->text->decade("{$first}s"), 'start' => $first + 1, 'years' => $years,
             'scope' => $scope, 'totals' => $totals, 'crumbs' => [$this->view->section('dates', 'date/')],
+            'crossing' => Combination::from(['decade' => "{$first}s"], $this->catalog),
             'description' => $this->text->t('pages.decade_description', [
                 'start' => $first + 1, 'end' => $first + 10,
                 'songs' => $this->text->n('units.song', $totals['songs']),
@@ -683,32 +686,66 @@ final class Pages
         $combination = Combination::from($this->query, $this->catalog);
         $scope = $combination->scope();
         $totals = $scope === null ? null : $this->catalog->summary($scope);
-        $choices = [];
-        foreach (Combination::KINDS as $kind) {
-            $rest = $combination->without($kind);
-            $choices[$kind] = $kind === 'decade'
-                ? $this->catalog->decadesOf($rest)
-                : $this->catalog->termsOf($kind, $rest);
-        }
         $page = [
             'type' => 'combine', 'name' => $this->text->t('combine.title'), 'combination' => $combination,
-            'choices' => $choices, 'scope' => $scope, 'totals' => $totals,
+            'choices' => $this->choices($combination, $combination->fields()), 'scope' => $scope, 'totals' => $totals,
             'crumbs' => [$this->view->section('explore', 'explore/')],
             'description' => $this->text->t('combine.description'),
         ];
         if ($scope === null) {
             return $page;
         }
-        $names = array_map(
-            fn (array $item, string $kind): string => $kind === 'decade'
-                ? $this->text->decade($item['name'])
-                : $this->text->term($kind, $item['name']),
-            $combination->chosen,
-            array_keys($combination->chosen)
-        );
         // Too many addresses for the search engines: only the page without a choice is for them.
-        return ['name' => implode(' + ', $names), 'index' => false]
+        return ['name' => $this->view->namesOf($combination->chosen), 'index' => false]
             + $this->songPages('combine/', 'combine', $scope, $totals['songs'], $combination->query()) + $page;
+    }
+
+    /**
+     * What can be chosen in each field of a combination, with the songs that it has with the others.
+     *
+     * @param list<string> $slots
+     * @return array<string, list<array<string, mixed>>> by slot: slug, kind, name, path, songs, and label, which is the name in the language
+     */
+    private function choices(Combination $combination, array $slots): array
+    {
+        $choices = [];
+        foreach ($slots as $slot) {
+            $kind = Combination::SLOTS[$slot];
+            $rest = $combination->without($slot);
+            $rows = $kind === 'decade' ? [] : $this->catalog->termsOf($kind, $rest);
+            foreach ($kind === 'decade' ? $this->catalog->decadesOf($rest) : [] as $decade => $songs) {
+                $rows[] = ['kind' => $kind, 'name' => $decade, 'path' => "date/$decade/", 'songs' => $songs];
+            }
+            $chosen = $combination->chosen[$slot] ?? null;
+            if ($chosen && !in_array($chosen['path'], array_column($rows, 'path'), true)) {
+                $rows[] = ['songs' => 0] + $chosen;
+            }
+            $others = array_column(array_diff_key($combination->chosen, [$slot => 0]), 'path');
+            $rows = array_map(
+                fn (array $row): array => ['slug' => basename($row['path']), 'label' => $this->view->nameOf($row)] + $row,
+                array_values(array_filter($rows, static fn (array $row): bool => !in_array($row['path'], $others, true)))
+            );
+            $choices[$slot] = $kind === 'decade' ? $rows : $this->text->sorted($rows, 'label');
+        }
+        return $choices;
+    }
+
+    /**
+     * The box that combines genres, in their page. Its button goes to the page of the combinations. The address of
+     * this one can have genres too: then each field only offers what has songs with them, which is what site.js asks for.
+     *
+     * @return array<string, mixed>
+     */
+    private function mix(string $path): array
+    {
+        if (!$this->view->layout->has('genres', 'mix')) {
+            return [];
+        }
+        $slots = array_intersect(Combination::SLOTS, ['genre']);
+        $mix = Combination::from(array_intersect_key($this->query, $slots), $this->catalog);
+        $fields = array_intersect(array_keys($slots), ['genre', 'genre2', ...$mix->fields()]);
+        return ['mix' => $mix, 'choices' => $this->choices($mix, $fields)]
+            + ($mix->chosen ? ['index' => false, 'canonical' => $path] : []);
     }
 
     /**

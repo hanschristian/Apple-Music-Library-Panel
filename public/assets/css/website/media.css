@@ -225,7 +225,7 @@
 /* @group Touch */
 
 @media (pointer: coarse) {
-	.bars button, .mainnav a, .menu summary, .pager a, .pills a, .seg a, .seg button, .seg label, th button {
+	.bars button, .mainnav a, .menu summary, .pager a, .pills a, .pills button, .seg a, .seg button, .seg label, th button {
 		align-items: center;
 		display: inline-flex;
 		min-height: 44px;

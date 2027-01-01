@@ -153,11 +153,39 @@ $redirects = [
     'in place of another' => [$both + ['add' => 'country:japan'], '?genre=bossa-nova&country=japan'],
     'not in the library' => [['genre' => 'nothing'], ''],
     'a list' => [['genre' => ['x']], ''],
+    'the same genre twice' => [['genre' => 'bossa-nova', 'genre2' => 'bossa-nova'], '?genre=bossa-nova'],
+    'a genre out of its place' => [['genre' => '', 'genre3' => 'bossa-nova'], '?genre=bossa-nova'],
+    'one more genre' => [['genre' => 'bossa-nova', 'add' => 'genre:jazz'], '?genre=bossa-nova&genre2=jazz'],
 ];
 foreach ($redirects as $case => [$query, $to]) {
     $response = visit('combine/', [], [], $query);
     same("combination, $case", [302, "/music/combine/$to"], [$response->status, $response->headers['Location'] ?? null]);
 }
+// The links of a page keep what it is about
+$genres = $library->rows("SELECT l.song_id, MIN(t.path) AS one, MAX(t.path) AS other FROM song_terms l JOIN terms t ON t.id = l.term_id
+    WHERE t.kind = 'genre' GROUP BY l.song_id HAVING COUNT(*) > 1")[0];
+[$one, $other] = [basename($genres['one']), basename($genres['other'])];
+$library->run('INSERT INTO settings (name, value) VALUES (?, ?)', ['blocks.genre', json_encode(['rows' => [
+    ['size' => 'full', 'columns' => [[['block' => 'header'], ['block' => 'top_genres'], ['block' => 'decades']]]],
+]])]);
+$page = $body("genre/$one/");
+same('a genre crosses with its genres', [true, 0], [
+    str_contains($page, "<button name=\"genre2\" value=\"$other\""), preg_match("~<ol class=\"bars\">.*?<a .*?</ol>~s", $page),
+]);
+$library->run("DELETE FROM settings WHERE name = 'blocks.genre'");
+same('two genres', true, str_contains($body('combine/', ['genre' => $one, 'genre2' => $other]), 'name="genre3"'));
+same('a language crosses with its decades', 1, preg_match(
+    '~<input type="hidden" name="language" value="french"><p class="chips"><button name="decade" value="\d{4}s"~',
+    $body('language/french/')
+));
+$page = $body('genres/');
+same('box of the genres', [true, true, false, false], [
+    str_contains($page, 'id="mix"'), str_contains($page, 'name="genre2"'), str_contains($page, 'name="genre3"'), str_contains($page, 'content="noindex'),
+]);
+$page = $body('genres/', ['genre' => $one, 'genre2' => $other]);
+same('box with two genres', [true, false, true], [
+    str_contains($page, 'name="genre3"'), str_contains($page, 'name="genre4"'), str_contains($page, 'content="noindex'),
+]);
 same('no links to combinations', 0, preg_match('~href="[^"]*combine/\?~', $body('combine/', $both) . $body('genre/bossa-nova/')));
 foreach (['es' => 'Portugal', 'ja' => 'ポルトガル'] as $language => $country) {
     same("combination in $language", true, str_contains($body('combine/', $both, $language), "Bossa Nova + $country"));

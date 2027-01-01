@@ -81,7 +81,11 @@ The address of the stream can be the link of the page of the station on TuneIn, 
 
 ## Combinations
 
-`combine/` joins a genre, a decade, a country and a language, or some of them, and shows their songs with their statistics: `combine/?genre=house&decade=1990s`. Each choice only offers what has songs with the others. `src/Storage/Combination.php` reads the address, and its method `scope()` gives the songs to any query of `CatalogStore` and `InsightStore`.
+`combine/` joins up to four genres, a decade, a country and a language, or some of them, and shows their songs with their statistics: `combine/?genre=house&genre2=soul&decade=1990s`. Each choice only offers what has songs with the others. `src/Storage/Combination.php` reads the address, and its method `scope()` gives the songs to any query of `CatalogStore` and `InsightStore`.
+
+The block **Combine genres** of `genres/` has the same form with only the genres. Its button goes to `combine/`. With JavaScript, each choice leaves in the other fields the genres that have songs with it.
+
+On the page of a genre, a language, a country, a grouping or a decade, the other genres, countries and decades of its blocks go to their combination with it, and in `combine/` they are added to what is chosen. `cross()`, in `src/Render/View.php`, writes them as buttons of a form and not as links, so that the robots do not ask for every combination. What cannot be combined, such as an artist, a playlist or a year, keeps the usual links.
 
 Only `combine/` without anything chosen is in the sitemap. The combinations can be shared, but there are too many to index them or to keep them in the cache.
 

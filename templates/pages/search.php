@@ -3,14 +3,7 @@
 use MusicLibrary\Render\SearchPage;
 
 $query = $page['query'];
-$chosen = $page['combination']->chosen;
-$names = array_map(
-    fn (array $item, string $kind): string => $kind === 'decade'
-        ? $this->text->decade($item['name'])
-        : $this->text->term($kind, $item['name']),
-    $chosen,
-    array_keys($chosen)
-);
+$names = $this->namesOf($page['combination']->chosen);
 $tab = fn (string $kind, string $name, string $title, int $total): string => '<li>' . $this->link(
     SearchPage::address($query, $kind),
     "$name ({$this->text->number($total)})",
@@ -27,8 +20,8 @@ $tab = fn (string $kind, string $name, string $title, int $total): string => '<l
     ? $this->t('search.corrected', ['q' => $query, 'other' => $page['corrected']])
     : ($page['partial'] ? $this->t('search.partial') : $this->t('search.results_for', ['results' => $this->text->n('units.result', $page['total']), 'q' => $query])) ?></p>
 <?php endif ?>
-<?php if ($names): ?>
-<p class="actions"><?= $this->link('combine/?' . $page['combination']->query(), $this->text->t('search.combine', ['names' => implode(' + ', $names)]), $this->text->t('search.combine_title'), ' class="btn small"') ?></p>
+<?php if ($names !== ''): ?>
+<p class="actions"><?= $this->link('combine/?' . $page['combination']->query(), $this->text->t('search.combine', ['names' => $names]), $this->text->t('search.combine_title'), ' class="btn small"') ?></p>
 <?php endif ?>
 </div></section>
 <?php if ($query === ''): ?>

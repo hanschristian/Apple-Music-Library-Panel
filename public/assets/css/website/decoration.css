@@ -2,7 +2,7 @@
 
 /* Translucent gradient, blurred backdrop, gradient rim (masked ::before), top highlight and deep shadow */
 
-.btn::before, .card::before, .hub a::before, .inner::before, .pill::before, .pills a::before, .top::before {
+.btn::before, .card::before, .hub a::before, .inner::before, .pill::before, .pills a::before, .pills button::before, .top::before {
 	background: var(--rim);
 	border-radius: inherit;
 	content: "";

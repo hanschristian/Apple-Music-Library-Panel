@@ -16,6 +16,13 @@ $blocks['top_genres'] = function (array $page, array $block) use ($bars): void {
 };
 
 return $blocks + [
+    'mix' => function (array $page): void { ?>
+<section class="card" aria-labelledby="mix-h"><h2 id="mix-h"><?= $this->t('panel.blocks.mix') ?></h2>
+<p class="m"><?= $this->t('combine.mix_intro') ?></p>
+<?= $this->partial('combine', ['id' => 'mix', 'choices' => $page['choices'], 'chosen' => $page['mix']->slugs()]) ?>
+</section>
+<?php },
+
     'header' => function (array $page): void {
         echo $this->partial('header', [
             'title' => $page['name'],

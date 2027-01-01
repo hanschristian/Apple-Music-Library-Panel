@@ -67,16 +67,16 @@ return [
     },
 
     'top_genres' => function (array $page, array $block) use ($card): void {
-        if ($rows = $this->termBars($this->insights->topTerms('genre', $block['limit'], $page['scope'] ?? null, $page['term']['id'] ?? 0))) {
+        if ($rows = $this->termBars($this->insights->topTerms('genre', $block['limit'], $page['scope'] ?? null, self::shared($page)), $page)) {
             $more = $this->more('genres/', 'nav_titles.genres');
-            $card($page, 'top-genres', 'top_genres', $more, $this->partial('bars', ['rows' => $rows, 'kind' => 'plays']));
+            $card($page, 'top-genres', 'top_genres', $more, $this->crossForm($page, $this->partial('bars', ['rows' => $rows, 'kind' => 'plays'])));
         }
     },
 
     'top_countries' => function (array $page, array $block) use ($card): void {
-        if ($rows = $this->termBars($this->insights->topTerms('country', $block['limit'], $page['scope'] ?? null))) {
+        if ($rows = $this->termBars($this->insights->topTerms('country', $block['limit'], $page['scope'] ?? null), $page)) {
             $more = $this->more('country/', 'nav_titles.countries');
-            $card($page, 'top-countries', 'top_countries', $more, $this->partial('bars', ['rows' => $rows, 'kind' => 'plays']));
+            $card($page, 'top-countries', 'top_countries', $more, $this->crossForm($page, $this->partial('bars', ['rows' => $rows, 'kind' => 'plays'])));
         }
     },
 
@@ -112,12 +112,15 @@ return [
     'decades' => function (array $page): void {
         if ($decades = isset($page['scope']) ? $this->catalog->decadesOf($page['scope']) : $this->catalog->decades()): ?>
 <section class="card" aria-labelledby="decades"><?= $this->head('decades', $this->titleOf($page, $this->text->t('headings.by_decade')), isset($page['scope']) ? null : $this->more('date/', 'nav_titles.dates')) ?>
+<?php ob_start() ?>
 <ul class="pills">
 <?php foreach (array_keys($decades) as $decade): ?>
-<li><?= $this->decade($decade) ?>
+<li><?= $this->cross($page, ['kind' => 'decade', 'name' => $decade, 'path' => "date/$decade/"]) ?>
 
 <?php endforeach ?>
-</ul></section>
+</ul>
+<?= $this->crossForm($page, (string) ob_get_clean()) ?>
+</section>
 <?php endif;
     },
 
@@ -186,11 +189,11 @@ return [
         $totals = $this->years->known($scope);
         $names = array_column($this->catalog->terms('genre'), null, 'id');
         // On the page of a genre, all the plays are of that genre.
-        unset($names[$page['term']['id'] ?? 0]);
+        $names = array_diff_key($names, array_flip(self::shared($page)));
         $genres = array_map(static fn (array $year): array => array_intersect_key($year, $names), $genres);
         $rows = [];
         foreach (YearStore::largest($genres, $totals, $block['limit']) as $id) {
-            $rows[] = [$this->term($names[$id]), array_map(
+            $rows[] = [$this->cross($page, $names[$id]), array_map(
                 static fn (int $year): float => ($genres[$year][$id] ?? 0) / $totals[$year],
                 array_keys($totals)
             )];
@@ -198,7 +201,7 @@ return [
         if ($rows && count($totals) > 1) {
             $more = $page['type'] === 'history' ? null : $this->more('history/', 'nav_titles.history');
             $card($page, 'genres-by-year', 'genres_by_year', $more, "<p class=\"m\">{$this->t('modules.genres_by_year.intro')}</p>"
-                . $this->partial('by-year', ['years' => array_keys($totals), 'rows' => $rows, 'heading' => 'table.genre', 'kind' => 'part']));
+                . $this->crossForm($page, $this->partial('by-year', ['years' => array_keys($totals), 'rows' => $rows, 'heading' => 'table.genre', 'kind' => 'part'])));
         }
     },
 

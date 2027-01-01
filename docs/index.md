@@ -16,7 +16,7 @@ Apple Music Library Panel publishes the library of your Mac and your listening h
 - **A page for everything:** each artist, album, song, genre, language, country, decade, playlist and radio station.
 - **Your listening history in your own database:** what you play in Music, and what you had in Last.fm.
 - **Charts and statistics:** by week, month, year or since the beginning, and how your taste changes from one year to the next.
-- **Combinations:** a genre, a decade, a country and a language at the same time, with their statistics.
+- **Combinations:** up to four genres, a decade, a country and a language at the same time, with their statistics.
 - **A search that reads everything:** names, lyrics, biographies and credits, also with typing mistakes.
 - **Songs that play** while other pages are opened, on YouTube Music or, for you and the people you choose, from your Mac.
 - **Visitors who take part:** they comment, vote and recommend songs.

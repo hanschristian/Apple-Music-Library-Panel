@@ -416,6 +416,14 @@
     document.querySelector(`#combine [name=${field}]`)?.focus({ preventScroll: !isNew });
   }
 
+  /* The box of the genres stays in its page, and each field only offers what has songs with the others. */
+  async function narrow(field) {
+    const address = target(field.form);
+    address.pathname = location.pathname;
+    const result = await change('#mix', address);
+    result?.part.querySelector(`[name=${field.name}]`)?.focus({ preventScroll: true });
+  }
+
   document.addEventListener('submit', async (event) => {
     const { target: form, submitter } = event;
     if (form.id === 'combine') {
@@ -429,7 +437,9 @@
     }
   });
   document.addEventListener('change', (event) => {
-    if (event.target.matches('#combine select')) combine(target(event.target.form), event.target.name);
+    const { target: field } = event;
+    if (field.matches('#combine select')) combine(target(field.form), field.name);
+    if (field.matches('#mix select')) narrow(field);
   });
   document.addEventListener('click', async (event) => {
     // The other pages of a list in an order that is not in the address. The rest have their own address.
