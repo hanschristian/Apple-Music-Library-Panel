@@ -193,6 +193,35 @@ class StationTime(Case):
         self.assertEqual([], settings.load("station-time")["rows"])
 
 
+@unittest.skipUnless(os.path.exists("/usr/bin/osascript"), "only on a Mac")
+class WhatMusicSays(Case):
+    def playing(self, stream, length, stations):
+        """The script of the agent, with a Music that is not the real one."""
+        # The name Application cannot be given another value, except inside a function.
+        fake = """(function (Application) { return eval(%s); })(function () {
+            var say = function (value) { return function () { return value; }; }, given = %s;
+            return {running: say(true), playerState: say("playing"), currentStreamURL: say(given.stream), currentStreamTitle: say("One"),
+                currentTrack: {persistentID: say("R"), name: say("Night Bus"), artist: say(""), album: say(""), duration: say(given.length)},
+                libraryPlaylists: [{urlTracks: {whose: function (wanted) {
+                    return given.stations.filter(function (id) { return id === wanted.persistentID; })
+                        .map(function (id) { return {address: say("https://example.com/" + id)}; });
+                }}}]};
+        });""" % (json.dumps(music.PLAYING), json.dumps({"stream": stream, "length": length, "stations": stations}))
+        with mock.patch.object(music, "PLAYING", fake):
+            said = music.playing()
+        return said["stream"], said["on_air"]
+
+    def test_station(self):
+        self.assertEqual(("https://example.com/live", "One"), self.playing("https://example.com/live", None, []))
+
+    def test_station_without_the_address_of_what_plays(self):
+        self.assertEqual(("https://example.com/R", "One"), self.playing(None, None, ["Q", "R"]))
+
+    def test_song(self):
+        self.assertEqual(("", ""), self.playing(None, 100, ["R"]))
+        self.assertEqual(("", ""), self.playing(None, None, ["Q"]))
+
+
 class Playing(Case):
     def test_station(self):
         """What it plays is told when it changes, and it does not count as a song."""

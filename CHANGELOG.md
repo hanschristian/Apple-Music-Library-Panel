@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.58.1 · 1 Jan 2027
+
+### Fixed
+- The time of some radio stations did not count: Music does not always give the address of what it plays, and the agent took them for songs. It now looks for them in the library too. It needs the Mac agent 0.16.1.
+
 ## 0.58.0 · 1 Jan 2027
 
 ### Added

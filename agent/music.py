@@ -43,8 +43,15 @@ if (!music.running() || music.playerState() !== "playing") { "null"; } else {
     var song = music.currentTrack;
     var said = {pid: song.persistentID(), title: song.name(), artist: song.artist(), album: song.album(),
                 length: Math.round(song.duration() || 0)};
-    // A radio station says what it plays, or nothing.
     try { said.stream = music.currentStreamURL() || ""; } catch (error) { said.stream = ""; }
+    // Some radio stations play without that address. They have no length, and the library has their own.
+    if (!said.stream && !said.length) {
+        try {
+            var stations = music.libraryPlaylists[0].urlTracks.whose({persistentID: said.pid});
+            said.stream = stations.length ? stations[0].address() || "" : "";
+        } catch (error) {}
+    }
+    // A radio station says what it plays, or nothing.
     try { said.on_air = said.stream ? music.currentStreamTitle() || "" : ""; } catch (error) { said.on_air = ""; }
     JSON.stringify(said);
 }
