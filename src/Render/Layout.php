@@ -243,8 +243,68 @@ final class Layout
         'visitors' => ['votes', 'ranking', 'listened', 'accepted'],
     ];
 
-    /** Themes that are not offered on a page, because they have one of their own. What is already there stays. */
-    private const ELSEWHERE = ['stats' => ['playing'], 'recent' => ['years', 'figures']];
+    /**
+     * The general blocks that are offered on each kind of page, besides its own ones. The home page and the pages of the
+     * owner can have all of them. A block that is on a page and is not here stays.
+     */
+    private const FITTING = [
+        'album' => ['nowplaying', 'top_songs', 'listening_year', 'plays_year'],
+        'artist' => [
+            'nowplaying', 'top_albums', 'last_albums', 'top_genres', 'loved_recent', 'listening_year', 'plays_year', 'albums_by_year',
+            'rediscover', 'half_heard', 'never_heard',
+        ],
+        'song' => ['nowplaying', 'top_songs', 'top_albums'],
+        'genre' => self::FITTING_TERM, 'language' => [...self::FITTING_TERM, 'radios'], 'country' => [...self::FITTING_TERM, 'radios'],
+        'decade' => self::FITTING_TERM,
+        'year' => [
+            'nowplaying', 'recent_played', 'top_albums', 'top_songs', 'top_artists', 'top_genres', 'top_countries', 'last_albums',
+            'last_songs', 'loved_recent', 'plays_year', 'never_heard',
+        ],
+        'playlist' => ['nowplaying', 'top_songs', 'top_albums', 'top_artists', 'top_genres', 'top_countries', 'decades', 'plays_year'],
+        'folder' => ['nowplaying', 'top_songs', 'top_albums', 'top_artists', 'top_genres', 'top_countries', 'decades'],
+        'artists' => ['nowplaying', 'top_countries', 'artists_by_year', 'quiet_artists'],
+        'albums' => ['nowplaying', 'recent_added', 'random_album', 'albums_by_year', 'rediscover', 'half_heard', 'never_heard'],
+        'compilations' => ['nowplaying'],
+        'songs' => ['nowplaying', 'on_this_day', 'loved_recent'],
+        'genres' => ['nowplaying', 'genres_by_year', 'stats_genres'],
+        'combine' => ['last_songs', 'last_albums', 'top_genres', 'top_countries', 'decades', 'albums'],
+        'charts' => [
+            'nowplaying', 'top_songs', 'top_albums', 'top_artists', 'top_genres', 'top_countries', 'artists_by_year', 'albums_by_year',
+            'genres_by_year',
+        ],
+        'personal' => [
+            'nowplaying', 'last_played', 'recent_played', 'last_songs', 'last_albums', 'last_artists', 'last_genres', 'top_songs',
+            'top_albums', 'top_artists', 'top_genres', 'top_countries', 'listening_year', 'plays_year', 'year_list', 'on_this_day',
+            'loved_recent', 'votes', 'listened', 'accepted',
+        ],
+        'terms' => ['nowplaying'],
+        'dates' => ['nowplaying', 'stats_decades', 'stats_added_year', 'stats_added_month'],
+        'explore' => [
+            'nowplaying', 'top_genres', 'top_countries', 'stats_genres', 'stats_decades', 'stats_languages', 'stats_countries',
+            'recent_added', 'random_album', 'decades', 'mix', 'playlist_tree', 'rediscover', 'half_heard', 'never_heard',
+            'quiet_artists', 'radios',
+        ],
+        'discover' => ['nowplaying', 'on_this_day', 'recent_added', 'random_album', 'rediscover'],
+        'discovery' => ['nowplaying'],
+        'history_year' => ['year_list'],
+        'stats' => ['listening_year', 'plays_year'],
+        'loved' => [
+            'nowplaying', 'top_songs', 'top_albums', 'top_artists', 'top_genres', 'top_countries', 'last_songs', 'last_albums',
+            'decades', 'random_album', 'rediscover',
+        ],
+        'recent' => ['nowplaying', 'last_played', 'on_this_day'],
+        'radios' => ['nowplaying'],
+        'statistic' => [],
+        'radio' => ['nowplaying', 'radios'],
+        'playlists' => ['nowplaying'],
+        'credits' => [],
+        'votes' => ['votes', 'accepted'],
+        'recommend' => ['votes', 'listened'],
+    ];
+    private const FITTING_TERM = [
+        'nowplaying', 'last_artists', 'top_artists', 'top_genres', 'top_countries', 'listening_year', 'plays_year', 'artists_by_year',
+        'albums_by_year', 'genres_by_year', 'recent_added', 'loved_recent', 'rediscover', 'half_heard', 'never_heard',
+    ];
 
     /** The general blocks that are only about the whole library. */
     private const WHOLE = ['votes', 'year_list', 'loved', 'sections', 'mix', 'listened', 'accepted', ...self::WHOLE_SHARED];
@@ -370,8 +430,16 @@ final class Layout
         return array_values(array_unique([...self::own($page), ...array_diff(self::GENERAL, $without)]));
     }
 
+    /** @return list<string> the blocks of catalogue() that make sense on a page, which are the ones to choose from */
+    public static function fitting(string $page): array
+    {
+        $page = self::type($page);
+        $all = self::catalogue($page);
+        return isset(self::FITTING[$page]) ? array_values(array_intersect($all, [...self::own($page), ...self::FITTING[$page]])) : $all;
+    }
+
     /**
-     * Blocks that can be added to a page, by what they are about.
+     * Blocks that can be added to a page, by what they are about. Only the ones that make sense there: see FITTING.
      *
      * @param list<string> $blocks some of the page, such as the ones that it does not have
      * @return array<string, list<string>> "page" has the ones that are only of this kind of page
@@ -379,6 +447,8 @@ final class Layout
     public static function offered(string $page, array $blocks): array
     {
         $page = self::type($page);
+        $fitting = self::fitting($page);
+        $blocks = array_filter($blocks, static fn (string $b): bool => in_array($b, $fitting, true) || self::isGenreBlock($page, $b));
         $names = [];
         foreach (self::SHARED as $name => [$of, $block]) {
             $names += $of === $page ? [$block => $name] : [];
@@ -396,7 +466,7 @@ final class Layout
         foreach ($groups as &$group) {
             usort($group, static fn (string $a, string $b): int => ($order[$names[$a] ?? $a] ?? 99) <=> ($order[$names[$b] ?? $b] ?? 99));
         }
-        return array_filter(array_diff_key($groups, array_flip(self::ELSEWHERE[$page] ?? [])));
+        return array_filter($groups);
     }
 
     /** @return list<string> ways in which a block can show its items, or nothing when there is only one */
@@ -463,7 +533,7 @@ final class Layout
         $limit = match (true) {
             $block === 'albums' => (int) ($this->settings['paging.gallery_items'] ?? 24),
             in_array("$page.$block", ['songs.songs', 'recent.songs', 'artists.table'], true) => (int) ($this->settings['paging.list_rows'] ?? Pages::LIST_ROWS),
-            $block === 'songs' || "$page.$block" === 'plays.plays' => (int) ($this->settings['paging.table_rows'] ?? 250),
+            $block === 'songs' => (int) ($this->settings['paging.table_rows'] ?? 250),
             default => self::size($page, $block)[1],
         };
         $usual = $limit ? ['limit' => $limit] : [];

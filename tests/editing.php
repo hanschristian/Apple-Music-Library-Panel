@@ -152,20 +152,26 @@ $offered = static function (string $path): array {
     preg_match_all('~value="add:([a-z_-]+):~', $menu[0] ?? '', $match);
     return $match[1];
 };
-$playing = ['last_songs', 'last_artists', 'last_genres', 'recent_played'];
-same('the statistics do not offer the last plays', [], array_values(array_intersect($playing, $offered('stats/'))));
-same('recent/ does, and not the years', ['last_songs', 'recent_played'], array_values(array_intersect(['last_songs', 'recent_played', 'plays_year', 'stats_genres'], $offered('recent/'))));
+foreach (['home', 'own'] as $type) {
+    same("$type can have every block", Layout::catalogue($type), Layout::fitting($type));
+}
+foreach (array_keys(array_diff_key(Layout::DEFAULTS, ['own' => 0])) as $type) {
+    same("$type has its own blocks and some of the others", [[], true], [
+        array_diff(Layout::own($type), Layout::fitting($type)), count(Layout::fitting($type)) < count(Layout::catalogue($type)),
+    ]);
+}
+same('the radios only offer what is about them', ['nowplaying', 'map', 'stations'], array_values(array_intersect(['nowplaying', 'map', 'stations', 'top_songs', 'loved', 'votes'], Layout::fitting('radios'))));
+same('the statistics do not offer the last plays', [], array_values(array_intersect(['last_songs', 'last_artists', 'last_genres', 'recent_played'], $offered('stats/'))));
+same('a block that is no longer offered stays', true, (new Layout(['blocks.radios' => ['rows' => [['size' => 'full', 'columns' => [[['block' => 'top_songs']]]]]]]))->has('radios', 'top_songs'));
 same('the themes have a title', true, str_contains(owner('', ['edit' => ''])->body, '<p class="label">The library in numbers</p>'));
 $empty = ['nowplaying', 'mix'];
 foreach (['' => 'home', 'personal/' => 'personal', 'loved/' => 'loved', 'recent/' => 'recent', 'stats/' => 'stats', $artist => 'artist', 'album/the-lanterns/harbour-lights/' => 'album'] as $path => $type) {
     $all = Layout::catalogue($type);
-    same("every block of $type is offered or on the page", [], array_values(array_diff($all, [
-        ...$offered($path), ...(new Layout($settings->all()))->names($type), ...($type === 'stats' ? ['nowplaying', 'last_played', 'last_albums', ...$playing] : []),
-        ...($type === 'recent' ? [
-            'listening_year', 'plays_year', 'artists_by_year', 'albums_by_year', 'genres_by_year', 'year_list', 'on_this_day',
-            'stats_genres', 'stats_decades', 'stats_languages', 'stats_countries', 'stats_added_year', 'stats_added_month',
-        ] : []),
-    ])));
+    same("what fits $type is offered or on the page", [], array_values(array_diff(
+        Layout::fitting($type),
+        [...$offered($path), ...(new Layout($settings->all()))->names($type)]
+    )));
+    same("nothing else is offered on $type", [], array_values(array_diff($offered($path), ['text'], Layout::fitting($type))));
     foreach ([0, 1] as $n) {
         $items = array_map(static fn (string $block): array => ['block' => $block] + (isset(Layout::views($block)[$n]) ? ['view' => Layout::views($block)[$n]] : []), $all);
         $settings->edit("blocks.$type", ['rows' => [['size' => 'full', 'columns' => [$items]]]]);

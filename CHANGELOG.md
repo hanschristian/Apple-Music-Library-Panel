@@ -2,6 +2,12 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.56.0 · 1 Jan 2027
+
+### Changed
+- **+ Add** only offers on each kind of page the blocks that make sense there. The home page and the pages of the owner still have all of them. What is already on a page stays. [How it works](docs/editing.md#blocks).
+- On medium screens, the header has two lines instead of three: the title and the search, and below them the menu in the whole width. This now goes up to 1200 px, where the search could fall alone to a second line.
+
 ## 0.55.0 · 1 Jan 2027
 
 ### Removed
