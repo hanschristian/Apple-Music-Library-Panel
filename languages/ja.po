@@ -3042,9 +3042,6 @@ msgstr "国のデータ：DB-IP.com"
 msgid "panel.visits_countries_title"
 msgstr "DB-IP：各訪問の国を示す無料リスト"
 
-msgid "panel.bots.disguised"
-msgstr "ブラウザを名乗るボット"
-
 #. Country of {name}
 msgid "panel.country_of"
 msgstr "{name}の国"
@@ -3201,22 +3198,6 @@ msgstr "セッション"
 msgid "panel.visits.sessions_help"
 msgstr "30分以内に続けて見られたページ"
 
-#. Not found
-msgid "panel.visits.notfound"
-msgstr "見つからない"
-
-#. Requests for addresses that do not exist
-msgid "panel.visits.notfound_help"
-msgstr "存在しないアドレスへのアクセス"
-
-#. Bots
-msgid "panel.visits.bots"
-msgstr "ボット"
-
-#. Requests of crawlers and other programs, counted apart
-msgid "panel.visits.bots_help"
-msgstr "クローラーなどのプログラムからのアクセス（別集計）"
-
 #. Pages per session
 msgid "panel.visits.per_session"
 msgstr "1セッションのページ数"
@@ -3292,10 +3273,6 @@ msgstr "結果のない検索"
 #. Pages not found
 msgid "panel.visit_lists.notfound"
 msgstr "見つからないページ"
-
-#. Bots
-msgid "panel.visit_lists.bots"
-msgstr "ボット"
 
 #. Library
 msgid "panel.cards.library.title"
@@ -3541,6 +3518,42 @@ msgstr "アルバム"
 msgid "panel.cards.discogs.help"
 msgstr "サイトは各アルバムのDiscogsのレコードから、原盤年、スタイル、レーベル、クレジットなどを取り込みます。オーディオファイルとミュージックは何も変わりません。ここでの選択は、読み込みでも変わりません。"
 
+#. Visitors now
+msgid "panel.cards.now.title"
+msgstr "現在の訪問者"
+
+#. The people who have the website on their screen at this moment: the page that each one is viewing, where they came from and their country. It is read from the log of the server, and nothing is kept. Your own visits do not count, as in the other figures. With JavaScript, it is updated once a minute.
+msgid "panel.cards.now.help"
+msgstr "今サイトを画面に表示している人の一覧です。見ているページ、どこから来たか、国を示します。サーバーの記録から読み取り、何も保存しません。ほかの数字と同じく、自分の訪問は数えません。JavaScriptが有効なら、1分ごとに更新されます。"
+
+#. In the last {minutes} minutes
+msgid "panel.now_visitors"
+msgstr "直近{minutes}分間"
+
+#. Page they are viewing
+msgid "panel.now_page"
+msgstr "見ているページ"
+
+#. Where they come from
+msgid "panel.now_source"
+msgstr "どこから来たか"
+
+#. Country
+msgid "panel.now_country"
+msgstr "国"
+
+#. This needs the access log of the web server, which cannot be read here.
+msgid "panel.now_no_log"
+msgstr "Webサーバーのアクセスログが必要ですが、ここでは読み取れません。"
+
+#. Update
+msgid "panel.update_now"
+msgstr "更新"
+
+#. See the visitors of this moment again
+msgid "panel.update_now_title"
+msgstr "現在の訪問者をもう一度表示"
+
 #. Visits
 msgid "panel.cards.visits.title"
 msgstr "訪問"
@@ -3553,9 +3566,9 @@ msgstr "サーバーの記録から集計し、Cookieは使いません。サイ
 msgid "panel.cards.blocked_bots.title"
 msgstr "ブロックするボット"
 
-#. A blocked bot gets an error instead of the page. It can still try, so it stays in the figures. The bots that say they are a browser cannot be blocked here.
+#. A blocked bot gets an error instead of the page. The bots that say they are a browser cannot be blocked here.
 msgid "panel.cards.blocked_bots.help"
-msgstr "ブロックしたボットには、ページの代わりにエラーを返します。アクセスの試みは続くため、数字には残ります。ブラウザを名乗るボットはここではブロックできません。"
+msgstr "ブロックしたボットには、ページの代わりにエラーを返します。ブラウザを名乗るボットはここではブロックできません。"
 
 #. Bots that cannot enter
 msgid "panel.settings.site.blocked_bots"

@@ -11,15 +11,11 @@ final class VisitStore
     public const REFERRER = 2;
     public const BROWSER = 3;
     public const SYSTEM = 4;
-    public const BOT = 5;
     public const DEVICE = 6;
 
     // Kinds of known visitors.
     public const PERSON = 1;
     public const OWNER = 2;
-
-    /** Name, among the bots, of the ones that say that they are the browser of a person. */
-    public const DISGUISED = 'disguised';
 
     /** @var array<int, array<string, int>> */
     private array $texts = [];
@@ -61,19 +57,12 @@ final class VisitStore
         $this->db->run('INSERT INTO search VALUES (?, ?, ?, ?, ?)', [$time, $day, $query, $results, $language]);
     }
 
-    public function addBot(int $day, string $name): void
+    /** An address that does not exist also waits until the visitor is known to be a person. */
+    public function addNotFound(int $day, int $visitor, string $path, bool $isPerson): void
     {
         $this->db->run(
-            'INSERT INTO bot VALUES (?, ?, 1) ON CONFLICT (day, name) DO UPDATE SET hits = hits + 1',
-            [$day, $this->text(self::BOT, $name)]
-        );
-    }
-
-    public function addNotFound(int $day, string $path): void
-    {
-        $this->db->run(
-            'INSERT INTO notfound VALUES (?, ?, 1) ON CONFLICT (day, path) DO UPDATE SET hits = hits + 1',
-            [$day, $this->text(self::PATH, $path)]
+            'INSERT INTO notfound VALUES (?, ?, ?, ?, 1) ON CONFLICT (day, visitor, path) DO UPDATE SET hits = hits + 1',
+            [$day, $visitor, $this->text(self::PATH, $path), (int) $isPerson]
         );
     }
 
@@ -106,6 +95,7 @@ final class VisitStore
         $this->db->run('INSERT INTO known VALUES (?, ?, ?)', [$visitor, $day, self::PERSON]);
         $moved = $this->db->run('INSERT INTO pageview SELECT * FROM waiting WHERE visitor = ?', [$visitor])->rowCount();
         $this->db->run('DELETE FROM waiting WHERE visitor = ?', [$visitor]);
+        $this->db->run('UPDATE notfound SET person = 1 WHERE visitor = ?', [$visitor]);
         return $moved;
     }
 
@@ -116,6 +106,7 @@ final class VisitStore
             $this->db->upsert('known', ['visitor' => $visitor, 'day' => $day, 'kind' => self::OWNER], ['visitor']);
             $this->db->run('DELETE FROM waiting WHERE visitor = ?', [$visitor]);
             $this->db->run('DELETE FROM pageview WHERE visitor = ?', [$visitor]);
+            $this->db->run('DELETE FROM notfound WHERE visitor = ?', [$visitor]);
         }
     }
 
@@ -126,21 +117,16 @@ final class VisitStore
             'DELETE FROM visitor_lang WHERE day = ? AND visitor NOT IN (SELECT visitor FROM known WHERE kind = ?)',
             [$day, self::PERSON]
         );
-        $bot = $this->text(self::BOT, self::DISGUISED);
-        $this->db->run('DELETE FROM bot WHERE day = ? AND name = ?', [$day, $bot]);
-        $this->db->run('INSERT INTO bot SELECT day, ?, COUNT(*) FROM waiting WHERE day = ? GROUP BY day', [$bot, $day]);
         $this->db->run('INSERT OR REPLACE INTO daily
-            SELECT ?, COUNT(*), COUNT(DISTINCT visitor), COUNT(DISTINCT session),
-                (SELECT COALESCE(SUM(hits), 0) FROM bot WHERE day = ?),
-                (SELECT COALESCE(SUM(hits), 0) FROM notfound WHERE day = ?)
-            FROM pageview WHERE day = ?', [$day, $day, $day, $day]);
+            SELECT ?, COUNT(*), COUNT(DISTINCT visitor), COUNT(DISTINCT session)
+            FROM pageview WHERE day = ?', [$day, $day]);
     }
 
     /** Deletes what is older than a day, and the texts that nothing uses any more. */
     public function forgetBefore(int $day): void
     {
         $deleted = 0;
-        foreach (['pageview', 'search', 'visitor_lang', 'notfound', 'bot', 'daily'] as $table) {
+        foreach (['pageview', 'search', 'visitor_lang', 'notfound', 'daily'] as $table) {
             $deleted += $this->db->run("DELETE FROM $table WHERE day < ?", [$day])->rowCount();
         }
         if ($deleted > 0) {
@@ -153,14 +139,16 @@ final class VisitStore
     {
         $this->db->run("DELETE FROM state WHERE name LIKE 'salt.%' AND CAST(SUBSTR(name, 6) AS INTEGER) < ?", [$day]);
         $this->db->run('DELETE FROM known WHERE day < ?', [$day]);
-        if ($this->db->run('DELETE FROM waiting WHERE day < ?', [$day])->rowCount() > 0) {
+        $deleted = $this->db->run('DELETE FROM waiting WHERE day < ?', [$day])->rowCount()
+            + $this->db->run('DELETE FROM notfound WHERE person = 0 AND day < ?', [$day])->rowCount();
+        if ($deleted > 0) {
             $this->forgetTexts();
         }
     }
 
     private function forgetTexts(): void
     {
-        $used = ['SELECT path FROM notfound', 'SELECT name FROM bot'];
+        $used = ['SELECT path FROM notfound'];
         foreach (['pageview', 'waiting'] as $table) {
             foreach (['path', 'referrer', 'device', 'browser', 'os'] as $column) {
                 $used[] = "SELECT $column FROM $table WHERE $column IS NOT NULL";

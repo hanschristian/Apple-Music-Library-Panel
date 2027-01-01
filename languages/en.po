@@ -2343,9 +2343,6 @@ msgstr "Data of countries from DB-IP.com"
 msgid "panel.visits_countries_title"
 msgstr "DB-IP, the free list that gives the country of each visit"
 
-msgid "panel.bots.disguised"
-msgstr "Bots that say they are a browser"
-
 msgid "panel.country_of"
 msgstr "Country of {name}"
 
@@ -2463,18 +2460,6 @@ msgstr "Sessions"
 msgid "panel.visits.sessions_help"
 msgstr "Pages of one visitor with less than 30 minutes between them"
 
-msgid "panel.visits.notfound"
-msgstr "Not found"
-
-msgid "panel.visits.notfound_help"
-msgstr "Requests for addresses that do not exist"
-
-msgid "panel.visits.bots"
-msgstr "Bots"
-
-msgid "panel.visits.bots_help"
-msgstr "Requests of crawlers and other programs, counted apart"
-
 msgid "panel.visits.per_session"
 msgstr "Pages per session"
 
@@ -2531,9 +2516,6 @@ msgstr "Searches without results"
 
 msgid "panel.visit_lists.notfound"
 msgstr "Pages not found"
-
-msgid "panel.visit_lists.bots"
-msgstr "Bots"
 
 msgid "panel.cards.library.title"
 msgstr "Library"
@@ -2718,6 +2700,33 @@ msgstr "Albums"
 msgid "panel.cards.discogs.help"
 msgstr "The website takes data from the Discogs record of each album, such as the original year, the styles, the label and the credits. Nothing changes in your audio files or in Music. What you choose here is not changed by any import."
 
+msgid "panel.cards.now.title"
+msgstr "Visitors now"
+
+msgid "panel.cards.now.help"
+msgstr "The people who have the website on their screen at this moment: the page that each one is viewing, where they came from and their country. It is read from the log of the server, and nothing is kept. Your own visits do not count, as in the other figures. With JavaScript, it is updated once a minute."
+
+msgid "panel.now_visitors"
+msgstr "In the last {minutes} minutes"
+
+msgid "panel.now_page"
+msgstr "Page they are viewing"
+
+msgid "panel.now_source"
+msgstr "Where they come from"
+
+msgid "panel.now_country"
+msgstr "Country"
+
+msgid "panel.now_no_log"
+msgstr "This needs the access log of the web server, which cannot be read here."
+
+msgid "panel.update_now"
+msgstr "Update"
+
+msgid "panel.update_now_title"
+msgstr "See the visitors of this moment again"
+
 msgid "panel.cards.visits.title"
 msgstr "Visits"
 
@@ -2728,7 +2737,7 @@ msgid "panel.cards.blocked_bots.title"
 msgstr "Blocked bots"
 
 msgid "panel.cards.blocked_bots.help"
-msgstr "A blocked bot gets an error instead of the page. It can still try, so it stays in the figures. The bots that say they are a browser cannot be blocked here."
+msgstr "A blocked bot gets an error instead of the page. The bots that say they are a browser cannot be blocked here."
 
 msgid "panel.settings.site.blocked_bots"
 msgstr "Bots that cannot enter"

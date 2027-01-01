@@ -5,12 +5,13 @@ namespace MusicLibrary\Panel\Sections;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use MusicLibrary\Analytics\AccessLog;
+use MusicLibrary\Analytics\Countries;
+use MusicLibrary\Analytics\Now;
 use MusicLibrary\Analytics\Reports;
-use MusicLibrary\Panel\Field;
 use MusicLibrary\Panel\Section;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\Db;
-use MusicLibrary\Storage\VisitStore;
 
 /** Visits to the website. */
 final class Analytics extends Section
@@ -31,29 +32,40 @@ final class Analytics extends Section
         foreach ($reports === null ? [] : Reports::lists() as $list) {
             $lists[$list] = $reports->top($list, self::ROWS);
         }
+        // Only there when a person did not find a page.
+        if (!($lists['notfound']['rows'] ?? [])) {
+            unset($lists['notfound']);
+        }
         return [
             'template' => 'analytics', 'title' => $this->t('nav.analytics'), 'period' => $period, 'lists' => $lists,
             'totals' => $reports?->totals(), 'series' => $reports?->series() ?? [],
             'byMonth' => $reports?->isByMonth() ?? false, 'lastDay' => $reports?->lastDay(),
-            'lastReading' => $reports?->lastReading(), 'bots' => $this->bots($lists['bots']['rows'] ?? []),
+            'lastReading' => $reports?->lastReading(), 'now' => $this->now(), 'bots' => $this->bots(),
         ];
     }
 
-    /**
-     * The bots that can be blocked: the ones blocked now, the ones of the period and the known ones.
-     *
-     * @param list<array{name: string, total: int}> $seen
-     * @return list<string>
-     */
-    private function bots(array $seen): array
+    /** @return list<array{page: string, source: ?string, country: ?string}>|null null when the access log cannot be read */
+    private function now(): ?array
+    {
+        if ($this->desk->accessLog === '') {
+            return null;
+        }
+        $address = parse_url($this->desk->origin);
+        $places = dirname($this->desk->analytics) . '/countries.mmdb';
+        return (new Now(
+            new AccessLog($this->desk->accessLog),
+            is_file($places) ? new Countries($places) : null,
+            $this->desk->view->base,
+            $address['host'] ?? ''
+        ))->visitors($this->desk->now);
+    }
+
+    /** @return list<string> the bots that can be blocked: the ones blocked now and the known ones */
+    private function bots(): array
     {
         $names = [];
-        foreach ([$this->desk->view->settings['site.blocked_bots'] ?? [], array_column($seen, 'name'), self::KNOWN] as $list) {
-            foreach ($list as $name) {
-                if ($name !== VisitStore::DISGUISED && Field::isBot((string) $name)) {
-                    $names[strtolower((string) $name)] ??= (string) $name;
-                }
-            }
+        foreach ([...($this->desk->view->settings['site.blocked_bots'] ?? []), ...self::KNOWN] as $name) {
+            $names[strtolower((string) $name)] ??= (string) $name;
         }
         ksort($names);
         return array_values($names);

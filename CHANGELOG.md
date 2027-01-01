@@ -2,6 +2,17 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.54.0 · 1 Jan 2027
+
+### Added
+- **Visitors now**, in **Analytics**: the people who are on the website at this moment, with the page that each one is viewing, where they came from and their country. It is read from the access log and nothing is kept. [How it works](docs/analytics.md#visitors-now).
+
+### Changed
+- **Pages not found** only has the addresses that a person asked for, and it is only there when there are some. Almost all of them were of programs that try addresses.
+
+### Removed
+- The figures and the list of bots, in **Analytics** and in its file. The bots that are blocked stay blocked, and they are still chosen there. The database of the visits loses what it had about bots and about the addresses that programs asked for.
+
 ## 0.53.0 · 1 Jan 2027
 
 ### Added

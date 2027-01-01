@@ -5,6 +5,7 @@ declare(strict_types=1);
 use MusicLibrary\Analytics\AccessLog;
 use MusicLibrary\Analytics\Collector;
 use MusicLibrary\Analytics\Countries;
+use MusicLibrary\Analytics\Now;
 use MusicLibrary\Analytics\Reports;
 use MusicLibrary\Analytics\UserAgent;
 use MusicLibrary\Storage\Db;
@@ -107,7 +108,7 @@ $collector = new Collector(
     $search->count(...),
     ['203.0.113.9']
 );
-$none = ['pageviews' => 0, 'searches' => 0, 'notfound' => 0, 'bots' => 0];
+$none = ['pageviews' => 0, 'searches' => 0];
 file_put_contents("$folder/access-Mar-2026.gz", gzencode(
     logLine($noon - 90000, '/music/albums/', referrer: 'https://www.example.org/list')
     . logLine($noon - 89999, '/music/nowplaying.json', status: 404)
@@ -131,6 +132,11 @@ file_put_contents($log, implode('', [
     logLine($noon + 11, '/music/search/?q=no+such+thing', PHONE, address: '2001:db8::5'),
     logLine($noon + 12, '/music/nowplaying', PHONE, address: '2001:db8::5'),
     logLine($noon + 12, '/music/nothing/', status: 404),
+    // Who asks for these addresses is not a person, or is the owner
+    logLine($noon + 12, '/music/site.js.map', FIREFOX, 404, '198.51.100.3'),
+    logLine($noon + 12, '/music/wp-login.php', 'curl/8.0', 404),
+    logLine($noon + 12, '/music/typed-wrong/', FIREFOX, 404),
+    logLine($noon + 20, '/music/typed-wrong/', FIREFOX, 404),
     // A bot that says that it is a browser, and the owner
     logLine($noon + 12, '/music/albums/', FIREFOX, address: '198.51.100.3'),
     logLine($noon + 12, '/music/site.js?lang=de', FIREFOX, address: '198.51.100.3'),
@@ -149,12 +155,12 @@ file_put_contents($log, implode('', [
     logLine($noon + 5000, '/music/genres/'),
 ]));
 $now = $noon + 5030;
-same('first reading', ['pageviews' => 8, 'searches' => 2, 'notfound' => 1, 'bots' => 1], $collector->run($now, 12));
+same('first reading', ['pageviews' => 8, 'searches' => 2], $collector->run($now, 12));
 same('the last minute waits', [], $visits->rows("SELECT 1 FROM dict WHERE value = '/music/genres/'"));
 same('a line counts once', $none, $collector->run($now, 12));
 same('days', [
-    ['day' => 20260309, 'pageviews' => 1, 'visitors' => 1, 'sessions' => 1, 'bot_hits' => 0, 'notfound' => 0],
-    ['day' => 20260310, 'pageviews' => 7, 'visitors' => 2, 'sessions' => 3, 'bot_hits' => 3, 'notfound' => 1],
+    ['day' => 20260309, 'pageviews' => 1, 'visitors' => 1, 'sessions' => 1],
+    ['day' => 20260310, 'pageviews' => 7, 'visitors' => 2, 'sessions' => 3],
 ], $visits->rows('SELECT * FROM daily'));
 same('no address is kept', [], array_filter(
     $visits->rows('SELECT value FROM dict UNION ALL SELECT query FROM search UNION ALL SELECT value FROM state'),
@@ -165,9 +171,6 @@ same('no address is kept', [], array_filter(
 $late = [logLine($noon + 5031, '/music/date/', FIREFOX, address: '198.51.100.9'), logLine($noon + 5100, '/music/nowplaying', FIREFOX, address: '198.51.100.9')];
 file_put_contents($log, $late[0], FILE_APPEND);
 same('a page that waits', ['pageviews' => 1] + $none, $collector->run($noon + 5095, 12));
-same('it is among the bots', 3, $visits->value(
-    "SELECT hits FROM bot JOIN dict ON dict.id = bot.name WHERE day = 20260310 AND value = 'disguised'"
-));
 file_put_contents($log, $late[1], FILE_APPEND);
 same('it counts later', ['pageviews' => 1] + $none, $collector->run($noon + 5200, 12));
 
@@ -180,7 +183,9 @@ same('the same visitor and session', [3, 4], array_values($visits->rows('SELECT 
 same('the same salt', $salt, $store->salt(20260310));
 $collector->run($noon + 86400, 12);
 same('no salt after the day', [], $visits->rows("SELECT name FROM state WHERE name = 'salt.20260310'"));
-same('nothing waits after the day', [[], []], [$visits->rows('SELECT * FROM waiting'), $visits->rows('SELECT * FROM known')]);
+same('nothing waits after the day', [[], [], [1]], [$visits->rows('SELECT * FROM waiting'), $visits->rows('SELECT * FROM known'),
+    array_column($visits->rows('SELECT person FROM notfound'), 'person')]);
+same('the paths of the bots are not kept', [], $visits->rows("SELECT 1 FROM dict WHERE value = '/music/site.js.map'"));
 
 // Reports
 $reports = new Reports($visits, 'all', new DateTimeImmutable('2026-03-11', $zone), 'en');
@@ -189,7 +194,7 @@ $lists = [
     'entry' => ['/music/' => 2, '/music/albums/' => 1, '/music/date/' => 1, '/music/songs/' => 1],
     'referrers' => ['example.org/list' => 1], 'channels' => ['direct' => 4, 'referral' => 1], 'countries' => ['' => 1, 'ES' => 2, 'JP' => 1], 'languages' => ['en' => 3, 'ja' => 1],
     'devices' => ['desktop' => 9, 'mobile' => 2], 'searches' => ['lanterns' => 1, 'no such thing' => 1],
-    'searches_empty' => ['no such thing' => 1], 'notfound' => ['/music/nothing/' => 1], 'bots' => ['Googlebot' => 1, 'disguised' => 2],
+    'searches_empty' => ['no such thing' => 1], 'notfound' => ['/music/nothing/' => 1],
 ];
 foreach ($lists as $list => $expected) {
     $rows = array_column($reports->top($list, 15)['rows'], 'total', 'name');
@@ -274,6 +279,52 @@ try {
     $error = $exception::class;
 }
 same('no log', [RuntimeException::class, $before], [$error, $store->get('read_until')]);
+
+// The visitors of this moment
+$list = 'https://www.example.com/music/albums/';
+file_put_contents($log, str_repeat(logLine($noon - 9000, '/music/songs/', address: '192.0.2.99') . logLine($noon - 9000, '/other/'), 3000) . implode('', [
+    // Reads a page for a long time, and came from a forum
+    logLine($noon - 3000, '/music/', referrer: 'https://forum.example.org/topic/5?user=secret'),
+    logLine($noon - 2999, '/music/nowplaying', referrer: 'https://www.example.com/music/'),
+    logLine($noon - 1600, '/music/albums/?sort=year', referrer: 'https://www.example.com/music/'),
+    logLine($noon - 60, '/music/nowplaying', referrer: "$list?sort=year"),
+    // Came back after a while, this time directly
+    logLine($noon - 5000, '/music/', PHONE, address: '2001:db8::5', referrer: 'https://forum.example.org/'),
+    logLine($noon - 100, '/music/radio/', PHONE, address: '2001:db8::5'),
+    logLine($noon - 99, '/music/nowplaying', PHONE, address: '2001:db8::5'),
+    // Left, a bot, a bot that says that it is a browser, and the owner
+    logLine($noon - 400, '/music/nowplaying', address: '192.0.2.8', referrer: $list),
+    logLine($noon - 50, '/music/nowplaying', 'Mozilla/5.0 (compatible; Googlebot/2.1)'),
+    logLine($noon - 50, '/music/albums/', FIREFOX, address: '198.51.100.3'),
+    logLine($noon - 50, '/music/nowplaying', FIREFOX),
+    logLine($noon - 40, '/music/nowplaying?own', FIREFOX),
+    logLine($noon - 30, '/music/charts/', FIREFOX),
+]));
+$moment = new Now(new AccessLog($log), new Countries("$folder/countries.mmdb"), '/music/', 'www.example.com');
+same('visitors now', [
+    ['page' => '/music/albums/', 'source' => 'forum.example.org/topic/5', 'country' => 'ES'],
+    ['page' => '/music/radio/', 'source' => null, 'country' => 'JP'],
+], $moment->visitors($noon));
+same('nobody now', [], $moment->visitors($noon + 400));
+unlink($log);
+same('no log for the visitors now', null, $moment->visitors($noon));
+
+// A database of before loses the bots and the addresses that did not say who asked for them
+mkdir("$folder/visits-before");
+foreach (['001_analytics', '002_state', '003_people'] as $name) {
+    copy("$root/sql/analytics/$name.sql", "$folder/visits-before/$name.sql");
+}
+$old = new Db(':memory:');
+$old->migrate("$folder/visits-before");
+$old->run("INSERT INTO dict VALUES (1, 1, '/music/'), (2, 1, '/music/site.js.map'), (3, 5, 'Googlebot')");
+$old->run('INSERT INTO pageview (ts, day, visitor, session, path) VALUES (1, 20260310, 1, 1, 1)');
+$old->run('INSERT INTO notfound VALUES (20260310, 2, 9), (20260310, 1, 1)');
+$old->run('INSERT INTO bot VALUES (20260310, 3, 50)');
+$old->run('INSERT INTO daily VALUES (20260310, 1, 1, 1, 50, 10)');
+$old->migrate("$root/sql/analytics");
+same('only people are left', [[1], [], [['day' => 20260310, 'pageviews' => 1, 'visitors' => 1, 'sessions' => 1]]], [
+    array_column($old->rows('SELECT id FROM dict'), 'id'), $old->rows('SELECT * FROM notfound'), $old->rows('SELECT * FROM daily'),
+]);
 
 // The language of a visitor is in the log once a day
 $script = visit('site.js', query: ['lang' => 'es']);

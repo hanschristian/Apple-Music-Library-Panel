@@ -15,6 +15,10 @@ final class AccessLog
 {
     private const LINE = '~^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+)[^"]*" (\d{3}) \S+ "([^"]*)" "([^"]*)"~';
 
+    /** Bytes that are read at a time from the end, and at most. */
+    private const PART = 262144;
+    private const MOST = 8388608;
+
     /**
      * @param string $current file that is being written
      * @param string $archive file of each month, compressed or not. {month} is its name, such as Dec-2026
@@ -69,6 +73,39 @@ final class AccessLog
         if ($current < array_pop($before) || $now !== $before) {
             throw new RuntimeException('The server was moving the access log. Nothing was read; the next time it will be.');
         }
+    }
+
+    /**
+     * The requests of a folder of the website since a moment, from the end of the file that is being written.
+     *
+     * @return list<array{address: string, time: int, method: string, target: string, status: int, referrer: string, agent: string}>|null
+     *     null when it cannot be read
+     */
+    public function last(string $folder, int $since): ?array
+    {
+        $file = is_readable($this->current) ? @fopen($this->current, 'r') : false;
+        if ($file === false) {
+            return null;
+        }
+        $start = $size = (int) fstat($file)['size'];
+        do {
+            $start = max(0, $start - self::PART);
+            fseek($file, $start);
+            // The first line of a part is not complete.
+            $first = $start > 0 ? fgets($file) : '';
+            $line = (string) fgets($file);
+            $isEnough = $start === 0 || $size - $start >= self::MOST
+                || (preg_match(self::LINE, $line) && self::request($line, $since, PHP_INT_MAX) === null);
+        } while (!$isEnough);
+        fseek($file, $start + strlen((string) $first));
+        $requests = [];
+        while (($line = fgets($file)) !== false) {
+            if (str_contains($line, " $folder") && $request = self::request($line, $since, PHP_INT_MAX)) {
+                $requests[] = $request;
+            }
+        }
+        fclose($file);
+        return array_values(array_filter($requests, static fn (array $r): bool => str_starts_with($r['target'], $folder)));
     }
 
     /** @return iterable<string> */

@@ -2,7 +2,8 @@
    1. Forms with data-live: the page changes without being loaded again.
    2. Lists with data-column: the links of the menus are ordered by dragging them.
    3. What is suggested while a city or several genres are written.
-   4. Passkeys. */
+   4. Passkeys.
+   5. The visitors of this moment, once a minute. */
 (() => {
   'use strict';
   const { all, element, say, later, message } = Forms;
@@ -263,6 +264,18 @@
       }
     });
   }
+
+  /* ---- 5. Visitors of this moment ---- */
+  if (document.getElementById('now')) setInterval(async () => {
+    const card = document.getElementById('now');
+    // Not while it is being used: a link with the focus, or the explanation.
+    if (document.hidden || !card || card.contains(document.activeElement) || card.querySelector(':popover-open')) return;
+    try {
+      const answer = await fetch(location.href);
+      const now = new DOMParser().parseFromString(await answer.text(), 'text/html').getElementById('now');
+      if (now) card.replaceWith(now);
+    } catch { /* Without connection, the card stays as it is */ }
+  }, 60000);
 
   Forms.autosave(show);
 

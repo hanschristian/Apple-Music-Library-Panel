@@ -15,7 +15,7 @@ While there is no `config.ini`, `src/Install/Installer.php` answers instead, and
 
 ## Bots
 
-The bots chosen in Analytics, in the control panel, do not get any page, only an error 403. They are in the setting `site.blocked_bots`. The name is looked for in the user agent, so it does not stop the ones that say that they are a browser. The control panel and `api/` always answer, so that a mistake can be undone. The attempts stay in the access log, and the analytics count them among the bots.
+The bots chosen in Analytics, in the control panel, do not get any page, only an error 403. They are in the setting `site.blocked_bots`. The name is looked for in the user agent, so it does not stop the ones that say that they are a browser. The control panel and `api/` always answer, so that a mistake can be undone. The attempts stay in the access log, and the analytics do not count them.
 
 ## Addresses
 

@@ -41,7 +41,7 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Votes | Songs that the [visitors vote for](visitors.md#votes) |
 | Recommendations | Songs that the [visitors recommend](visitors.md#recommendations), and which ones are on the website |
 | Agent guide | How to install, use and remove the agent, and what it sends |
-| Analytics | Visits, [read from the access log](analytics.md) of the server, and the bots that are blocked |
+| Analytics | The [visitors of this moment](analytics.md#visitors-now), the visits, [read from the access log](analytics.md) of the server, and the bots that are blocked |
 | Account | Email, password, passkeys, second step and open sessions |
 
 Each field is saved when it is changed, and the links of the menus can be dragged. Without JavaScript there is a Save button in each form, and arrows to move things. The only exception are the passkeys, which browsers only offer to JavaScript.

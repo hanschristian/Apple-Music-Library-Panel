@@ -3062,9 +3062,6 @@ msgstr "Länderdaten von DB-IP.com"
 msgid "panel.visits_countries_title"
 msgstr "DB-IP, die kostenlose Liste, die das Land jedes Besuchs angibt"
 
-msgid "panel.bots.disguised"
-msgstr "Bots, die sich als Browser ausgeben"
-
 #. Country of {name}
 msgid "panel.country_of"
 msgstr "Land von {name}"
@@ -3221,22 +3218,6 @@ msgstr "Sitzungen"
 msgid "panel.visits.sessions_help"
 msgstr "Seiten eines Besuchers mit weniger als 30 Minuten Abstand"
 
-#. Not found
-msgid "panel.visits.notfound"
-msgstr "Nicht gefunden"
-
-#. Requests for addresses that do not exist
-msgid "panel.visits.notfound_help"
-msgstr "Anfragen nach Adressen, die es nicht gibt"
-
-#. Bots
-msgid "panel.visits.bots"
-msgstr "Bots"
-
-#. Requests of crawlers and other programs, counted apart
-msgid "panel.visits.bots_help"
-msgstr "Anfragen von Crawlern und anderen Programmen, getrennt gezählt"
-
 #. Pages per session
 msgid "panel.visits.per_session"
 msgstr "Seiten pro Sitzung"
@@ -3312,10 +3293,6 @@ msgstr "Suchen ohne Ergebnis"
 #. Pages not found
 msgid "panel.visit_lists.notfound"
 msgstr "Nicht gefundene Seiten"
-
-#. Bots
-msgid "panel.visit_lists.bots"
-msgstr "Bots"
 
 #. Library
 msgid "panel.cards.library.title"
@@ -3561,6 +3538,42 @@ msgstr "Alben"
 msgid "panel.cards.discogs.help"
 msgstr "Die Website übernimmt Daten von der Discogs-Platte jedes Albums, etwa Originaljahr, Stile, Label und Mitwirkende. In Ihren Audiodateien und in Musik ändert sich nichts. Was Sie hier wählen, ändert kein Import."
 
+#. Visitors now
+msgid "panel.cards.now.title"
+msgstr "Besucher jetzt"
+
+#. The people who have the website on their screen at this moment: the page that each one is viewing, where they came from and their country. It is read from the log of the server, and nothing is kept. Your own visits do not count, as in the other figures. With JavaScript, it is updated once a minute.
+msgid "panel.cards.now.help"
+msgstr "Die Personen, die die Website gerade auf dem Bildschirm haben: welche Seite sie ansehen, woher sie kamen und ihr Land. Das wird aus dem Serverprotokoll gelesen, und nichts wird gespeichert. Deine eigenen Besuche zählen nicht, wie bei den anderen Zahlen. Mit JavaScript wird es einmal pro Minute aktualisiert."
+
+#. In the last {minutes} minutes
+msgid "panel.now_visitors"
+msgstr "In den letzten {minutes} Minuten"
+
+#. Page they are viewing
+msgid "panel.now_page"
+msgstr "Seite, die sie ansehen"
+
+#. Where they come from
+msgid "panel.now_source"
+msgstr "Woher sie kommen"
+
+#. Country
+msgid "panel.now_country"
+msgstr "Land"
+
+#. This needs the access log of the web server, which cannot be read here.
+msgid "panel.now_no_log"
+msgstr "Dafür ist das Zugriffsprotokoll des Webservers nötig, das hier nicht gelesen werden kann."
+
+#. Update
+msgid "panel.update_now"
+msgstr "Aktualisieren"
+
+#. See the visitors of this moment again
+msgid "panel.update_now_title"
+msgstr "Die Besucher dieses Moments erneut anzeigen"
+
 #. Visits
 msgid "panel.cards.visits.title"
 msgstr "Besuche"
@@ -3573,9 +3586,9 @@ msgstr "Aus dem Serverprotokoll, ohne Cookies. Es zählen nur Besucher, deren Br
 msgid "panel.cards.blocked_bots.title"
 msgstr "Blockierte Bots"
 
-#. A blocked bot gets an error instead of the page. It can still try, so it stays in the figures. The bots that say they are a browser cannot be blocked here.
+#. A blocked bot gets an error instead of the page. The bots that say they are a browser cannot be blocked here.
 msgid "panel.cards.blocked_bots.help"
-msgstr "Ein blockierter Bot erhält einen Fehler statt der Seite. Er kann es weiter versuchen und bleibt daher in den Zahlen. Bots, die sich als Browser ausgeben, lassen sich hier nicht blockieren."
+msgstr "Ein blockierter Bot erhält einen Fehler statt der Seite. Bots, die sich als Browser ausgeben, lassen sich hier nicht blockieren."
 
 #. Bots that cannot enter
 msgid "panel.settings.site.blocked_bots"

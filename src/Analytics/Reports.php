@@ -48,9 +48,7 @@ final class Reports
         'searches_empty' => 'SELECT LOWER(query) AS name, COUNT(*) AS total FROM search
              WHERE day >= :start AND results = 0 GROUP BY LOWER(query)',
         'notfound' => 'SELECT d.value AS name, SUM(n.hits) AS total FROM notfound n JOIN dict d ON d.id = n.path
-             WHERE n.day >= :start GROUP BY n.path',
-        'bots' => 'SELECT d.value AS name, SUM(b.hits) AS total FROM bot b JOIN dict d ON d.id = b.name
-             WHERE b.day >= :start GROUP BY b.name',
+             WHERE n.day >= :start AND n.person = 1 GROUP BY n.path',
     ];
 
     private const SEARCH_ENGINES = '~^(android-app://com\.google\.android\.googlequicksearchbox$|((m|html|lens|images|[a-z]{2})\.)?'
@@ -77,12 +75,12 @@ final class Reports
         return array_keys(self::LISTS);
     }
 
-    /** @return array{pageviews: int, visitors: int, sessions: int, notfound: int, bots: int} */
+    /** @return array{pageviews: int, visitors: int, sessions: int} */
     public function totals(): array
     {
         return array_map(intval(...), $this->db->rows(
-            'SELECT SUM(pageviews) AS pageviews, SUM(visitors) AS visitors, SUM(sessions) AS sessions,
-                 SUM(notfound) AS notfound, SUM(bot_hits) AS bots FROM daily WHERE day >= ?',
+            'SELECT SUM(pageviews) AS pageviews, SUM(visitors) AS visitors, SUM(sessions) AS sessions
+                 FROM daily WHERE day >= ?',
             [$this->start]
         )[0]);
     }

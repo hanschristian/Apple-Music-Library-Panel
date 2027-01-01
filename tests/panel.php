@@ -476,12 +476,33 @@ $visits->run("INSERT INTO dict (id, kind, value) VALUES (1, 1, '/music/'), (2, 2
 foreach (['today', 'yesterday', '-40 days'] as $i => $day) {
     [$time, $day] = [strtotime("$day 12:00"), date('Ymd', strtotime("$day 12:00"))];
     $visits->run('INSERT INTO pageview (ts, day, visitor, session, path, device) VALUES (?, ?, 1, ?, 1, 2)', [$time, $day, $i]);
-    $visits->run('INSERT INTO daily VALUES (?, 1, 1, 1, 0, 0)', [$day]);
+    $visits->run('INSERT INTO daily VALUES (?, 1, 1, 1)', [$day]);
 }
 foreach (['7d' => 2, '30d' => 2, '12m' => 3, 'all' => 3] as $period => $total) {
     $body = panel("analytics/?period=$period")->body;
     same("visits: $period", [true, true], [str_contains($body, '<figure class="chart">'), str_contains($body, "<strong>$total</strong>")]);
 }
+$body = panel('analytics/?period=30d')->body;
+same('nothing about bots or pages not found', [false, false], [str_contains($body, 'id="list-bots"'), str_contains($body, 'id="list-notfound"')]);
+same('without an access log', true, str_contains($body, 'This needs the access log'));
+putenv("MUSIC_STORAGE_ACCESS_LOG=$folder/now.log");
+same('an access log that is not there', true, str_contains(panel('analytics/')->body, 'This needs the access log'));
+foreach ([['7', 'albums/', 'https://forum.example.org/topic/5'], ['8', '', '-']] as [$number, $path, $referrer]) {
+    foreach ([[70, $path, $referrer], [69, 'nowplaying', "https://example.com/music/$path"]] as [$seconds, $asked, $from]) {
+        file_put_contents("$folder/now.log", sprintf(
+            "192.0.2.%s - - [%s] \"GET /music/%s HTTP/2.0\" 200 512 \"%s\" \"Mozilla/5.0 (Macintosh) Safari/605.1.15\"\n",
+            $number, gmdate('d/M/Y:H:i:s +0000', time() - $seconds), $asked, $from
+        ), FILE_APPEND);
+    }
+}
+$body = panel('analytics/?period=30d')->body;
+same('visitors now, in the panel', [true, true, true], array_map(static fn (string $text): bool => str_contains($body, $text), [
+    '<strong>2</strong>', '<td><a href="/music/albums/"', 'href="https://forum.example.org/topic/5"',
+]));
+putenv('MUSIC_STORAGE_ACCESS_LOG');
+$visits->run("INSERT INTO dict (id, kind, value) VALUES (3, 1, '/music/gone/')");
+$visits->run('INSERT INTO notfound VALUES (?, 1, 3, 1, 1)', [date('Ymd')]);
+same('a page that a person did not find', true, str_contains(panel('analytics/?period=30d')->body, 'id="list-notfound"'));
 same('file of visits', 'text/csv; charset=utf-8', panel('analytics/?file=csv&period=30d')->headers['Content-Type']);
 
 // Passkeys

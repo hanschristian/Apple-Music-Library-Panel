@@ -28,6 +28,7 @@ final class Desk
     /**
      * @param string $images folder of the images
      * @param string $analytics file of the database of visits
+     * @param string $accessLog file of the log of the web server
      * @param string $language the default one of the website
      */
     public function __construct(
@@ -38,6 +39,7 @@ final class Desk
         private readonly string $images,
         public readonly Access $access,
         public readonly string $analytics,
+        public readonly string $accessLog,
         public readonly string $language,
         public readonly int $now,
         public readonly string $origin,

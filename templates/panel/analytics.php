@@ -7,8 +7,10 @@
  * @var array<string, array{rows: list<array{name: string, total: int}>, total: int}> $lists
  * @var int|null $lastDay
  * @var int|null $lastReading
+ * @var list<array{page: string, source: ?string, country: ?string}>|null $now visitors, or null when the access log cannot be read
  * @var list<string> $bots that can be blocked
  */
+use MusicLibrary\Analytics\Now;
 use MusicLibrary\Analytics\Reports;
 use MusicLibrary\I18n\Languages;
 
@@ -22,7 +24,6 @@ $text = function (string $list, string $name) use ($form): string {
         $list === 'languages' => Languages::ALL[$name] ?? $name,
         $list === 'devices' && $this->text->has("panel.devices.$name") => $this->text->t("panel.devices.$name"),
         $list === 'channels' => $this->text->t("panel.channels.$name"),
-        $list === 'bots' && $this->text->has("panel.bots.$name") => $this->text->t("panel.bots.$name"),
         default => $name,
     };
     // The address of the panel is not sent to the other website.
@@ -35,6 +36,20 @@ $text = function (string $list, string $name) use ($form): string {
         : self::e($plain);
 };
 ?>
+<section class="card" id="now" aria-labelledby="now-h"><?= $form->head('now', $now === null ? '' : '<a class="pill" href="' . $this->url("admin/analytics/?period=$period#now") . '" title="' . $form->t('update_now_title') . '">' . $form->t('update_now') . '</a>') ?>
+<?php if ($now === null): ?>
+<p><?= $form->t('now_no_log') ?></p>
+<?php else: ?>
+<ul class="tiles"><li class="inner"><span><?= $form->t('now_visitors', ['minutes' => Now::MINUTES]) ?></span> <strong><?= $this->number(count($now)) ?></strong></li></ul>
+<?php if ($now): ?>
+<div class="scroll"><table><thead><tr><th scope="col"><?= $form->t('now_page') ?></th><th scope="col"><?= $form->t('now_source') ?></th><th scope="col"><?= $form->t('now_country') ?></th></tr></thead><tbody>
+<?php foreach ($now as $visitor): ?>
+<tr><td><?= $text('pages', $visitor['page']) ?></td><td><?= $visitor['source'] === null ? $text('channels', 'direct') : $text('referrers', $visitor['source']) ?></td><td><?= $text('countries', (string) $visitor['country']) ?></td></tr>
+<?php endforeach ?>
+</tbody></table></div>
+<?php endif ?>
+<?php endif ?>
+</section>
 <nav class="seg wrap" aria-label="<?= $form->t('period') ?>">
 <?php foreach (array_keys(Reports::PERIODS) as $name): ?>
 <a href="<?= $this->url("admin/analytics/?period=$name") ?>" title="<?= $form->t('period_title', ['name' => $this->text->t("panel.periods.$name")]) ?>"<?= $name === $period ? ' aria-current="page"' : '' ?>><?= $form->t("periods.$name") ?></a>

@@ -16,7 +16,8 @@ use MusicLibrary\Storage\VisitStore;
  * the next, or found again from the hash.
  *
  * Many bots say that they are a browser. The pages of a visitor only count when the script of the
- * website, which bots hardly ever run, has also asked for the song that plays.
+ * website, which bots hardly ever run, has also asked for the song that plays. The same goes
+ * for the addresses that do not exist.
  */
 final class Collector
 {
@@ -33,12 +34,10 @@ final class Collector
     private const FIRST = 60;
 
     /** Sections that are not for visitors. */
-    private const PRIVATE = '~^((admin|api|audio|listen)(/|$)|health$)~';
+    public const PRIVATE = '~^((admin|api|audio|listen)(/|$)|health$)~';
 
     /** What the script asks for on every page. The first one is that of the static website that came before. */
     private const SIGNS = ['nowplaying.json', 'nowplaying'];
-
-    private const LONGEST = 300;
 
     /**
      * @param string $base path of the website, with both slashes
@@ -60,7 +59,7 @@ final class Collector
 
     /**
      * @param int $months how long the visits are kept
-     * @return array{pageviews: int, searches: int, notfound: int, bots: int} what was added
+     * @return array{pageviews: int, searches: int} what was added
      */
     public function run(int $now, int $months): array
     {
@@ -78,10 +77,10 @@ final class Collector
         });
     }
 
-    /** @return array{pageviews: int, searches: int, notfound: int, bots: int} */
+    /** @return array{pageviews: int, searches: int} */
     private function read(int $after, int $until): array
     {
-        $added = ['pageviews' => 0, 'searches' => 0, 'notfound' => 0, 'bots' => 0];
+        $added = ['pageviews' => 0, 'searches' => 0];
         $days = $last = $searches = [];
         foreach ($this->log->read($this->base, $after, $until) as $request) {
             [$path, $query] = explode('?', explode('#', $request['target'], 2)[0], 2) + [1 => ''];
@@ -95,14 +94,7 @@ final class Collector
             }
             $day = $this->day($time);
             $agent = new UserAgent($request['agent']);
-            $bot = $agent->bot();
-            if ($bot !== null) {
-                $this->visits->addBot($day, $bot);
-                $added['bots']++;
-                $days[$day] = true;
-                continue;
-            }
-            if (!in_array($request['method'], ['GET', 'HEAD'], true)) {
+            if ($agent->bot() !== null || !in_array($request['method'], ['GET', 'HEAD'], true)) {
                 continue;
             }
             parse_str($query, $values);
@@ -117,9 +109,10 @@ final class Collector
                 continue;
             }
             if ($status === 404) {
-                $this->visits->addNotFound($day, mb_substr($path, 0, self::LONGEST));
-                $added['notfound']++;
-                $days[$day] = true;
+                $kind = $this->visits->kind($visitor);
+                if ($kind !== VisitStore::OWNER) {
+                    $this->visits->addNotFound($day, $visitor, mb_substr($path, 0, Source::LONGEST), $kind === VisitStore::PERSON);
+                }
                 continue;
             }
             if (!in_array($status, [200, 304], true)) {
@@ -152,8 +145,8 @@ final class Collector
                 : self::number("$visitor:$time");
             $last[$visitor] = [$time, $session];
             $this->visits->addPage($time, $day, $visitor, $session, [
-                'path' => mb_substr($path, 0, self::LONGEST),
-                'referrer' => $this->source($request['referrer'], $values['utm_source'] ?? ''),
+                'path' => mb_substr($path, 0, Source::LONGEST),
+                'referrer' => Source::find($request['referrer'], $values['utm_source'] ?? '', $this->host, $this->base),
                 'country' => $this->countries?->find($request['address']),
                 'device' => $agent->device(), 'browser' => $agent->browser(), 'system' => $agent->system(),
             ], $kind === VisitStore::PERSON);
@@ -209,27 +202,6 @@ final class Collector
             return strlen($bytes) === 16 ? substr($bytes, 0, 8) : $bytes;
         };
         return $this->own !== [] && in_array($network($address), array_map($network, $this->own), true);
-    }
-
-    /**
-     * Where a visit comes from: the page with the link, without its query, or what the link says in utm_source,
-     * which goes first. Null for a link of this website, or when it is not known.
-     */
-    private function source(string $referrer, string $label): ?string
-    {
-        $label = trim((string) preg_replace('~^https?://~i', '', mb_scrub($label)));
-        if (preg_match('~^[\w.-]+(/[^\s?#]*)?$~u', $label)) {
-            return mb_substr(rtrim(strtolower(strtok($label, '/')) . strstr($label, '/'), '/'), 0, self::LONGEST);
-        }
-        $parts = parse_url(mb_scrub($referrer));
-        $host = preg_replace('~^www\.~', '', strtolower($parts['host'] ?? ''));
-        $path = $parts['path'] ?? '/';
-        if ($host === '' || ($host === preg_replace('~^www\.~', '', $this->host) && str_starts_with("$path/", $this->base))) {
-            return null;
-        }
-        // Apps give their name instead of an address.
-        $scheme = in_array($parts['scheme'] ?? '', ['http', 'https'], true) ? '' : ($parts['scheme'] ?? '') . '://';
-        return mb_substr($scheme . $host . rtrim($path, '/'), 0, self::LONGEST);
     }
 
     private function day(int $time): int

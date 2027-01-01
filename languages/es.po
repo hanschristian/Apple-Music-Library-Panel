@@ -3062,9 +3062,6 @@ msgstr "Datos de los países de DB-IP.com"
 msgid "panel.visits_countries_title"
 msgstr "DB-IP, la lista gratuita que da el país de cada visita"
 
-msgid "panel.bots.disguised"
-msgstr "Robots que dicen ser un navegador"
-
 #. Country of {name}
 msgid "panel.country_of"
 msgstr "País de {name}"
@@ -3221,22 +3218,6 @@ msgstr "Sesiones"
 msgid "panel.visits.sessions_help"
 msgstr "Páginas de un visitante con menos de 30 minutos entre ellas"
 
-#. Not found
-msgid "panel.visits.notfound"
-msgstr "No encontradas"
-
-#. Requests for addresses that do not exist
-msgid "panel.visits.notfound_help"
-msgstr "Peticiones de direcciones que no existen"
-
-#. Bots
-msgid "panel.visits.bots"
-msgstr "Robots"
-
-#. Requests of crawlers and other programs, counted apart
-msgid "panel.visits.bots_help"
-msgstr "Peticiones de rastreadores y otros programas, contadas aparte"
-
 #. Pages per session
 msgid "panel.visits.per_session"
 msgstr "Páginas por sesión"
@@ -3312,10 +3293,6 @@ msgstr "Búsquedas sin resultados"
 #. Pages not found
 msgid "panel.visit_lists.notfound"
 msgstr "Páginas no encontradas"
-
-#. Bots
-msgid "panel.visit_lists.bots"
-msgstr "Robots"
 
 #. Library
 msgid "panel.cards.library.title"
@@ -3561,6 +3538,42 @@ msgstr "Álbumes"
 msgid "panel.cards.discogs.help"
 msgstr "La web toma datos del disco de cada álbum en Discogs, como el año original, los estilos, el sello y los créditos. No cambia nada en tus archivos de audio ni en Música. Lo que eliges aquí no lo cambia ninguna importación."
 
+#. Visitors now
+msgid "panel.cards.now.title"
+msgstr "Visitantes ahora"
+
+#. The people who have the website on their screen at this moment: the page that each one is viewing, where they came from and their country. It is read from the log of the server, and nothing is kept. Your own visits do not count, as in the other figures. With JavaScript, it is updated once a minute.
+msgid "panel.cards.now.help"
+msgstr "Las personas que tienen la web en pantalla en este momento: la página que está viendo cada una, de dónde vino y su país. Se lee del registro del servidor y no se guarda nada. Tus visitas no cuentan, como en las demás cifras. Con JavaScript, se actualiza una vez por minuto."
+
+#. In the last {minutes} minutes
+msgid "panel.now_visitors"
+msgstr "En los últimos {minutes} minutos"
+
+#. Page they are viewing
+msgid "panel.now_page"
+msgstr "Página que están viendo"
+
+#. Where they come from
+msgid "panel.now_source"
+msgstr "De dónde vienen"
+
+#. Country
+msgid "panel.now_country"
+msgstr "País"
+
+#. This needs the access log of the web server, which cannot be read here.
+msgid "panel.now_no_log"
+msgstr "Necesita el registro de accesos del servidor web, que aquí no se puede leer."
+
+#. Update
+msgid "panel.update_now"
+msgstr "Actualizar"
+
+#. See the visitors of this moment again
+msgid "panel.update_now_title"
+msgstr "Volver a ver los visitantes de este momento"
+
 #. Visits
 msgid "panel.cards.visits.title"
 msgstr "Visitas"
@@ -3573,9 +3586,9 @@ msgstr "Del registro del servidor, sin cookies. Solo cuentan los visitantes cuyo
 msgid "panel.cards.blocked_bots.title"
 msgstr "Robots bloqueados"
 
-#. A blocked bot gets an error instead of the page. It can still try, so it stays in the figures. The bots that say they are a browser cannot be blocked here.
+#. A blocked bot gets an error instead of the page. The bots that say they are a browser cannot be blocked here.
 msgid "panel.cards.blocked_bots.help"
-msgstr "Un robot bloqueado recibe un error en lugar de la página. Puede seguir intentándolo, así que sigue en las cifras. Los robots que dicen ser un navegador no se pueden bloquear aquí."
+msgstr "Un robot bloqueado recibe un error en lugar de la página. Los robots que dicen ser un navegador no se pueden bloquear aquí."
 
 #. Bots that cannot enter
 msgid "panel.settings.site.blocked_bots"
