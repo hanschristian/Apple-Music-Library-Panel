@@ -56,7 +56,7 @@ It also shows how the music changes year by year: the place of each artist and o
 
 ## Recently played
 
-`recent/` has each song once, by its last play, in a table like the one of all the songs, with the last artists, albums and genres. `recent/plays/` is the whole listening history, play by play, also with the songs that are not in the library.
+`recent/` has each song once, by its last play, in a table like the one of all the songs, with the last artists, albums and genres.
 
 **Last played** is also an order of every list of songs. A list in that order shows when each song was last played, and the ones that have never been played go last.
 

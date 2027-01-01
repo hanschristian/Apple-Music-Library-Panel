@@ -80,7 +80,7 @@ $paths = array_merge($paths, [
     '', 'artists/', 'albums/', 'combine/', 'songs/', 'songs/page/2/', 'genres/', 'grouping/', 'language/',
     'country/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/', 'recent/', 'radio/', 'playlist/',
     'credits/', 'search/', 'stats/genres/', 'stats/decades/', 'stats/languages/', 'stats/countries/', 'stats/added-year/',
-    'stats/added-month/', 'stats/listen-year/', 'recent/plays/', 'history/2025/', 'discover/', 'discover/half-heard/',
+    'stats/added-month/', 'stats/listen-year/', 'history/2025/', 'discover/', 'discover/half-heard/',
     'discover/never-heard/', 'discover/quiet-artists/', 'votes/', 'recommend/',
 ]);
 foreach (array_keys(Languages::ALL) as $language) {
@@ -182,8 +182,10 @@ same('each song once, by its last play', array_column(
     $library->rows('SELECT path FROM songs WHERE path IS NOT NULL AND heard_at > 0 ORDER BY heard_at DESC, sort, id LIMIT 50'),
     'path'
 ), $match[1]);
-same('with the link to every play', true, str_contains($recent, 'href="/music/recent/plays/"'));
-same('every play', min(250, (int) $library->value('SELECT COUNT(*) FROM plays WHERE duplicate = 0')), substr_count(explode('</ol>', explode('<ol class="rows">', visit('recent/plays/')->body)[1])[0], '<li>'));
+same('the plays have no page of their own', [[301, '/music/recent/'], [301, '/music/recent/'], false], [
+    ...array_map(static fn (string $path): array => [visit($path)->status, visit($path)->headers['Location'] ?? null], ['recent/plays/', 'recent/plays/page/2/']),
+    str_contains($recent, 'recent/plays'),
+]);
 same('a year without plays', 404, visit('history/1999/')->status);
 $scoped = static fn (string $sql): array => array_column($library->rows($sql), 'id');
 $scope = Scope::songs($scoped("SELECT id FROM songs WHERE title = 'Paper Boats'"));

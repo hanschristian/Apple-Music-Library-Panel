@@ -18,7 +18,7 @@ final class Menu
     public const FOOTER = 'footer';
 
     /** Pages that are not a section, and can be linked. */
-    private const OTHERS = [Pages::PLAYS, Pages::COMPILATIONS, 'grouping/', 'credits/', 'search/'];
+    private const OTHERS = [Pages::COMPILATIONS, 'grouping/', 'credits/', 'search/'];
 
     /** @var array<string, string> names of the sections by path */
     private readonly array $sections;

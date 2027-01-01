@@ -249,17 +249,9 @@ msgstr "Aller au contenu"
 msgid "nav_label"
 msgstr "Rubriques"
 
-#. Last.fm scrobbles and plays in Apple Music, merged without duplicates.
-msgid "recent.sources"
-msgstr "Scrobbles Last.fm et écoutes dans Apple Music, fusionnés sans doublons."
-
 #. No plays yet.
 msgid "recent.empty"
 msgstr "Aucune écoute pour l’instant."
-
-#. {first} to {last}
-msgid "recent.span"
-msgstr "Du {first} au {last}"
 
 #. No loved songs or albums yet.
 msgid "loved.empty"
@@ -320,10 +312,6 @@ msgstr "Instrumental"
 #. Recently played
 msgid "nav.recent"
 msgstr "Écouté récemment"
-
-#. Listening history
-msgid "nav.plays"
-msgstr "Historique d’écoute"
 
 #. Artists
 msgid "nav.artists"
@@ -399,10 +387,6 @@ msgstr "Croisements"
 #. Every song that I have played, by the last time
 msgid "nav_titles.recent"
 msgstr "Chaque titre que j’ai écouté, selon la dernière fois"
-
-#. Everything I have listened to, play by play, newest first
-msgid "nav_titles.plays"
-msgstr "Tout ce que j’ai écouté, écoute par écoute, du plus récent au plus ancien"
 
 #. Browse every artist in the library
 msgid "nav_titles.artists"
@@ -589,10 +573,6 @@ msgstr "Voir tous les albums ajoutés récemment"
 #. Full charts: {period}
 msgid "titles.period_charts"
 msgstr "Classements complets : {period}"
-
-#. Full history →
-msgid "more.history"
-msgstr "Historique complet →"
 
 #. Recently played →
 msgid "more.recent"
@@ -2246,10 +2226,6 @@ msgstr "Coups de cœur : {songs} et {albums}."
 #. Everything that I have listened to, by the last time: {songs}.
 msgid "pages.recent_description"
 msgstr "Tout ce que j’ai écouté, selon la dernière fois : {songs}."
-
-#. Listening history: {plays}.
-msgid "pages.plays_description"
-msgstr "Historique d’écoute : {plays}."
 
 #. {songs} on {albums} by {artists}.
 msgid "pages.term_summary"
@@ -4021,10 +3997,6 @@ msgstr "Morceaux favoris"
 msgid "panel.page_types.recent"
 msgstr "Écouté récemment"
 
-#. Listening history
-msgid "panel.page_types.plays"
-msgstr "Historique d’écoute"
-
 #. All radio stations
 msgid "panel.page_types.radios"
 msgstr "Toutes les radios"
@@ -4224,10 +4196,6 @@ msgstr "Morceaux et albums favoris"
 #. Sections to explore
 msgid "panel.blocks.sections"
 msgstr "Rubriques à explorer"
-
-#. Plays
-msgid "panel.blocks.plays"
-msgstr "Écoutes"
 
 #. Radio stations
 msgid "panel.blocks.stations"

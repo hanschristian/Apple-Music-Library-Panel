@@ -216,8 +216,7 @@ final class View
     /** Name of a general page, such as the one of the statistics. */
     public function pageName(string $path): string
     {
-        $entry = array_search($path, [...array_filter(App::MENU, is_string(...)), ...App::MENU['explore'], ...App::MENU['personal'],
-            'plays' => Pages::PLAYS], true);
+        $entry = array_search($path, [...array_filter(App::MENU, is_string(...)), ...App::MENU['explore'], ...App::MENU['personal']], true);
         return match (true) {
             $path === '' => $this->custom('title'),
             $entry !== false => $this->text->t("nav.$entry"),

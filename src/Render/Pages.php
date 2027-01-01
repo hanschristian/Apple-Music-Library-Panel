@@ -37,9 +37,6 @@ final class Pages
     /** Page of the compilations, which is also the one of Various Artists. */
     public const COMPILATIONS = 'albums/compilations/';
 
-    /** Page of every play, one by one. */
-    public const PLAYS = 'recent/plays/';
-
     /** Rows of the tables of artists, songs and albums, when the settings do not say it. */
     public const LIST_ROWS = 50;
 
@@ -112,7 +109,7 @@ final class Pages
     {
         $sections = [
             '', 'artists/', 'albums/', 'songs/', 'date/', 'explore/', 'personal/', 'charts/', 'stats/', 'loved/',
-            'recent/', self::PLAYS, 'radio/', 'playlist/', 'votes/', 'recommend/', 'credits/', 'search/', 'combine/', 'discover/',
+            'recent/', 'radio/', 'playlist/', 'votes/', 'recommend/', 'credits/', 'search/', 'combine/', 'discover/',
         ];
         yield from array_merge($sections, array_values(self::TERMS), array_map(Statistics::path(...), Statistics::CHARTS));
         yield from array_map(Discoveries::path(...), array_keys(Discoveries::LISTS));
@@ -180,7 +177,6 @@ final class Pages
             ],
             'loved/' => $this->loved() + ['crumbs' => $personal()],
             'recent/' => $this->recent() + ['crumbs' => $personal()],
-            self::PLAYS => $this->plays() + ['crumbs' => [...$personal(), $this->view->section('recent', 'recent/')]],
             'radio/' => $this->mapView() + [
                 'type' => 'radios', 'name' => $t('nav.radios'),
                 'description' => $t('pages.radios_description', [
@@ -424,20 +420,6 @@ final class Pages
         return $this->songPages('recent/', 'recent', $scope, $total) + [
             'type' => 'recent', 'name' => $this->text->t('nav.recent'), 'total' => $total,
             'description' => $this->text->t('pages.recent_description', ['songs' => $this->text->n('units.song', $total)]),
-        ];
-    }
-
-    /** @return array<string, mixed> every play, also those of songs that are not in the library */
-    private function plays(): array
-    {
-        $history = $this->insights->history();
-        $pager = $this->pager(self::PLAYS, $history['total'], $this->view->layout->block('plays', 'plays')['limit']);
-        return [
-            'type' => 'plays', 'name' => $this->text->t('nav.plays'), 'pager' => $pager, 'history' => $history,
-            'plays' => $this->insights->plays($pager['size'], $pager['start']),
-            'description' => $this->text->t('pages.plays_description', [
-                'plays' => $this->text->n('units.play', $history['total']),
-            ]),
         ];
     }
 

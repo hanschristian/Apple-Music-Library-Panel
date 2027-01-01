@@ -229,17 +229,9 @@ msgstr "本文へスキップ"
 msgid "nav_label"
 msgstr "セクション"
 
-#. Last.fm scrobbles and plays in Apple Music, merged without duplicates.
-msgid "recent.sources"
-msgstr "Last.fm のスクロブルと Apple Music の再生を、重複なしでまとめています。"
-
 #. No plays yet.
 msgid "recent.empty"
 msgstr "まだ再生履歴はありません。"
-
-#. {first} to {last}
-msgid "recent.span"
-msgstr "{first}〜{last}"
 
 #. No loved songs or albums yet.
 msgid "loved.empty"
@@ -300,10 +292,6 @@ msgstr "インストゥルメンタル"
 #. Recently played
 msgid "nav.recent"
 msgstr "最近聴いた曲"
-
-#. Listening history
-msgid "nav.plays"
-msgstr "再生履歴"
 
 #. Artists
 msgid "nav.artists"
@@ -379,10 +367,6 @@ msgstr "組み合わせ"
 #. Every song that I have played, by the last time
 msgid "nav_titles.recent"
 msgstr "聴いたことのあるすべての曲（最後に聴いた順）"
-
-#. Everything I have listened to, play by play, newest first
-msgid "nav_titles.plays"
-msgstr "これまでの再生を1回ずつすべて（新しい順）"
 
 #. Browse every artist in the library
 msgid "nav_titles.artists"
@@ -569,10 +553,6 @@ msgstr "最近追加したすべてのアルバムを見る"
 #. Full charts: {period}
 msgid "titles.period_charts"
 msgstr "すべてのチャート：{period}"
-
-#. Full history →
-msgid "more.history"
-msgstr "すべての履歴 →"
 
 #. Recently played →
 msgid "more.recent"
@@ -2226,10 +2206,6 @@ msgstr "お気に入り：{songs}、{albums}。"
 #. Everything that I have listened to, by the last time: {songs}.
 msgid "pages.recent_description"
 msgstr "聴いたことのあるすべての曲（最後に聴いた順）：{songs}。"
-
-#. Listening history: {plays}.
-msgid "pages.plays_description"
-msgstr "再生履歴：{plays}。"
 
 #. {songs} on {albums} by {artists}.
 msgid "pages.term_summary"
@@ -4001,10 +3977,6 @@ msgstr "お気に入りの曲"
 msgid "panel.page_types.recent"
 msgstr "最近聴いた曲"
 
-#. Listening history
-msgid "panel.page_types.plays"
-msgstr "再生履歴"
-
 #. All radio stations
 msgid "panel.page_types.radios"
 msgstr "すべてのラジオ局"
@@ -4204,10 +4176,6 @@ msgstr "お気に入りの曲とアルバム"
 #. Sections to explore
 msgid "panel.blocks.sections"
 msgstr "探索するセクション"
-
-#. Plays
-msgid "panel.blocks.plays"
-msgstr "再生"
 
 #. Radio stations
 msgid "panel.blocks.stations"

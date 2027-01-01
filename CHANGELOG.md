@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.55.0 · 1 Jan 2027
+
+### Removed
+- `recent/plays/`, the page with every play one by one. What has been played lately is only in `recent/`, where each song is once, and the old address leads there. No play is deleted: the statistics and the summary of each year still count all of them.
+
 ## 0.54.0 · 1 Jan 2027
 
 ### Added

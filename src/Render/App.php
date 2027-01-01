@@ -45,7 +45,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.54.0';
+    public const VERSION = '0.55.0';
 
     /** Website of the project. */
     public const WEBSITE = 'https://hanschristian.net/music/';
@@ -82,6 +82,7 @@ final class App
     /** Addresses that sections had before. */
     public const MOVED = [
         'decades/' => 'date/', 'languages/' => 'language/', 'playlist/radio-stations/' => 'radio/', 'history/' => 'stats/',
+        'recent/plays/' => 'recent/',
     ];
 
     /** Results of each kind in the suggestions of the search. */
@@ -628,7 +629,7 @@ final class App
                 "{$this->base}albums/" . ($match[2] ?? '') . '?sort=' . self::ALBUM_ORDERS[$match[1]]
             );
         }
-        $moved = self::MOVED[$path] ?? self::MOVED["$path/"] ?? (string) preg_replace('~(^|/)index\.(html|php)$~', '$1', $path);
+        $moved = self::MOVED[$match[1] ?? ''] ?? self::MOVED["$path/"] ?? (string) preg_replace('~(^|/)index\.(html|php)$~', '$1', $path);
         if ($moved !== $path) {
             return Response::redirect($this->base . $moved);
         }

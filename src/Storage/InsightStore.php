@@ -147,18 +147,6 @@ final class InsightStore
         )[0];
     }
 
-    /** @return list<array<string, mixed>> plays, newest first, each one with its song when it is in the library */
-    public function plays(int $limit, int $offset): array
-    {
-        $plays = $this->db->rows(
-            'SELECT h.song_id, p.played_at, h.artist, h.title, h.album ' . self::HEARD
-            . ' ORDER BY p.played_at DESC, p.id DESC LIMIT ? OFFSET ?',
-            [$limit, $offset]
-        );
-        $songs = $this->catalog->songsById(array_filter(array_column($plays, 'song_id')));
-        return array_map(static fn (array $p): array => $p + ['song' => $songs[$p['song_id'] ?? 0] ?? null], $plays);
-    }
-
     /**
      * Most played of one of PERIODS, as in chart().
      *

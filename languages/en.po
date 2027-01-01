@@ -199,14 +199,8 @@ msgstr "Skip to content"
 msgid "nav_label"
 msgstr "Sections"
 
-msgid "recent.sources"
-msgstr "Last.fm scrobbles and plays in Apple Music, merged without duplicates."
-
 msgid "recent.empty"
 msgstr "No plays yet."
-
-msgid "recent.span"
-msgstr "{first} to {last}"
 
 msgid "loved.empty"
 msgstr "No loved songs or albums yet."
@@ -252,9 +246,6 @@ msgstr "Instrumental"
 
 msgid "nav.recent"
 msgstr "Recently played"
-
-msgid "nav.plays"
-msgstr "Listening history"
 
 msgid "nav.artists"
 msgstr "Artists"
@@ -312,9 +303,6 @@ msgstr "Combine"
 
 msgid "nav_titles.recent"
 msgstr "Every song that I have played, by the last time"
-
-msgid "nav_titles.plays"
-msgstr "Everything I have listened to, play by play, newest first"
 
 msgid "nav_titles.artists"
 msgstr "Browse every artist in the library"
@@ -456,9 +444,6 @@ msgstr "See every recently added album"
 
 msgid "titles.period_charts"
 msgstr "Full charts: {period}"
-
-msgid "more.history"
-msgstr "Full history →"
 
 msgid "more.recent"
 msgstr "Recently played →"
@@ -1703,9 +1688,6 @@ msgstr "Loved: {songs} and {albums}."
 
 msgid "pages.recent_description"
 msgstr "Everything that I have listened to, by the last time: {songs}."
-
-msgid "pages.plays_description"
-msgstr "Listening history: {plays}."
 
 msgid "pages.term_summary"
 msgstr "{songs} on {albums} by {artists}."
@@ -3063,9 +3045,6 @@ msgstr "Loved songs"
 msgid "panel.page_types.recent"
 msgstr "Recently played"
 
-msgid "panel.page_types.plays"
-msgstr "Listening history"
-
 msgid "panel.page_types.radios"
 msgstr "All radio stations"
 
@@ -3215,9 +3194,6 @@ msgstr "Loved songs and albums"
 
 msgid "panel.blocks.sections"
 msgstr "Sections to explore"
-
-msgid "panel.blocks.plays"
-msgstr "Plays"
 
 msgid "panel.blocks.stations"
 msgstr "Radio stations"

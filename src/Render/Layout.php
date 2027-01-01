@@ -42,7 +42,7 @@ final class Layout
     public const LISTS = ['albums', 'songs'];
 
     /** Blocks whose items go on in other pages. */
-    public const PAGED = [...self::LISTS, 'table', 'plays'];
+    public const PAGED = [...self::LISTS, 'table'];
 
     /** How a block can show its items. The first one is the usual one, except in USUAL_VIEWS. */
     private const VIEWS = [
@@ -83,7 +83,7 @@ final class Layout
     /** Columns that the tables do not show unless the owner wants them. */
     private const HIDDEN = ['loved.songs' => ['year', 'time', 'plays'], 'year.songs' => ['year'], 'recent.songs' => ['year', 'time', 'plays']];
 
-    /** Blocks that had another name, or were several ones, until 0.38.0. The plays of recent/ had their own page in 0.52.0. */
+    /** Blocks that had another name, or were several ones, until 0.38.0. recent/ had the plays one by one until 0.52.0. */
     private const RENAMED = [
         'albums' => ['gallery' => ['albums']], 'compilations' => ['gallery' => ['albums']], 'songs' => ['table' => ['songs']],
         'charts' => ['periods' => ['chart_week', 'chart_month', 'chart_year', 'chart_all']],
@@ -187,7 +187,6 @@ final class Layout
         ]],
         'loved' => [[], ['header', 'albums', 'songs']],
         'recent' => [[], ['header', 'last_artists', 'last_albums', 'last_genres', 'songs']],
-        'plays' => [[], ['header', 'plays']],
         'radios' => [[], ['header', 'map', 'stations']],
         'statistic' => [[], ['header', 'values']],
         'radio' => [[], ['header', 'details']],
@@ -245,7 +244,7 @@ final class Layout
     ];
 
     /** Themes that are not offered on a page, because they have one of their own. What is already there stays. */
-    private const ELSEWHERE = ['stats' => ['playing'], 'recent' => ['years', 'figures'], 'plays' => ['years', 'figures']];
+    private const ELSEWHERE = ['stats' => ['playing'], 'recent' => ['years', 'figures']];
 
     /** The general blocks that are only about the whole library. */
     private const WHOLE = ['votes', 'year_list', 'loved', 'sections', 'mix', 'listened', 'accepted', ...self::WHOLE_SHARED];
@@ -279,7 +278,7 @@ final class Layout
     ];
 
     /** Blocks on every page of a list, besides the one in MAIN. The others are only on the first one. */
-    private const EVERY_PAGE = ['header', 'table', 'list', 'cover', 'photo', 'listen', 'plays'];
+    private const EVERY_PAGE = ['header', 'table', 'list', 'cover', 'photo', 'listen'];
 
     /** @param array<string, mixed> $settings */
     public function __construct(private readonly array $settings)
