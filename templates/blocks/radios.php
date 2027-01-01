@@ -8,9 +8,12 @@ use MusicLibrary\Sync\Text;
 
 return [
     'header' => function (array $page): void {
-        echo $this->partial('header', [
-            'title' => $page['name'], 'facts' => $this->n('units.radio_station', count($this->catalog->stations())),
-        ]);
+        $stations = $this->catalog->stations();
+        $sum = static fn (string $column): int => array_sum(array_column($stations, $column));
+        echo $this->partial('header', ['title' => $page['name'], 'facts' => $this->facts(
+            $this->n('units.radio_station', count($stations)),
+            $this->heardOf(['play_count' => $sum('play_count'), 'listened' => $sum('listened')])
+        )]);
     },
 
     'map' => function (array $page): void {
@@ -63,11 +66,11 @@ return [
         $isOf = static fn (array $s): bool => in_array(Text::fold($genre), array_map(Text::fold(...), Terms::values($s['genre'])), true);
         $path = $this->catalog->termNamed('genre', $genre)['path']; ?>
 <section class="card" aria-labelledby="<?= $block['block'] ?>-h"><?= $this->head("{$block['block']}-h", $genre, $path === null ? null : [$path, $this->text->t('titles.genre')]) ?>
-<?= $this->partial('stations', ['stations' => array_values(array_filter($this->catalog->stations(), $isOf))]) ?>
+<?= $this->stationList($page, $block, $isOf) ?>
 </section>
 <?php },
 
-    'stations' => function (array $page): void { ?>
-<section class="card" aria-label="<?= self::e($page['name']) ?>"><?= $this->partial('stations', ['stations' => $this->catalog->stations()]) ?></section>
+    'stations' => function (array $page, array $block): void { ?>
+<section class="card" aria-label="<?= self::e($page['name']) ?>"><?= $this->stationList($page, $block) ?></section>
 <?php },
 ];

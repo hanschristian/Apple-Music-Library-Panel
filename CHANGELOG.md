@@ -2,6 +2,12 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.58.0 · 1 Jan 2027
+
+### Added
+- The radio stations have the plays that Music counts, the last one, and for how long each one has been listened to. They are on the page of each station, in every list of stations and, all together, in `radio/`. The Mac agent 0.16.0 measures the time, so it counts from the day when it is installed. The plays of the songs and their statistics stay as they were. [How it works](docs/website.md#radio-stations).
+- The lists of stations of `radio/` can be sorted by name, plays, time and last time, and the owner can choose the usual order of each one, also on the other pages.
+
 ## 0.57.0 · 1 Jan 2027
 
 ### Added

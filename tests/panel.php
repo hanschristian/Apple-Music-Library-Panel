@@ -440,6 +440,34 @@ preg_match_all('~<li class="inner" data-station>.*?class="t"[^>]*>([^<]+)<~s', v
 $names = $match[1];
 sort($names, SORT_FLAG_CASE | SORT_STRING);
 same('stations from A to Z', $names, $match[1]);
+// Their order, in the list of every station and in the one of a genre
+$listed = static function (string $block, array $query) : array {
+    $body = visit('radio/', query: $query)->body;
+    preg_match('~<form class="list" id="' . $block . '-list".*?</form>~s', $body, $part);
+    preg_match_all('~class="t"[^>]*>([^<]+)<~', $part[0] ?? '', $match);
+    return $match[1];
+};
+$uids = $library->pairs('SELECT name, uid FROM stations WHERE path IS NOT NULL');
+foreach ($names as $i => $name) {
+    $library_store->countStation($uids[$name], ['play_count' => $i + 1, 'last_played_at' => 1766000000 + $i]);
+    $library_store->addStationTime($uids[$name], '', 1766000000, 3600 * ($i + 1));
+}
+foreach (['name', 'plays', 'listened', 'heard'] as $column) {
+    same("stations by $column", [$names, array_reverse($names)], array_map(
+        static fn (string $direction): array => $listed('stations', ['stations-sort' => "$column-$direction"]), ['asc', 'desc']
+    ));
+}
+$sorted = visit('radio/', query: ['stations-sort' => 'plays-desc'])->body;
+same('another order of the stations is not for the search engines', true, str_contains($sorted, 'content="noindex'));
+same('nor kept', $names, $listed('stations', []));
+edit('edit/', ['page' => 'radio/', 'action' => 'blocks', 'do' => 'save', 'order' => ['stations' => 'plays-desc']]);
+same('the owner chooses the usual order', array_reverse($names), $listed('stations', []));
+edit('edit/', ['page' => 'radio/', 'action' => 'blocks', 'do' => 'save', 'order' => ['stations' => 'name-asc']]);
+foreach ($names as $name) {
+    edit('radios/?id=' . rawurlencode($uids[$name]), ['action' => 'save', 'genre' => 'Radio drama']);
+}
+same('the order of the stations of a genre', array_reverse($names), $listed('genre-radio-drama', ['genre-radio-drama-sort' => 'listened-desc']));
+same('the other lists keep theirs', $names, $listed('stations', ['genre-radio-drama-sort' => 'listened-desc']));
 edit('radios/?id=' . rawurlencode($new['uid']), ['action' => 'delete']);
 same('station deleted', 0, $library->value("SELECT COUNT(*) FROM stations WHERE name = 'Radio Nova'"));
 

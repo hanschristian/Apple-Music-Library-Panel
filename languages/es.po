@@ -872,6 +872,10 @@ msgstr "Abrir emisión"
 msgid "radio.http_note"
 msgstr "(HTTP sin cifrar: se abre en su propia pestaña)"
 
+#. {time}, counted since {date}
+msgid "radio.listened_since"
+msgstr "{time}, contado desde el {date}"
+
 #. Lyrics
 msgid "headings.lyrics"
 msgstr "Letra"
@@ -1391,6 +1395,30 @@ msgstr "Emisión"
 #. Address of the audio stream
 msgid "fields.stream.help"
 msgstr "Dirección de la emisión de audio"
+
+#. Plays
+msgid "fields.station_plays.label"
+msgstr "Reproducciones"
+
+#. How many times Music has played this station
+msgid "fields.station_plays.help"
+msgstr "Cuántas veces ha reproducido Música esta emisora"
+
+#. Time listened
+msgid "fields.station_time.label"
+msgstr "Tiempo de escucha"
+
+#. For how long I have listened to this station on my Mac
+msgid "fields.station_time.help"
+msgstr "Cuánto tiempo he escuchado esta emisora en mi Mac"
+
+#. Last played
+msgid "fields.station_last.label"
+msgstr "Última reproducción"
+
+#. Last time Music played this station
+msgid "fields.station_last.help"
+msgstr "La última vez que Música reprodujo esta emisora"
 
 #. Role credited on Discogs
 msgid "fields.credit.help"
@@ -2322,6 +2350,10 @@ msgstr "Reproducciones"
 #. Last played
 msgid "sort.heard"
 msgstr "Última escucha"
+
+#. Time listened
+msgid "sort.listened"
+msgstr "Tiempo de escucha"
 
 msgid "sort.position"
 msgstr "Posición"
@@ -5783,7 +5815,7 @@ msgid "panel.guide.lastfm.3"
 msgstr "Con un archivo más nuevo, solo se añade lo nuevo. Lo que también sonó en Música en el Mac no se cuenta dos veces."
 
 msgid "panel.guide.sent.1"
-msgstr "A esta web: etiquetas, letras, carátulas, número de reproducciones, canciones que te gustan, listas, emisoras de radio y la canción que suena. Nunca el sonido, ni los nombres de archivos y carpetas."
+msgstr "A esta web: etiquetas, letras, carátulas, número de reproducciones, canciones que te gustan, listas, emisoras de radio con el tiempo que suena cada una, y la canción que suena. Nunca el sonido, ni los nombres de archivos y carpetas."
 
 msgid "panel.guide.sent.2"
 msgstr "A MusicBrainz, Deezer, TheAudioDB, Wikimedia, Fanart.tv, Apple Music y YouTube Music: nombres de artistas, canciones y álbumes, para buscarlos. Nunca el token ni la dirección de esta web."

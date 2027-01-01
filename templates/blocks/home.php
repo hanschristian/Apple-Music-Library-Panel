@@ -150,9 +150,9 @@ return [
     },
 
     'radios' => function (array $page, array $block): void {
-        if ($stations = $this->catalog->stations()): ?>
+        if ($stations = $this->stationList($page, $block)): ?>
 <section class="card" aria-labelledby="radios"><?= $this->head('radios', $this->text->t('nav.radios'), $this->more('radio/', 'nav_titles.radios'), 'radios') ?>
-<?= $this->partial('stations', ['stations' => array_slice($stations, 0, $block['limit'])]) ?>
+<?= $stations ?>
 </section>
 <?php endif;
     },

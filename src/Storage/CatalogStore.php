@@ -24,6 +24,13 @@ final class CatalogStore
              a.id AS artist_id, a.name AS artist, a.path AS artist_path, a.is_various
          FROM albums b JOIN artists a ON a.id = b.artist_id';
 
+    /** A station, with the seconds that it has played. */
+    private const STATION = 'SELECT s.*, COALESCE((SELECT SUM(t.seconds) FROM station_time t WHERE t.station = s.uid), 0) AS listened
+        FROM stations s';
+
+    /** Columns of the orders of the stations, besides their name. */
+    private const STATION_ORDERS = ['plays' => 'play_count', 'listened' => 'listened', 'heard' => 'last_played_at'];
+
     /** Orders of each list, by the columns of Order::COLUMNS. */
     private const ALBUM_ORDERS = [
         'added' => 'b.added_at %1$s, b.id',
@@ -488,18 +495,36 @@ final class CatalogStore
     public function stations(?int $playlist = null): array
     {
         return $playlist === null
-            ? Text::byName($this->db->rows('SELECT * FROM stations WHERE path IS NOT NULL'))
+            ? Text::byName($this->db->rows(self::STATION . ' WHERE s.path IS NOT NULL'))
             : $this->db->rows(
-                'SELECT s.* FROM playlist_items i JOIN stations s ON s.id = i.station_id
+                self::STATION . ' JOIN playlist_items i ON s.id = i.station_id
                  WHERE i.playlist_id = ? AND s.path IS NOT NULL ORDER BY i.position',
                 [$playlist]
             );
     }
 
+    /** @return list<array<string, mixed>> all the stations in an order. The ones that have the same go from A to Z */
+    public function stationsBy(Order $order): array
+    {
+        $stations = $this->stations();
+        if ($order->column === 'name') {
+            return $order->descending ? array_reverse($stations) : $stations;
+        }
+        $column = self::STATION_ORDERS[$order->column];
+        usort($stations, static fn (array $a, array $b): int => ((int) $a[$column] <=> (int) $b[$column]) * ($order->descending ? -1 : 1));
+        return $stations;
+    }
+
     /** @return array<string, mixed>|null */
     public function station(string $path): ?array
     {
-        return $this->row('SELECT * FROM stations WHERE path = ?', [$path]);
+        return $this->row(self::STATION . ' WHERE s.path = ?', [$path]);
+    }
+
+    /** When the time of the stations started to be noted. Null: there is none yet */
+    public function stationsSince(): ?int
+    {
+        return $this->db->value('SELECT MIN(at) FROM station_time') ?: null;
     }
 
     /** @return array<string, mixed>|null the station with that persistent ID in Music or, without one, with that stream */

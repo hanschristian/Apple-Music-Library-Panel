@@ -1,3 +1,3 @@
-{"id":"B000000000000001","name":"Lighthouse Radio","stream":"https://example.com/lighthouse.mp3","genre":"Ambient/ Dream Pop","city":"Porto","country":"Portugal","language":"Portuguese","description":"An invented station."}
+{"id":"B000000000000001","name":"Lighthouse Radio","stream":"https://example.com/lighthouse.mp3","genre":"Ambient/ Dream Pop","city":"Porto","country":"Portugal","language":"Portuguese","description":"An invented station.","play_count":12,"last_played_at":1766000000}
 {"id":"web-night-bus","name":"Night Bus FM","stream":"https://example.com/night-bus.mp3"}
 {"id":"B000000000000002","name":"Silent FM","stream":"https://example.com/silent.mp3","enabled":false}

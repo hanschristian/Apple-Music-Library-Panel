@@ -852,6 +852,10 @@ msgstr "ストリームを開く"
 msgid "radio.http_note"
 msgstr "（暗号化されていないHTTP：別のタブで開きます）"
 
+#. {time}, counted since {date}
+msgid "radio.listened_since"
+msgstr "{time}（{date}から計測）"
+
 #. Lyrics
 msgid "headings.lyrics"
 msgstr "歌詞"
@@ -1371,6 +1375,30 @@ msgstr "ストリーム"
 #. Address of the audio stream
 msgid "fields.stream.help"
 msgstr "オーディオストリームのアドレス"
+
+#. Plays
+msgid "fields.station_plays.label"
+msgstr "再生回数"
+
+#. How many times Music has played this station
+msgid "fields.station_plays.help"
+msgstr "ミュージックがこの局を再生した回数"
+
+#. Time listened
+msgid "fields.station_time.label"
+msgstr "聴いた時間"
+
+#. For how long I have listened to this station on my Mac
+msgid "fields.station_time.help"
+msgstr "Macでこの局を聴いた時間の合計"
+
+#. Last played
+msgid "fields.station_last.label"
+msgstr "最後に再生"
+
+#. Last time Music played this station
+msgid "fields.station_last.help"
+msgstr "ミュージックでこの局を最後に再生した日"
 
 #. Role credited on Discogs
 msgid "fields.credit.help"
@@ -2302,6 +2330,10 @@ msgstr "再生回数"
 #. Last played
 msgid "sort.heard"
 msgstr "最後に聴いた日"
+
+#. Time listened
+msgid "sort.listened"
+msgstr "聴いた時間"
 
 msgid "sort.position"
 msgstr "位置"
@@ -5760,7 +5792,7 @@ msgid "panel.guide.lastfm.3"
 msgstr "新しいファイルを読み込むと、新しい分だけが追加されます。Macのミュージックでも再生した曲は、二重に数えません。"
 
 msgid "panel.guide.sent.1"
-msgstr "このサイトへ：タグ、歌詞、カバー、再生回数、好きな曲、プレイリスト、ラジオ局、再生中の曲。音声やファイル名、フォルダ名は送りません。"
+msgstr "このサイトへ：タグ、歌詞、カバー、再生回数、好きな曲、プレイリスト、ラジオ局とその聴いた時間、再生中の曲。音声やファイル名、フォルダ名は送りません。"
 
 msgid "panel.guide.sent.2"
 msgstr "MusicBrainz、Deezer、TheAudioDB、Wikimedia、Fanart.tv、Apple Music、YouTube Musicへ：探すための、アーティスト、曲、アルバムの名前。トークンやこのサイトのアドレスは送りません。"

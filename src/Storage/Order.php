@@ -21,6 +21,7 @@ final class Order
             'heard' => 'date', 'source' => 'text',
         ],
         'playlist' => ['position' => 'place'],
+        'stations' => ['name' => 'text', 'plays' => 'number', 'listened' => 'number', 'heard' => 'date'],
         'terms' => ['name' => 'text', 'songs' => 'number', 'plays' => 'number'],
     ];
 

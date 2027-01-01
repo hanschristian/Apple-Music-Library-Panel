@@ -31,8 +31,15 @@ return [
         $station = $page['station'];
         $website = (string) $station['website'];
         $address = rtrim((string) preg_replace('~^https?://(www\.)?~', '', $website), '/');
-        $note = str_starts_with($station['stream'], 'https://') ? '' : ' <span class="m">' . $this->t('radio.http_note') . '</span>'; ?>
+        $note = str_starts_with($station['stream'], 'https://') ? '' : ' <span class="m">' . $this->t('radio.http_note') . '</span>';
+        $since = $this->catalog->stationsSince();
+        $listened = !$station['listened'] ? '' : $this->t('radio.listened_since', [
+            'time' => $this->text->totalLength($station['listened']), 'date' => $this->text->date($since),
+        ]); ?>
 <section class="card" aria-labelledby="details-h"><h2 id="details-h" class="label"><?= $this->t('headings.details') ?></h2><dl class="meta">
+<?= $this->fact('station_plays', $station['play_count'] ? $this->number($station['play_count']) : '') ?>
+<?= $this->fact('station_time', $listened) ?>
+<?= $this->fact('station_last', $station['last_played_at'] ? self::e($this->text->date($station['last_played_at'])) : '') ?>
 <?= $this->fact('city', self::e($station['city'])) ?>
 <?= $this->fact('website', $website === '' ? '' : $this->external($website, $address, $this->text->t('titles.website'))) ?>
 <?= $this->fact('stream', $this->external($station['stream'], $station['stream'], $this->text->t('titles.stream')) . $note) ?>

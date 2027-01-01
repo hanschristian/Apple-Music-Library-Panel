@@ -131,7 +131,8 @@ def read(library, server):
     songs, merged = merge(songs)
     ids = assign_ids(songs, files, server["songs"])
     records = {
-        "stations": [{k: v for k, v in s.items() if v} for s in library["stations"] if s["name"] and s["stream"]],
+        "stations": [{k: v for k, v in s.items() if v or k == "play_count"}
+                     for s in library["stations"] if s["name"] and s["stream"]],
         "songs": list(filter(None, (song_record(ids[s["pid"]], s, files[s["path"]]) for s in songs))),
     }
     records["playlists"] = playlist_records(library["playlists"], ids, merged, {s["id"] for s in records["stations"]})
@@ -157,12 +158,12 @@ def differences(records, server, accept=False):
 
 
 def core(record):
-    """Hash of a song without what changes by listening."""
+    """Hash of a song or a station without what changes by listening."""
     return sign({k: v for k, v in record.items() if k not in USAGE and k != "sent"})["sent"]
 
 
 def is_only_usage(changed, removed, cores):
-    """Whether songs were only listened to since the last time, which also changes the smart playlists."""
-    return not removed and not changed.get("stations") \
+    """Whether songs and stations were only listened to since the last time, which also changes the smart playlists."""
+    return not removed \
         and all(p["kind"] == "smart" for p in changed.get("playlists", [])) \
-        and all(cores.get(s["id"]) == core(s) for s in changed.get("songs", []))
+        and all(cores.get(s["id"]) == core(s) for kind in ("songs", "stations") for s in changed.get(kind, []))

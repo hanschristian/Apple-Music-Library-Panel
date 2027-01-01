@@ -321,6 +321,9 @@ final class Pages
     private function lists(string $path, array $page): array
     {
         $type = $page['type'];
+        if ($type === 'radios') {
+            return $this->stationLists($path);
+        }
         $has = array_diff(array_intersect(Layout::LISTS, $this->view->layout->names($type)), [Layout::main($type)]);
         if (!$has || (array_key_exists('scope', $page) && $page['scope'] === null)) {
             return [];
@@ -341,6 +344,20 @@ final class Pages
                 default => Scope::allAlbums(),
             };
             $lists[$list] = $this->albumPages($path, $type, $scope, $this->catalog->countAlbums($scope), $query, true);
+        }
+        return $lists;
+    }
+
+    /** @return array<string, array<string, mixed>> the order of each list of stations of the page of the radios, by its block */
+    private function stationLists(string $path): array
+    {
+        $lists = [];
+        foreach ($this->view->layout->names('radios') as $block) {
+            if (Layout::hasStations('radios', $block)) {
+                $sort = $this->sort(Order::COLUMNS['stations'], $this->view->layout->block('radios', $block)['order'], prefix: "$block-");
+                // They have no other pages.
+                $lists[$block] = $sort['page'] + ['pager' => $this->pager($path, 1, 1, $sort['query'], $block)];
+            }
         }
         return $lists;
     }

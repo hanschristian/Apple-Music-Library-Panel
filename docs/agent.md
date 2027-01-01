@@ -35,7 +35,9 @@ macOS asks for two permissions: Media & Apple Music, and Automation > Music.
 | 5 minutes | The size and date of the files |
 | 1 day | Countries, photos and links that are missing |
 
-After one minute without changes, or 5 at most, it reads the library and the tags of the files that changed, and compares a hash of each record with the ones that the website has. When songs were only played, it waits for one hour since the last time. Orders of the panel go first, and never at the same time as a synchronisation, which follows them. Synchronisations and jobs run apart, with low priority.
+After one minute without changes, or 5 at most, it reads the library and the tags of the files that changed, and compares a hash of each record with the ones that the website has. When songs and stations were only played, it waits for one hour since the last time. Orders of the panel go first, and never at the same time as a synchronisation, which follows them. Synchronisations and jobs run apart, with low priority.
+
+Music counts how many times each radio station is played, but not for how long. The agent adds the time between two looks when a station plays, up to one minute, so the hours in which the Mac sleeps do not count, nor the ones in which the agent is paused or closed. Each time that a station is played is a row, and it is sent once an hour while it grows. Without a connection, or when the website does not answer, the rows wait in `state/` until they can be sent, and none counts twice. The hours before the version 0.16.0 were never kept.
 
 If more than 20 songs and more than one in ten are missing, nothing is sent until the panel accepts it: a disk is probably not connected.
 
@@ -58,6 +60,7 @@ The files of Discogs are read in the Mac, only when the panel asks for it, and d
 | `playlist_covers.py` | Images of the playlists of Music |
 | `library.py` | The records, their IDs and the differences |
 | `plays.py`, `lastfm.py` | What was played: on the Mac, and in an export of Last.fm |
+| `station_time.py` | For how long each radio station plays |
 | `listen.py` | The songs that someone listens to on the website |
 | `lookups.py`, `discogs.py` | Countries, photos, links, and the files of Discogs |
 | `song_ids.py` | IDs in the tags, in bulk |

@@ -68,10 +68,9 @@ final class Layout
             'artist' => 'year-asc', 'song' => 'year-asc', 'decade' => 'year-desc', 'genre' => 'artist-asc', 'language' => 'artist-asc',
             'country' => 'artist-asc', 'year' => 'artist-asc', 'playlist' => 'artist-asc', 'folder' => 'artist-asc', 'combine' => 'artist-asc',
         ],
-        'table' => [],
-        'list' => [],
     ];
-    private const USUAL_ORDERS = ['songs' => 'title-asc', 'albums' => 'added-desc', 'table' => 'artist-asc', 'list' => 'name-asc'];
+    private const USUAL_ORDERS = ['songs' => 'title-asc', 'albums' => 'added-desc', 'table' => 'artist-asc'];
+    private const USUAL_ORDER = 'name-asc';
 
     /** Orders that were a setting until 0.38.0. */
     private const EARLIER_ORDERS = [
@@ -487,6 +486,12 @@ final class Layout
         return $page === 'radios' && preg_match('/^' . self::GENRE . '[\p{L}\p{M}\p{N}-]+$/u', $block) === 1;
     }
 
+    /** Whether a block is a list of stations: all of them, some on another page, or the ones of a genre. */
+    public static function hasStations(string $page, string $block): bool
+    {
+        return $block === 'radios' || "$page.$block" === 'radios.stations' || self::isGenreBlock($page, $block);
+    }
+
     /** @return list<string> columns of the table of a block that can be hidden, or nothing */
     public static function columns(string $page, string $block): array
     {
@@ -512,6 +517,7 @@ final class Layout
             in_array($block, self::LISTS, true) => Order::COLUMNS[$block],
             "$page.$block" === 'artists.table' => Order::COLUMNS['artists'],
             in_array("$page.$block", ['genres.list', 'terms.list'], true) => Order::COLUMNS['terms'],
+            self::hasStations($page, $block) => Order::COLUMNS['stations'],
             default => [],
         };
     }
@@ -539,8 +545,8 @@ final class Layout
         $usual = $limit ? ['limit' => $limit] : [];
         if (self::sorts($page, $block)) {
             [$name, $orders] = self::EARLIER_ORDERS["$page.$block"] ?? ['', []];
-            $usual['order'] = $orders[$this->settings[$name] ?? ''] ?? (array_key_exists($page, self::ORDERS[$block])
-                ? self::ORDERS[$block][$page] : self::USUAL_ORDERS[$block]);
+            $usual['order'] = $orders[$this->settings[$name] ?? ''] ?? (array_key_exists($page, self::ORDERS[$block] ?? [])
+                ? self::ORDERS[$block][$page] : self::USUAL_ORDERS[$block] ?? self::USUAL_ORDER);
         }
         if (isset(self::HIDDEN["$page.$block"])) {
             $usual['without'] = self::HIDDEN["$page.$block"];

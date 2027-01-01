@@ -76,6 +76,8 @@ These lists and the tables by year are also blocks that other pages can have. On
 
 `radio/` has every station from A to Z, and a map with the ones whose city is known. Each point is a city: it opens the page of its station or, when it has several, a list with them over the map. When there are stations in several continents, each one can be seen closer, with `?map=<continent>`. The map needs no service of anybody else and no JavaScript: it is one drawing, `map.svg`, that the browser keeps, and the server chooses the part that has the points.
 
+Each station has the times that Music has played it, the last one, and for how long it has been listened to in Music, on the Mac, since the [agent](agent.md#what-it-does) 0.16.0 is installed. What is played on the website does not count. They are apart from the plays of the songs, and no chart or statistic has them. The lists of stations can be sorted by any of them, with the same buttons as the other lists: `radio/?stations-sort=listened-desc`. On the other pages, only the owner chooses the order, in the options of the block.
+
 Each genre of the stations is also a block, **Radios of …**, that the owner can [add to that page](editing.md#blocks). It has the stations of that genre. A station can have several genres.
 
 In the panel, the city and the country are suggested while they are written, and the country can be in any language of the website. A city is on the map when there is only one with its name in its country. When there are several, the panel asks which one it is, and its region goes after its name, as in "Springfield, Missouri". The list of stations says which ones are not on the map, and why. Nothing is guessed.

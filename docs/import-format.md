@@ -40,7 +40,7 @@ A record that is not in the file leaves the library. Its address then shows an a
 | `songs` | **`id`** ([own ID](song-ids.md)), **`title`**, **`artist`**, **`album_artist`**, **`album`**, `genre`, `grouping`, `language` (several values are separated by slashes), and the other columns of the `songs` table that come from the Mac |
 | `aliases` | **`kind`** (`artist`, `album`, `genre`, `grouping`, `language`), **`name`**, **`variants`** |
 | `credits` | **`name`** of the joint credit, **`members`** |
-| `stations` | **`id`**, **`name`**, **`stream`**, `website`, `genre`, `city`, `country`, `language`, `description`, `image`, `enabled` |
+| `stations` | **`id`**, **`name`**, **`stream`**, `website`, `genre`, `city`, `country`, `language`, `description`, `image`, `enabled`, `play_count`, `last_played_at` |
 | `playlists` | **`id`**, **`kind`** (`folder`, `manual`, `smart`, `web`), **`name`**, `parent`, `description`, `items` (IDs of songs and stations), `cover` (hash of its image in Music), `rules` (only for `web`) |
 
 The [Mac agent](agent.md) sends these same records, but only the ones that change, and says which ones left. It adds `sent`, a hash of the record, and `cover_hash`, of the image inside the file.
@@ -57,6 +57,7 @@ Tags go as they are in the file. Aliases, languages, artists, albums and address
 | `discogs-masters` | **`id`**, **`title`**, **`artist`**, `year`, `genres`, `styles`: records that are candidates of an album, to show them in the panel |
 | `song-links` | **`song`**, **`service`**, `url`, `score`, `checked_at` |
 | `plays` | **`at`**, **`artist`**, **`title`**, **`source`** (`lastfm`, `music`), `album`, `song` |
+| `station-time` | **`station`** (its ID), **`at`** (when it started to play), **`seconds`**, `stream`, which finds the station when its ID does not. The same start again keeps the longest time |
 | `loved` | **`artist`**, **`title`**, `at`: songs loved in Last.fm |
 | `urls` | **`key`**, **`path`**, `wanted`, `old`, `title`, `artist`, `parent`: addresses of an earlier website, which keep working |
 

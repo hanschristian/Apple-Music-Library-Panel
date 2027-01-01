@@ -9,6 +9,6 @@
         self::e($station['city']),
         $station['country'] ? $this->term($this->catalog->termNamed('country', $station['country'])) : '',
     ]))
-) ?></span></span><span class="v"><?= $this->partial('player', ['station' => $station]) ?></span>
+) ?></span><?= ($heard = $this->heardOf($station)) === '' ? '' : "<span class=\"s\">$heard</span>" ?></span><span class="v"><?= $this->partial('player', ['station' => $station]) ?></span>
 <?php endforeach ?>
 </ul>

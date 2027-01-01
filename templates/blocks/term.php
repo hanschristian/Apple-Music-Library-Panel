@@ -19,14 +19,12 @@ return [
 </div></section>
 <?php },
 
-    'radios' => function (array $page): void {
-        $stations = $page['term']['kind'] !== 'genre' ? [] : array_values(array_filter(
-            $this->catalog->stations(),
-            fn (array $s): bool => in_array($page['term']['path'], array_column($this->stationGenres($s), 'path'), true)
-        ));
+    'radios' => function (array $page, array $block): void {
+        $isOf = fn (array $s): bool => in_array($page['term']['path'], array_column($this->stationGenres($s), 'path'), true);
+        $stations = $page['term']['kind'] === 'genre' ? $this->stationList($page, $block, $isOf) : '';
         if ($stations): ?>
 <section class="card" aria-labelledby="radios-h"><?= $this->head('radios-h', $this->text->t('blocks.genre_radios', ['name' => $page['name']]), $this->more('radio/', 'nav_titles.radios'), 'genre_radios') ?>
-<?= $this->partial('stations', ['stations' => $stations]) ?>
+<?= $stations ?>
 </section>
 <?php endif;
     },

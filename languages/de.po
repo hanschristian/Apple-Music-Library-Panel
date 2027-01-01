@@ -872,6 +872,10 @@ msgstr "Stream öffnen"
 msgid "radio.http_note"
 msgstr "(unverschlüsseltes HTTP: öffnet sich in einem eigenen Tab)"
 
+#. {time}, counted since {date}
+msgid "radio.listened_since"
+msgstr "{time}, gezählt seit {date}"
+
 #. Lyrics
 msgid "headings.lyrics"
 msgstr "Songtext"
@@ -1391,6 +1395,30 @@ msgstr "Stream"
 #. Address of the audio stream
 msgid "fields.stream.help"
 msgstr "Adresse des Audiostreams"
+
+#. Plays
+msgid "fields.station_plays.label"
+msgstr "Wiedergaben"
+
+#. How many times Music has played this station
+msgid "fields.station_plays.help"
+msgstr "Wie oft Musik diesen Sender gespielt hat"
+
+#. Time listened
+msgid "fields.station_time.label"
+msgstr "Hördauer"
+
+#. For how long I have listened to this station on my Mac
+msgid "fields.station_time.help"
+msgstr "Wie lange ich diesen Sender auf meinem Mac gehört habe"
+
+#. Last played
+msgid "fields.station_last.label"
+msgstr "Zuletzt gespielt"
+
+#. Last time Music played this station
+msgid "fields.station_last.help"
+msgstr "Wann Musik diesen Sender zuletzt gespielt hat"
 
 #. Role credited on Discogs
 msgid "fields.credit.help"
@@ -2322,6 +2350,10 @@ msgstr "Wiedergaben"
 #. Last played
 msgid "sort.heard"
 msgstr "Zuletzt gehört"
+
+#. Time listened
+msgid "sort.listened"
+msgstr "Hördauer"
 
 msgid "sort.position"
 msgstr "Position"
@@ -5783,7 +5815,7 @@ msgid "panel.guide.lastfm.3"
 msgstr "Mit einer neueren Datei kommt nur Neues hinzu. Was auch in Musik auf dem Mac lief, wird nicht doppelt gezählt."
 
 msgid "panel.guide.sent.1"
-msgstr "An diese Website: Tags, Liedtexte, Cover, Wiedergabezahlen, Lieblingstitel, Playlists, Radiosender und der laufende Titel. Nie der Ton und nie die Namen von Dateien und Ordnern."
+msgstr "An diese Website: Tags, Liedtexte, Cover, Wiedergabezahlen, Lieblingstitel, Playlists, Radiosender mit ihrer Hördauer und der laufende Titel. Nie der Ton und nie die Namen von Dateien und Ordnern."
 
 msgid "panel.guide.sent.2"
 msgstr "An MusicBrainz, Deezer, TheAudioDB, Wikimedia, Fanart.tv, Apple Music und YouTube Music: Namen von Interpreten, Titeln und Alben, um sie zu suchen. Nie das Token oder die Adresse dieser Website."

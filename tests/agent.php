@@ -138,6 +138,22 @@ send(['stations' => [['id' => $station, 'name' => 'Name in Music', 'stream' => '
 same('station', ['Name in Music', 'https://example.com/new.mp3', 'Porto'], array_values(
     $agentDb->rows('SELECT name, stream, city FROM stations WHERE uid = ?', [$station])[0]
 ));
+$heard = static fn (): array => array_values($agentDb->rows(
+    'SELECT play_count, last_played_at, (SELECT SUM(seconds) FROM station_time t WHERE t.station = s.uid) FROM stations s WHERE uid = ?',
+    [$station]
+)[0]);
+same('an agent that does not count the stations changes nothing', [12, 1766000000, null], $heard());
+send(['stations' => [['id' => $station, 'name' => 'Name in Music', 'stream' => 'https://example.com/new.mp3', 'play_count' => 13, 'last_played_at' => 1766100000, 'sent' => 'y']]]);
+$counted = [$agentDb->value('SELECT COUNT(*) FROM plays'), $agentDb->value('SELECT SUM(play_count) FROM songs')];
+$revision = agent('manifest')['revision'];
+$time = ['station' => $station, 'stream' => '', 'at' => 1766100000, 'seconds' => 600];
+send(['station-time' => [$time]]);
+// The same row again, when it has grown and when it arrives late.
+send(['station-time' => [['seconds' => 5400] + $time, ['station' => 'unknown', 'stream' => 'https://example.com/new.mp3', 'at' => 1766200000, 'seconds' => 60]]]);
+send(['station-time' => [$time, ['station' => 'unknown', 'stream' => 'https://example.com/other', 'at' => 1766300000, 'seconds' => 60]]]);
+same('plays and time of a station', [13, 1766100000, 5460], $heard());
+same('the songs do not change', $counted, [$agentDb->value('SELECT COUNT(*) FROM plays'), $agentDb->value('SELECT SUM(play_count) FROM songs')]);
+same('the time of the stations changes nothing of the library', $revision, agent('manifest')['revision']);
 send(['playlists' => [['id' => 'P1', 'kind' => 'manual', 'name' => 'New one', 'items' => [$boats], 'sent' => 'x']]]);
 same('new playlist', 1, $agentDb->value("SELECT COUNT(*) FROM playlist_items i JOIN playlists p ON p.id = i.playlist_id WHERE p.uid = 'P1'"));
 same('other playlists stay', 4 + 1, $agentDb->value('SELECT COUNT(*) FROM playlists WHERE path IS NOT NULL'));

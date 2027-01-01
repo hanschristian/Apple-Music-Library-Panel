@@ -34,6 +34,7 @@ import music  # noqa: E402
 import pictures  # noqa: E402
 import plays  # noqa: E402
 import settings  # noqa: E402
+import station_time  # noqa: E402
 import requests  # noqa: E402
 import tags  # noqa: E402
 from mutagen.id3 import APIC, ID3, TALB, TIT2, TPE1, TXXX  # noqa: E402
@@ -152,11 +153,52 @@ class Plays(Case):
         self.assertEqual([], plays.waiting())
 
 
+class StationTime(Case):
+    def listen(self, now, *events):
+        for pid, seconds in events:
+            for _ in range(0, seconds, 15):
+                station_time.note(pid and {"pid": pid, "stream": "https://example.com/" + pid}, now)
+                now += 15
+        station_time.note(None, now)
+        return now
+
+    def rows(self):
+        return [(r["station"], r["seconds"]) for r in station_time.waiting()]
+
+    def test_each_station(self):
+        self.listen(1000, ("A", 600), ("B", 30), (None, 60), ("A", 45))
+        self.assertEqual([("A", 600), ("B", 30), ("A", 45)], self.rows())
+
+    def test_sleep_does_not_count(self):
+        now = self.listen(1000, ("A", 60))
+        station_time.note({"pid": "A", "stream": "x"}, now)
+        station_time.note({"pid": "A", "stream": "x"}, now + 8 * 3600)
+        station_time.note({"pid": "A", "stream": "x"}, now + 8 * 3600 + 15)
+        self.assertEqual([("A", 60), ("A", station_time.LONGEST_GAP), ("A", 15)], self.rows())
+
+    def test_what_was_sent_is_sent_again_only_when_it_grows(self):
+        station = {"pid": "A", "stream": "x"}
+        for now in (1000, 1015, 1030):
+            station_time.note(station, now)
+        sent = station_time.waiting()
+        station_time.note(station, 1045)             # while it was being sent
+        station_time.mark_sent(sent)
+        self.assertEqual([("A", 45)], self.rows())
+        station_time.mark_sent(station_time.waiting())
+        self.assertEqual([], self.rows())
+        station_time.note(station, 1060)
+        self.assertEqual([(1000, 60)], [(r["at"], r["seconds"]) for r in station_time.waiting()])
+        station_time.mark_sent(station_time.waiting())
+        station_time.note(None, 1060)
+        self.assertEqual([], settings.load("station-time")["rows"])
+
+
 class Playing(Case):
     def test_station(self):
         """What it plays is told when it changes, and it does not count as a song."""
         worker = agent.Agent.__new__(agent.Agent)
         worker.website, worker.playing, worker.told = mock.Mock(), None, 0
+        worker.usage_at, worker.children, worker.not_before = None, {}, 5000
         station = {"pid": "R", "title": "Night Bus", "artist": "", "album": "", "length": 0,
                    "stream": "https://example.com/live"}
         for now, on_air in ((1000, "One"), (1015, "One"), (1030, "Two"), (1300, "Two")):
@@ -165,6 +207,21 @@ class Playing(Case):
         self.assertEqual(["One", "Two", "Two"],
                          [call.args[0]["on_air"] for call in worker.website.now_playing.call_args_list])
         self.assertEqual([], plays.waiting())
+        self.assertEqual([90], [r["seconds"] for r in station_time.waiting()])
+        # It is sent within an hour, but not before the next try when the website fails.
+        self.assertEqual(5000, worker.usage_at)
+
+    def test_station_without_the_website(self):
+        """Nothing is lost when the website does not answer."""
+        worker = agent.Agent.__new__(agent.Agent)
+        worker.website, worker.playing, worker.told = mock.Mock(), None, 0
+        worker.usage_at, worker.children, worker.not_before = None, {}, 0
+        worker.website.now_playing.side_effect = settings.Problem("no_website")
+        with mock.patch.object(music, "playing", lambda: {"pid": "R", "stream": "https://example.com/live"}):
+            for now in (1000, 1015, 1030):
+                with self.assertRaises(settings.Problem):
+                    worker.play(now)
+        self.assertEqual([30], [r["seconds"] for r in station_time.waiting()])
 
 
 class Lookups(Case):
@@ -379,6 +436,17 @@ class Synchronisation(WithTheWebsite):
         self.library["songs"][0]["play_count"] = 9
         self.assertFalse(agent.synchronise(self.website))
         self.assertTrue(agent.synchronise(self.website, force=True))
+
+        # Neither does a station that was listened to hurry it, and its time waits with it.
+        self.library["stations"][0].update(play_count=2, last_played_at=1766000000)
+        for now in (1000, 1015):
+            station_time.note({"pid": "S", "stream": "https://example.com/x"}, now)
+        self.assertFalse(agent.synchronise(self.website))
+        self.assertEqual(1, len(station_time.waiting()))
+        self.assertTrue(agent.synchronise(self.website, force=True))
+        self.assertEqual([], station_time.waiting())
+        self.assertIn("2 plays · 1 min", self.page("radio/").text)
+        self.assertIn("1 min, counted since", self.page("radio/radio/").text)
 
         # Only the song that changed is sent.
         file = ID3(self.library["songs"][1]["path"])

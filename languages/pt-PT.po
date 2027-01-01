@@ -872,6 +872,10 @@ msgstr "Abrir emissão"
 msgid "radio.http_note"
 msgstr "(HTTP sem encriptação: abre num separador próprio)"
 
+#. {time}, counted since {date}
+msgid "radio.listened_since"
+msgstr "{time}, contado desde {date}"
+
 #. Lyrics
 msgid "headings.lyrics"
 msgstr "Letra"
@@ -1391,6 +1395,30 @@ msgstr "Emissão"
 #. Address of the audio stream
 msgid "fields.stream.help"
 msgstr "Endereço da emissão de áudio"
+
+#. Plays
+msgid "fields.station_plays.label"
+msgstr "Reproduções"
+
+#. How many times Music has played this station
+msgid "fields.station_plays.help"
+msgstr "Quantas vezes a app Música reproduziu esta estação"
+
+#. Time listened
+msgid "fields.station_time.label"
+msgstr "Tempo de audição"
+
+#. For how long I have listened to this station on my Mac
+msgid "fields.station_time.help"
+msgstr "Durante quanto tempo ouvi esta estação no meu Mac"
+
+#. Last played
+msgid "fields.station_last.label"
+msgstr "Última reprodução"
+
+#. Last time Music played this station
+msgid "fields.station_last.help"
+msgstr "A última vez que a app Música reproduziu esta estação"
 
 #. Role credited on Discogs
 msgid "fields.credit.help"
@@ -2322,6 +2350,10 @@ msgstr "Reproduções"
 #. Last played
 msgid "sort.heard"
 msgstr "Última audição"
+
+#. Time listened
+msgid "sort.listened"
+msgstr "Tempo de audição"
 
 msgid "sort.position"
 msgstr "Posição"
@@ -5783,7 +5815,7 @@ msgid "panel.guide.lastfm.3"
 msgstr "Com um ficheiro mais recente, só é adicionado o que é novo. O que também tocou na app Música no Mac não é contado duas vezes."
 
 msgid "panel.guide.sent.1"
-msgstr "Para este site: etiquetas, letras, capas, número de reproduções, músicas de que gosta, listas, estações de rádio e a música que toca. Nunca o som, nem os nomes de ficheiros e pastas."
+msgstr "Para este site: etiquetas, letras, capas, número de reproduções, músicas de que gosta, listas, estações de rádio com o tempo que cada uma toca, e a música que toca. Nunca o som, nem os nomes de ficheiros e pastas."
 
 msgid "panel.guide.sent.2"
 msgstr "Para MusicBrainz, Deezer, TheAudioDB, Wikimedia, Fanart.tv, Apple Music e YouTube Music: nomes de artistas, músicas e álbuns, para os procurar. Nunca o token nem o endereço deste site."

@@ -398,6 +398,32 @@ final class LibraryStore
         $this->db->run('UPDATE stations SET sent = ? WHERE uid = ?', [$sent, $uid]);
     }
 
+    /** @param array<string, mixed> $values play_count and last_played_at, when Music has said them */
+    public function countStation(string $uid, array $values): void
+    {
+        if (isset($values['play_count'])) {
+            $this->db->run(
+                'UPDATE stations SET play_count = ?, last_played_at = ? WHERE uid = ?',
+                [$values['play_count'], $values['last_played_at'] ?? null, $uid]
+            );
+        }
+    }
+
+    /**
+     * Saves for how long a station has played since a moment. What plays and is not one of the stations is left out.
+     *
+     * @param string $stream finds the station when its ID does not
+     */
+    public function addStationTime(string $uid, string $stream, int $at, int $seconds): void
+    {
+        $this->db->run(
+            "INSERT INTO station_time (station, at, seconds)
+             SELECT uid, ?3, ?4 FROM stations WHERE uid = ?1 OR (?2 <> '' AND stream = ?2) ORDER BY uid = ?1 DESC LIMIT 1
+             ON CONFLICT (station, at) DO UPDATE SET seconds = MAX(seconds, excluded.seconds)",
+            [$uid, $stream, $at, $seconds]
+        );
+    }
+
     /** @param list<string> $uids */
     public function removeStations(array $uids): void
     {

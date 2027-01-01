@@ -54,6 +54,7 @@ def synchronise(website, force=False):
     """Sends the differences. Returns False when they can wait."""
     import library
     import plays
+    import station_time
     state = website.state()
     if state["paused"]:
         return True
@@ -61,25 +62,28 @@ def synchronise(website, force=False):
     server = manifest(website, state["revision"])
     records, left_out = library.read(music.load(), server)
     changed, removed = library.differences(records, server, state["accept_removals"])
-    rows, last = plays.waiting(), settings.load("last-sync", {"at": 0, "cores": {}})
+    rows, times, last = plays.waiting(), station_time.waiting(), settings.load("last-sync", {"at": 0, "cores": {}})
     is_usage = library.is_only_usage(changed, removed, last["cores"])
-    if not force and (changed or rows) and is_usage and time.time() - last["at"] < USAGE_EVERY:
+    if not force and (changed or rows or times) and is_usage and time.time() - last["at"] < USAGE_EVERY:
         return False
     counts = {"songs": len(records["songs"]), "changed": len(changed.get("songs", [])),
               "removed": len(removed.get("songs", [])), "left_out": len(left_out)}
-    if changed or removed or rows:
+    if changed or removed or rows or times:
         website.report("sync", "running", **counts)
         order = {kind: changed[kind] for kind in ("stations", "songs", "playlists") if kind in changed}
         if rows:
             order["plays"] = list(plays.records(rows))
+        if times:
+            order["station-time"] = times
         server["revision"] = website.send(order, removed)
         plays.mark_sent(rows)
+        station_time.mark_sent(times)
         for kind, items in records.items():
             server[kind] = {r["id"]: [r["sent"], r["persistent_id"]] if kind == "songs" else r["sent"] for r in items}
     settings.save("manifest", {k: server[k] for k in ("address", "revision", "songs", "playlists", "stations")})
     names = sorted("%s: %s" % (s["music"].get("title") or "?", s["path"] or "no file") for s in left_out)
-    settings.save("last-sync", {"at": time.time(), "cores": {s["id"]: library.core(s) for s in records["songs"]},
-                                "left_out": names})
+    cores = {r["id"]: library.core(r) for kind in ("songs", "stations") for r in records[kind]}
+    settings.save("last-sync", {"at": time.time(), "cores": cores, "left_out": names})
     settings.save("revision", server["revision"])
     covers = send_covers(website)
     send_playlist_covers(website)
@@ -200,7 +204,7 @@ class Agent:
         self.library = self.files = None
         self.first_change = self.last_change = time.time() - QUIET       # one when it starts
         self.failures, self.not_before = 0, 0
-        self.usage_at = None                     # when songs that were only listened to are sent
+        self.usage_at = None                     # when what was only listened to is sent
         self.looked_up = settings.load("looked-up", 0)
         self.problems = {}
         self.has_orders = False
@@ -252,9 +256,15 @@ class Agent:
 
     def play(self, now):
         import plays
+        import station_time
         playing = music.playing()
-        # A station is not a song that was listened to.
-        plays.note(dict(playing) if playing and not playing.get("stream") else None, int(now))
+        # A station is not a song that was listened to: only its time is noted.
+        is_station = bool(playing and playing.get("stream"))
+        plays.note(dict(playing) if playing and not is_station else None, int(now))
+        station_time.note(playing if is_station else None, int(now))
+        if self.usage_at is None and "sync" not in self.children and station_time.waiting():
+            # Music does not change its library while a station plays.
+            self.usage_at = max(settings.load("last-sync", {"at": 0})["at"] + USAGE_EVERY, self.not_before)
         what = playing and (playing["pid"], playing.get("on_air"))
         if what != self.playing or (what and now - self.told >= PLAYING_EVERY):
             self.website.now_playing(playing)

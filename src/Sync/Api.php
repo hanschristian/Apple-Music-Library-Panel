@@ -23,11 +23,11 @@ final class Api
 {
     /** Kinds of records of docs/import-format.md that the agent can send. The others are of the panel. */
     private const KINDS = [
-        'songs', 'playlists', 'stations', 'artists', 'albums', 'discogs-masters', 'song-links', 'plays', 'loved',
+        'songs', 'playlists', 'stations', 'artists', 'albums', 'discogs-masters', 'song-links', 'plays', 'loved', 'station-time',
     ];
 
     /** Kinds that no page needs to be worked out again for. */
-    private const LIGHT = ['song-links', 'discogs-masters'];
+    private const LIGHT = ['song-links', 'discogs-masters', 'station-time'];
 
     /** Bytes of one batch once it is uncompressed. */
     private const LARGEST_BATCH = 16 * 1024 * 1024;

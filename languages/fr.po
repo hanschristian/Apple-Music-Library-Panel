@@ -872,6 +872,10 @@ msgstr "Ouvrir le flux"
 msgid "radio.http_note"
 msgstr "(HTTP non chiffré : s’ouvre dans son propre onglet)"
 
+#. {time}, counted since {date}
+msgid "radio.listened_since"
+msgstr "{time}, compté depuis le {date}"
+
 #. Lyrics
 msgid "headings.lyrics"
 msgstr "Paroles"
@@ -1391,6 +1395,30 @@ msgstr "Flux"
 #. Address of the audio stream
 msgid "fields.stream.help"
 msgstr "Adresse du flux audio"
+
+#. Plays
+msgid "fields.station_plays.label"
+msgstr "Écoutes"
+
+#. How many times Music has played this station
+msgid "fields.station_plays.help"
+msgstr "Combien de fois Musique a lu cette station"
+
+#. Time listened
+msgid "fields.station_time.label"
+msgstr "Temps d’écoute"
+
+#. For how long I have listened to this station on my Mac
+msgid "fields.station_time.help"
+msgstr "Combien de temps j’ai écouté cette station sur mon Mac"
+
+#. Last played
+msgid "fields.station_last.label"
+msgstr "Dernière écoute"
+
+#. Last time Music played this station
+msgid "fields.station_last.help"
+msgstr "La dernière fois que Musique a lu cette station"
 
 #. Role credited on Discogs
 msgid "fields.credit.help"
@@ -2322,6 +2350,10 @@ msgstr "Écoutes"
 #. Last played
 msgid "sort.heard"
 msgstr "Dernière écoute"
+
+#. Time listened
+msgid "sort.listened"
+msgstr "Temps d’écoute"
 
 msgid "sort.position"
 msgstr "Position"
@@ -5783,7 +5815,7 @@ msgid "panel.guide.lastfm.3"
 msgstr "Avec un fichier plus récent, seul ce qui est nouveau est ajouté. Ce qui a aussi été écouté dans Musique sur le Mac n’est pas compté deux fois."
 
 msgid "panel.guide.sent.1"
-msgstr "À ce site : tags, paroles, pochettes, nombre d’écoutes, morceaux aimés, playlists, stations de radio et morceau en cours. Jamais le son, ni les noms des fichiers et des dossiers."
+msgstr "À ce site : tags, paroles, pochettes, nombre d’écoutes, morceaux aimés, playlists, stations de radio avec leur temps d’écoute, et morceau en cours. Jamais le son, ni les noms des fichiers et des dossiers."
 
 msgid "panel.guide.sent.2"
 msgstr "À MusicBrainz, Deezer, TheAudioDB, Wikimedia, Fanart.tv, Apple Music et YouTube Music : noms d’artistes, de morceaux et d’albums, pour les chercher. Jamais le jeton ni l’adresse de ce site."

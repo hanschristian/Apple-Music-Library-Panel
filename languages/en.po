@@ -673,6 +673,9 @@ msgstr "Open stream"
 msgid "radio.http_note"
 msgstr "(plain HTTP: opens in its own tab)"
 
+msgid "radio.listened_since"
+msgstr "{time}, counted since {date}"
+
 msgid "headings.lyrics"
 msgstr "Lyrics"
 
@@ -1062,6 +1065,24 @@ msgstr "Stream"
 
 msgid "fields.stream.help"
 msgstr "Address of the audio stream"
+
+msgid "fields.station_plays.label"
+msgstr "Plays"
+
+msgid "fields.station_plays.help"
+msgstr "How many times Music has played this station"
+
+msgid "fields.station_time.label"
+msgstr "Time listened"
+
+msgid "fields.station_time.help"
+msgstr "For how long I have listened to this station on my Mac"
+
+msgid "fields.station_last.label"
+msgstr "Last played"
+
+msgid "fields.station_last.help"
+msgstr "Last time Music played this station"
 
 msgid "fields.credit.help"
 msgstr "Role credited on Discogs"
@@ -1772,6 +1793,9 @@ msgstr "Plays"
 
 msgid "sort.heard"
 msgstr "Last played"
+
+msgid "sort.listened"
+msgstr "Time listened"
 
 msgid "sort.position"
 msgstr "Position"
@@ -4489,7 +4513,7 @@ msgid "panel.guide.lastfm.3"
 msgstr "With a newer file, only what is new is added. What was also played in Music on the Mac is not counted twice."
 
 msgid "panel.guide.sent.1"
-msgstr "To this website: tags, lyrics, covers, play counts, loved songs, playlists, radio stations and the song that plays. Never the sound, nor the names of files and folders."
+msgstr "To this website: tags, lyrics, covers, play counts, loved songs, playlists, radio stations with the time that each one plays, and the song that plays. Never the sound, nor the names of files and folders."
 
 msgid "panel.guide.sent.2"
 msgstr "To MusicBrainz, Deezer, TheAudioDB, Wikimedia, Fanart.tv, Apple Music and YouTube Music: names of artists, songs and albums, to look for them. Never the token or the address of this website."

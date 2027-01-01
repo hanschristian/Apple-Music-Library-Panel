@@ -109,7 +109,8 @@ def load():
         is_file = place is not None and place.isFileURL()
         if item.locationType() == ADDRESS and place is not None and not is_file:
             stations.append({"id": pid, "name": str(item.title() or ""), "stream": str(place.absoluteString()),
-                             "genre": str(item.genre() or "") or None})
+                             "genre": str(item.genre() or "") or None,
+                             "play_count": int(item.playCount() or 0), "last_played_at": _time(item.lastPlayedDate())})
             continue
         album, artist = item.album(), item.artist()
         songs.append({

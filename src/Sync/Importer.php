@@ -76,6 +76,7 @@ final class Importer
             $this->playlists($package);
             $this->addresses($package);
             $this->plays($package);
+            $this->stationTime($package);
             $this->rebuild();
             $this->settings->set('library.updated_at', time());
             (new AgentStore($this->db))->newRevision();
@@ -103,12 +104,14 @@ final class Importer
             $this->albums($changes);
             foreach ($changes->records('stations') as $record) {
                 $this->library->updateStation($record['id'], self::stationRow($record), $record['sent'] ?? null);
+                $this->library->countStation($record['id'], $record);
             }
             $this->library->removeStations($removed['stations'] ?? []);
             [$playlists, $items] = $this->playlistRows($changes);
             $this->library->updatePlaylists($playlists, $items);
             $this->library->removePlaylists($removed['playlists'] ?? []);
             $this->plays($changes);
+            $this->stationTime($changes);
             if ($rebuild === self::ALL && $this->settings->get(Genres::AUTOMATIC)) {
                 (new Genres($this->db))->correct(time());
             }
@@ -354,6 +357,16 @@ final class Importer
                 + array_fill_keys([...LibraryStore::STATION_FIELDS, 'image'], null) + ['enabled' => 1];
         }
         $this->library->replaceStations($stations);
+        foreach ($package->records('stations') as $record) {
+            $this->library->countStation($record['id'], $record);
+        }
+    }
+
+    private function stationTime(Source $package): void
+    {
+        foreach ($package->records('station-time') as $r) {
+            $this->library->addStationTime($r['station'], $r['stream'] ?? '', $r['at'], $r['seconds']);
+        }
     }
 
     /**

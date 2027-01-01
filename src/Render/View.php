@@ -907,7 +907,7 @@ final class View
     {
         return match ($column) {
             'source' => 'loved.source',
-            'added', 'name', 'plays', 'heard', 'position' => "sort.$column",
+            'added', 'name', 'plays', 'heard', 'position', 'listened' => "sort.$column",
             default => "table.$column",
         };
     }
@@ -1047,6 +1047,34 @@ final class View
     public function termBars(array $terms, array $page = []): array
     {
         return array_map(fn (array $t): array => [$this->cross($page, $t), $t['value']], $terms);
+    }
+
+    /**
+     * A list of stations in the order of the visitor or of the block. The visitor can only change it on the page of the radios.
+     *
+     * @param array<string, mixed> $page
+     * @param array<string, mixed> $block
+     * @param (callable(array<string, mixed>): bool)|null $isHere the stations that it has. Null: all of them
+     */
+    public function stationList(array $page, array $block, ?callable $isHere = null): string
+    {
+        $list = $page['type'] === 'radios' ? $page['lists'][$block['block']] ?? null : null;
+        $order = $list['sort']['order'] ?? Order::from($block['order'], Order::COLUMNS['stations']);
+        $stations = array_values(array_filter($this->catalog->stationsBy($order), $isHere ?? static fn (): bool => true));
+        if (!$stations) {
+            return '';
+        }
+        $html = $this->partial('stations', ['stations' => $page['type'] === 'radios' ? $stations : array_slice($stations, 0, $block['limit'] ?? null)]);
+        return $list === null ? $html : $this->sortable($list + $page, (count($stations) > 1 ? $this->sortBar($list['sort']) : '') . $html);
+    }
+
+    /** How many times a station has been played, and for how long. @param array<string, mixed> $station */
+    public function heardOf(array $station): string
+    {
+        return $this->facts(
+            $station['play_count'] ? $this->n('units.play', $station['play_count']) : '',
+            $station['listened'] ? self::e($this->text->totalLength($station['listened'])) : ''
+        );
     }
 
     /**

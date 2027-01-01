@@ -804,6 +804,10 @@ section:has(> .months) {
 	display: block;
 	}
 
+.stations .s + .s {
+	white-space: normal;
+	}
+
 .stations .t {
 	font-weight: 600;
 	}
