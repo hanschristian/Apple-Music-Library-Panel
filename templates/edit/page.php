@@ -6,6 +6,7 @@
  * @var MusicLibrary\Panel\Form $form
  * @var list<array<string, mixed>> $rows from Layout::rows(), with the html of each column
  * @var string $type
+ * @var string $songs HTML of templates/edit/songs.php
  * @var array<string, array<string, string>> $available names of the blocks that are not on the page, by what they are about
  * @var list<array{id: int, name: string}> $deleted texts
  * @var array<string, mixed>|null $own the page, when the owner has written it
@@ -16,6 +17,7 @@ use MusicLibrary\Render\Layout;
 $kind = $form->text("page_types.$type");
 ?>
 <p class="own edit-note"><?= $form->t('edit.note', ['kind' => $kind]) ?></p>
+<?= $songs ?>
 <?php $gap = fn (int $at): string => "<div class=\"edit-gap own\" data-column=\"new:$at\">" . $editor->rowButton("row:$at", 'add', '+', $at + 1) . '</div>' ?>
 <?php foreach ($rows as $i => $row): ?>
 <?= $gap($i) ?>

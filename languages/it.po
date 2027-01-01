@@ -6294,6 +6294,14 @@ msgstr "In Musica"
 msgid "panel.songs.groups.texts"
 msgstr "Testi"
 
+#. Country of {name}
+msgid "panel.songs.country"
+msgstr "Paese di {name}"
+
+#. Only on the website, in all the songs of the artist: neither the files nor Music have this field. Empty: the one that is found automatically.
+msgid "panel.songs.country_hint"
+msgstr "Solo sul sito, in tutti i brani dell’artista: né i file né Musica hanno questo campo. Vuoto: quello trovato automaticamente."
+
 msgid "panel.songs.field_of"
 msgstr "{field} di {title}"
 
@@ -7787,6 +7795,34 @@ msgstr "Radio"
 #. From the visitors
 msgid "panel.edit.themes.visitors"
 msgstr "Dai visitatori"
+
+#. Data of the song
+msgid "panel.edit.songs_one"
+msgstr "Dati del brano"
+
+#. Data of {songs}
+msgid "panel.edit.songs_many"
+msgstr "Dati di {songs}"
+
+#. Show or hide the fields of the files and of Music
+msgid "panel.edit.songs_title"
+msgstr "Mostrare o nascondere i campi dei file e di Musica"
+
+#. They are too many for one form. Correct songs, in the bar below, opens them in the panel, where they can be chosen in parts.
+msgid "panel.edit.songs_too_many"
+msgstr "Sono troppi per un solo modulo. Il pulsante per correggere i brani, nella barra in basso, li apre nel pannello, dove si possono scegliere a parti."
+
+#. More fields
+msgid "panel.edit.more_fields"
+msgstr "Altri campi"
+
+#. Show or hide the fields that are changed less often
+msgid "panel.edit.more_fields_title"
+msgstr "Mostrare o nascondere i campi modificati meno spesso"
+
+#. Save in {songs}
+msgid "panel.edit.save_songs"
+msgstr "Salva in {songs}"
 
 #. Powered by {name}
 msgid "powered.text"

@@ -1,6 +1,6 @@
 # Corrections from the panel to Music
 
-The tags of the songs are corrected once, in **Correct songs** of the [panel](panel.md). The website shows them at once, and the [Mac agent](agent.md) writes them in the audio file and in the Music app. The same way makes a playlist in Music with the songs of any list, and changes the [playlists, folders and radio stations](#playlists-folders-and-stations).
+The tags of the songs are corrected once, in **Correct songs** of the [panel](panel.md) or on [their own pages](#on-the-pages-of-the-website). The website shows them at once, and the [Mac agent](agent.md) writes them in the audio file and in the Music app. The same way makes a playlist in Music with the songs of any list, and changes the [playlists, folders and radio stations](#playlists-folders-and-stations).
 
 ## In the panel
 
@@ -10,6 +10,15 @@ The tags of the songs are corrected once, in **Correct songs** of the [panel](pa
 - **Changes** has everything that was asked for, with the value before and after, and what the Mac could not do. Each change can be undone there, before or after the Mac does it. A field that was corrected again since then stays.
 
 `admin/songs/?of=` and the address of a page of the website, such as `album/the-lanterns/harbour-lights/` or a combination, opens its songs.
+
+## On the pages of the website
+
+**Edit page**, on the page of a song, an album or an artist, has the same fields above the blocks. They are saved in all the songs of the page, and the button says how many. On an artist, they are all the songs where the artist takes part, also in compilations. An album also has the title, the artist and the numbers of each song.
+
+- It is the same form as in the panel, so the changes are in **Changes** too, where they are undone. If something is wrong, the panel says it, with what was written.
+- After a change of name, the page is the one with the new address.
+- **Country** is the one of the artist, and only the website has it: neither the files nor Music have that field. It changes in all the songs of the artist, and is not in **Changes**. It is the same one as in **Names and countries**.
+- An artist with more than 2,000 songs is corrected in parts, in the panel.
 
 ## Genres without hyphens
 
@@ -85,7 +94,8 @@ The second one puts back all the tags of the copy, after making another copy. Th
 
 | File | What it has |
 |---|---|
-| `src/Panel/Sections/Songs.php` | The list, the forms and the changes |
+| `src/Panel/Sections/Songs.php` | The list, the forms and the changes, also of the forms on the pages |
+| `templates/panel/song-fields.php`, `templates/edit/songs.php` | The fields, and their form on the pages |
 | `src/Sync/Genres.php` | Which genres are duplicate, and their correction |
 | `src/Storage/OrderStore.php` | Orders, how they are undone, and what goes before the agent |
 | `src/Panel/Sections/Playlists.php`, `Radios.php` | The forms of the playlists, folders and stations |

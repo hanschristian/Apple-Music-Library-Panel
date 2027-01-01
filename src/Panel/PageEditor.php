@@ -18,17 +18,25 @@ final class PageEditor
     /** ID of the form that the buttons of the blocks send. */
     public const FORM = 'edit-blocks';
 
+    /** ID of the form with the tags of the songs. */
+    public const SONGS = 'song-tags';
+
+    /** Pages where the tags of their songs are corrected, by their type. */
+    public const WITH_TAGS = ['song', 'album', 'artist'];
+
     public readonly Form $form;
 
     /**
      * @param array<string, mixed> $page from Pages::find(). Without a type, it has no blocks to change
      * @param array{text: string, error: bool}|null $message result of the last action
+     * @param array<string, mixed>|null $songs from Sections\Songs::ofPage(), when their tags can be corrected
      */
     public function __construct(
         private readonly View $view,
         private readonly array $page,
         string $token,
         private readonly ?array $message,
+        private readonly ?array $songs = null,
     ) {
         $this->form = new Form($view, $token);
     }
@@ -117,6 +125,7 @@ final class PageEditor
         return $this->view->render('edit/page', [
             'editor' => $this, 'form' => $this->form, 'rows' => $rows, 'type' => $type,
             'own' => $this->page['own'] ?? null, 'available' => $this->available($type),
+            'songs' => $this->songs === null ? '' : $this->view->render('edit/songs', $this->songs + ['form' => $this->form]),
             'deleted' => array_map($this->excerpt(...), $this->view->own->texts($this->page['key'], true)),
         ]);
     }

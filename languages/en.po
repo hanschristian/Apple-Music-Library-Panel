@@ -4945,6 +4945,12 @@ msgstr "In Music"
 msgid "panel.songs.groups.texts"
 msgstr "Texts"
 
+msgid "panel.songs.country"
+msgstr "Country of {name}"
+
+msgid "panel.songs.country_hint"
+msgstr "Only on the website, in all the songs of the artist: neither the files nor Music have this field. Empty: the one that is found automatically."
+
 msgid "panel.songs.field_of"
 msgstr "{field} of {title}"
 
@@ -6158,6 +6164,27 @@ msgstr "Radio stations"
 
 msgid "panel.edit.themes.visitors"
 msgstr "From the visitors"
+
+msgid "panel.edit.songs_one"
+msgstr "Data of the song"
+
+msgid "panel.edit.songs_many"
+msgstr "Data of {songs}"
+
+msgid "panel.edit.songs_title"
+msgstr "Show or hide the fields of the files and of Music"
+
+msgid "panel.edit.songs_too_many"
+msgstr "They are too many for one form. Correct songs, in the bar below, opens them in the panel, where they can be chosen in parts."
+
+msgid "panel.edit.more_fields"
+msgstr "More fields"
+
+msgid "panel.edit.more_fields_title"
+msgstr "Show or hide the fields that are changed less often"
+
+msgid "panel.edit.save_songs"
+msgstr "Save in {songs}"
 
 msgid "powered.text"
 msgstr "Powered by {name}"

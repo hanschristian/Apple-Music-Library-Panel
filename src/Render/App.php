@@ -11,6 +11,7 @@ use MusicLibrary\I18n\Translator;
 use MusicLibrary\Panel\Access;
 use MusicLibrary\Panel\Desk;
 use MusicLibrary\Panel\PageEditor;
+use MusicLibrary\Panel\Sections\Songs;
 use MusicLibrary\Panel\Panel;
 use MusicLibrary\Panel\Passkey;
 use MusicLibrary\Panel\Picture;
@@ -44,7 +45,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.52.0';
+    public const VERSION = '0.53.0';
 
     /** Website of the project. */
     public const WEBSITE = 'https://hanschristian.net/music/';
@@ -285,25 +286,29 @@ final class App
                 'Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-store',
             ]);
         }
-        $desk = new Desk(
-            $this->db,
-            $view,
-            new PageCache($this->config->get('storage', 'cache')),
-            new Picture($this->config->get('storage', 'images')),
-            $this->config->get('storage', 'images'),
-            $this->access($request),
-            $this->config->get('storage', 'analytics'),
-            $this->languages()[0],
-            time(),
-            rtrim($this->config->get('site', 'base_url'), '/')
-        );
-        return (new Panel($desk, [
+        return (new Panel($this->desk($view, $this->access($request)), [
             'base' => $this->base, 'origin' => $this->origin(), 'secret' => $secret, 'devel' => $this->devel,
             'theme' => $this->theme($request),
             'languages' => array_intersect_key(Languages::ALL, array_flip($this->languages())),
             'stylesheet' => 'admin/panel.css?' . self::version($stylesheet),
             'script' => "admin/panel.js?lang=$language&" . self::version($script),
         ]))->handle($request, $path);
+    }
+
+    private function desk(View $view, Access $access): Desk
+    {
+        return new Desk(
+            $this->db,
+            $view,
+            new PageCache($this->config->get('storage', 'cache')),
+            new Picture($this->config->get('storage', 'images')),
+            $this->config->get('storage', 'images'),
+            $access,
+            $this->config->get('storage', 'analytics'),
+            $this->languages()[0],
+            time(),
+            rtrim($this->config->get('site', 'base_url'), '/')
+        );
     }
 
     private function access(Request $request): Access
@@ -541,7 +546,9 @@ final class App
         if ($isEditing && ($page['pager']['number'] ?? 1) > 1) {
             return Response::redirect("$this->base{$page['pager']['base']}?edit", 302);
         }
-        $editor = new PageEditor($view, $page, $access->token(), $access->takeMessage());
+        $songs = $isEditing && in_array($page['type'], PageEditor::WITH_TAGS, true)
+            ? (new Songs($this->desk($view, $access)))->ofPage($page['path']) : null;
+        $editor = new PageEditor($view, $page, $access->token(), $access->takeMessage(), $songs);
         $view->editor = $isEditing ? $editor : null;
         $html = $this->render($view, $page, $this->theme($request), $editor);
         return new Response(

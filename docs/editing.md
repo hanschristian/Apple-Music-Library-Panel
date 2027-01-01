@@ -32,13 +32,17 @@ A removed text waits in **+ Add**, and comes back from there. A text stays on it
 
 Every change is saved at once and visitors see it immediately. Without JavaScript, everything works with the buttons and a Save button in each text.
 
+## Data of the songs
+
+On a song, an album or an artist, the first card has the fields of its songs: title, artist, genre, language, country, loved and the others. They change on the website at once, and the Mac writes them in the files and in Music: [how it works](corrections.md#on-the-pages-of-the-website).
+
 ## Images
 
 While a page is being changed, the picture of an artist, an album, a song, a playlist or a radio station has a button to choose another one. The new picture takes the place of the old one everywhere on the website, and the file of the old one is deleted from the server. **Remove this image** asks the [agent](agent.md) for the one of the library, which comes back in its next synchronisation.
 
 - JPEG, PNG, WebP and GIF. The browser makes the large ones smaller before it sends them.
 - The picture of a song is that of its album.
-- The files of music are not touched, and a synchronisation does not bring the old picture back.
+- The image in the files of music is not touched, and a synchronisation does not bring the old picture back.
 - The page of credits leaves out the photos that have been replaced.
 
 ## Backgrounds

@@ -97,17 +97,26 @@ final class UrlMap
 
     /**
      * @param string $kind start of the keys that this run was about, such as "radio:". Empty: all of them
-     * @return array<string, array<string, mixed>> every page; the ones of that kind not seen in this run are archived
+     * @return array<string, array<string, mixed>> every page; the ones of that kind not seen in this run are archived,
+     *     unless they already led to a page that is still there
      */
     public function pages(string $kind = ''): array
     {
         foreach ($this->pages as $key => $page) {
-            if (!isset($this->used[$key]) && str_starts_with((string) $key, $kind)) {
+            if (!isset($this->used[$key]) && str_starts_with((string) $key, $kind) && !$this->leadsSomewhere((string) $key)) {
                 $this->pages[$key]['state'] = 'archived';
                 $this->pages[$key]['target'] = null;
             }
         }
         return $this->pages;
+    }
+
+    private function leadsSomewhere(string $key): bool
+    {
+        for ($n = 0; $n < 20 && ($this->pages[$key]['state'] ?? null) === 'merged'; $n++) {
+            $key = (string) $this->pages[$key]['target'];
+        }
+        return isset($this->used[$key]);
     }
 
     private function isFree(string $path, string $key): bool

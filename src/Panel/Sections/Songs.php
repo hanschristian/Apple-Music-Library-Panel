@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Panel\Sections;
 
+use MusicLibrary\I18n\Names as TermNames;
 use MusicLibrary\Panel\Field;
 use MusicLibrary\Panel\InvalidValue;
 use MusicLibrary\Panel\Outcome;
+use MusicLibrary\Panel\PageEditor;
 use MusicLibrary\Panel\Section;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\Combination;
@@ -48,6 +50,9 @@ final class Songs extends Section
 
     /** Music counts from 0 to 100, 20 for each star. */
     public const RATINGS = [20, 40, 60, 80, 100];
+
+    /** Groups that are in sight on the pages of the website. The others are in a list that opens. */
+    public const FIRST = ['names', 'kinds', 'music'];
 
     private const LONG = ['comments' => 5000, 'lyrics' => 50000];
 
@@ -98,6 +103,30 @@ final class Songs extends Section
         ] + $common;
     }
 
+    /**
+     * What templates/edit/songs.php needs to correct the songs of a page of the website, there. The form goes to
+     * this section, which also answers when something is wrong.
+     *
+     * @param string $path of a song, an album or an artist
+     * @return array<string, mixed>|null null when the page has no songs in the library
+     */
+    public function ofPage(string $path): ?array
+    {
+        $request = new Request('', ['of' => $path, 'edit' => 'all']);
+        [$scope, $name, $isSong] = $this->scope($request);
+        $total = $scope === null ? 0 : $this->desk->view->catalog->count($scope)['songs'];
+        if ($total === 0) {
+            return null;
+        }
+        $songs = $this->chosen($request, $scope);
+        $form = $songs ? $this->form($request, $songs, $total, $name, $isSong) : [];
+        return [
+            'action' => 'admin/songs/?' . http_build_query($request->query, '', '&', PHP_QUERY_RFC3986), 'total' => $total,
+            // An artist can have songs of many albums: their titles and numbers are changed on the pages of those.
+            'rows' => ($form['rows'] ?? false) && str_starts_with($path, 'album/'),
+        ] + $form;
+    }
+
     public function act(string $action, Request $request): Outcome
     {
         $store = new OrderStore($this->desk->db);
@@ -128,7 +157,8 @@ final class Songs extends Section
         if ($action !== 'correct') {
             return Outcome::error('form');
         }
-        if ($request->field('seen') !== self::mark($songs)) {
+        $artist = $this->artist($request);
+        if ($request->field('seen') !== self::mark($songs, $artist)) {
             return Outcome::error('songs_changed');
         }
         try {
@@ -136,19 +166,62 @@ final class Songs extends Section
         } catch (InvalidValue $error) {
             return Outcome::invalid($error, $error->field);
         }
-        $count = $this->desk->db->transaction(function () use ($store, $changes, $now): int {
+        $written = $request->field('country', 100);
+        $hasCountry = $artist !== null && isset($request->form['country']) && $written !== $this->countryName($artist);
+        $country = $hasCountry ? TermNames::countryCalled($written) : null;
+        if ($hasCountry && $written !== '' && $country === null) {
+            return Outcome::error('country_unknown', field: 'country');
+        }
+        $count = $this->desk->db->transaction(function () use ($store, $changes, $now, $request, $hasCountry, $country): int {
             $count = $store->correct($changes, $now);
             if ($count) {
                 $this->desk->rebuild();
             }
+            // The artist can be another one now.
+            if ($hasCountry && $artist = $this->artist($request)) {
+                (new PanelStore($this->desk->db))->setCountry($artist['id'], $country);
+                $this->desk->rebuild();
+            }
             return $count;
         });
-        if (!$count) {
-            return Outcome::done('nothing_changed');
+        $outcome = match (true) {
+            $count > 0 => Outcome::done('corrected', ['n' => $count], rtrim('songs/?' . http_build_query(
+                $isSong ? ['of' => $this->songPath($songs[0]['id'])] : $this->filter($request)
+            ), '?')),
+            $hasCountry => Outcome::done(),
+            default => Outcome::done('nothing_changed'),
+        };
+        return $request->field('site') === '1'
+            ? $outcome->at($this->pageAfter($request->text('of', 1000), $songs[0]['id'], $isSong) . '?edit#' . PageEditor::SONGS)
+            : $outcome;
+    }
+
+    private function songPath(int $id): string
+    {
+        return $this->desk->view->catalog->songsById([$id])[$id]['path'];
+    }
+
+    /** Address that a page has after its songs were corrected. An artist or an album can be gone: then, that of a song. */
+    private function pageAfter(string $path, int $song, bool $isSong): string
+    {
+        $path = (new UrlStore($this->desk->db))->find($path)['path'] ?? $path;
+        return $isSong || $this->page($path)[0] === null ? $this->songPath($song) : $path;
+    }
+
+    /** @return array{id: int, name: string, country: ?string}|null whose country the form has: only that of one page */
+    private function artist(Request $request): ?array
+    {
+        $path = $request->text('of', 1000);
+        if ($path === '' || $request->text('edit') === 'chosen') {
+            return null;
         }
-        $filter = $isSong ? ['of' => $this->desk->view->catalog->songsById([$songs[0]['id']])[$songs[0]['id']]['path']]
-            : $this->filter($request);
-        return Outcome::done('corrected', ['n' => $count], rtrim('songs/?' . http_build_query($filter), '?'));
+        return (new PanelStore($this->desk->db))->artistOf((new UrlStore($this->desk->db))->find($path)['path'] ?? $path);
+    }
+
+    /** @param array{country: ?string} $artist */
+    private function countryName(array $artist): string
+    {
+        return $artist['country'] === null ? '' : $this->desk->view->text->term('country', $artist['country']);
     }
 
     // Which songs
@@ -271,6 +344,7 @@ final class Songs extends Section
             $groups[$group] = array_values($isOne ? $fields : array_diff($fields, self::OWN));
         }
         $isSent = $request->method === 'POST' && $request->field('action') === 'correct';
+        $artist = $this->artist($request);
         $values = [];
         foreach (array_merge(...array_values($groups)) as $field) {
             $values[$field] = self::common($songs, $field) + [
@@ -281,12 +355,16 @@ final class Songs extends Section
             'template' => 'song-form', 'songs' => $songs, 'isOne' => $isOne, 'groups' => array_filter($groups),
             'inputs' => $values, 'rows' => !$isOne && count($songs) <= self::PAGE, 'name' => $name,
             'sentRows' => $isSent && is_array($request->form['row'] ?? null) ? $request->form['row'] : [],
-            'seen' => self::mark($songs),
+            'seen' => self::mark($songs, $artist), 'isFromSite' => $request->field('site') === '1',
+            'country' => $artist === null ? null : [
+                'artist' => $artist['name'],
+                'value' => $isSent ? $request->field('country', 100) : $this->countryName($artist),
+            ],
             'title' => $isOne ? $songs[0]['title'] : $this->desk->view->text->n('units.song', count($songs)),
             'suggestions' => [
                 'genre' => $store->terms('genre'), 'grouping' => $store->terms('grouping'),
                 'language' => $store->terms('language'), 'album_artist' => $store->albumArtists(),
-            ],
+            ] + ($artist === null ? [] : ['country' => $this->desk->countries()]),
             'parent' => [rtrim('songs/?' . http_build_query($isSong ? [] : $this->filter($request)), '?'), $this->t('nav.songs')],
         ];
     }
@@ -304,10 +382,10 @@ final class Songs extends Section
     }
 
     /** Changes when any of the songs does, so that a form of an old page cannot put old values back. */
-    private static function mark(array $songs): string
+    private static function mark(array $songs, ?array $artist): string
     {
         return sha1(json_encode(
-            array_map(static fn (array $s): array => array_diff_key($s, ['state' => 0, 'path' => 0, 'album_path' => 0]), $songs),
+            [$artist, ...array_map(static fn (array $s): array => array_diff_key($s, ['state' => 0, 'path' => 0, 'album_path' => 0]), $songs)],
             JSON_THROW_ON_ERROR
         ));
     }
@@ -332,6 +410,10 @@ final class Songs extends Section
                 continue;
             }
             $common = self::common($songs, $field);
+            // What a file already has can be out of the limits.
+            if (!$common['isMixed'] && $sent[$field] === (string) $common['value']) {
+                continue;
+            }
             $isEmptied = $common['isMixed'] && ($emptied[$field] ?? '') === '1' && !in_array($field, OrderStore::REQUIRED, true);
             if ($common['isMixed'] && !$isEmptied && trim((string) $sent[$field]) === '') {
                 continue;

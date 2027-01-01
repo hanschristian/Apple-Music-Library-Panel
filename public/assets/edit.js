@@ -25,7 +25,10 @@
     const { value } = active || {};
     document.body.className = page.body.className;
     document.body.setAttribute('style', page.body.getAttribute('style') || '');
+    // What was being written in the tags of the songs stays.
+    const songs = document.getElementById('song-tags');
     main().replaceWith(page.getElementById('main'));
+    if (songs) document.getElementById('song-tags')?.replaceWith(songs);
     document.querySelector('.own-bar').replaceWith(tools);
     document.querySelector('.foot').replaceWith(page.querySelector('.foot'));
     opened.forEach((id) => document.getElementById(id)?.querySelector('.edit-options')?.setAttribute('open', ''));
@@ -59,7 +62,7 @@
   // How many items a list has, how it shows them, its columns and its order
   document.addEventListener('change', (event) => {
     const { form, name, validity } = event.target;
-    if (form?.id === 'edit-blocks' && /^(limit|columns|order|periods)\[/.test(name) && validity.valid) send(form, 'do', 'save');
+    if (form?.id === 'edit-blocks' && /^(limit|view|columns|order|periods)\[/.test(name) && validity.valid) send(form, 'do', 'save');
   });
 
   /* ---- 2. Images ---- */

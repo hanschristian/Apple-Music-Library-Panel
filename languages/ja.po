@@ -6271,6 +6271,14 @@ msgstr "ミュージックでの設定"
 msgid "panel.songs.groups.texts"
 msgstr "テキスト"
 
+#. Country of {name}
+msgid "panel.songs.country"
+msgstr "{name}の国"
+
+#. Only on the website, in all the songs of the artist: neither the files nor Music have this field. Empty: the one that is found automatically.
+msgid "panel.songs.country_hint"
+msgstr "ウェブサイトだけで、このアーティストのすべての曲に反映されます。ファイルにもミュージックにもこの項目はありません。空欄なら自動で見つかった国になります。"
+
 msgid "panel.songs.field_of"
 msgstr "{title}の{field}"
 
@@ -7762,6 +7770,34 @@ msgstr "ラジオ"
 #. From the visitors
 msgid "panel.edit.themes.visitors"
 msgstr "訪問者から"
+
+#. Data of the song
+msgid "panel.edit.songs_one"
+msgstr "曲のデータ"
+
+#. Data of {songs}
+msgid "panel.edit.songs_many"
+msgstr "{songs}のデータ"
+
+#. Show or hide the fields of the files and of Music
+msgid "panel.edit.songs_title"
+msgstr "ファイルとミュージックの項目を表示または非表示にする"
+
+#. They are too many for one form. Correct songs, in the bar below, opens them in the panel, where they can be chosen in parts.
+msgid "panel.edit.songs_too_many"
+msgstr "1つのフォームには多すぎます。下のバーの曲の修正ボタンからパネルで開き、分けて選べます。"
+
+#. More fields
+msgid "panel.edit.more_fields"
+msgstr "その他の項目"
+
+#. Show or hide the fields that are changed less often
+msgid "panel.edit.more_fields_title"
+msgstr "変更することが少ない項目を表示または非表示にする"
+
+#. Save in {songs}
+msgid "panel.edit.save_songs"
+msgstr "{songs}に保存"
 
 #. Powered by {name}
 msgid "powered.text"

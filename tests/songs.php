@@ -137,6 +137,101 @@ edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $lastBatch()
 same('the album has its name back', $was['id'], $album('album/the-lanterns/harbour-lights/')['id'] ?? null);
 same('and its address', 200, visit('album/the-lanterns/harbour-lights/')->status);
 
+// On the page of a song, an album or an artist. The form is the one that a browser would send: all of its fields.
+/** @return array{action: string, form: array<string, mixed>}|null */
+$formOn = static function (string $path): ?array {
+    $html = owner($path, ['edit' => ''])->body;
+    if (!preg_match('~<details class="card own song-tags".*?<form[^>]* action="/music/admin/([^"]+)"[^>]*>(.*?)</form>~s', $html, $match)) {
+        return null;
+    }
+    $page = new DOMDocument();
+    @$page->loadHTML('<?xml encoding="utf-8"?>' . $match[2]);
+    $pairs = [];
+    foreach ((new DOMXPath($page))->query('//input|//select|//textarea') as $field) {
+        if ($field->getAttribute('type') === 'checkbox') {
+            continue;
+        }
+        $value = $field->getAttribute('value');
+        if ($field->nodeName === 'textarea') {
+            $value = preg_replace('/^\n/', '', $field->textContent);
+        } elseif ($field->nodeName === 'select') {
+            $chosen = (new DOMXPath($page))->query('.//option[@selected]', $field)[0] ?? $field->getElementsByTagName('option')[0];
+            $value = $chosen->getAttribute('value');
+        }
+        $pairs[] = rawurlencode($field->getAttribute('name')) . '=' . rawurlencode($value);
+    }
+    parse_str(implode('&', $pairs), $form);
+    return ['action' => html_entity_decode($match[1]), 'form' => $form];
+};
+$send = static function (string $path, array $new) use ($formOn): MusicLibrary\Render\Response {
+    ['action' => $action, 'form' => $form] = $formOn($path);
+    return panel($action, array_replace_recursive($form, $new));
+};
+$answer();
+$import();
+$pages = ['song' => 'song/the-lanterns/paper-boats/', 'album' => 'album/the-lanterns/harbour-lights/', 'artist' => 'artist/the-lanterns/'];
+same('the fields are on the three pages', ['song' => true, 'album' => true, 'artist' => true], array_map(static fn (string $p): bool => $formOn($p) !== null, $pages));
+same('and not on the others', [null, null], [$formOn('genre/ambient/'), $formOn('songs/')]);
+same('nobody else has them', [false, false], array_map(
+    static fn (string $p): bool => str_contains(visit($p, query: ['edit' => ''])->body, 'song-tags'), [$pages['song'], $pages['artist']]
+));
+same('nor without editing', false, str_contains(owner($pages['song'])->body, 'song-tags'));
+same('a visitor cannot send them', [false, 0], [
+    visit('admin/songs/', [], [], ['of' => $pages['song']])->status === 303, $orders->counts()['waiting'],
+]);
+same('how many songs change', [true, true], [
+    str_contains(owner($pages['album'], ['edit' => ''])->body, '>Save in 3 songs</button>'),
+    str_contains(owner($pages['artist'], ['edit' => ''])->body, '>Save in 5 songs</button>'),
+]);
+foreach ($pages as $kind => $place) {
+    $response = $send($place, []);
+    same("sent as it was: $kind", [303, "/music/$place?edit#song-tags", 0], [$response->status, $response->headers['Location'], $orders->counts()['waiting']]);
+}
+$before = $song($uid(1));
+$response = $send($pages['song'], ['all' => ['genre' => 'Bossa Nova', 'language' => 'Portuguese', 'loved' => $before['loved'] ? '0' : '1']]);
+same('a song, on its page', ['Bossa Nova', 'Portuguese', $before['loved'] ? 0 : 1, 1], [
+    $song($uid(1))['genre_tag'], $song($uid(1))['language_tag'], $song($uid(1))['loved'], $orders->counts()['waiting'],
+]);
+edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $lastBatch()]);
+same('it is undone as the others', $before['genre_tag'], $song($uid(1))['genre_tag']);
+$response = $send($pages['song'], ['all' => ['title' => 'Paper Ships']]);
+same('with another name, it goes to its new page', '/music/' . $song($uid(1))['path'] . '?edit#song-tags', $response->headers['Location']);
+edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $lastBatch()]);
+$response = $send($pages['song'], ['all' => ['year' => '99']]);
+same('what is wrong is said in the panel, and nothing is lost', [422, true, true, 0], [
+    $response->status, str_contains($response->body, 'value="99"'), str_contains($response->body, 'name="site" value="1"'), $orders->counts()['waiting'],
+]);
+$library->run('UPDATE songs SET bpm = 0 WHERE uid = ?', [$uid(1)]);
+same('a value out of the limits that was there', 303, $send($pages['song'], ['all' => ['genre' => 'Ambient']])->status);
+edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $lastBatch()]);
+$library->run('UPDATE songs SET bpm = ? WHERE uid = ?', [$before['bpm'], $uid(1)]);
+$send($pages['album'], ['all' => ['label' => 'Pier Records'], 'row' => [$before['id'] => ['track' => '8']]]);
+same('an album', [3, 8], [
+    (int) $library->value("SELECT COUNT(*) FROM songs WHERE label = 'Pier Records'"), $song($uid(1))['track'],
+]);
+edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $lastBatch()]);
+
+// The country is of the artist, and only on the website
+$country = static fn (string $path): ?string => $library->value('SELECT t.name FROM artists a JOIN terms t ON t.id = a.country_id WHERE a.path = ?', [$path]) ?: null;
+$first_country = $country($pages['artist']);
+same('the country of a song is the one of its artist', [303, 'Japan', 0], [
+    $send($pages['song'], ['country' => 'Japan'])->status, $country($pages['artist']), $orders->counts()['waiting'],
+]);
+same('a country that does not exist', [422, 'Japan'], [$send($pages['album'], ['country' => 'Nowhere'])->status, $country($pages['artist'])]);
+$artist_id = $library->value('SELECT id FROM artists WHERE path = ?', [$pages['artist']]);
+$rename = static fn (string $path, string $name): MusicLibrary\Render\Response => $send($path, ['all' => ['artist' => $name, 'album_artist' => $name]]);
+$response = $rename($pages['artist'], 'The Lamps');
+$named = $library->value('SELECT path FROM artists WHERE id = ?', [$artist_id]);
+same('an artist with another name', "/music/$named?edit#song-tags", $response->headers['Location']);
+same('keeps the country', 'Japan', $country((string) $named));
+$import();
+same('its old address leads to it, also later', [301, "/music/$named"], [visit($pages['artist'])->status, visit($pages['artist'])->headers['Location'] ?? null]);
+edit('songs/?tab=changes', ['action' => 'undo', 'batch' => (string) $lastBatch()]);
+same('and has the first name back', ['Japan', $artist_id], [$country($pages['artist']), $library->value('SELECT id FROM artists WHERE path = ?', [$pages['artist']])]);
+$send($pages['artist'], ['country' => '']);
+same('without one, the one that was found', $first_country, $country($pages['artist']));
+same('nothing waits', 0, $orders->counts()['waiting']);
+
 // Texts of strangers
 $correct($edit(2), ['all' => ['comments' => '<script>alert(1)</script>']]);
 same('texts are written as texts', false, str_contains(panel($edit(2))->body . panel('songs/?tab=changes')->body, '<script>alert'));

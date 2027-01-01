@@ -2,6 +2,18 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.53.0 · 1 Jan 2027
+
+### Added
+- **Edit page**, on a song, an album or an artist, has the fields of its songs: title, artist, genre, language, loved and the rest. They are saved in all the songs of the page, and the button says how many. The website changes at once, and the Mac writes it in the files and in Music, as with **Correct songs**. [How it works](docs/corrections.md#on-the-pages-of-the-website).
+- The country of the artist, in the same place and in **Correct songs**. It is only on the website.
+
+### Fixed
+- An artist with another name keeps the country from the first moment.
+- The old address of a renamed artist or album still leads to the new one after the next synchronisation, and its texts and comments stay with it.
+- While a page is being changed, choosing a grid, a list or a table saves it at once, as the other options.
+- A number of a file that is out of the limits no longer prevents the correction of its other fields.
+
 ## 0.52.0 · 1 Jan 2027
 
 ### Added

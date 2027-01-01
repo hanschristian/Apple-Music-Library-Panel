@@ -201,6 +201,52 @@ body {
 
 /* @end */
 
+/* @group Tags of the songs */
+
+.song-tags form {
+	margin: 0;
+	}
+
+.song-tags form > p {
+	margin: 18px 0 0;
+	}
+
+.song-tags legend {
+	color: var(--text2);
+	float: left;
+	font-size: 1.0625rem;
+	margin: 14px 0 10px;
+	width: 100%;
+	}
+
+.song-tags legend + .fields {
+	clear: both;
+	}
+
+.song-tags .field > .check {
+	display: flex;
+	margin: 6px 0 0;
+	}
+
+.song-tags > summary {
+	cursor: pointer;
+	font-size: 1.1875rem;
+	font-weight: 600;
+	width: fit-content;
+	}
+
+.song-tags td {
+	background: none;
+	min-width: 90px;
+	padding: 4px 6px;
+	}
+
+.song-tags td:nth-child(n+3) {
+	min-width: 220px;
+	}
+
+/* @end */
+
 /* @group Rows */
 
 .dragging [data-column].here {

@@ -131,6 +131,24 @@ final class PanelStore
         return $this->db->rows('SELECT * FROM artists WHERE key = ? AND path IS NOT NULL', [$key])[0] ?? null;
     }
 
+    /**
+     * The artist of a page of a song, of an album or of an artist.
+     *
+     * @return array{id: int, name: string, country: ?string}|null
+     */
+    public function artistOf(string $path): ?array
+    {
+        $of = [
+            'song' => 'SELECT artist_id FROM songs WHERE path = ?', 'album' => 'SELECT artist_id FROM albums WHERE path = ?',
+            'artist' => 'SELECT id FROM artists WHERE path = ?',
+        ][strtok($path, '/')] ?? null;
+        return $of === null ? null : $this->db->rows(
+            "SELECT a.id, a.name, c.name AS country FROM artists a LEFT JOIN terms c ON c.id = a.country_id
+             WHERE a.is_various = 0 AND a.id = ($of)",
+            [$path]
+        )[0] ?? null;
+    }
+
     public function setCountry(int $artist, ?string $country): void
     {
         $this->db->run('UPDATE artists SET own_country = ? WHERE id = ?', [$country, $artist]);

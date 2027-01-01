@@ -139,11 +139,12 @@ final class Importer
             (new DiscogsStore($this->db))->chooseOldest();
             $urls = new UrlMap($this->urls->load());
             $paths = $this->library->artistPaths();
+            $countries = $this->library->countries();
             $build = new LibraryBuilder(
                 $this->library->songs(),
                 new Terms($this->library->aliases()),
                 $urls,
-                $this->library->countries(),
+                $countries,
                 $this->library->credits(),
                 $this->library->discogsYears(),
             );
@@ -180,6 +181,11 @@ final class Importer
             $this->library->summarise();
             (new SearchStore($this->db))->fill();
             (new SearchIndex($this->db))->fill();
+            // The country was looked for by the name. Now the artist has it with the new one.
+            $names = array_flip($renamed['artists']);
+            if (array_intersect_key($this->library->countries(), $names) != array_intersect_key($countries, $names)) {
+                $this->rebuild();
+            }
         });
     }
 
