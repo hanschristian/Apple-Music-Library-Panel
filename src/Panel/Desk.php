@@ -120,6 +120,8 @@ final class Desk
     /**
      * Saves the fields of a form that are settings: the ones named s[<setting>].
      *
+     * The texts of the default language are also the general ones, which every language without its own shows.
+     *
      * @param array<string, mixed> $form
      */
     public function saveSettings(array $form): Outcome
@@ -137,6 +139,13 @@ final class Desk
             }
             $isDefault = $value === '' || $value === $field->default;
             $values[$name] = $isDefault ? null : $value;
+            $general = str_replace("site.translations.$this->language.", 'site.', $name);
+            if ($general !== $name) {
+                if ($isDefault && Fields::find($general)->isRequired) {
+                    return Outcome::invalid(new InvalidValue('required'), "s[$name]");
+                }
+                $values[$general] = $values[$name];
+            }
         }
         $this->db->transaction(function () use ($values): void {
             foreach ($values as $name => $value) {

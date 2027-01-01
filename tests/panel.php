@@ -127,14 +127,28 @@ same('the message is shown', true, str_contains(panel('site/')->body, $reference
 same('only once', false, str_contains(panel('site/')->body, '>' . $reference['panel.done.saved'] . '<'));
 edit('site/', ['action' => 'settings', 's' => ['site.languages.detect' => '1', 'site.footer' => '<p onclick="x()">Hi <script>x</script><b>there</b></p>']]);
 same('a default value is not kept', null, $settings->get('site.languages.detect'));
-same('the default language is not a translation', [false, true], array_map(
-    static fn (string $code): bool => str_contains(panel('site/')->body, "s[site.translations.$code.title]"),
-    ['en', 'es']
-));
-edit('site/', ['action' => 'settings', 's' => ['site.translations.en.title' => 'Mine']]);
-same('unless it has texts', true, str_contains(panel('site/')->body, 's[site.translations.en.title]'));
-edit('site/', ['action' => 'settings', 's' => ['site.translations.en.title' => '']]);
-same('until they are empty', false, str_contains(panel('site/')->body, 's[site.translations.en.title]'));
+$titles = static fn (): array => preg_match_all('~name="s\[(site\.[\w.-]*title)]"[^>]* value="([^"]*)"~', panel('site/')->body, $m) ? array_combine($m[1], $m[2]) : [];
+same('one title for each language, and the general one in the default language', ['My music', '', 7, false], [
+    $titles()['site.translations.en.title'], $titles()['site.translations.es.title'], count($titles()), isset($titles()['site.title']),
+]);
+$write = static fn (string $name, string $text): array => edit('site/', ['action' => 'settings', 's' => ["site.translations.$name" => $text]]);
+$footer = $settings->get('site.footer');
+$words = static fn (string $language): string => preg_match('~For all|Para todos~', visit('', ['lang' => $language])->body, $m) ? $m[0] : '';
+$write('en.footer', 'For all');
+same('without a translation, the one of the default language', ['For all', 'For all'], [$words('en'), $words('es')]);
+$write('es.footer', 'Para todos');
+same('with it', ['For all', 'Para todos', 'For all'], [$words('en'), $words('es'), $words('fr')]);
+$write('en.footer', '');
+same('an empty one does not come back', ['', 'Para todos', ''], [$words('en'), $words('es'), $words('fr')]);
+$write('es.footer', '');
+same('the title is needed in the default language', ['s[site.translations.en.title]', true], [$write('en.title', '')['field'], $write('es.title', '')['ok']]);
+$settings->edit('site.languages.default', 'en');
+$settings->edit('site.title', 'Old');
+$settings->edit('site.translations.en.title', 'New');
+same('one written before only as a translation', [true, false], [str_contains($french = visit('', ['lang' => 'fr'])->body, 'New'), str_contains($french, 'Old')]);
+$settings->edit('site.languages.default', null);
+$write('en.title', 'My music');
+$settings->edit('site.footer', $footer);
 foreach (['style.css', 'site.js'] as $file) {
     same("notice of $file", 1, preg_match('~^/\*! Music Library \| .* MIT License .*' . App::WEBSITE . ' \*/\n~', visit($file)->body));
 }

@@ -2966,6 +2966,10 @@ msgstr "Reproduções do histórico"
 msgid "panel.texts_in"
 msgstr "Textos em {name}"
 
+#. (default)
+msgid "panel.default_language"
+msgstr "(predefinido)"
+
 #. Colour
 msgid "panel.colour"
 msgstr "Cor"
@@ -3333,13 +3337,13 @@ msgstr "Dados encontrados"
 msgid "panel.cards.coverage.help"
 msgstr "Que parte da biblioteca tem os dados que vêm de fora dos ficheiros."
 
-#. Identity
+#. General
 msgid "panel.cards.identity.title"
-msgstr "Identidade"
+msgstr "Geral"
 
-#. Name of the website, the line under it and the time zone of every date.
+#. Time zone of every date of the website, and your user of Last.fm.
 msgid "panel.cards.identity.help"
-msgstr "Nome do site, a linha por baixo e o fuso horário de todas as datas."
+msgstr "Fuso horário de todas as datas do site e o teu utilizador do Last.fm."
 
 #. Logo and icon
 msgid "panel.cards.icon.title"
@@ -3361,17 +3365,9 @@ msgstr "Idiomas que o visitante pode escolher no rodapé. O predefinido está se
 msgid "panel.cards.content.title"
 msgstr "Textos"
 
-#. They can have bold, italics, links and lists. They are shown in every language, unless there is a translation below.
+#. Title, tagline and the other texts of the website, in each language. An empty field shows the one of the default language. The long ones can have bold, italics, links and lists.
 msgid "panel.cards.content.help"
-msgstr "Podem ter negrito, itálico, ligações e listas. Aparecem em todos os idiomas, salvo se houver uma tradução abaixo."
-
-#. Translations
-msgid "panel.cards.translations.title"
-msgstr "Traduções"
-
-#. Your own texts in the other languages. An empty field shows the text from above.
-msgid "panel.cards.translations.help"
-msgstr "Os seus próprios textos nos outros idiomas. Um campo vazio mostra o texto de cima."
+msgstr "Título, lema e os outros textos do site, em cada idioma. Um campo vazio mostra o do idioma predefinido. Os textos longos podem ter negrito, itálico, ligações e listas."
 
 #. How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20.
 msgid "panel.cards.weights.help"

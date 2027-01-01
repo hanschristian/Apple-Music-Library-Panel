@@ -32,7 +32,7 @@ If `session_secret` changes, every session ends and the second step has to be re
 | Names and countries | Spellings that become one name, [genres without hyphens](corrections.md#genres-without-hyphens), joint credits and countries of the artists |
 | Discogs | Which Discogs record each album is, when none has its same title. Of several with it, the oldest one is chosen. The website shows its data, and no tag changes |
 | Menus | [Links of the header and of the footer](#menus), and the text of the footer |
-| Site settings | Title, tagline, time zone, icon, languages and texts, with their translations into the languages that are not the default one |
+| Site settings | Time zone, icon, languages, lists, and the title, the tagline and the other texts in each language. A language without one of them shows the one of the default language |
 | Theme | Colours, gradients, lights, glass, [fonts](#fonts), sizes and lists |
 | SEO | [Site map, search engines and redirects](#search-engines) |
 | Mac agent | State of the [agent](agent.md), its download, its token and its jobs |

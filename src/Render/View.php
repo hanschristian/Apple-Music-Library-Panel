@@ -1033,11 +1033,12 @@ final class View
         return $this->fillCustom(str_contains($text, '<') ? $text : '<p>' . self::e($text) . '</p>', true);
     }
 
-    /** The text of the owner as it was written. */
+    /** The text of the owner as it was written. A language without it has the one of the default language. */
     public function customText(string $field): string
     {
+        $default = $this->settings['site.languages.default'] ?? '';
         return (string) ($this->settings["site.translations.{$this->text->language}.$field"]
-            ?? $this->settings["site.$field"] ?? '');
+            ?? $this->settings["site.translations.$default.$field"] ?? $this->settings["site.$field"] ?? '');
     }
 
     private function fillCustom(string $text, bool $html): string

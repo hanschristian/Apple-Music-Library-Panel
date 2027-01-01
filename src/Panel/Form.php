@@ -125,8 +125,9 @@ final class Form
      *
      * @param string|null $label key inside panel, when it is not the one of the setting
      * @param mixed $value when it is not the one saved
+     * @param bool $isRequired when it is not always so
      */
-    public function setting(string $setting, ?string $label = null, mixed $value = null): string
+    public function setting(string $setting, ?string $label = null, mixed $value = null, bool $isRequired = false): string
     {
         $field = Fields::find($setting);
         $name = "s[$setting]";
@@ -135,7 +136,7 @@ final class Form
         $range = ['min' => $field->least, 'max' => $field->most];
         return match ($field->type) {
             'text' => $this->input($name, $label, $value, ['maxlength' => $field->most]
-                + ($field->isRequired ? ['required' => true] : [])),
+                + ($isRequired || $field->isRequired ? ['required' => true] : [])),
             'html' => $this->area($name, $label, $value, ['data-editor' => true, 'rows' => 6]),
             'code' => $this->input($name, $label, $value, ['maxlength' => 300, 'spellcheck' => 'false']),
             'words' => $this->area($name, $label, implode("\n", $value), ['rows' => 5]),

@@ -26,6 +26,8 @@ use MusicLibrary\Sync\Text;
  * A thing is the name of a setting, such as site.title, or blocks.* for all that start so, or one of these:
  *   image:<address>     the image that the owner chose for an album or an artist, and those behind the page
  *   page:<address>      a page of the owner
+ *   translations:<address>  the languages that a page of the owner, and the texts on any page, do not have there.
+ *                       What is written there stays. Without an address, those of the home page
  *   playlist:<address>  the description of a playlist
  *   cover:<address>     the image that the owner chose for a playlist
  *   station:<address>   what the owner wrote of a radio station, and its logo. station:* are all of them
@@ -68,6 +70,7 @@ final class Transfer
                 $path === null => $this->packSettings($name),
                 $kind === 'image' => [$this->packImages($path)],
                 $kind === 'page' => [$this->packPage($path)],
+                $kind === 'translations' => [$this->packTranslations($path)],
                 $kind === 'station' => $this->packStations($path),
                 in_array($kind, ['playlist', 'cover'], true) => [$this->packPlaylist($path, $kind)],
                 default => throw new InvalidArgumentException("$name is not known."),
@@ -147,6 +150,33 @@ final class Transfer
     private function ownPage(string $path): ?array
     {
         return array_column($this->own->pages(), null, 'path')[$path] ?? null;
+    }
+
+    /** @return array<string, mixed> */
+    private function packTranslations(string $path): array
+    {
+        $texts = [];
+        foreach ($this->textsOf($path) as $moment => $id) {
+            $texts[$moment] = $this->versionsOf($path, $id);
+        }
+        $value = ['page' => $this->ownPage($path)['versions'] ?? [], 'texts' => array_filter($texts)];
+        if (!array_filter($value)) {
+            throw new InvalidArgumentException("$path has no texts of the owner.");
+        }
+        return ['kind' => 'translations', 'name' => $path, 'value' => $value];
+    }
+
+    /** @return array<int, int> IDs of the texts on a page by the moment when they were added, which is the same in every copy */
+    private function textsOf(string $path): array
+    {
+        $ids = array_column($this->own->texts($this->own->key($path)), 'id');
+        return array_intersect($this->db->pairs('SELECT created_at, id FROM texts'), $ids);
+    }
+
+    /** @return array<string, array{title: string, html: string}> */
+    private function versionsOf(string $path, int $id): array
+    {
+        return array_column($this->own->texts($this->own->key($path)), 'versions', 'id')[$id];
     }
 
     /** @param string $kind playlist or cover @return array<string, mixed> */
@@ -272,6 +302,7 @@ final class Transfer
                     ),
                     'image' => $this->setImages($thing['name'], $thing['value'], $now),
                     'page' => $this->setPage($thing['name'], $thing['value'], $now),
+                    'translations' => $this->setTranslations($thing['name'], $thing['value'], $now),
                     'cover' => $this->setCover($thing['uid'], $thing['value']),
                     'station' => $this->setStation($thing['uid'], $thing['value']),
                     'playlist' => (new OrderStore($this->db))->changeList($thing['uid'], ['description' => $thing['value']], $now),
@@ -297,7 +328,28 @@ final class Transfer
                 throw new InvalidArgumentException("{$thing['name']} is not a setting that can be taken.");
             }
         }
-        return $things;
+        return array_map(fn (array $thing): array => $thing['kind'] === 'translations'
+            ? ['value' => $this->missing($thing['name'], $thing['value'])] + $thing : $thing, $things);
+    }
+
+    /**
+     * The translations that are not here yet.
+     *
+     * @param array{page: array<string, mixed>, texts: array<int, array<string, mixed>>} $value
+     * @return array{page: array<string, mixed>, texts: array<int, array<string, mixed>>}
+     */
+    private function missing(string $path, array $value): array
+    {
+        $page = $this->ownPage($path);
+        $ids = $this->textsOf($path);
+        if (($value['page'] && $page === null) || array_diff_key($value['texts'], $ids)) {
+            throw new InvalidArgumentException("The page $path, or one of its texts, is not here.");
+        }
+        $texts = [];
+        foreach ($value['texts'] as $moment => $versions) {
+            $texts[$moment] = array_diff_key($versions, $this->versionsOf($path, $ids[$moment]));
+        }
+        return ['page' => array_diff_key($value['page'], $page['versions'] ?? []), 'texts' => array_filter($texts)];
     }
 
     /** @param array<string, mixed> $thing @return array{0: mixed, 1: bool} what there is here, and whether the owner set it up */
@@ -325,6 +377,8 @@ final class Transfer
                     throw new InvalidArgumentException("The address $name is taken.");
                 }
                 return [$page === null ? null : array_intersect_key($page, ['published' => 0, 'versions' => 0]), $page !== null];
+            case 'translations':
+                return [['page' => [], 'texts' => []], false];
             case 'cover':
             case 'playlist':
                 $playlist = $this->panel->playlist($thing['uid'])
@@ -388,6 +442,20 @@ final class Transfer
     {
         if ($file !== null && !$this->panel->usesImage($file)) {
             (new Picture($this->images))->delete($file);
+        }
+    }
+
+    /** @param array{page: array<string, mixed>, texts: array<int, array<string, mixed>>} $value */
+    private function setTranslations(string $path, array $value, int $now): void
+    {
+        foreach ($value['page'] as $language => $version) {
+            $this->own->writePage($this->ownPage($path)['id'], $language, $version, $now);
+        }
+        $ids = $this->textsOf($path);
+        foreach ($value['texts'] as $moment => $versions) {
+            foreach ($versions as $language => $version) {
+                $this->own->writeText($ids[$moment], $language, $version, $now);
+            }
         }
     }
 

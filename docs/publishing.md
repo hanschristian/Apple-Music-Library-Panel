@@ -40,17 +40,18 @@ The passkeys have to be made again in the panel of the server, as each one is on
 What has been set up in the panel of this computer can be taken to the server without repeating it there, and without its database:
 
 ```
-tools/publish.sh --settings 'blocks.*' site.title image:artist/sade/ page:about-me/
+tools/publish.sh --settings 'blocks.*' site.translations.en.title image:artist/sade/ page:about-me/
 ```
 
 It only shows what would change: `new`, or `replaces` when that was already set up in the panel of the server. It ends with a code. The same line with that code, `--settings=<code>`, makes a backup, brings it to `var/backups`, checks it and makes those changes, all or none. If something has changed in between, the code is not valid any more and nothing is changed.
 
 | Name | What is taken |
 |---|---|
-| `site.title`, `paging.table_rows`, … | A setting of the panel, by its name in the table `settings`. A font goes with its files |
+| `site.translations.en.title`, `paging.table_rows`, … | A setting of the panel, by its name in the table `settings`. A font goes with its files |
 | `blocks.*`, `theme.*`, … | All the settings that start so |
 | `image:<address>` | The image that the owner chose for an album or an artist, and those behind its page |
 | `page:<address>` | A page of the owner, in all its languages, published or not |
+| `translations:<address>` | The languages that a page of the owner, and the texts of the owner on any page, do not have there yet. What is already written there is never changed. `translations:` alone is the home page |
 | `cover:<address>` | The image that the owner chose for a playlist of Music |
 | `playlist:<address>` | The description of a playlist. The Mac is asked to write it in Music too |
 | `station:<address>`, `station:*` | What was written in the panel of a radio station, or of all of them, and its logo. The ones added in the panel are added there too. Music is not asked to change: that is **Write them all in Music**, in **Radios** |

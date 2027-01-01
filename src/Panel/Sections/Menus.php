@@ -15,14 +15,11 @@ final class Menus extends Section
 {
     public function show(Request $request): array
     {
-        $language = $this->desk->view->text->language;
-        $own = "site.translations.$language.footer";
-        $settings = $this->desk->view->settings;
         return [
+
             'template' => 'menus', 'title' => $this->t('nav.menus'),
             'menus' => [$this->menu(Menu::HEADER), $this->menu(Menu::FOOTER)],
-            'footerText' => $language === $this->desk->language && !isset($settings[$own])
-                ? 'site.footer' : $own,
+            'footerText' => "site.translations.{$this->desk->view->text->language}.footer",
         ];
     }
 

@@ -2966,6 +2966,10 @@ msgstr "Écoutes de l’historique"
 msgid "panel.texts_in"
 msgstr "Textes en {name}"
 
+#. (default)
+msgid "panel.default_language"
+msgstr "(par défaut)"
+
 #. Colour
 msgid "panel.colour"
 msgstr "Couleur"
@@ -3333,13 +3337,13 @@ msgstr "Données trouvées"
 msgid "panel.cards.coverage.help"
 msgstr "Part de la bibliothèque qui a les données venant d’ailleurs que des fichiers."
 
-#. Identity
+#. General
 msgid "panel.cards.identity.title"
-msgstr "Identité"
+msgstr "Général"
 
-#. Name of the website, the line under it and the time zone of every date.
+#. Time zone of every date of the website, and your user of Last.fm.
 msgid "panel.cards.identity.help"
-msgstr "Nom du site, ligne en dessous et fuseau horaire de toutes les dates."
+msgstr "Fuseau horaire de toutes les dates du site, et votre utilisateur Last.fm."
 
 #. Logo and icon
 msgid "panel.cards.icon.title"
@@ -3361,17 +3365,9 @@ msgstr "Langues proposées aux visiteurs dans le pied de page. Celle par défaut
 msgid "panel.cards.content.title"
 msgstr "Textes"
 
-#. They can have bold, italics, links and lists. They are shown in every language, unless there is a translation below.
+#. Title, tagline and the other texts of the website, in each language. An empty field shows the one of the default language. The long ones can have bold, italics, links and lists.
 msgid "panel.cards.content.help"
-msgstr "Gras, italique, liens et listes sont possibles. Ils s’affichent dans toutes les langues, sauf s’il existe une traduction plus bas."
-
-#. Translations
-msgid "panel.cards.translations.title"
-msgstr "Traductions"
-
-#. Your own texts in the other languages. An empty field shows the text from above.
-msgid "panel.cards.translations.help"
-msgstr "Vos propres textes dans les autres langues. Un champ vide affiche le texte ci-dessus."
+msgstr "Titre, slogan et autres textes du site, dans chaque langue. Un champ vide affiche celui de la langue par défaut. Les textes longs acceptent le gras, l’italique, les liens et les listes."
 
 #. How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20.
 msgid "panel.cards.weights.help"

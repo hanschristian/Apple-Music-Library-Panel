@@ -2268,6 +2268,9 @@ msgstr "Plays in the listening history"
 msgid "panel.texts_in"
 msgstr "Texts in {name}"
 
+msgid "panel.default_language"
+msgstr "(default)"
+
 msgid "panel.colour"
 msgstr "Colour"
 
@@ -2548,10 +2551,10 @@ msgid "panel.cards.coverage.help"
 msgstr "How much of the library has the data that comes from outside the files."
 
 msgid "panel.cards.identity.title"
-msgstr "Identity"
+msgstr "General"
 
 msgid "panel.cards.identity.help"
-msgstr "Name of the website, the line under it and the time zone of every date."
+msgstr "Time zone of every date of the website, and your user of Last.fm."
 
 msgid "panel.cards.icon.title"
 msgstr "Logo and icon"
@@ -2569,13 +2572,7 @@ msgid "panel.cards.content.title"
 msgstr "Texts"
 
 msgid "panel.cards.content.help"
-msgstr "They can have bold, italics, links and lists. They are shown in every language, unless there is a translation below."
-
-msgid "panel.cards.translations.title"
-msgstr "Translations"
-
-msgid "panel.cards.translations.help"
-msgstr "Your own texts in the other languages. An empty field shows the text from above."
+msgstr "Title, tagline and the other texts of the website, in each language. An empty field shows the one of the default language. The long ones can have bold, italics, links and lists."
 
 msgid "panel.cards.weights.help"
 msgstr "How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20."

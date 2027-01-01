@@ -2946,6 +2946,10 @@ msgstr "再生履歴の再生回数"
 msgid "panel.texts_in"
 msgstr "{name}の文章"
 
+#. (default)
+msgid "panel.default_language"
+msgstr "（既定）"
+
 #. Colour
 msgid "panel.colour"
 msgstr "色"
@@ -3313,13 +3317,13 @@ msgstr "取得できたデータ"
 msgid "panel.cards.coverage.help"
 msgstr "ファイル以外から取得したデータの割合。"
 
-#. Identity
+#. General
 msgid "panel.cards.identity.title"
-msgstr "基本情報"
+msgstr "一般"
 
-#. Name of the website, the line under it and the time zone of every date.
+#. Time zone of every date of the website, and your user of Last.fm.
 msgid "panel.cards.identity.help"
-msgstr "サイト名、その下の一行、日付のタイムゾーン。"
+msgstr "サイトのすべての日付に使うタイムゾーンと、Last.fm のユーザー名。"
 
 #. Logo and icon
 msgid "panel.cards.icon.title"
@@ -3341,17 +3345,9 @@ msgstr "訪問者がフッターで選べる言語。既定の言語は常に使
 msgid "panel.cards.content.title"
 msgstr "文章"
 
-#. They can have bold, italics, links and lists. They are shown in every language, unless there is a translation below.
+#. Title, tagline and the other texts of the website, in each language. An empty field shows the one of the default language. The long ones can have bold, italics, links and lists.
 msgid "panel.cards.content.help"
-msgstr "太字、斜体、リンク、リストが使えます。下に翻訳がなければ全言語で表示されます。"
-
-#. Translations
-msgid "panel.cards.translations.title"
-msgstr "翻訳"
-
-#. Your own texts in the other languages. An empty field shows the text from above.
-msgid "panel.cards.translations.help"
-msgstr "他の言語の独自の文章。空欄なら上の文章を表示します。"
+msgstr "サイトのタイトル、キャッチフレーズ、その他の文章を言語ごとに設定します。空欄にすると既定の言語の文章が表示されます。長い文章では太字、斜体、リンク、リストを使えます。"
 
 #. How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20.
 msgid "panel.cards.weights.help"

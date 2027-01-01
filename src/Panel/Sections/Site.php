@@ -16,21 +16,28 @@ final class Site extends Section
     {
         return [
             'template' => 'site', 'title' => $this->t('nav.site'), 'icon' => $this->desk->view->icon(),
-            'translations' => array_filter(Languages::ALL, $this->isTranslated(...), ARRAY_FILTER_USE_KEY),
+            'texts' => $this->texts(),
         ];
     }
 
     /**
-     * The default language has the texts of the website, so it is not one to translate them into. Texts that were
-     * written for it before being the default one still count (View::customText), so they can be changed until they are empty.
+     * The texts of the website in each language, the default one first. Until they are saved there, those of the
+     * default one are the general ones (Desk::saveSettings).
+     *
+     * @return array<string, array<string, string|null>> values by language and field
      */
-    private function isTranslated(string $language): bool
+    private function texts(): array
     {
         $settings = $this->desk->view->settings;
-        return $language !== $this->desk->language || array_filter(
-            Fields::TRANSLATED,
-            static fn (string $field): bool => isset($settings["site.translations.$language.$field"])
-        ) !== [];
+        $default = $this->desk->language;
+        $texts = [];
+        foreach ([$default, ...array_diff(array_keys(Languages::ALL), [$default])] as $language) {
+            foreach (Fields::TRANSLATED as $field) {
+                $texts[$language][$field] = $settings["site.translations.$language.$field"]
+                    ?? ($language === $default ? $settings["site.$field"] ?? null : null);
+            }
+        }
+        return $texts;
     }
 
     public function act(string $action, Request $request): Outcome

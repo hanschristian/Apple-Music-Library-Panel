@@ -2966,6 +2966,10 @@ msgstr "Wiedergaben im Verlauf"
 msgid "panel.texts_in"
 msgstr "Texte auf {name}"
 
+#. (default)
+msgid "panel.default_language"
+msgstr "(Standard)"
+
 #. Colour
 msgid "panel.colour"
 msgstr "Farbe"
@@ -3333,13 +3337,13 @@ msgstr "Gefundene Daten"
 msgid "panel.cards.coverage.help"
 msgstr "Wie viel der Mediathek Daten hat, die nicht aus den Dateien stammen."
 
-#. Identity
+#. General
 msgid "panel.cards.identity.title"
-msgstr "Identität"
+msgstr "Allgemein"
 
-#. Name of the website, the line under it and the time zone of every date.
+#. Time zone of every date of the website, and your user of Last.fm.
 msgid "panel.cards.identity.help"
-msgstr "Name der Website, die Zeile darunter und die Zeitzone aller Daten."
+msgstr "Zeitzone aller Daten der Website und dein Benutzername bei Last.fm."
 
 #. Logo and icon
 msgid "panel.cards.icon.title"
@@ -3361,17 +3365,9 @@ msgstr "Sprachen, die Besucher in der Fußzeile wählen können. Die Standardspr
 msgid "panel.cards.content.title"
 msgstr "Texte"
 
-#. They can have bold, italics, links and lists. They are shown in every language, unless there is a translation below.
+#. Title, tagline and the other texts of the website, in each language. An empty field shows the one of the default language. The long ones can have bold, italics, links and lists.
 msgid "panel.cards.content.help"
-msgstr "Fett, kursiv, Links und Listen sind möglich. Sie erscheinen in allen Sprachen, sofern unten keine Übersetzung steht."
-
-#. Translations
-msgid "panel.cards.translations.title"
-msgstr "Übersetzungen"
-
-#. Your own texts in the other languages. An empty field shows the text from above.
-msgid "panel.cards.translations.help"
-msgstr "Eigene Texte in den anderen Sprachen. Ein leeres Feld zeigt den Text von oben."
+msgstr "Titel, Untertitel und die übrigen Texte der Website in jeder Sprache. Ein leeres Feld zeigt den Text der Standardsprache. Die langen Texte können Fettschrift, Kursivschrift, Links und Listen enthalten."
 
 #. How much each thing in common counts when related songs are chosen. From 0, which ignores it, to 20.
 msgid "panel.cards.weights.help"

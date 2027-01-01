@@ -102,7 +102,32 @@ same('radio stations', [['Milan', 'House/Techno', 'logo.jpg', $station['path']],
 ]);
 same('Music is not asked for the stations', 0, $thereDb->value("SELECT COUNT(*) FROM orders WHERE kind = 'station'"));
 same('nothing is left to change', [], $there->plan("$folder/taken")['changes']);
-foreach (['site.icon', 'library.updated_at', 'agent.*', 'fonts.installed', 'other:x', 'image:artist/the-lanterns', 'page:no/', 'station:no/'] as $name) {
+// Translations: only what is missing
+$aboutThere = array_key_first($thereOwn->pages());
+$aboutHere = array_key_first($hereOwn->pages());
+$text = $hereOwn->addText('page:', 77);
+$thereOwn->addText('page:', 5);
+$textThere = $thereOwn->addText('page:', 77);
+foreach (['en' => 'Hi', 'es' => 'Hola'] as $language => $words) {
+    $hereOwn->writeText($text, $language, ['title' => $words, 'html' => "<p>$words</p>"], 1);
+    $hereOwn->writePage($aboutHere, $language, ['title' => $words, 'html' => "<p>$words</p>"], 3);
+}
+$thereOwn->writeText($textThere, 'en', ['title' => 'Written there', 'html' => ''], 1);
+$here->pack(['translations:', 'translations:about-me/'], "$folder/translated");
+$plan = $there->plan("$folder/translated");
+same('missing translations', [['new', 'translations:'], ['new', 'translations:about-me/']], array_map(
+    static fn (array $c): array => [$c['state'], $c['name']],
+    $plan['changes']
+));
+$there->apply("$folder/translated", $plan['code'], 4);
+same('what was there stays', [['en' => 'Written there', 'es' => 'Hola'], ['en' => 'About me', 'es' => 'Hola']], [
+    array_map(static fn (array $v): string => $v['title'], array_column($thereOwn->texts('page:'), 'versions', 'id')[$textThere]),
+    array_map(static fn (array $v): string => $v['title'], $thereOwn->pages()[$aboutThere]['versions']),
+]);
+same('no translation is missing', [], $there->plan("$folder/translated")['changes']);
+$thereOwn->deleteText($textThere, 5);
+same('a text that is not there any more', true, $refused(static fn () => $there->plan("$folder/translated")));
+foreach (['translations:no/', 'site.icon', 'library.updated_at', 'agent.*', 'fonts.installed', 'other:x', 'image:artist/the-lanterns', 'page:no/', 'station:no/'] as $name) {
     same("$name cannot be taken", true, $refused(static fn () => $here->pack([$name], "$folder/refused")));
 }
 mkdir("$folder/forged");

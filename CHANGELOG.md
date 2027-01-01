@@ -2,6 +2,15 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.51.0 · 1 Jan 2027
+
+### Added
+- `tools/publish.sh --settings` can take the translations that are missing on the server: `translations:<address>` for a page of the owner and for the texts on any page. What is already written there is not changed. [How it works](docs/publishing.md#settings-of-this-computer).
+
+### Changed
+- **Site settings** has the title, the tagline and the other texts only once, in the block of each language. They were also in **Identity**, which is now **General**, and in **Texts**.
+- A language without one of those texts shows the one of the default language, also when it was written only as a translation.
+
 ## 0.50.0 · 1 Jan 2027
 
 ### Added
