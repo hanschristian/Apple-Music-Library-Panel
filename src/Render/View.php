@@ -732,10 +732,15 @@ final class View
     /**
      * Button before the title of a row without a cover, when it can be played. The styles leave its place in the others.
      *
-     * @param array<string, mixed> $item song or album
+     * @param array<string, mixed> $item song, album or station
      */
     public function playButton(array $item): string
     {
+        if (isset($item['stream'])) {
+            $title = $this->t('radio.play', ['name' => $item['name']]);
+            return $this->isPlayable($item)
+                ? "<a class=\"play button\" href=\"{$this->url($item['path'])}\" title=\"$title\"><span class=\"spoken\">$title </span></a>" : '';
+        }
         return $this->player($item) ?? '';
     }
 
@@ -875,10 +880,12 @@ final class View
         // All the songs of an artist can be only by them.
         $isByOne = $page['type'] === 'artist' && !$page['artist']['is_various']
             && !array_diff(array_column($page['songs'], 'artist'), [$page['artist']['name']]);
-        return "<section class=\"card\" aria-labelledby=\"songs-h\"><h2 id=\"songs-h\">{$this->listTitle($page, 'headings.all_songs')}</h2>"
+        $title = $page['type'] === 'recent' ? 'headings.all_played' : 'headings.all_songs';
+        return "<section class=\"card\" aria-labelledby=\"songs-h\"><h2 id=\"songs-h\">{$this->listTitle($page, $title)}</h2>"
             . $this->sortable($page, ($page['pager']['total'] > 1 || count($page['songs']) > 1 ? $this->sortBar($page['sort']) : '') . $this->partial('table', [
                 'songs' => $page['songs'], 'sort' => $page['sort'], 'start' => $page['type'] === 'playlist' ? $page['pager']['start'] + 1 : null,
                 'without' => [...$page['without'], ...$isByOne ? ['artist'] : []], 'hasSource' => $page['type'] === 'loved',
+                'caption' => $page['type'] === 'recent' ? $title : 'headings.songs',
                 'hasHeard' => $page['type'] === 'recent' || $page['sort']['order']?->column === 'heard',
             ])) . '</section>';
     }

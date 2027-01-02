@@ -182,6 +182,29 @@ same('each song once, by its last play', array_column(
     $library->rows('SELECT path FROM songs WHERE path IS NOT NULL AND heard_at > 0 ORDER BY heard_at DESC, sort, id LIMIT 50'),
     'path'
 ), $match[1]);
+$store = new MusicLibrary\Storage\CatalogStore($library);
+$stations = $store->lastStations();
+same('with the radio stations', [true, true], [$stations !== [], str_contains($recent, "href=\"/music/{$stations[0]['path']}\" title=\"Go to")]);
+// Two that are put among the songs, and their place in every order and page
+$played = [['stream' => 'x', 'name' => 'Aaa', 'play_count' => 13, 'value' => 1] + $stations[0], ['stream' => 'x', 'name' => 'Zzz', 'play_count' => null, 'value' => time()] + $stations[0]];
+$columns = MusicLibrary\Storage\Order::COLUMNS['songs'];
+foreach (MusicLibrary\Storage\Order::all($columns) as $order) {
+    $all = $store->played($order, $played, 1000);
+    $pages = [];
+    for ($i = 0; $i < count($all) + 3; $i += 3) {
+        $pages = [...$pages, ...$store->played($order, $played, 3, $i)];
+    }
+    same("the pages have the same as the whole list: $order", $all, $pages);
+    $isStation = static fn (array $row): bool => isset($row['stream']);
+    same("and the songs keep their order: $order", array_column($store->songs(Scope::heard(), $order, 1000), 'id'), array_column(array_values(array_filter($all, static fn (array $row): bool => !$isStation($row))), 'id'));
+    $keys = array_map(static fn (array $row): int|string|null => match ($order->column) {
+        'plays' => (int) ($row['play_count'] ?? $row['plays'] ?? 0), 'heard' => $row['value'] ?? $row['heard_at'],
+        'title' => MusicLibrary\Sync\Text::sortKey($row['name'] ?? $row['title']), default => $isStation($row) ? 1 : 0,
+    }, $all);
+    $sorted = $keys;
+    $order->descending && isset(['plays' => 1, 'heard' => 1, 'title' => 1][$order->column]) ? rsort($sorted) : sort($sorted);
+    same("each station in its place: $order", $sorted, $keys);
+}
 same('the plays have no page of their own', [[301, '/music/recent/'], [301, '/music/recent/'], false], [
     ...array_map(static fn (string $path): array => [visit($path)->status, visit($path)->headers['Location'] ?? null], ['recent/plays/', 'recent/plays/page/2/']),
     str_contains($recent, 'recent/plays'),

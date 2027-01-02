@@ -431,12 +431,18 @@ final class Pages
     /** @return array<string, mixed> */
     private function recent(): array
     {
-        $scope = Scope::heard();
-        $total = $this->catalog->count($scope)['songs'];
+        $songs = $this->catalog->count(Scope::heard())['songs'];
+        $stations = $this->catalog->lastStations();
+        $total = $songs + count($stations);
+        $counts = [$this->text->n('units.song', $songs), ...$stations ? [$this->text->n('units.radio_station', count($stations))] : []];
+        $block = $this->view->layout->block('recent', 'songs');
+        $sort = $this->sort(Order::COLUMNS['songs'], $block['order']);
+        $pager = $this->pager('recent/', $total, $block['limit'], $sort['query']);
         // Without the scope: the other blocks are about the whole library.
-        return $this->songPages('recent/', 'recent', $scope, $total) + [
-            'type' => 'recent', 'name' => $this->text->t('nav.recent'), 'total' => $total,
-            'description' => $this->text->t('pages.recent_description', ['songs' => $this->text->n('units.song', $total)]),
+        return $sort['page'] + [
+            'type' => 'recent', 'name' => $this->text->t('nav.recent'), 'total' => $total, 'counts' => $counts, 'pager' => $pager,
+            'songs' => $this->catalog->played($sort['order'], $stations, $pager['size'], $pager['start']),
+            'description' => $this->text->t('pages.recent_description', ['songs' => implode(', ', $counts)]),
         ];
     }
 

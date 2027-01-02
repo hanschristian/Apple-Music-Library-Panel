@@ -302,7 +302,7 @@ msgid "nav.combine"
 msgstr "Combine"
 
 msgid "nav_titles.recent"
-msgstr "Every song that I have played, by the last time"
+msgstr "Every song and radio station that I have played, by the last time"
 
 msgid "nav_titles.artists"
 msgstr "Browse every artist in the library"
@@ -741,6 +741,9 @@ msgstr "About"
 
 msgid "headings.all_songs"
 msgstr "All songs"
+
+msgid "headings.all_played"
+msgstr "Everything that I have played"
 
 msgid "headings.all_albums"
 msgstr "All albums"

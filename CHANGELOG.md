@@ -2,6 +2,12 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.64.0 · 2 Jan 2027
+
+### Added
+- The page `recent/` has also the radio stations that the owner has listened to, each one once, in every order of the table, and its header counts them. In the orders by artist, album, year and time, which stations do not have, they go last.
+- In the tables, the stations have the button that plays them, as the songs do.
+
 ## 0.63.0 · 2 Jan 2027
 
 ### Changed

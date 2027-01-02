@@ -364,9 +364,9 @@ msgstr "ライブラリ"
 msgid "nav.combine"
 msgstr "組み合わせ"
 
-#. Every song that I have played, by the last time
+#. Every song and radio station that I have played, by the last time
 msgid "nav_titles.recent"
-msgstr "聴いたことのあるすべての曲（最後に聴いた順）"
+msgstr "聴いたことのあるすべての曲とラジオ局（最後に聴いた順）"
 
 #. Browse every artist in the library
 msgid "nav_titles.artists"
@@ -943,6 +943,10 @@ msgstr "概要"
 #. All songs
 msgid "headings.all_songs"
 msgstr "すべての曲"
+
+#. Everything that I have played
+msgid "headings.all_played"
+msgstr "聴いたものすべて"
 
 #. All albums
 msgid "headings.all_albums"

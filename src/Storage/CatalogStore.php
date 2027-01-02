@@ -560,9 +560,10 @@ final class CatalogStore
     /**
      * The stations that were played last, each one once. Before its time was noted, only Music knows when.
      *
+     * @param int $limit -1: all of them
      * @return list<array<string, mixed>> with the time in value
      */
-    public function lastStations(int $limit): array
+    public function lastStations(int $limit = -1): array
     {
         return $this->db->rows(
             'SELECT * FROM (SELECT s.*, MAX(COALESCE(s.last_played_at, 0), COALESCE(
@@ -570,6 +571,46 @@ final class CatalogStore
              FROM stations s WHERE s.path IS NOT NULL) WHERE value > 0 ORDER BY value DESC, id LIMIT ?',
             [PlayerStore::STATION_PLAY, $limit]
         );
+    }
+
+    /**
+     * The songs that have been played and, among them in the same order, the stations. What a station does not have,
+     * such as an album, puts it after all the songs.
+     *
+     * @param list<array<string, mixed>> $stations the ones of lastStations()
+     * @return list<array<string, mixed>>
+     */
+    public function played(Order $order, array $stations, int $limit, int $offset = 0): array
+    {
+        $scope = Scope::heard();
+        [$column, $key] = match ($order->column) {
+            'title' => ['s.sort', static fn (array $s): string => Text::sortKey($s['name'])],
+            'plays' => ['s.plays', static fn (array $s): int => (int) $s['play_count']],
+            'heard' => ['s.heard_at', static fn (array $s): int => $s['value']],
+            default => ['', static fn (array $s): string => ''],
+        };
+        $sign = $order->descending ? -1 : 1;
+        $stations = Text::byName($stations);
+        usort($stations, static fn (array $a, array $b): int => ($key($a) <=> $key($b)) * $sign);
+        $songs = $column === '' ? $this->count($scope)['songs'] : null;
+        $here = [];
+        $before = 0;
+        foreach ($stations as $i => $station) {
+            $place = $i + ($songs ?? $this->db->value(
+                "SELECT COUNT(*) FROM songs s WHERE {$scope->condition} AND $column " . ($order->descending ? '>' : '<') . ' ?',
+                [...$scope->values, $key($station)]
+            ));
+            if ($place < $offset) {
+                $before++;
+            } elseif ($place < $offset + $limit) {
+                $here[$place - $offset] = $station;
+            }
+        }
+        $rows = $this->songs($scope, $order, $limit - count($here), $offset - $before);
+        foreach ($here as $place => $station) {
+            array_splice($rows, $place, 0, [$station]);
+        }
+        return $rows;
     }
 
     /** @return iterable<string> addresses of every page that exists */

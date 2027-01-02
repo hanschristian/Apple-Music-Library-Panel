@@ -384,9 +384,9 @@ msgstr "Mediathek"
 msgid "nav.combine"
 msgstr "Kombinieren"
 
-#. Every song that I have played, by the last time
+#. Every song and radio station that I have played, by the last time
 msgid "nav_titles.recent"
-msgstr "Jeder Titel, den ich gehört habe, nach dem letzten Mal"
+msgstr "Jeder Titel und jeder Radiosender, den ich gehört habe, nach dem letzten Mal"
 
 #. Browse every artist in the library
 msgid "nav_titles.artists"
@@ -963,6 +963,10 @@ msgstr "Über"
 #. All songs
 msgid "headings.all_songs"
 msgstr "Alle Songs"
+
+#. Everything that I have played
+msgid "headings.all_played"
+msgstr "Alles, was ich gehört habe"
 
 #. All albums
 msgid "headings.all_albums"

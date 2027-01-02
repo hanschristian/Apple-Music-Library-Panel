@@ -56,7 +56,9 @@ It also shows how the music changes year by year: the place of each artist and o
 
 ## Recently played
 
-`recent/` has each song once, by its last play, in a table like the one of all the songs, with the last artists, albums and genres.
+`recent/` has each song and each [radio station](#radio-stations) once, by its last play, in a table like the one of all the songs, with the last artists, albums and genres.
+
+A station counts from 30 seconds on the website, or from the last play that Music has. `CatalogStore::played()` puts the stations among the songs. They have no album, year or length, so in those orders they go last.
 
 **Last played** is also an order of every list of songs. A list in that order shows when each song was last played, and the ones that have never been played go last.
 

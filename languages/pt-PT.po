@@ -384,9 +384,9 @@ msgstr "Biblioteca"
 msgid "nav.combine"
 msgstr "Cruzamentos"
 
-#. Every song that I have played, by the last time
+#. Every song and radio station that I have played, by the last time
 msgid "nav_titles.recent"
-msgstr "Cada música que ouvi, pela última vez"
+msgstr "Cada música e estação de rádio que ouvi, pela última vez"
 
 #. Browse every artist in the library
 msgid "nav_titles.artists"
@@ -963,6 +963,10 @@ msgstr "Sobre"
 #. All songs
 msgid "headings.all_songs"
 msgstr "Todas as músicas"
+
+#. Everything that I have played
+msgid "headings.all_played"
+msgstr "Tudo o que ouvi"
 
 #. All albums
 msgid "headings.all_albums"

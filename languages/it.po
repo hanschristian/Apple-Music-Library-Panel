@@ -384,9 +384,9 @@ msgstr "Libreria"
 msgid "nav.combine"
 msgstr "Incroci"
 
-#. Every song that I have played, by the last time
+#. Every song and radio station that I have played, by the last time
 msgid "nav_titles.recent"
-msgstr "Ogni brano che ho ascoltato, in base all’ultima volta"
+msgstr "Ogni brano e ogni stazione radio che ho ascoltato, in base all’ultima volta"
 
 #. Browse every artist in the library
 msgid "nav_titles.artists"
@@ -963,6 +963,10 @@ msgstr "Informazioni"
 #. All songs
 msgid "headings.all_songs"
 msgstr "Tutti i brani"
+
+#. Everything that I have played
+msgid "headings.all_played"
+msgstr "Tutto quello che ho ascoltato"
 
 #. All albums
 msgid "headings.all_albums"
