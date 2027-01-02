@@ -448,6 +448,7 @@ $listed = static function (string $block, array $query) : array {
     return $match[1];
 };
 $uids = $library->pairs('SELECT name, uid FROM stations WHERE path IS NOT NULL');
+$library->run('UPDATE stations SET music_most = NULL');
 foreach ($names as $i => $name) {
     $library_store->countStation($uids[$name], ['play_count' => $i + 1, 'last_played_at' => 1766000000 + $i]);
     $library_store->addStationTime($uids[$name], '', 1766000000, 3600 * ($i + 1));

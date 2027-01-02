@@ -359,14 +359,18 @@ if (music.playerState() === "playing") { "playing"; } else {
 }
 """
 
-# How many plays some songs and stations have. With a count and a time, they get them first, unless they have more already.
+# How many plays some songs and stations have. With a count and a time, they get them first, unless they have more already:
+# only with exact, for a copy that is put back, can they get fewer.
 PLAYS = INPUT + r"""
 var seconds = function (date) { return date ? Math.floor(date.getTime() / 1000) : 0; };
 JSON.stringify(input.map(function (item) {
     try {
         var track = music.libraryPlaylists[0][item.kind].whose({persistentID: item.pid})()[0];
         if (!track) return {error: "missing"};
-        if (item.count) {
+        if (item.exact) {
+            if (track.playedCount() !== item.count) track.playedCount = item.count;
+            if (item.at && seconds(track.playedDate()) !== item.at) track.playedDate = new Date(item.at * 1000);
+        } else if (item.count) {
             if (track.playedCount() < item.count) track.playedCount = item.count;
             // Without the date, the play is there all the same.
             try { if (seconds(track.playedDate()) < item.at) track.playedDate = new Date(item.at * 1000); } catch (error) {}
@@ -410,7 +414,7 @@ def change(items):
 
 
 def plays(items):
-    """items: pid, kind (fileTracks or urlTracks) and, to change them, count and at. Returns count and at, or the error."""
+    """items: pid, kind (fileTracks or urlTracks) and, to change them, count, at and exact. Returns count and at, or the error."""
     return json.loads(_ask(PLAYS, 60 + 5 * len(items), items))
 
 

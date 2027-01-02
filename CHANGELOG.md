@@ -2,6 +2,16 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.65.0 · 2 Jan 2027
+
+### Added
+- Each song and each radio station has the same plays on the website and in Music: when they differ, the higher number goes to the other one. Music gets the plays that only Last.fm had, and the website keeps its number if Music loses it. [How it works](docs/website.md#the-same-plays-as-music).
+- Before the Mac agent changes the plays of more than 20 songs, it keeps a copy of all of them, and `agent.py plays restore` puts one back.
+
+### Changed
+- The page of a song shows that number as its plays, and not only the ones that Music had counted.
+- It needs the Mac agent 0.20.0.
+
 ## 0.64.0 · 2 Jan 2027
 
 ### Added

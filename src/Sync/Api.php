@@ -77,6 +77,7 @@ final class Api
                 $path === 'orders' && !$isPost => self::json(['items' => (new OrderStore($this->db))->waiting(self::ORDERS)]),
                 $path === 'orders' && $isPost => $this->answers(self::body($request)),
                 $path === 'plays' && !$isPost => self::json(['items' => (new PlayerStore($this->db))->waiting(self::PLAYS)]),
+                $path === 'counts' && !$isPost => self::json(['items' => (new PlayerStore($this->db))->behind($this->now)]),
                 $path === 'batch' && $isPost => $this->batch($request),
                 $path === 'commit' && $isPost => $this->commit($request),
                 $path === 'image' && $isPost => $this->image($request),
@@ -104,6 +105,7 @@ final class Api
             'jobs' => array_keys($waiting),
             'orders' => (new OrderStore($this->db))->counts()['waiting'],
             'plays' => (new PlayerStore($this->db))->countWaiting(),
+            'behind' => (new PlayerStore($this->db))->countBehind($this->now),
             'listen' => $this->listening->isOn(),
             // The agents before 0.11.0 asked for the playlist of the votes when this was another text.
             'lists' => '',

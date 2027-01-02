@@ -2,7 +2,12 @@
 
 Nothing is added twice: before Music is told, the file "web-plays" gets how many plays each song has to end with. If the
 agent stops in the middle, or the website does not get the answer, the next time it finds them there.
+
+The website and Music have the same plays. Where the website has more, as with the ones of Last.fm, Music gets its number,
+which is a total and not a sum: doing it twice changes nothing. Where Music has more, the synchronisation takes it there.
 """
+import json
+import os
 import time
 
 import music
@@ -11,6 +16,8 @@ from settings import Problem, log
 
 EVERY = 3600
 KINDS = {"song": "fileTracks", "station": "urlTracks"}
+AT_ONCE = 50
+MANY = 20                                        # with more than these to change, there is a copy of the plays first
 
 
 def next_time():
@@ -69,6 +76,74 @@ def _add(groups, done):
             counts[item["pid"]] = (there["count"], there["at"])
     settings.save("web-plays", {pid: entry for pid, entry in journal.items() if pid not in refused})
     return done, counts
+
+
+def level(website, library):
+    """Takes to Music the plays of what the website has counted more times. Returns them by persistent ID, with the last date."""
+    known = settings.load("ids", {})
+    # What plays now is counted by Music when it ends.
+    playing = ((settings.load("plays") or {}).get("song") or {}).get("pid")
+    songs, same_file = {s["pid"]: s for s in library["songs"]}, {}
+    now = {s.get("pid") or s["id"]: s.get("play_count") or 0 for s in library["songs"] + library["stations"]}
+    for song in library["songs"]:
+        same_file[song["path"]] = same_file.get(song["path"], 0) + song["play_count"]
+    wanted = []
+    for item in website.call("counts")["items"]:
+        pid, count = item["uid"], item["count"]
+        if item["kind"] == "song":
+            pid = known.get(pid, {}).get("pid")
+            if pid not in songs or pid == playing:
+                continue
+            # The website has the plays of every entry of the same file together.
+            count -= same_file[songs[pid]["path"]] - songs[pid]["play_count"] if songs[pid]["path"] else 0
+        if count > now.get(pid, count):
+            wanted.append({"pid": pid, "kind": KINDS[item["kind"]], "count": count, "at": item["at"] or 0})
+    counts, refused = {}, 0
+    if not wanted:
+        return counts
+    try:
+        was_open = music.open_hidden()
+        try:
+            if len(wanted) > MANY:
+                back_up(library)
+            for at in range(0, len(wanted), AT_ONCE):
+                part = wanted[at:at + AT_ONCE]
+                for item, there in zip(part, music.plays(part)):
+                    if there.get("error") or there["count"] < item["count"]:
+                        refused += 1
+                    else:
+                        counts[item["pid"]] = (there["count"], there["at"])
+        finally:
+            if not was_open:
+                music.close_hidden()
+    except Problem as problem:
+        log("The plays of Music wait: %s" % problem)
+    log("Plays as on the website: %d in Music, %d not taken" % (len(counts), refused))
+    return counts
+
+
+def back_up(library):
+    """A copy of the plays and the last date of everything in Music. Returns its file."""
+    os.makedirs(settings.path("backups"), mode=0o700, exist_ok=True)
+    file = settings.path("backups", time.strftime("plays-%Y%m%d-%H%M%S.json"))
+    items = [{"pid": s.get("pid") or s["id"], "kind": KINDS["song" if "pid" in s else "station"],
+              "count": s.get("play_count") or 0, "at": s.get("last_played_at") or 0}
+             for s in library["songs"] + library["stations"]]
+    with open(file + ".new", "w", encoding="utf-8") as copy:
+        json.dump(items, copy)
+    os.replace(file + ".new", file)
+    log("Copy of the plays of Music: %s" % file)
+    return file
+
+
+def restore(file):
+    """Puts back the plays of a copy, also where they were fewer. Returns how many songs and stations were different."""
+    library = music.load()
+    now = {s.get("pid") or s["id"]: s["play_count"] for s in library["songs"] + library["stations"]}
+    with open(file, encoding="utf-8") as copy:
+        items = [dict(i, exact=True) for i in json.load(copy) if now.get(i["pid"], i["count"]) != i["count"]]
+    back_up(library)
+    return sum("error" not in there for at in range(0, len(items), AT_ONCE) for there in music.plays(items[at:at + AT_ONCE]))
 
 
 def complete(library, counts):

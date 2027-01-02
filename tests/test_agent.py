@@ -12,6 +12,7 @@ import re
 import shutil
 import signal
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -610,6 +611,69 @@ class Synchronisation(WithTheWebsite):
             with mock.patch.object(music, "open_hidden", side_effect=settings.Problem("no_music")):
                 agent.synchronise(self.website, force=True)
         self.assertEqual((1, [5, 5]), (self.website.state()["plays"], counts()))
+
+    def test_the_higher_number_of_plays(self):
+        path = self.library["songs"][0]["path"]
+        self.library["songs"][0]["play_count"] = 2
+        self.library["songs"].append(self.song("A2", play_count=3, added_at=1800000000))
+        self.library["songs"][-1]["path"] = path     # the same file twice: 5 plays on the website
+        self.library["stations"] = [{"id": "S", "name": "Radio", "stream": "https://example.com/x", "genre": None, "play_count": 4}]
+        agent.synchronise(self.website)
+        uids = {entry["pid"]: uid for uid, entry in settings.load("ids").items()}
+        database = sqlite3.connect(os.path.join(self.folder, "library.db"), timeout=30)
+        self.addCleanup(database.close)
+
+        def count(pid):
+            return database.execute("SELECT plays, music_count FROM songs WHERE uid = ?", (uids[pid],)).fetchone()
+
+        # Last.fm has 9 plays of a song and 2 of another one, which Music has heard more.
+        self.library["songs"][1]["play_count"] = 7
+        self.website.send({"plays": [
+            {"at": 1700000000 + i * 1000, "artist": "The Lanterns", "title": title, "album": "", "source": "lastfm", "song": uids[pid]}
+            for pid, title, n in (("A", "Paper Boats", 9), ("B", "Slow Tide", 2)) for i in range(n)]})
+        self.assertEqual(((9, 5), 2), (count("A"), self.website.state()["behind"]))
+
+        there, told = {"A": 2, "A2": 3, "S": 4}, []
+
+        def in_music(items):
+            told.extend(items)
+            for item in items:
+                there[item["pid"]] = max(there[item["pid"]], item["count"])
+            return [{"count": there[i["pid"]], "at": i["at"]} for i in items]
+
+        with mock.patch.object(music, "open_hidden", lambda: True), mock.patch.object(music, "plays", in_music), \
+                mock.patch.object(web_plays, "MANY", 0), mock.patch.object(web_plays, "log"):
+            settings.save("plays", {"song": {"pid": "A"}, "rows": []})
+            agent.synchronise(self.website, force=True)
+            self.assertEqual([], told)               # it plays now: Music counts it when it ends
+            settings.save("plays", {"song": None, "rows": []})
+            agent.synchronise(self.website, force=True)
+            self.assertEqual(([("A", 6)], {"A": 6, "A2": 3, "S": 4}), ([(i["pid"], i["count"]) for i in told], there))
+            self.assertEqual(((9, 9), (7, 7), 0), (count("A"), count("B"), self.website.state()["behind"]))
+            self.library["songs"][0]["play_count"] = 6
+            agent.synchronise(self.website, force=True)
+            self.assertEqual(1, len(told))           # nothing is added again
+
+            # Music loses its plays: the website keeps them, and Music gets them back.
+            self.library["songs"][1]["play_count"] = self.library["stations"][0]["play_count"] = 0
+            there.update(B=0, S=0)
+            settings.save("last-sync", dict(settings.load("last-sync"), at=0))
+            agent.synchronise(self.website, force=True)
+            self.assertEqual(((7, 0), 2), (count("B"), self.website.state()["behind"]))
+            agent.synchronise(self.website, force=True)
+            self.assertEqual(((7, 7), 7, 4, 0), (count("B"), there["B"], there["S"], self.website.state()["behind"]))
+
+        copies = sorted(os.listdir(settings.path("backups")))
+        self.assertTrue(copies)
+        given = []
+        with mock.patch.object(music, "plays", lambda items: given.extend(items) or [{"count": i["count"], "at": 0} for i in items]), \
+                mock.patch.object(web_plays, "log"):
+            self.library["songs"][0]["play_count"] = 1
+            file = settings.path("backups", "a copy.json")
+            with open(file, "w", encoding="utf-8") as copy:
+                json.dump([{"pid": "A", "kind": "fileTracks", "count": 2, "at": 0}, {"pid": "A2", "kind": "fileTracks", "count": 3, "at": 0}], copy)
+            self.assertEqual(1, web_plays.restore(file))
+        self.assertEqual([("A", 2, True)], [(i["pid"], i["count"], i["exact"]) for i in given])
 
     def test_new_station(self):
         values = {"name": "Radio Nova", "stream": "https://example.com/nova", "genre": "Jazz", "loved": True}

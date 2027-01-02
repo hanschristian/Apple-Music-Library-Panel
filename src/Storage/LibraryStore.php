@@ -440,8 +440,8 @@ final class LibraryStore
         if (isset($values['play_count'])) {
             $values = (new PlayerStore($this->db))->complete('station', $uid, $values);
             $this->db->run(
-                'UPDATE stations SET play_count = ?, last_played_at = ? WHERE uid = ?',
-                [$values['play_count'], $values['last_played_at'] ?? null, $uid]
+                'UPDATE stations SET play_count = ?, music_count = ?, music_most = ?, last_played_at = ? WHERE uid = ?',
+                [$values['play_count'], $values['music_count'], $values['music_most'], $values['last_played_at'], $uid]
             );
         }
     }

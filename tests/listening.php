@@ -134,6 +134,22 @@ same('without minutes, it is not', ['/music/', false], $press(['station' => $sta
 (new PlayerStore($library))->forget(array_column((new PlayerStore($library))->waiting(9), 'id'));
 same('Music has them', [], $waiting());
 
+// The higher number of plays goes to the other one
+$player = new PlayerStore($library);
+$behind = static fn (int $now): array => array_column($player->behind($now), 'count', 'uid');
+$wasSong = $library->rows('SELECT play_count, music_count, music_most, last_played_at, heard_at, plays FROM songs WHERE uid = ?', [$songUid])[0];
+$library->run('UPDATE songs SET plays = 50, music_count = 7, heard_at = ? WHERE uid = ?', [time() - 600, $songUid]);
+same('not while Music can still count it', false, isset($behind(time())[$songUid]));
+same('the plays that Music does not have', 50, $behind(time() + 86400)[$songUid]);
+$library->run("INSERT INTO plays_for_music (kind, uid, at) VALUES ('song', ?, 5)", [$songUid]);
+same('what waits is added first', false, isset($behind(time() + 86400)[$songUid]));
+$player->forget(array_column($player->waiting(9), 'id'));
+$library->run('UPDATE songs SET music_most = 20 WHERE uid = ?', [$songUid]);
+$said = static fn (int $count): array => array_intersect_key($player->complete('song', $songUid, ['play_count' => $count]), ['play_count' => 0, 'music_count' => 0]);
+same('Music has more', ['play_count' => 29, 'music_count' => 29], $said(29));
+same('Music has fewer', ['play_count' => 20, 'music_count' => 1], $said(1));
+$library->run('UPDATE songs SET play_count = ?, music_count = ?, music_most = ?, last_played_at = ?, heard_at = ?, plays = ? WHERE uid = ?', [...array_values($wasSong), $songUid]);
+
 // Only one plays: the last one that starts
 $files = "$folder/cache";
 @unlink("$files/nowplaying.json");

@@ -127,6 +127,18 @@ A browser only says what it plays with a script. Without JavaScript, the player 
 
 `src/Storage/PlayerStore.php` counts them, at the address `heard/`, and `public/assets/site.js` measures them in its part 7.
 
+## The same plays as Music
+
+A song or a radio station has the same number of plays on the website and in Music. When they differ, the higher one counts:
+
+- **Music has more:** the website gets its number with the next synchronisation.
+- **The website has more,** usually for the plays of Last.fm: the agent 0.20.0 or later writes that number in Music, with the date of the last play if it is later. Numbers are never added to each other.
+- **Music loses its plays,** because a song was added again or its plays were set to zero: the website keeps them, and Music gets them back. So the plays cannot be set to zero only in Music.
+
+The agent looks at it once an hour at most, so the two can differ until then. A song waits until one hour after its last play has ended, because Music can still count that play by itself, and it would be there twice. What the owner plays on the website is [added first](#plays-of-the-owner).
+
+The columns `music_count` and `music_most` have what Music said the last time and the most that it has said. `PlayerStore::behind()` finds what Music lacks.
+
 ## Only one plays
 
 With the session of the control panel open, the website and Music on the Mac do not play at the same time: the last one that starts goes on, and the other one pauses.

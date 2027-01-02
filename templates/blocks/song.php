@@ -51,7 +51,7 @@ return [
 <?= $this->fact('duration', $this->text->length($song['length'])) ?>
 <?= $this->fact('file', $this->abbr($this->text->file($song))) ?>
 <?= $this->fact('plays', $this->facts(
-    $this->number($song['play_count']),
+    $this->number($song['plays']),
     $song['scrobbles'] ? $this->n('units.scrobble', $song['scrobbles']) : '',
     $song['skip_count'] ? $this->n('units.skip', $song['skip_count']) : ''
 )) ?>

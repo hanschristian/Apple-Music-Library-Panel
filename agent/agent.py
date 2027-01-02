@@ -8,6 +8,7 @@
     agent.py listen                 only sends the songs that someone listens to, for development
     agent.py tags copy              a copy of the tags of every song, without pictures
     agent.py tags restore FILE      puts back the tags of a copy
+    agent.py plays restore FILE     puts back the plays of a copy in Music, with the agent paused in the panel
     agent.py ids check|write|remove own IDs in the tags of every song of Music
     agent.py lastfm FILE            sends an export of Last.fm
 """
@@ -61,16 +62,18 @@ def synchronise(website, force=False):
     started = time.time()
     server = manifest(website, state["revision"])
     # Music gets the plays of the website first, and then it is read with them.
-    is_time = state.get("plays") and (force or started >= web_plays.next_time())
+    is_time = (state.get("plays") or state.get("behind")) and (force or started >= web_plays.next_time())
     played, counts = web_plays.bring(website) if is_time else ([], {})
     there = music.load()
+    if is_time and state.get("behind"):
+        counts.update(web_plays.level(website, there))
     web_plays.complete(there, counts)
     records, left_out = library.read(there, server)
     web_plays.send_again(records, server, counts)
     changed, removed = library.differences(records, server, state["accept_removals"])
     rows, times, last = plays.waiting(), station_time.waiting(), settings.load("last-sync", {"at": 0, "cores": {}})
     is_usage = library.is_only_usage(changed, removed, last["cores"])
-    if not force and not played and (changed or rows or times) and is_usage and time.time() - last["at"] < USAGE_EVERY:
+    if not force and not played and not counts and (changed or rows or times) and is_usage and time.time() - last["at"] < USAGE_EVERY:
         return False
     counts = {"songs": len(records["songs"]), "changed": len(changed.get("songs", [])),
               "removed": len(removed.get("songs", [])), "left_out": len(left_out)}
@@ -254,7 +257,7 @@ class Agent:
             self.stop()
             return
         self.has_orders = bool(state.get("orders"))
-        if state.get("plays") and self.usage_at is None and "sync" not in self.children:
+        if (state.get("plays") or state.get("behind")) and self.usage_at is None and "sync" not in self.children:
             import web_plays
             self.usage_at = max(web_plays.next_time(), self.not_before)
         for kind in state["jobs"]:
@@ -395,6 +398,9 @@ def main(argv=None):
     copies = commands.add_parser("tags")
     copies.add_argument("action", choices=("copy", "restore"))
     copies.add_argument("file", nargs="?")
+    counts = commands.add_parser("plays")
+    counts.add_argument("action", choices=("restore",))
+    counts.add_argument("file")
     commands.add_parser("ids").add_argument("action", choices=("check", "write", "remove"))
     commands.add_parser("lastfm").add_argument("file")
     args = parser.parse_args(argv)
@@ -425,6 +431,9 @@ def main(argv=None):
             synchronise(Website(settings.config()), force=True)
         elif args.command == "tags":
             tag_copies(args.action, args.file)
+        elif args.command == "plays":
+            import web_plays
+            print("%d" % web_plays.restore(args.file))
         elif args.command == "ids":
             return song_ids(args.action)
         elif args.command == "lastfm":
