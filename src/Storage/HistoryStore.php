@@ -15,21 +15,31 @@ final class HistoryStore
     {
     }
 
-    /** Adds a play. The same one is never added twice. */
+    /**
+     * Adds a play. The same one is never added twice.
+     *
+     * @param string $source lastfm, or music for what was played on the Mac or with the player of the website
+     * @param int|null $song its row, when it is known. If not, match() looks for it
+     * @return bool whether it is new
+     */
     public function addPlay(
         int $playedAt,
         string $artist,
         string $title,
         string $album,
         string $source,
-        string $songUid = ''
-    ): void {
+        string $songUid = '',
+        ?int $song = null,
+    ): bool {
         $heard = [$artist, $title, $album, $songUid];
         $id = $this->heard[implode("\x1f", $heard)] ??= $this->heardId($heard);
-        $this->db->run(
+        if ($song !== null) {
+            $this->db->run('UPDATE heard SET song_id = ?1 WHERE id = ?2 AND song_id IS NOT ?1', [$song, $id]);
+        }
+        return $this->db->run(
             'INSERT OR IGNORE INTO plays (played_at, heard_id, source) VALUES (?, ?, ?)',
             [$playedAt, $id, $source]
-        );
+        )->rowCount() > 0;
     }
 
     public function addLoved(string $key, string $artist, string $title, ?int $lovedAt): void

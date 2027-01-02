@@ -158,15 +158,15 @@ final class CatalogStore
         return $song;
     }
 
-    /** @return list<string> address on YouTube Music of a song, or of each song of an album in their order */
+    /** @return array<string, string> address on YouTube Music of a song, or of each song of an album in their order, by ID (uid) */
     public function youtube(int $id, bool $isAlbum = false): array
     {
-        return array_column($this->db->rows(
-            "SELECT l.url FROM songs s JOIN song_links l ON l.song_id = s.id AND l.service = 'youtube'
+        return $this->db->pairs(
+            "SELECT s.uid, l.url FROM songs s JOIN song_links l ON l.song_id = s.id AND l.service = 'youtube'
              WHERE s." . ($isAlbum ? 'album_id' : 'id') . ' = ? AND s.path IS NOT NULL AND l.url IS NOT NULL
              ORDER BY COALESCE(s.disc, 1), COALESCE(s.track, 999), s.sort',
             [$id]
-        ), 'url');
+        );
     }
 
     /** @return array<string, list<array<string, mixed>>> terms by kind */

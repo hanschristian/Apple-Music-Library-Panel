@@ -2135,4 +2135,9 @@ return array (
   'powered.license' => 'MITライセンス',
   'powered.license_title' => 'Music Libraryのライセンスを読む',
   'abbr.MIT' => 'Massachusetts Institute of Technology',
+  'heard.count' => 'この再生を数える',
+  'heard.minutes' => '聴いた時間（分）',
+  'heard.done' => '再生を数えました。',
+  'heard.failed' => '再生を数えられませんでした。',
+  'titles.heard' => 'サイトとミュージックの再生回数に加える',
 );

@@ -16,13 +16,14 @@ return [
     // The same players as those of a song, with all the songs of the album.
     'listen' => function (array $page): void {
         $album = $page['album'];
-        $youtube = MusicLibrary\Render\Services::player($this->catalog->youtube($album['id'], true));
+        $addresses = $this->catalog->youtube($album['id'], true);
+        $youtube = MusicLibrary\Render\Services::player($addresses);
         echo $this->partial('listen', [
             'links' => MusicLibrary\Render\Services::album($album),
             'player' => match (true) {
                 $this->listening !== null && ($this->listening === 'on' || $youtube === null)
                     => $this->partial('queue', ['songs' => $album['tracks'], 'path' => $page['path']]),
-                $youtube !== null => $this->partial('youtube', ['item' => $album, 'address' => $youtube]),
+                $youtube !== null => $this->partial('youtube', ['item' => $album, 'address' => $youtube, 'addresses' => $addresses]),
                 default => '',
             },
         ]);

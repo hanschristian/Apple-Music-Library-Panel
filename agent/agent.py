@@ -55,27 +55,35 @@ def synchronise(website, force=False):
     import library
     import plays
     import station_time
+    import web_plays
     state = website.state()
     if state["paused"]:
         return True
     started = time.time()
     server = manifest(website, state["revision"])
-    records, left_out = library.read(music.load(), server)
+    # Music gets the plays of the website first, and then it is read with them.
+    is_time = state.get("plays") and (force or started >= web_plays.next_time())
+    played, counts = web_plays.bring(website) if is_time else ([], {})
+    there = music.load()
+    web_plays.complete(there, counts)
+    records, left_out = library.read(there, server)
+    web_plays.send_again(records, server, counts)
     changed, removed = library.differences(records, server, state["accept_removals"])
     rows, times, last = plays.waiting(), station_time.waiting(), settings.load("last-sync", {"at": 0, "cores": {}})
     is_usage = library.is_only_usage(changed, removed, last["cores"])
-    if not force and (changed or rows or times) and is_usage and time.time() - last["at"] < USAGE_EVERY:
+    if not force and not played and (changed or rows or times) and is_usage and time.time() - last["at"] < USAGE_EVERY:
         return False
     counts = {"songs": len(records["songs"]), "changed": len(changed.get("songs", [])),
               "removed": len(removed.get("songs", [])), "left_out": len(left_out)}
-    if changed or removed or rows or times:
+    if changed or removed or rows or times or played:
         website.report("sync", "running", **counts)
         order = {kind: changed[kind] for kind in ("stations", "songs", "playlists") if kind in changed}
         if rows:
             order["plays"] = list(plays.records(rows))
         if times:
             order["station-time"] = times
-        server["revision"] = website.send(order, removed)
+        server["revision"] = website.send(order, removed, played)
+        web_plays.mark_sent(played)
         plays.mark_sent(rows)
         station_time.mark_sent(times)
         for kind, items in records.items():
@@ -247,6 +255,9 @@ class Agent:
             self.stop()
             return
         self.has_orders = bool(state.get("orders"))
+        if state.get("plays") and self.usage_at is None and "sync" not in self.children:
+            import web_plays
+            self.usage_at = max(web_plays.next_time(), self.not_before)
         for kind in state["jobs"]:
             if kind not in self.waiting and self.children.get("sync" if kind == "sync" else "job", ("",))[0] != kind:
                 self.waiting.insert(0, kind)

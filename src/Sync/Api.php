@@ -12,6 +12,7 @@ use MusicLibrary\Render\Response;
 use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\OrderStore;
+use MusicLibrary\Storage\PlayerStore;
 use TypeError;
 use UnexpectedValueException;
 
@@ -36,6 +37,9 @@ final class Api
 
     /** Orders that the agent gets at a time. */
     private const ORDERS = 100;
+
+    /** Plays of the website that the agent gets at a time. */
+    private const PLAYS = 1000;
 
     /** What the website is told of the song or the station that plays. */
     private const PLAYING = ['pid', 'title', 'artist', 'album', 'stream', 'on_air'];
@@ -71,6 +75,7 @@ final class Api
                 $path === 'work' && !$isPost => $this->work($request),
                 $path === 'orders' && !$isPost => self::json(['items' => (new OrderStore($this->db))->waiting(self::ORDERS)]),
                 $path === 'orders' && $isPost => $this->answers(self::body($request)),
+                $path === 'plays' && !$isPost => self::json(['items' => (new PlayerStore($this->db))->waiting(self::PLAYS)]),
                 $path === 'batch' && $isPost => $this->batch($request),
                 $path === 'commit' && $isPost => $this->commit($request),
                 $path === 'image' && $isPost => $this->image($request),
@@ -97,6 +102,7 @@ final class Api
             'accept_removals' => (bool) $this->store->get('accept_removals', false),
             'jobs' => array_keys($waiting),
             'orders' => (new OrderStore($this->db))->counts()['waiting'],
+            'plays' => (new PlayerStore($this->db))->countWaiting(),
             'listen' => $this->listening->isOn(),
             // The agents before 0.11.0 asked for the playlist of the votes when this was another text.
             'lists' => '',
@@ -166,6 +172,7 @@ final class Api
         foreach (['songs', 'playlists', 'stations'] as $kind) {
             $removed[$kind] = array_map(strval(...), array_values((array) ($order['removed'][$kind] ?? [])));
         }
+        $played = array_map(intval(...), array_values((array) ($order['played'] ?? [])));
         self::allowLongWork();
         $kinds = array_diff($batches->kinds(), self::LIGHT);
         $rebuild = match (true) {
@@ -174,7 +181,9 @@ final class Api
             default => Importer::NOTHING,
         };
         $places = $this->images->places();
-        $revision = $this->db->transaction(function () use ($batches, $removed, $rebuild, $sync): string {
+        $revision = $this->db->transaction(function () use ($batches, $removed, $rebuild, $sync, $played): string {
+            // Before the songs, whose plays in Music have these already.
+            (new PlayerStore($this->db))->forget($played);
             (new Importer($this->db))->update($batches, $removed, $rebuild);
             $this->store->forgetBatches($sync);
             if ($removed['songs']) {

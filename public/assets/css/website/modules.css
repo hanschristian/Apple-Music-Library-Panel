@@ -1098,6 +1098,25 @@ main .close, main .only, .player [role=status]:empty, .queue [role=status]:empty
 	margin: 0 0 .75rem;
 	}
 
+/* Without a script, the owner counts the plays by hand. */
+.heard p {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: .75rem;
+	margin: .75rem 0 0;
+	}
+
+.heard input {
+	background: color-mix(in srgb, var(--inner) var(--field-a), transparent);
+	border: 1px solid color-mix(in srgb, var(--muted) 62%, transparent);
+	border-radius: var(--r-row);
+	color: var(--fg);
+	font: inherit;
+	padding: .6875rem 1rem;
+	width: 6rem;
+	}
+
 /* @end */
 
 /* @group Lyrics */

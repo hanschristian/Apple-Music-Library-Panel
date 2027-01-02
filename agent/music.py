@@ -318,6 +318,23 @@ if (!track) { "null"; } else {
 }
 """
 
+# How many plays some songs and stations have. With a count and a time, they get them first, unless they have more already.
+PLAYS = INPUT + r"""
+var seconds = function (date) { return date ? Math.floor(date.getTime() / 1000) : 0; };
+JSON.stringify(input.map(function (item) {
+    try {
+        var track = music.libraryPlaylists[0][item.kind].whose({persistentID: item.pid})()[0];
+        if (!track) return {error: "missing"};
+        if (item.count) {
+            if (track.playedCount() < item.count) track.playedCount = item.count;
+            // Without the date, the play is there all the same.
+            try { if (seconds(track.playedDate()) < item.at) track.playedDate = new Date(item.at * 1000); } catch (error) {}
+        }
+        return {count: track.playedCount(), at: seconds(track.playedDate())};
+    } catch (error) { return {error: String(error.message || error)}; }
+}));
+"""
+
 SONGS_AT_ONCE = 50
 
 
@@ -349,6 +366,11 @@ def close_hidden():
 def change(items):
     """items: pid and values by field. Returns, for each one, what only Music had before, or the error."""
     return json.loads(_ask(CHANGE, 60 + 10 * len(items), items))
+
+
+def plays(items):
+    """items: pid, kind (fileTracks or urlTracks) and, to change them, count and at. Returns count and at, or the error."""
+    return json.loads(_ask(PLAYS, 60 + 5 * len(items), items))
 
 
 def make_playlist(name):

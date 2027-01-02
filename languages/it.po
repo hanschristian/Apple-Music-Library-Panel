@@ -7899,3 +7899,23 @@ msgstr "Leggi la licenza di Music Library"
 #. Massachusetts Institute of Technology
 msgid "abbr.MIT"
 msgstr "Massachusetts Institute of Technology"
+
+#. Count this play
+msgid "heard.count"
+msgstr "Conta questo ascolto"
+
+#. Minutes listened
+msgid "heard.minutes"
+msgstr "Minuti ascoltati"
+
+#. The play has been counted.
+msgid "heard.done"
+msgstr "L’ascolto è stato contato."
+
+#. The play could not be counted.
+msgid "heard.failed"
+msgstr "Non è stato possibile contare l’ascolto."
+
+#. Add it to the plays of the website and of Music
+msgid "titles.heard"
+msgstr "Aggiungilo agli ascolti del sito e di Music"

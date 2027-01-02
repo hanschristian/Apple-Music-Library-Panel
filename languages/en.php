@@ -2160,4 +2160,9 @@ return array (
   'powered.license' => 'MIT licence',
   'powered.license_title' => 'Read the licence of Music Library',
   'abbr.MIT' => 'Massachusetts Institute of Technology',
+  'heard.count' => 'Count this play',
+  'heard.minutes' => 'Minutes listened',
+  'heard.done' => 'The play has been counted.',
+  'heard.failed' => 'The play could not be counted.',
+  'titles.heard' => 'Add it to the plays of the website and of Music',
 );

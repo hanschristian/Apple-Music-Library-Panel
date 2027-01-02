@@ -24,6 +24,7 @@ use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\DiscoveryStore;
 use MusicLibrary\Storage\InsightStore;
 use MusicLibrary\Storage\OwnStore;
+use MusicLibrary\Storage\PlayerStore;
 use MusicLibrary\Storage\RelatedStore;
 use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\RecommendationStore;
@@ -45,7 +46,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.59.1';
+    public const VERSION = '0.60.0';
 
     /** Website of the project. */
     public const WEBSITE = 'https://hanschristian.net/music/';
@@ -87,6 +88,9 @@ final class App
 
     /** Results of each kind in the suggestions of the search. */
     private const SUGGESTIONS = 5;
+
+    /** Seconds that the clock of a browser can be ahead. */
+    private const AHEAD = 300;
 
     /** Script of the tools of the owner on the pages. */
     private const EDITOR = ['forms.js', 'edit.js'];
@@ -170,6 +174,9 @@ final class App
         }
         if ($path === 'recommend/' && ($request->method === 'POST' || array_intersect_key($request->query, ['write' => 1, 'sent' => 1]))) {
             return $this->recommend($request);
+        }
+        if ($path === 'heard/' && $request->method === 'POST') {
+            return $this->heard($request);
         }
         if (str_starts_with($path, 'audio/')) {
             $who = $this->who($request);
@@ -380,6 +387,41 @@ final class App
         return $view;
     }
 
+    /**
+     * What the owner has played on the website: a song, or a station and its seconds so far. The script says it while it
+     * plays and, without it, the button of the player.
+     */
+    private function heard(Request $request): Response
+    {
+        $access = $this->owner($request);
+        if ($access === null || !$access->isToken($request->field('token'))) {
+            return new Response('', 403, ['Cache-Control' => 'no-store']);
+        }
+        $now = time();
+        $isButton = $request->field('at') === '';
+        $seconds = $isButton ? 60 * (int) $request->field('minutes') : (int) $request->field('seconds');
+        $at = $isButton ? $now - $seconds : (int) $request->field('at');
+        // The clock of the browser can be a little ahead.
+        $isPossible = $at > $now - 2 * 86400 && $at <= $now + self::AHEAD && $seconds >= 0 && $seconds <= $now - $at + self::AHEAD;
+        $store = new PlayerStore($this->db);
+        $isCounted = $isPossible && match (true) {
+            $request->field('song') !== '' => $store->song($request->field('song'), $at),
+            $seconds > 0 => $store->station($request->field('station'), $at, $seconds),
+            default => false,
+        };
+        if ($isCounted) {
+            $this->cache->clearLater();
+        }
+        if ($isButton) {
+            $text = $this->view($this->language($request))->text->t($isCounted ? 'heard.done' : 'heard.failed');
+            $access->setMessage(['text' => $text, 'error' => !$isCounted]);
+            $page = $request->field('page', 1000);
+            $answer = Response::redirect($this->isOwnPage($page) ? $page : $this->base, 303);
+            return new Response('', 303, $answer->headers + ['Cache-Control' => 'no-store'], $access->cookies());
+        }
+        return new Response('', $isCounted ? 204 : 422, ['Cache-Control' => 'no-store'], $access->cookies());
+    }
+
     /** Where a listener enters with their link, and leaves. */
     private function listen(Request $request): Response
     {
@@ -528,6 +570,7 @@ final class App
     {
         $view = $this->view($this->language($request));
         $view->isOwner = true;
+        $view->heardToken = $access->token();
         if ($this->listening()->isOn()) {
             $this->allowListening($view, $request, Listening::OWNER);
         }
@@ -802,12 +845,17 @@ final class App
 
     // Choices of the visitor
 
+    /** Whether it is the address of a page of this website, and of no other. */
+    private function isOwnPage(mixed $page): bool
+    {
+        return is_string($page) && str_starts_with($page, $this->base)
+            && !preg_match('~//|[\\\\\x00-\x1F\x7F]~', $page);
+    }
+
     private function savePreferences(Request $request): Response
     {
         $page = $request->form['page'] ?? '';
-        // Only pages of this website.
-        $isOwn = is_string($page) && str_starts_with($page, $this->base)
-            && !preg_match('~//|[\\\\\x00-\x1F\x7F]~', $page);
+        $isOwn = $this->isOwnPage($page);
         $choices = ['lang' => array_keys(Languages::ALL), 'theme' => self::THEMES];
         $cookies = [];
         foreach ($choices as $name => $values) {

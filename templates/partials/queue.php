@@ -24,8 +24,9 @@ if ($song === null) {
 <p class="note"><?= $this->t("listen.$this->listening") ?></p>
 <?php else: ?>
 <p<?= count($songs) > 1 ? '' : ' class="only"' ?>><span><?= count($songs) > 1 ? '<span class="note">' . $this->t('listen.place', ['n' => $place + 1, 'total' => count($songs)]) . '</span> ' : '' ?><?= $this->facts('<strong>' . $this->song($song) . '</strong>', $this->artist($song)) ?></span><?= $this->partial('close') ?></p>
-<audio controls preload="none" src="<?= $address($song) ?>"<?= isset($songs[$place + 1]) ? ' data-next="' . $address($songs[$place + 1]) . '"' : '' ?> aria-label="<?= $this->t('titles.play', ['title' => $song['title'], 'artist' => $song['artist']]) ?>"></audio>
+<audio controls preload="none" src="<?= $address($song) ?>"<?= isset($songs[$place + 1]) ? ' data-next="' . $address($songs[$place + 1]) . '"' : '' ?><?= $this->heard(['song' => $song['uid']]) ?> aria-label="<?= $this->t('titles.play', ['title' => $song['title'], 'artist' => $song['artist']]) ?>"></audio>
 <p class="note" role="status"></p>
+<?= $this->partial('heard', ['what' => ['song' => $song['uid']], 'path' => $path]) ?>
 <?php if (count($songs) > 1): ?>
 <ul class="pills"><?= $link($place - 1, 'listen.previous') ?><?= $link($place + 1, 'listen.next') ?></ul>
 <?php endif ?>

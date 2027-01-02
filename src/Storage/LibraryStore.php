@@ -402,6 +402,7 @@ final class LibraryStore
     public function countStation(string $uid, array $values): void
     {
         if (isset($values['play_count'])) {
+            $values = (new PlayerStore($this->db))->complete('station', $uid, $values);
             $this->db->run(
                 'UPDATE stations SET play_count = ?, last_played_at = ? WHERE uid = ?',
                 [$values['play_count'], $values['last_played_at'] ?? null, $uid]

@@ -36,6 +36,7 @@ import plays  # noqa: E402
 import settings  # noqa: E402
 import station_time  # noqa: E402
 import requests  # noqa: E402
+import web_plays  # noqa: E402
 import tags  # noqa: E402
 from mutagen.id3 import APIC, ID3, TALB, TIT2, TPE1, TXXX  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -216,6 +217,25 @@ class WhatMusicSays(Case):
 
     def test_station_without_the_address_of_what_plays(self):
         self.assertEqual(("https://example.com/R", "One"), self.playing(None, None, ["Q", "R"]))
+
+    def test_plays(self):
+        fake = """(function (Application) { return eval(%s); })(function () {
+            var track = function (count, date) {
+                var made = {};
+                Object.defineProperty(made, "playedCount", {get: function () { return function () { return count; }; }, set: function (v) { count = v; }});
+                Object.defineProperty(made, "playedDate", {get: function () { return function () { return date; }; }, set: function (v) { date = v; }});
+                return made;
+            };
+            var there = {A: track(3, null), B: track(9, new Date(5000000))};
+            var tracks = {whose: function (wanted) { return function () {
+                return there[wanted.persistentID] ? [there[wanted.persistentID]] : [];
+            }; }};
+            return {libraryPlaylists: [{fileTracks: tracks, urlTracks: tracks}]};
+        });""" % json.dumps(music.PLAYS)
+        with mock.patch.object(music, "PLAYS", fake):
+            said = music.plays([{"pid": "A", "kind": "fileTracks"}, {"pid": "A", "kind": "fileTracks", "count": 5, "at": 7000},
+                                {"pid": "B", "kind": "urlTracks", "count": 8, "at": 4000}, {"pid": "C", "kind": "urlTracks"}])
+        self.assertEqual([{"count": 3, "at": 0}, {"count": 5, "at": 7000}, {"count": 9, "at": 5000}, {"error": "missing"}], said)
 
     def test_song(self):
         self.assertEqual(("", ""), self.playing(None, 100, ["R"]))
@@ -484,7 +504,7 @@ class Synchronisation(WithTheWebsite):
         real = self.website.send
         with mock.patch.object(self.website, "send", side_effect=real) as send:
             self.assertTrue(agent.synchronise(self.website))
-            (order, removed), _ = send.call_args
+            (order, removed, _), _ = send.call_args
             self.assertEqual((["Fast Tide"], ["songs"], {}), ([s["title"] for s in order["songs"]], list(order), removed))
         self.assertEqual(200, self.page("song/the-lanterns/fast-tide/").status_code)
 
@@ -498,6 +518,75 @@ class Synchronisation(WithTheWebsite):
         with mock.patch.object(self.website, "send") as send:
             agent.synchronise(self.website)
             send.assert_not_called()
+
+    def test_plays_of_the_website(self):
+        self.library["stations"] = [{"id": "S", "name": "Radio", "stream": "https://example.com/x", "genre": None, "play_count": 4}]
+        agent.synchronise(self.website)
+        uid = next(uid for uid, entry in settings.load("ids").items() if entry["pid"] == "A")
+        database = os.path.join(self.folder, "library.db")
+
+        def play(kind, name, at):
+            code = "require '%s/src/autoload.php'; (new MusicLibrary\\Storage\\PlayerStore(new MusicLibrary\\Storage\\Db($argv[1])))->%s;"
+            call = "song($argv[2], (int) $argv[3])" if kind == "song" else "station($argv[2], (int) $argv[3], 90)"
+            subprocess.run(["php", "-r", code % (ROOT, call), database, name, str(at)], check=True)
+
+        def counts():
+            code = "echo json_encode([%s]);" % ", ".join(
+                "$d->query(\"SELECT play_count FROM %s WHERE uid = '%s'\")->fetchColumn()" % pair
+                for pair in (("songs", uid), ("stations", "S")))
+            done = subprocess.run(["php", "-r", "$d = new PDO('sqlite:' . $argv[1]); " + code, database], check=True, capture_output=True)
+            return json.loads(done.stdout)
+
+        told, there = [], {"A": 1, "S": 4}
+
+        def in_music(items):
+            for item in items:
+                there[item["pid"]] = max(there[item["pid"]], item.get("count", 0))
+            told.append(items)
+            return [{"count": there[i["pid"]], "at": i.get("at", 0)} for i in items]
+
+        now = int(time.time())
+        play("song", uid, now - 900)
+        play("song", uid, now - 900)                 # the same one, sent again
+        play("song", uid, now - 300)
+        play("station", "S", now - 200)
+        self.assertEqual([3, 5], counts())
+        self.assertEqual(3, self.website.state()["plays"])
+
+        # Until Music has them, what it sends does not take them away.
+        self.library["songs"][0]["play_count"] = there["A"] = 2
+        with mock.patch.object(web_plays, "next_time", lambda: time.time() + 60), mock.patch.object(music, "plays", in_music):
+            agent.synchronise(self.website)
+            settings.save("last-sync", dict(settings.load("last-sync"), at=0))
+            agent.synchronise(self.website)
+        self.assertEqual(([], [4, 5]), (told, counts()))
+
+        with mock.patch.object(music, "open_hidden", lambda: True), mock.patch.object(music, "plays", in_music):
+            # The website does not answer after Music has them: the next time, they are not added again.
+            with mock.patch.object(self.website, "send", side_effect=settings.Problem("no_website")):
+                with self.assertRaises(settings.Problem):
+                    agent.synchronise(self.website, force=True)
+            self.assertEqual({"A": 4, "S": 5}, there)
+            self.library["songs"][0]["play_count"] = 4
+            settings.save("last-sync", dict(settings.load("last-sync"), at=0))
+            agent.synchronise(self.website)          # it is not their time yet
+            self.assertEqual(4, there["A"])
+            agent.synchronise(self.website, force=True)
+        self.assertEqual(({"A": 4, "S": 5}, [4, 5], 0), (there, counts(), self.website.state()["plays"]))
+        self.assertEqual({}, settings.load("web-plays"))
+        self.assertEqual(now - 300, next(i["at"] for i in told[1] if i["pid"] == "A"))
+
+        # Music refuses, or cannot be opened: they wait.
+        self.library["stations"][0]["play_count"] = 5
+        play("song", uid, now - 100)
+        with mock.patch.object(web_plays, "log", lambda text: None):
+            with mock.patch.object(music, "open_hidden", lambda: True), \
+                    mock.patch.object(music, "plays", lambda items: [{"error": "no"} if "count" in i else {"count": 4, "at": 0} for i in items]):
+                agent.synchronise(self.website, force=True)
+            self.assertEqual({}, settings.load("web-plays"))
+            with mock.patch.object(music, "open_hidden", side_effect=settings.Problem("no_music")):
+                agent.synchronise(self.website, force=True)
+        self.assertEqual((1, [5, 5]), (self.website.state()["plays"], counts()))
 
     def test_id_of_the_file(self):
         uid = "a0000000-0000-4000-8000-000000000001"

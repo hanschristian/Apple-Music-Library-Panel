@@ -50,6 +50,9 @@ final class View
     /** How the songs of the Mac are, as in Listening::state(). Null for who cannot listen to them. */
     public ?string $listening = null;
 
+    /** Proof of the session of the owner, for what is played on the page to count. Empty for the others. */
+    public string $heardToken = '';
+
     /** Place of the song of a list that was asked for. */
     public ?int $play = null;
 
@@ -348,6 +351,17 @@ final class View
     public function url(string $path = ''): string
     {
         return self::e($this->base . $path);
+    }
+
+    /**
+     * Attribute of a player that says to the script what the owner hears in it, as it is sent to heard/.
+     *
+     * @param array<string, string> $what song or station with its ID (uid), or videos with the song of each one
+     */
+    public function heard(array $what): string
+    {
+        return $this->heardToken === '' ? ''
+            : ' data-heard="' . self::e(http_build_query($what + ['token' => $this->heardToken])) . '"';
     }
 
     /** A link, or only its text when there is no page to go to. The title is the text, unless another is given. */

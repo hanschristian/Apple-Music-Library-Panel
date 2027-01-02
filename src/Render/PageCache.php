@@ -9,6 +9,10 @@ namespace MusicLibrary\Render;
  */
 final class PageCache
 {
+    /** File that says that the pages are old, and the seconds that they can be shown all the same. */
+    private const LATER = 'later';
+    private const PATIENCE = 3600;
+
     private readonly string $folder;
 
     /** @param string $folder of the setting storage.cache. Empty: nothing is kept */
@@ -25,6 +29,9 @@ final class PageCache
     /** @param string $key everything the page depends on, besides the data */
     public function get(string $key): ?string
     {
+        if ($this->folder !== '' && is_file("$this->folder/" . self::LATER) && time() - (int) @filemtime("$this->folder/generation") > self::PATIENCE) {
+            $this->clear();
+        }
         $file = $this->file($key);
         return $file !== null && is_file($file) ? (file_get_contents($file) ?: null) : null;
     }
@@ -52,12 +59,21 @@ final class PageCache
         if ($this->folder === '' || (!is_dir($this->folder) && !mkdir($this->folder, 0700, true))) {
             return;
         }
+        @unlink("$this->folder/" . self::LATER);
         file_put_contents("$this->folder/generation", bin2hex(random_bytes(6)), LOCK_EX);
         $current = $this->generation();
         foreach (glob("$this->folder/*", GLOB_ONLYDIR) ?: [] as $folder) {
             if (basename($folder) !== $current) {
                 self::delete($folder);
             }
+        }
+    }
+
+    /** The same, but once an hour at most. For changes that are small and happen often. */
+    public function clearLater(): void
+    {
+        if ($this->folder !== '' && (is_dir($this->folder) || mkdir($this->folder, 0700, true))) {
+            touch("$this->folder/" . self::LATER);
         }
     }
 

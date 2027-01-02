@@ -24,7 +24,8 @@ return [
 <p class="only"><span><strong><?= $this->link($station['path'], $station['name'], $this->text->t('titles.radio')) ?></strong></span><?= $this->partial('close') ?></p>
 <?php endif ?>
 <?= $this->partial('player', ['station' => $station]) ?>
-<p class="note" role="status"></p></div></div></section>
+<p class="note" role="status"></p>
+<?= $this->partial('heard', ['what' => ['station' => $station['uid']], 'path' => $station['path']]) ?></div></div></section>
 <?php },
 
     'details' => function (array $page): void {

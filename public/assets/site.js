@@ -5,7 +5,8 @@
    3. Help on hover, and menus that close with Escape or a click outside.
    4. Lists that change their order, and combinations, without loading the whole page.
    5. Comments and votes, without leaving the page.
-   6. A player that stays in its corner while other pages are opened. */
+   6. A player that stays in its corner while other pages are opened.
+   7. What the owner plays, which counts as what Music plays. */
 (() => {
   'use strict';
   const BASE = document.currentScript.dataset.base;
@@ -296,7 +297,7 @@
   /* Gives the song of a queue to an element that the browser already lets play without being pressed again. */
   function hand(player, queue) {
     const next = queue.querySelector('audio');
-    ['src', 'aria-label', 'data-next'].forEach((name) => {
+    ['src', 'aria-label', 'data-next', 'data-heard'].forEach((name) => {
       if (next.hasAttribute(name)) player.setAttribute(name, next.getAttribute(name));
       else player.removeAttribute(name);
     });
@@ -543,7 +544,9 @@
     close();
     all('audio').forEach((audio) => audio.pause());
     const player = document.importNode(button.parentNode.nextElementSibling.content.firstElementChild, true);
-    player.querySelector('iframe').src = button.value;
+    const frame = player.querySelector('iframe');
+    frame.src = button.value + (frame.dataset.heard ? '&enablejsapi=1' : '');
+    frame.addEventListener('load', () => askVideo(frame));
     place(player);
   }
 
@@ -678,5 +681,86 @@
     if (event.defaultPrevented || form.method !== 'get' || !canStay(form.action)) return;
     event.preventDefault();
     swap(target(form, submitter).href);
+  });
+
+  /* ---- 7. What the owner plays ---- */
+  // Only the pages of the owner have data-heard, with what counts. The rules are those of the agent of the Mac (docs/agent.md).
+  const LONGEST_PAUSE = 30 * 60000;
+  let heard = null;
+
+  /* A song is sent once. A station, while its time grows: the website keeps the longest one of each start. */
+  async function send(isLast = false) {
+    const play = heard;
+    const seconds = Math.floor(play?.seconds ?? 0);
+    if (!play || seconds < play.least || seconds <= play.sent || (play.isSong && play.sent)
+      || (!isLast && Date.now() < play.next)) return;
+    const before = play.sent;
+    play.sent = seconds;
+    play.next = Date.now() + 60000;
+    const body = new URLSearchParams(play.what);
+    body.set('at', play.at);
+    body.set('seconds', seconds);
+    try {
+      const answer = await fetch(`${BASE}heard/`, { method: 'POST', body, keepalive: true });
+      if (!answer.ok) throw new Error(answer.status);
+    } catch { play.sent = before; }
+  }
+
+  /* Adds what has played since the last time: neither a jump nor a pause counts. Without a length, it is a station. */
+  function hear(what, position, length, isStill = false) {
+    const now = Date.now();
+    const isSong = !new URLSearchParams(what).has('station');
+    const isOver = heard && (heard.isOver || now - heard.seen > LONGEST_PAUSE || (isSong && length && heard.seconds >= length));
+    if (!heard || heard.what !== what || isOver) {
+      if (isStill) return;
+      send(true);
+      heard = { what, isSong, at: Math.floor(now / 1000), seconds: 0, sent: 0, next: 0 };
+    } else if (!isStill) {
+      heard.seconds += Math.max(0, Math.min(position - heard.position, (now - heard.seen) / 1000 + 0.5));
+    }
+    if (!isStill) heard.seen = now;
+    heard.position = position;
+    // A song, half of it or 4 minutes. A station, from 30 seconds on, which is when it counts as a play.
+    heard.least = isSong ? Math.max(30, Math.min((length || 480) / 2, 240)) : 1;
+    if (isSong || heard.seconds >= 30) send();
+  }
+
+  const follow = (event, act) => document.addEventListener(event, ({ target }) => {
+    if (target.nodeName === 'AUDIO' && target.dataset.heard) act(target);
+  }, true);
+  const length = (player) => (Number.isFinite(player.duration) ? player.duration : 0);
+  follow('timeupdate', (player) => hear(player.dataset.heard, player.currentTime, length(player), player.paused || player.seeking));
+  // After a pause or a jump, it starts to count from there.
+  ['seeking', 'playing'].forEach((name) => follow(name, (player) => {
+    if (heard?.what === player.dataset.heard && Date.now() - heard.seen <= LONGEST_PAUSE) {
+      heard.position = player.currentTime;
+      if (name === 'playing') heard.seen = Date.now();
+    }
+  }));
+  ['pause', 'error'].forEach((name) => follow(name, () => send(true)));
+  follow('ended', () => {
+    send(true);
+    if (heard) heard.isOver = true;
+  });
+  addEventListener('pagehide', () => send(true));
+
+  /* The player of YouTube says how it goes to who asks for it, without any script of theirs. */
+  const YOUTUBE = 'https://www.youtube-nocookie.com';
+  function askVideo(frame) {
+    if (frame.dataset.heard) frame.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), YOUTUBE);
+  }
+  let video = {};
+  addEventListener('message', ({ origin, source, data }) => {
+    const frame = document.querySelector('.docked iframe[data-heard]');
+    if (origin !== YOUTUBE || source !== frame?.contentWindow) return;
+    let info;
+    try { ({ info } = JSON.parse(data)); } catch { return; }
+    if (!info || typeof info !== 'object') return;
+    if (video.frame !== frame) video = { frame };
+    video = { ...video, ...info };
+    const given = new URLSearchParams(frame.dataset.heard);
+    const song = JSON.parse(given.get('videos'))[video.videoData?.video_id];
+    if (!song || info.currentTime === undefined) return;
+    hear(new URLSearchParams({ song, token: given.get('token') }).toString(), info.currentTime, video.duration, video.playerState !== 1);
   });
 })();

@@ -481,7 +481,7 @@
 		display: none;
 		}
 
-	audio, .docked, .foot form, .help, iframe, .pager, .play.button, .search, .skip, .sort, .subnav, .top, .write {
+	audio, .docked, .foot form, .heard, .help, iframe, .pager, .play.button, .search, .skip, .sort, .subnav, .top, .write {
 		display: none;
 		}
 	}

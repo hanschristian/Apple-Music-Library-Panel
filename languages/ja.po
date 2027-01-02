@@ -7874,3 +7874,23 @@ msgstr "Music Libraryのライセンスを読む"
 #. Massachusetts Institute of Technology
 msgid "abbr.MIT"
 msgstr "Massachusetts Institute of Technology"
+
+#. Count this play
+msgid "heard.count"
+msgstr "この再生を数える"
+
+#. Minutes listened
+msgid "heard.minutes"
+msgstr "聴いた時間（分）"
+
+#. The play has been counted.
+msgid "heard.done"
+msgstr "再生を数えました。"
+
+#. The play could not be counted.
+msgid "heard.failed"
+msgstr "再生を数えられませんでした。"
+
+#. Add it to the plays of the website and of Music
+msgid "titles.heard"
+msgstr "サイトとミュージックの再生回数に加える"

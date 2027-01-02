@@ -6248,3 +6248,18 @@ msgstr "Read the licence of Music Library"
 
 msgid "abbr.MIT"
 msgstr "Massachusetts Institute of Technology"
+
+msgid "heard.count"
+msgstr "Count this play"
+
+msgid "heard.minutes"
+msgstr "Minutes listened"
+
+msgid "heard.done"
+msgstr "The play has been counted."
+
+msgid "heard.failed"
+msgstr "The play could not be counted."
+
+msgid "titles.heard"
+msgstr "Add it to the plays of the website and of Music"

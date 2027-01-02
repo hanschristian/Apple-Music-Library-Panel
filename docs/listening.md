@@ -8,7 +8,7 @@ The owner, and the people that the owner chooses, can play the songs on the webs
 2. Create a person there and send them their link. It opens a page with a button that gives access to that browser.
 3. **New link** or **Delete** ends the access of that person at once.
 
-With the session of the panel open, the owner needs no link and always has a place. Each of the others has one place, from the start of a song until it would end, so the same person on two devices counts once. When all are taken, the player says so.
+With the session of the panel open, the owner needs no link and always has a place, and what is played [counts as a play](website.md#plays-of-the-owner). Each of the others has one place, from the start of a song until it would end, so the same person on two devices counts once. When all are taken, the player says so.
 
 The song, album and playlist pages have the player in the block **Listen**. In a long playlist it plays the songs of the page of the list that is open. The first song can take some seconds, as the agent asks every 15 while nobody is there, and every 2 for 15 minutes after a visit of someone who can listen. The next song is asked for before the current one ends.
 

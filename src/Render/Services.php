@@ -22,20 +22,26 @@ final class Services
     /**
      * The embedded player of some songs, one after another, or null when none has its own address on YouTube Music.
      *
-     * @param list<string> $addresses
+     * @param array<string> $addresses
      */
     public static function player(array $addresses): ?string
     {
-        $known = '~^https://(?:music|www)\.youtube\.com/watch\?v=([\w-]{11})(?:&|$)~D';
-        $ids = [];
-        foreach ($addresses as $address) {
-            if (preg_match($known, $address, $match)) {
-                $ids[] = $match[1];
-            }
-        }
+        $ids = array_values(self::videos($addresses));
         // With a list, the player starts at the first song of the list, not at that of the address.
         return $ids === [] ? null : "https://www.youtube-nocookie.com/embed/$ids[0]?autoplay=1&playsinline=1"
             . (count($ids) > 1 ? '&playlist=' . implode(',', $ids) : '');
+    }
+
+    /** ID on YouTube of each address that has one, with the same keys. @param array<string> $addresses @return array<string> */
+    public static function videos(array $addresses): array
+    {
+        $ids = [];
+        foreach ($addresses as $key => $address) {
+            if (preg_match('~^https://(?:music|www)\.youtube\.com/watch\?v=([\w-]{11})(?:&|$)~D', $address, $match)) {
+                $ids[$key] = $match[1];
+            }
+        }
+        return $ids;
     }
 
     /** Page of the same video as an embedded player, for who cannot or does not want to use it. */

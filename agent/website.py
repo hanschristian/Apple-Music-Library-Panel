@@ -56,14 +56,18 @@ class Website:
     def now_playing(self, song):
         self.call("now-playing", body={"song": song}, seconds=20)
 
-    def send(self, records, removed=None):
-        """Sends the records, a list by kind, and applies them together. Returns the new revision."""
+    def send(self, records, removed=None, played=()):
+        """Sends the records, a list by kind, and applies them together. Returns the new revision.
+
+        played: IDs of the plays of the website that Music has now.
+        """
         sync, part = secrets.token_hex(16), 0
         for kind, items in records.items():
             for lines in batches(items):
                 self.call("batch", {"sync": sync, "part": part, "kind": kind}, gzip.compress(lines), 120)
                 part += 1
-        return self.call("commit", body={"sync": sync, "parts": part, "removed": removed or {}}, seconds=600)["revision"]
+        order = {"sync": sync, "parts": part, "removed": removed or {}, "played": list(played)}
+        return self.call("commit", body=order, seconds=600)["revision"]
 
 
 def batches(items):

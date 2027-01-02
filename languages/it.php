@@ -2160,4 +2160,9 @@ return array (
   'powered.license' => 'Licenza MIT',
   'powered.license_title' => 'Leggi la licenza di Music Library',
   'abbr.MIT' => 'Massachusetts Institute of Technology',
+  'heard.count' => 'Conta questo ascolto',
+  'heard.minutes' => 'Minuti ascoltati',
+  'heard.done' => 'L’ascolto è stato contato.',
+  'heard.failed' => 'Non è stato possibile contare l’ascolto.',
+  'titles.heard' => 'Aggiungilo agli ascolti del sito e di Music',
 );

@@ -39,6 +39,8 @@ After one minute without changes, or 5 at most, it reads the library and the tag
 
 Music counts how many times each radio station is played, but not for how long. The agent adds the time between two looks when a station plays, up to one minute, so the hours in which the Mac sleeps do not count, nor the ones in which the agent is paused or closed. Each time that a station is played is a row, and it is sent once an hour while it grows. Without a connection, or when the website does not answer, the rows wait in `state/` until they can be sent, and none counts twice. The hours before the version 0.16.0 were never kept.
 
+What the owner [plays on the website](website.md#plays-of-the-owner) is added to the plays of Music, with the date of the last one, once an hour at most. If Music is closed, it is opened behind the other apps, and closed afterwards. While the Mac is off, the plays wait on the website. How many plays each song has to end with is noted in `state/` before Music is told, so none is added twice, also if something stops in the middle. The plays that wait are added to what Music says, so the website always has both.
+
 If more than 20 songs and more than one in ten are missing, nothing is sent until the panel accepts it: a disk is probably not connected.
 
 The files of Discogs are read in the Mac, only when the panel asks for it, and deleted afterwards. An album is found by its artist and its title:
@@ -61,6 +63,7 @@ The files of Discogs are read in the Mac, only when the panel asks for it, and d
 | `library.py` | The records, their IDs and the differences |
 | `plays.py`, `lastfm.py` | What was played: on the Mac, and in an export of Last.fm |
 | `station_time.py` | For how long each radio station plays |
+| `web_plays.py` | What the owner plays on the website, for Music |
 | `listen.py` | The songs that someone listens to on the website |
 | `lookups.py`, `discogs.py` | Countries, photos, links, and the files of Discogs |
 | `song_ids.py` | IDs in the tags, in bulk |
@@ -72,13 +75,14 @@ It is at `api/`, inside the address of the website. Every request has the token 
 
 | Request | What it does |
 |---|---|
-| `GET state` | `revision` of the library, jobs that the panel asks for, number of `orders` that wait, whether it is paused, and whether it has to attend to those who `listen` |
+| `GET state` | `revision` of the library, jobs that the panel asks for, number of `orders` and of `plays` that wait, whether it is paused, and whether it has to attend to those who `listen` |
 | `GET manifest` | Hash of each song, playlist and station that the website has |
 | `GET work?task=` | What is missing: `covers`, `playlist-covers`, `countries`, `photos`, `links`, `album-links`, `discogs` |
 | `POST batch?sync=&part=&kind=` | Records of the [import format](import-format.md), one per line, compressed with gzip. They wait until the commit |
-| `POST commit` | `sync`, number of `parts`, and IDs `removed`. Applies everything in one transaction |
+| `POST commit` | `sync`, number of `parts`, IDs `removed`, and IDs of the plays that Music has now, `played`. Applies everything in one transaction |
 | `GET orders` | The oldest orders that wait: `id`, `kind` (`song`, `list`, `station`, `folder`, `playlist` or `playlist-removal`), `uid` of what is changed, and `values` |
 | `POST orders` | `items` with the `id` of each order and what there was before, `old`, or the `code` and `message` of the problem |
+| `GET plays` | What the owner has played on the website and Music does not have: `id`, `kind` (`song` or `station`), `uid` and `at` |
 | `GET listen` | `songs` that someone waits for, and `awake` when there can be more soon |
 | `POST audio?song=&type=&part=&parts=` | One part of a song, of 1 MB, or `problem` when it cannot be sent |
 | `POST image` | One size of a cover of an album or a playlist, or of a photo |

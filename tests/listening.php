@@ -2,10 +2,12 @@
 /** Tests of the songs of the Mac on the website. panel.php loads this file after songs.php, with the session of the panel open. */
 declare(strict_types=1);
 
+use MusicLibrary\Panel\Access;
 use MusicLibrary\Render\Listening;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Render\Response;
 use MusicLibrary\Storage\ListenStore;
+use MusicLibrary\Storage\PlayerStore;
 use MusicLibrary\Sync\AudioFiles;
 
 $songPath = 'song/the-lanterns/paper-boats/';
@@ -72,6 +74,53 @@ same('who has a place keeps it', 200, $listen()->status);
 same('the owner always has one', 200, owner("audio/$songUid")->status);
 $library->run('UPDATE listening SET until = ?', [time() - 1]);
 same('a place that ended is free', 200, visit("audio/$songUid", $cookie($boCode))->status);
+
+// Plays of the owner
+$heard = static fn (array $form, ?string $cookie = null): Response => visit(
+    'heard/',
+    [Access::COOKIE => $cookie ?? $session],
+    form: array_map(strval(...), $form + ['token' => token()])
+);
+$counted = static fn (string $table, string $uid): array => array_values(
+    $library->rows("SELECT play_count, last_played_at FROM $table WHERE uid = ?", [$uid])[0]
+);
+$waiting = static fn (): array => array_column((new PlayerStore($library))->waiting(9), 'uid');
+$stationUid = 'B000000000000001';
+$stationPath = $library->value('SELECT path FROM stations WHERE uid = ?', [$stationUid]);
+[$songPlays, $stationPlays] = [$counted('songs', $songUid)[0], (int) $counted('stations', $stationUid)[0]];
+$shown = $library->value('SELECT scrobbles FROM songs WHERE uid = ?', [$songUid]);
+$start = time() - 600;
+$isMarked = static fn (Response $r): bool => str_contains($r->body, 'data-heard') || str_contains($r->body, 'action="/music/heard/"');
+same('only the players of the owner say what plays', [true, true, false, false], [
+    $isMarked(owner($songPath)), $isMarked(owner($stationPath)), $isMarked(visit($songPath, $cookie($adaCode))), $isMarked(visit($stationPath)),
+]);
+same('a visitor and another website count nothing', [403, 403], [
+    $heard(['song' => $songUid, 'at' => $start], 'x')->status, $heard(['song' => $songUid, 'at' => $start, 'token' => 'x'])->status,
+]);
+same('a song, once', [204, 204], [$heard(['song' => $songUid, 'at' => $start])->status, $heard(['song' => $songUid, 'at' => $start])->status]);
+same('its plays', [$songPlays + 1, $start], $counted('songs', $songUid));
+same('it is in the history', [$shown + 1, $start], array_values($library->rows('SELECT scrobbles, heard_at FROM songs WHERE uid = ?', [$songUid])[0]));
+$growing = static fn (int $seconds): int => $heard(['station' => $stationUid, 'at' => $start, 'seconds' => $seconds])->status;
+same('a station that grows', [204, 204, 204], [$growing(20), $growing(40), $growing(100)]);
+same('is one play', [$stationPlays + 1, $start], $counted('stations', $stationUid));
+same('and keeps the longest time', 100, $library->value('SELECT seconds FROM station_time WHERE station = ? AND at = ?', [$stationUid, $start]));
+same('what cannot be', [422, 422, 422, 422], [
+    $growing(5000), $heard(['song' => 'x', 'at' => $start])->status,
+    $heard(['song' => $songUid, 'at' => time() + 9999])->status, $heard(['song' => $songUid, 'at' => 5])->status,
+]);
+same('they wait for the Mac', [$songUid, $stationUid], $waiting());
+$imported = $library->value('SELECT imported FROM stations WHERE uid = ?', [$stationUid]);
+$library->run('UPDATE stations SET imported = NULL WHERE uid = ?', [$stationUid]);
+$heard(['station' => $stationUid, 'at' => $start + 200, 'seconds' => 60]);
+$library->run('UPDATE stations SET imported = ? WHERE uid = ?', [$imported, $stationUid]);
+same('a station that is not in Music only counts on the website', [$stationPlays + 2, [$songUid, $stationUid]], [$counted('stations', $stationUid)[0], $waiting()]);
+$press = static fn (array $form): array => [$heard($form)->headers['Location'], str_contains(owner($songPath)->body, 'class="message good"')];
+same('the button without a script', ["/music/$songPath", true], $press(['song' => $songUid, 'page' => "/music/$songPath"]));
+same('which stays on this website', ['/music/', true], $press(['station' => $stationUid, 'minutes' => '90', 'page' => '//example.org/']));
+same('with its minutes', 5400, $library->value('SELECT MAX(seconds) FROM station_time WHERE station = ?', [$stationUid]));
+same('without minutes, it is not', ['/music/', false], $press(['station' => $stationUid, 'minutes' => '0', 'page' => '']));
+(new PlayerStore($library))->forget(array_column((new PlayerStore($library))->waiting(9), 'id'));
+same('Music has them', [], $waiting());
 
 // Entry
 $useLink = static fn (string $c): Response => $app->handle(new Request(

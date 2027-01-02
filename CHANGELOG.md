@@ -2,6 +2,13 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.60.0 · 2 Jan 2027
+
+### Added
+- What the owner plays on the website, with the session of the control panel open, counts as what is played in Music: the songs, the radio stations and for how long they are listened to. Visitors and listeners do not count. [How it works](docs/website.md#plays-of-the-owner).
+- The Mac agent 0.17.0 adds those plays, and the date of the last one, to Music, once an hour at most. While the Mac is off, they wait on the website. None counts twice.
+- Without JavaScript, the player has a button to count the play.
+
 ## 0.59.1 · 2 Jan 2027
 
 ### Fixed

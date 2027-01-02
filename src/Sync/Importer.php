@@ -11,6 +11,7 @@ use MusicLibrary\Storage\DiscogsStore;
 use MusicLibrary\Storage\HistoryStore;
 use MusicLibrary\Storage\LibraryStore;
 use MusicLibrary\Storage\OrderStore;
+use MusicLibrary\Storage\PlayerStore;
 use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\SearchStore;
 use MusicLibrary\Storage\SettingsStore;
@@ -248,6 +249,7 @@ final class Importer
             'genre' => 'genre_tag', 'grouping' => 'grouping_tag', 'language' => 'language_tag',
         ];
         $corrected = (new OrderStore($this->db))->pending('song');
+        $player = new PlayerStore($this->db);
         foreach ($package->records('songs') as $record) {
             foreach (['id', 'title', 'artist', 'album_artist', 'album'] as $field) {
                 if (($record[$field] ?? '') === '') {
@@ -268,7 +270,7 @@ final class Importer
                 $defaults[$field] = 0;
             }
             // What was corrected in the panel stays until the file has it.
-            yield array_merge($defaults, $row, $corrected[$row['uid']] ?? []);
+            yield array_merge($defaults, $player->complete('song', $row['uid'], $row), $corrected[$row['uid']] ?? []);
         }
     }
 

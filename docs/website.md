@@ -76,7 +76,7 @@ These lists and the tables by year are also blocks that other pages can have. On
 
 `radio/` has every station from A to Z, and a map with the ones whose city is known. Each point is a city: it opens the page of its station or, when it has several, a list with them over the map. When there are stations in several continents, each one can be seen closer, with `?map=<continent>`. The map needs no service of anybody else and no JavaScript: it is one drawing, `map.svg`, that the browser keeps, and the server chooses the part that has the points.
 
-Each station has the times that Music has played it, the last one, and for how long it has been listened to in Music, on the Mac, since the [agent](agent.md#what-it-does) 0.16.0 is installed. What is played on the website does not count. They are apart from the plays of the songs, and no chart or statistic has them. The lists of stations can be sorted by any of them, with the same buttons as the other lists: `radio/?stations-sort=listened-desc`. On the other pages, only the owner chooses the order, in the options of the block.
+Each station has the times that Music has played it, the last one, and for how long it has been listened to in Music, on the Mac, since the [agent](agent.md#what-it-does) 0.16.0 is installed. What the owner plays on the website [counts too](#plays-of-the-owner). They are apart from the plays of the songs, and no chart or statistic has them. The lists of stations can be sorted by any of them, with the same buttons as the other lists: `radio/?stations-sort=listened-desc`. On the other pages, only the owner chooses the order, in the options of the block.
 
 Each genre of the stations is also a block, **Radios of …**, that the owner can [add to that page](editing.md#blocks). It has the stations of that genre. A station can have several genres.
 
@@ -111,6 +111,19 @@ The page of an album has the same button, for all its songs that are on YouTube 
 In the lists, the image of a song or an album is a link that plays it in the corner: the script asks for its page and takes the player from there, which is that of [the songs of the Mac](listening.md) for who can listen to them. Without JavaScript the link opens that page. The image of a radio station in "Now playing" does the same with the player of its page: `View::playableStation()`. A stream without `https` cannot be played in a page. When there is nothing to play, the image is part of the link of the title. `View::playable()` writes these images. The tables and the songs of an album, which have no images, have a small button before each title that does the same: `View::playButton()`.
 
 `templates/partials/youtube.php` has the button and the player, and `public/assets/site.js`, in its part 6, what opens the pages around it.
+
+## Plays of the owner
+
+With the session of the control panel open, what is played on the website counts as what is played in Music. What the visitors and the [listeners](listening.md) play does not count.
+
+- **A song** counts once it has played for 30 seconds and, besides, half of it or 4 minutes. It is the rule of the [agent](agent.md). Jumps and pauses do not add time. The songs of the Mac and the player of YouTube count in the same way.
+- **A radio station** counts as played after 30 seconds, and its time counts from the start. The website gets it every minute and when it stops. After a pause of half an hour, it is another play.
+
+The plays, the history and the statistics have it at once. The pages that the visitors see can take up to one hour. The plays wait on the website, in the table `plays_for_music`, until the agent 0.17.0 or later [adds them to Music](agent.md#what-it-does). The time of the stations is only on the website, because Music has no field for it. A station that was added in the panel is not in Music, so its plays are only on the website too.
+
+A browser only says what it plays with a script. Without JavaScript, the player has a button, **Count this play**, and a station also asks for the minutes. The player of YouTube does not exist without JavaScript.
+
+`src/Storage/PlayerStore.php` counts them, at the address `heard/`, and `public/assets/site.js` measures them in its part 7.
 
 ## Visitors
 
