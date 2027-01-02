@@ -94,6 +94,10 @@ cp "\$F/app/public/.htaccess" "\$P/.htaccess"
 $FORGET
 REMOTE
     if works "$(version "$WORK/app/src/Render/App.php")"; then
+        # Until the server has seen that every file has changed, it can keep pages that mix both versions.
+        say "Waiting a minute to make the pages again..."
+        sleep 60
+        remote <<< "$FORGET"
         say "Published: $ADDRESS"
     else
         swap_back

@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.59.1 · 2 Jan 2027
+
+### Fixed
+- After a publication, some pages could keep the HTML of the version before with the styles of the new one. `tools/publish.sh` now makes the pages again once the server has seen all the changes.
+
 ## 0.59.0 · 2 Jan 2027
 
 ### Changed
