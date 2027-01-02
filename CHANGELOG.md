@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.66.1 · 2 Jan 2027
+
+### Changed
+- A song whose artist has no known country has no country. Until now it had the one of the artist of its album, so the page of a country had songs by artists who are not known to be from there.
+
 ## 0.66.0 · 2 Jan 2027
 
 ### Added

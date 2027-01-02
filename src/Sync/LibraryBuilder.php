@@ -252,7 +252,7 @@ final class LibraryBuilder
         }
     }
 
-    /** Country of the artist of the song or, if unknown, of the album artist. */
+    /** A song has the country of its artist. The one of the artist of its album says nothing of it. */
     private function countries(): void
     {
         foreach ($this->artists as $key => $artist) {
@@ -264,8 +264,7 @@ final class LibraryBuilder
         }
         foreach (array_keys($this->songs) as $id) {
             $song = $this->songs[$id];
-            $country = $this->artists[$song['artist_key']]['country']
-                ?? $this->artists[$song['album_artist_key']]['country'];
+            $country = $this->artists[$song['artist_key']]['country'];
             $this->songs[$id]['terms']['country'] = $country === null ? [] : [$country];
         }
     }
@@ -278,6 +277,10 @@ final class LibraryBuilder
                 $key = Text::fold($name);
                 $names[$key][$name] = ($names[$key][$name] ?? 0) + 1;
             }
+        }
+        // An artist can have a country and no song of its own, as the one of an album with songs by others.
+        foreach ($kind === 'country' ? array_filter(array_column($this->artists, 'country')) : [] as $name) {
+            $names[Text::fold($name)][$name] ??= 0;
         }
         foreach ($names as $key => $spellings) {
             $name = self::mostUsed($spellings);

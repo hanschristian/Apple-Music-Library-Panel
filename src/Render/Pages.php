@@ -415,7 +415,7 @@ final class Pages
         ];
     }
 
-    /** The artists of a term. A song can have the country of the artist of its album, and that is not the one of its artist. */
+    /** The artists of a term. A country has the ones from there, and not those of the albums of its songs. */
     private static function artistsOf(array $term): Scope
     {
         return $term['kind'] === 'country' ? Scope::artistsFrom($term['id']) : Scope::artistsWith(Scope::term($term['id']));

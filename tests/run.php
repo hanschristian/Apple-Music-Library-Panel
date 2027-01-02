@@ -112,6 +112,20 @@ same('first version keeps the address', 'Harbour Lights', $db->value(
 same('joint credit takes the country of its first artist', 'Portugal', $db->value(
     "SELECT t.name FROM artists a JOIN terms t ON t.id = a.country_id WHERE a.name LIKE 'Bruno Calçada &%'"
 ));
+$byOthers = package(static function (string $name, array $records): array {
+    if ($name === 'songs') {
+        // An album by an artist from Japan with a song by someone whose country is not known, and nothing else from there.
+        $records = array_values(array_filter($records, static fn (array $r): bool => $r['artist'] !== 'ハナコ・ミライ' && $r['album_artist'] !== 'ハナコ・ミライ'));
+        $records[] = ['id' => 'a0000000-0000-4000-8000-0000000000ff', 'persistent_id' => 'A0000000000000FF', 'title' => 'By Another', 'artist' => 'Nobody Knows', 'album_artist' => 'ハナコ・ミライ', 'album' => 'Of Others'] + $records[0];
+    }
+    return $records;
+});
+$others = database();
+(new Importer($others))->import($byOthers);
+same('a song does not take the country of the artist of its album, who keeps it', [0, 'Japan'], [
+    $others->value("SELECT COUNT(*) FROM song_terms l JOIN terms t ON t.id = l.term_id JOIN songs s ON s.id = l.song_id WHERE t.kind = 'country' AND s.title = 'By Another'"),
+    $others->value("SELECT t.name FROM artists a JOIN terms t ON t.id = a.country_id WHERE a.name = 'ハナコ・ミライ'"),
+]);
 same('folder keeps the address', 'folder', $db->value("SELECT kind FROM playlists WHERE path = 'playlist/moods/'"));
 same('rules of a playlist', ['Rhythm & Blueprint', 'Tarde de Maio'], array_column($db->rows(
     "SELECT s.title FROM playlist_items i JOIN songs s ON s.id = i.song_id JOIN playlists p ON p.id = i.playlist_id

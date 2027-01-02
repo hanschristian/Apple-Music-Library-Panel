@@ -35,7 +35,7 @@ These are buttons and not links, so that search engines do not go through every 
 
 `artists/` shows each artist with its photo, its albums, its songs and its plays. An artist without a photo has the cover of its most recent album, as on its own page. The owner can make it a table in the [options of the block](editing.md#blocks), which has also the country. The page of a country has the same list with its artists. Various Artists is not an artist, so it is not in these lists nor in their numbers.
 
-A country belongs to the artist, and only on the website: the files and Music have no field for it. `country/` says how many artists each one has. The songs take it from their artist or, when it is not known, from the artist of their album. That gives a country to the song but not to its artist, who is not in the list of that country.
+A country belongs to the artist, and only on the website: the files and Music have no field for it. `country/` says how many artists each one has. The songs take it from their artist. When it is not known, the song has no country, even if the artist of its album has one.
 
 ## Lists of albums
 
