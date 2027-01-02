@@ -179,6 +179,16 @@ final class OrderStore
         );
     }
 
+    /** @return array{code: string, message: string}|null why the Mac did not make the station the last time */
+    public function makingProblem(string $uid): ?array
+    {
+        $last = $this->db->rows(
+            'SELECT state, problem FROM orders WHERE kind = ? AND uid = ? ORDER BY id DESC LIMIT 1',
+            [self::NEW_STATION, $uid]
+        )[0] ?? null;
+        return ($last['state'] ?? '') === 'failed' ? json_decode($last['problem'] ?? 'null', true) : null;
+    }
+
     /** What Music gets of a new station: what the website has when the Mac asks. @return array<string, mixed> */
     private function newStation(string $uid): array
     {

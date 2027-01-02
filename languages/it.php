@@ -958,7 +958,7 @@ return array (
   'panel.cards.logo.help' => 'Un’immagine quadrata rende meglio. Viene ridotta a 300 pixel.',
   'panel.cards.delete_station.title' => 'Elimina la stazione',
   'panel.cards.station_to_music.title' => 'Aggiungi a Musica',
-  'panel.cards.station_to_music.help' => 'Il Mac crea la stazione in Musica, con i suoi dati e i suoi ascolti. Musica non accetta l’immagine. Per toglierla in seguito, va eliminata in Musica.',
+  'panel.cards.station_to_music.help' => 'Il Mac crea la stazione in Musica, con i suoi dati e i suoi ascolti. Musica non accetta l’immagine. Per toglierla in seguito, va eliminata in Musica. Va fatto quando in Musica non c’è nulla in riproduzione.',
   'panel.cards.delete_station.help' => 'Si possono eliminare solo quelle aggiunte nel pannello. Quelle di Musica si possono nascondere.',
   'panel.cards.aliases.title' => 'Nomi unificati',
   'panel.cards.aliases.help' => 'Le diverse grafie dello stesso nome diventano una sola sul sito. I file non cambiano.',

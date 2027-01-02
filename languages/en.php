@@ -958,7 +958,7 @@ return array (
   'panel.cards.logo.help' => 'A square image looks best. It is resized to 300 pixels.',
   'panel.cards.delete_station.title' => 'Delete the station',
   'panel.cards.station_to_music.title' => 'Add to Music',
-  'panel.cards.station_to_music.help' => 'The Mac makes the station in Music, with its data and its plays. Music does not take the image. To remove it later, delete it in Music.',
+  'panel.cards.station_to_music.help' => 'The Mac makes the station in Music, with its data and its plays. Music does not take the image. To remove it later, delete it in Music. Do it while nothing plays in Music.',
   'panel.cards.delete_station.help' => 'Only the ones added in the panel can be deleted. The ones of Music can be hidden.',
   'panel.cards.aliases.title' => 'Unified names',
   'panel.cards.aliases.help' => 'Different spellings of the same name become one on the website. The files do not change.',

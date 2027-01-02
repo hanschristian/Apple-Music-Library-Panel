@@ -2683,7 +2683,7 @@ msgid "panel.cards.station_to_music.title"
 msgstr "Add to Music"
 
 msgid "panel.cards.station_to_music.help"
-msgstr "The Mac makes the station in Music, with its data and its plays. Music does not take the image. To remove it later, delete it in Music."
+msgstr "The Mac makes the station in Music, with its data and its plays. Music does not take the image. To remove it later, delete it in Music. Do it while nothing plays in Music."
 
 msgid "panel.cards.delete_station.help"
 msgstr "Only the ones added in the panel can be deleted. The ones of Music can be hidden."

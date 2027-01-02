@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.62.1 · 2 Jan 2027
+
+### Fixed
+- When the Mac could not add a radio station to Music, the page of the station in the panel only had its button again. It now says why, and that it has to be done while nothing plays in Music.
+
 ## 0.62.0 · 2 Jan 2027
 
 ### Added

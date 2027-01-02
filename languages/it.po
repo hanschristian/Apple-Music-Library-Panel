@@ -3512,9 +3512,9 @@ msgstr "Elimina la stazione"
 msgid "panel.cards.station_to_music.title"
 msgstr "Aggiungi a Musica"
 
-#. The Mac makes the station in Music, with its data and its plays. Music does not take the image. To remove it later, delete it in Music.
+#. The Mac makes the station in Music, with its data and its plays. Music does not take the image. To remove it later, delete it in Music. Do it while nothing plays in Music.
 msgid "panel.cards.station_to_music.help"
-msgstr "Il Mac crea la stazione in Musica, con i suoi dati e i suoi ascolti. Musica non accetta l’immagine. Per toglierla in seguito, va eliminata in Musica."
+msgstr "Il Mac crea la stazione in Musica, con i suoi dati e i suoi ascolti. Musica non accetta l’immagine. Per toglierla in seguito, va eliminata in Musica. Va fatto quando in Musica non c’è nulla in riproduzione."
 
 #. Only the ones added in the panel can be deleted. The ones of Music can be hidden.
 msgid "panel.cards.delete_station.help"

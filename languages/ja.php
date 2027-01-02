@@ -938,7 +938,7 @@ return array (
   'panel.cards.logo.help' => '正方形の画像が最適です。300ピクセルに縮小されます。',
   'panel.cards.delete_station.title' => '局を削除',
   'panel.cards.station_to_music.title' => 'ミュージックに追加',
-  'panel.cards.station_to_music.help' => 'Macがミュージックに局を作成し、データと再生回数も入れます。画像は入れられません。後で取り除くには、ミュージックで削除します。',
+  'panel.cards.station_to_music.help' => 'Macがミュージックに局を作成し、データと再生回数も入れます。画像は入れられません。後で取り除くには、ミュージックで削除します。ミュージックで何も再生していないときに行ってください。',
   'panel.cards.delete_station.help' => '削除できるのはパネルで追加した局だけです。ミュージックの局は非表示にできます。',
   'panel.cards.aliases.title' => '統一した名前',
   'panel.cards.aliases.help' => '同じ名前の異なる表記をサイトで一つにまとめます。ファイルは変わりません。',

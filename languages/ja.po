@@ -3492,9 +3492,9 @@ msgstr "局を削除"
 msgid "panel.cards.station_to_music.title"
 msgstr "ミュージックに追加"
 
-#. The Mac makes the station in Music, with its data and its plays. Music does not take the image. To remove it later, delete it in Music.
+#. The Mac makes the station in Music, with its data and its plays. Music does not take the image. To remove it later, delete it in Music. Do it while nothing plays in Music.
 msgid "panel.cards.station_to_music.help"
-msgstr "Macがミュージックに局を作成し、データと再生回数も入れます。画像は入れられません。後で取り除くには、ミュージックで削除します。"
+msgstr "Macがミュージックに局を作成し、データと再生回数も入れます。画像は入れられません。後で取り除くには、ミュージックで削除します。ミュージックで何も再生していないときに行ってください。"
 
 #. Only the ones added in the panel can be deleted. The ones of Music can be hidden.
 msgid "panel.cards.delete_station.help"

@@ -7,6 +7,7 @@
  * @var array{state: string, names: list<string>} $place on the map
  * @var bool $isNew
  * @var bool $isMaking whether the Mac has been asked to make it in Music
+ * @var array{code: string, message: string}|null $makingProblem why the Mac did not make it the last time
  */
 use MusicLibrary\Panel\Form;
 use MusicLibrary\Panel\Sections\Radios;
@@ -71,6 +72,9 @@ $field = function (string $name, array $attributes = []) use ($form, $station, $
 <?php if ($isMaking): ?>
 <p><?= $form->t('radio.making') ?></p>
 <?php else: ?>
+<?php if ($makingProblem !== null): ?>
+<p class="error"><?= $form->t($this->text->has("panel.songs.problems.{$makingProblem['code']}") ? "songs.problems.{$makingProblem['code']}" : 'songs.problems.unexpected', ['message' => $makingProblem['message']]) ?></p>
+<?php endif ?>
 <?= $form->open('to-music', 'data-live') ?><p><?= $form->button('station_to_music', 'minor') ?></p></form>
 <?php endif ?>
 </section>

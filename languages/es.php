@@ -958,7 +958,7 @@ return array (
   'panel.cards.logo.help' => 'Una imagen cuadrada queda mejor. Se reduce a 300 píxeles.',
   'panel.cards.delete_station.title' => 'Borrar la emisora',
   'panel.cards.station_to_music.title' => 'Añadir a Música',
-  'panel.cards.station_to_music.help' => 'El Mac crea la emisora en Música, con sus datos y sus reproducciones. Música no admite la imagen. Para quitarla después, hay que borrarla en Música.',
+  'panel.cards.station_to_music.help' => 'El Mac crea la emisora en Música, con sus datos y sus reproducciones. Música no admite la imagen. Para quitarla después, hay que borrarla en Música. Hazlo cuando no suene nada en Música.',
   'panel.cards.delete_station.help' => 'Solo se pueden borrar las añadidas en el panel. Las de Música se pueden ocultar.',
   'panel.cards.aliases.title' => 'Nombres unificados',
   'panel.cards.aliases.help' => 'Las distintas grafías de un mismo nombre pasan a ser una en la web. Los archivos no cambian.',

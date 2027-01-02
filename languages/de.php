@@ -958,7 +958,7 @@ return array (
   'panel.cards.logo.help' => 'Ein quadratisches Bild sieht am besten aus. Es wird auf 300 Pixel verkleinert.',
   'panel.cards.delete_station.title' => 'Sender löschen',
   'panel.cards.station_to_music.title' => 'Zu Musik hinzufügen',
-  'panel.cards.station_to_music.help' => 'Der Mac legt den Sender in Musik an, mit seinen Daten und Wiedergaben. Musik übernimmt das Bild nicht. Um ihn später zu entfernen, muss er in Musik gelöscht werden.',
+  'panel.cards.station_to_music.help' => 'Der Mac legt den Sender in Musik an, mit seinen Daten und Wiedergaben. Musik übernimmt das Bild nicht. Um ihn später zu entfernen, muss er in Musik gelöscht werden. Nur möglich, solange in Musik nichts läuft.',
   'panel.cards.delete_station.help' => 'Nur in der Verwaltung hinzugefügte Sender können gelöscht werden. Die aus Musik lassen sich ausblenden.',
   'panel.cards.aliases.title' => 'Vereinheitlichte Namen',
   'panel.cards.aliases.help' => 'Verschiedene Schreibweisen desselben Namens werden auf der Website zu einer. Die Dateien ändern sich nicht.',

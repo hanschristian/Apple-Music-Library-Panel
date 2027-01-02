@@ -497,6 +497,7 @@ same('with its place in the comments', true, str_contains($asked[0]['values']->c
 same('it is being made', true, str_contains(panel($address)->body, 'The Mac has been asked'));
 $pid = 'C00000000000000A';
 $orders->answer($asked[0]['id'], null, ['code' => 'playing', 'message' => ''], 9);
+same('and its form says why it is not there', true, str_contains(panel($address)->body, 'Something was playing in Music'));
 same('not while Music plays', $new['uid'], $library->value("SELECT uid FROM stations WHERE name = 'Radio Nova'"));
 $orders->retry($library->value('SELECT MAX(batch) FROM orders'), 9);
 $library_store->updateStation($pid, ['name' => 'Radio Nova', 'stream' => 'https://radio.example.com/nova'], 'x');

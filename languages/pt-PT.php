@@ -958,7 +958,7 @@ return array (
   'panel.cards.logo.help' => 'Uma imagem quadrada fica melhor. É reduzida para 300 píxeis.',
   'panel.cards.delete_station.title' => 'Apagar a estação',
   'panel.cards.station_to_music.title' => 'Adicionar à app Música',
-  'panel.cards.station_to_music.help' => 'O Mac cria a estação na app Música, com os seus dados e as suas reproduções. A app não aceita a imagem. Para a retirar depois, é preciso apagá-la na app Música.',
+  'panel.cards.station_to_music.help' => 'O Mac cria a estação na app Música, com os seus dados e as suas reproduções. A app não aceita a imagem. Para a retirar depois, é preciso apagá-la na app Música. Deve ser feito quando nada estiver a tocar na Música.',
   'panel.cards.delete_station.help' => 'Só se podem apagar as adicionadas no painel. As da app Música podem ser ocultadas.',
   'panel.cards.aliases.title' => 'Nomes unificados',
   'panel.cards.aliases.help' => 'As várias grafias do mesmo nome passam a ser uma no site. Os ficheiros não mudam.',

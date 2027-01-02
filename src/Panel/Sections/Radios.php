@@ -51,9 +51,11 @@ final class Radios extends Section
         if ($isNew && $request->method === 'POST') {
             $station = $this->written($request) + $station;
         }
+        $orders = new OrderStore($this->desk->db);
         return [
             'template' => 'radio', 'title' => $isNew ? $this->t('radio.new') : $station['name'], 'station' => $station,
-            'isNew' => $isNew, 'isMaking' => !$isNew && (new OrderStore($this->desk->db))->isMaking($id), 'imported' => json_decode($station['imported'] ?? 'null', true) ?? [],
+            'isNew' => $isNew, 'isMaking' => !$isNew && $orders->isMaking($id),
+            'makingProblem' => $isNew ? null : $orders->makingProblem($id), 'imported' => json_decode($station['imported'] ?? 'null', true) ?? [],
             'genres' => Terms::values($station['genre']), 'place' => $this->place($station),
             'suggested' => [
                 'genre' => $this->genres($store), 'country' => $this->desk->countries(), 'language' => $store->terms('language'),
