@@ -134,6 +134,47 @@ same('without minutes, it is not', ['/music/', false], $press(['station' => $sta
 (new PlayerStore($library))->forget(array_column((new PlayerStore($library))->waiting(9), 'id'));
 same('Music has them', [], $waiting());
 
+// Only one plays: the last one that starts
+$files = "$folder/cache";
+@unlink("$files/nowplaying.json");
+@unlink("$files/webplaying.json");
+$clock = time();
+$at = static fn (int $seconds): MusicLibrary\Storage\Playing => new MusicLibrary\Storage\Playing($files, $clock + $seconds);
+$tune = ['pid' => 'A1', 'title' => 'One'];
+$beat = static fn (array $form, ?string $cookie = null): Response => visit('playing/', [Access::COOKIE => $cookie ?? $session], form: $form + [
+    'id' => 'abcdefgh1234', 'state' => 'start', 'token' => token(),
+]);
+same('nobody else says what plays', [403, 403], [$beat(['song' => $songUid], 'x')->status, $beat(['song' => $songUid, 'token' => 'x'])->status]);
+same('nor something that is not here', [422, 422, 422], [
+    $beat(['song' => 'x'])->status, $beat(['song' => $songUid, 'id' => '<'])->status, $beat(['song' => $songUid, 'state' => 'x'])->status,
+]);
+same('what the owner plays', [200, '{"pause":false}'], [($r = $beat(['song' => $songUid]))->status, $r->body]);
+$shows = static fn (string $path): bool => str_contains($b = visit('nowplaying')->body, 'data-nowplaying="live"') && str_contains($b, "href=\"/music/$path\"");
+same('is what plays now, for everybody', true, $shows($songPath));
+$beat(['station' => $stationUid, 'state' => 'go']);
+same('also a station', true, $shows($stationPath));
+$beat(['station' => $stationUid, 'state' => 'stop']);
+same('until it stops', false, $shows($stationPath));
+$at(0)->setMusic($tune);
+same('Music goes on when nothing plays here', false, $at(15)->setMusic($tune));
+same('the website starts after Music', [false, true], [$at(20)->setWeb('a', 'song', $songUid, true), $at(30)->setMusic($tune)]);
+same('which plays another song, and has to pause too', true, $at(40)->setMusic(['pid' => 'B1', 'title' => 'Two']));
+$at(41)->setMusic(null);
+same('it is paused', false, $at(50)->setWeb('a', 'song', $songUid, false));
+same('Music starts after the website', [false, false], [$at(60)->setMusic($tune), $at(61)->isOnTheWebsite()]);
+same('which has to pause', [true, null], [$at(65)->setWeb('a', 'song', $songUid, false), $at(65)->web()]);
+same('another player here', [false, true, false], [
+    $at(70)->setWeb('b', 'song', $songUid, true) || $at(71)->setWeb('c', 'song', $songUid, true),
+    $at(75)->setWeb('b', 'song', $songUid, false), $at(76)->setWeb('c', 'song', $songUid, false),
+]);
+$at(77)->stopWeb('b');
+same('only the one that plays stops', 'c', $at(78)->web()['id']);
+same('a page that was closed without saying it', null, $at(200)->web());
+$at(210)->setMusic($tune);
+same('and that comes back while Music plays', true, $at(215)->setWeb('c', 'song', $songUid, false));
+@unlink("$files/nowplaying.json");
+@unlink("$files/webplaying.json");
+
 // Entry
 $useLink = static fn (string $c): Response => $app->handle(new Request(
     '/music/listen/', method: 'POST', form: ['code' => $c], headers: ['host' => 'example.com']

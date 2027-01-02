@@ -54,7 +54,8 @@ class Website:
         self.call("image", query, body=image or b"")
 
     def now_playing(self, song):
-        self.call("now-playing", body={"song": song}, seconds=20)
+        """Returns whether Music has to pause."""
+        return self.call("now-playing", body={"song": song}, seconds=20).get("pause") is True
 
     def send(self, records, removed=None, played=()):
         """Sends the records, a list by kind, and applies them together. Returns the new revision.

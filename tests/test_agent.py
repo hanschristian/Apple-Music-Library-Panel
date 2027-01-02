@@ -247,24 +247,46 @@ class Playing(Case):
     def test_station(self):
         """What it plays is told when it changes, and it does not count as a song."""
         worker = agent.Agent.__new__(agent.Agent)
-        worker.website, worker.playing, worker.told = mock.Mock(), None, 0
+        worker.website, worker.playing = mock.Mock(), None
+        worker.website.now_playing.return_value = False
         worker.usage_at, worker.children, worker.not_before = None, {}, 5000
         station = {"pid": "R", "title": "Night Bus", "artist": "", "album": "", "length": 0,
                    "stream": "https://example.com/live"}
         for now, on_air in ((1000, "One"), (1015, "One"), (1030, "Two"), (1300, "Two")):
             with mock.patch.object(music, "playing", lambda on_air=on_air: dict(station, on_air=on_air)):
                 worker.play(now)
-        self.assertEqual(["One", "Two", "Two"],
+        self.assertEqual(["One", "One", "Two", "Two"],
                          [call.args[0]["on_air"] for call in worker.website.now_playing.call_args_list])
         self.assertEqual([], plays.waiting())
         self.assertEqual([90], [r["seconds"] for r in station_time.waiting()])
         # It is sent within an hour, but not before the next try when the website fails.
         self.assertEqual(5000, worker.usage_at)
 
+    def test_pauses_when_the_website_starts_later(self):
+        worker = agent.Agent.__new__(agent.Agent)
+        worker.website, worker.playing = mock.Mock(), None
+        worker.usage_at, worker.children, worker.not_before = None, {}, 0
+        song = {"pid": "A", "title": "Paper Boats", "artist": "", "album": "", "length": 100, "stream": ""}
+        for answers, can_pause, told in (([False], True, [song]), ([True, False], True, [song, None]), ([True], False, [song])):
+            worker.website.now_playing.reset_mock()
+            worker.website.now_playing.side_effect = answers
+            with mock.patch.object(music, "playing", lambda: dict(song)), \
+                    mock.patch.object(music, "pause", return_value=can_pause) as pause:
+                worker.play(1000)
+            self.assertEqual(told, [call.args[0] for call in worker.website.now_playing.call_args_list])
+            self.assertEqual(answers[0], pause.called)
+        # A station that is being added to Music is not something that the owner plays.
+        worker.website.now_playing.reset_mock()
+        worker.children = {"orders": None}
+        with mock.patch.object(music, "playing", lambda: dict(song, stream="https://example.com/x")):
+            worker.play(1015)
+        worker.website.now_playing.assert_not_called()
+
     def test_station_without_the_website(self):
         """Nothing is lost when the website does not answer."""
         worker = agent.Agent.__new__(agent.Agent)
-        worker.website, worker.playing, worker.told = mock.Mock(), None, 0
+        worker.website, worker.playing = mock.Mock(), None
+        worker.website.now_playing.return_value = False
         worker.usage_at, worker.children, worker.not_before = None, {}, 0
         worker.website.now_playing.side_effect = settings.Problem("no_website")
         with mock.patch.object(music, "playing", lambda: {"pid": "R", "stream": "https://example.com/live"}):

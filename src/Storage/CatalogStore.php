@@ -129,6 +129,12 @@ final class CatalogStore
         return $this->row(self::SONG . ' WHERE s.persistent_id = ? AND s.path IS NOT NULL', [$persistentId]);
     }
 
+    /** @return array<string, mixed>|null */
+    public function songWithId(string $uid): ?array
+    {
+        return $this->row(self::SONG . ' WHERE s.uid = ? AND s.path IS NOT NULL', [$uid]);
+    }
+
     /** @return array<string, mixed>|null everything about one song */
     public function song(string $path): ?array
     {

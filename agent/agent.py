@@ -32,7 +32,6 @@ QUIET = 60                                       # without changes, before a syn
 LONGEST_WAIT = 300                               # even if there are changes all the time
 USAGE_EVERY = 3600                               # when songs were only listened to
 LISTED = 50                                      # songs left out that the log names, when they change
-PLAYING_EVERY = 240                              # the website forgets a song after 10 minutes
 RETRY = (300, 900, 3600)                         # after a failure
 DAY = 86400
 
@@ -207,7 +206,7 @@ class Agent:
         self.children = {}                       # by place: sync or job. Each one can have one
         self.waiting = []                        # jobs to do
         self.is_paused = settings.load("paused", False)
-        self.asked = self.looked = self.told = 0
+        self.asked = self.looked = 0
         self.playing = None
         self.library = self.files = None
         self.first_change = self.last_change = time.time() - QUIET       # one when it starts
@@ -271,15 +270,22 @@ class Agent:
         playing = music.playing()
         # A station is not a song that was listened to: only its time is noted.
         is_station = bool(playing and playing.get("stream"))
+        if is_station and "orders" in self.children:
+            return                               # one that is being added, which nobody listens to
         plays.note(dict(playing) if playing and not is_station else None, int(now))
         station_time.note(playing if is_station else None, int(now))
         if self.usage_at is None and "sync" not in self.children and station_time.waiting():
             # Music does not change its library while a station plays.
             self.usage_at = max(settings.load("last-sync", {"at": 0})["at"] + USAGE_EVERY, self.not_before)
         what = playing and (playing["pid"], playing.get("on_air"))
-        if what != self.playing or (what and now - self.told >= PLAYING_EVERY):
-            self.website.now_playing(playing)
-            self.playing, self.told = what, now
+        # While something plays, the website is told at each look: the answer says whether the owner plays something
+        # there since later. Then Music pauses, and the website knows it at once: the next play is a new one.
+        if what or self.playing:
+            has_to_pause = self.website.now_playing(playing)
+            self.playing = what
+            if what and has_to_pause and music.pause():
+                self.website.now_playing(None)
+                self.playing = None
 
     def watch(self, now):
         """Notes when the library or a file has changed."""

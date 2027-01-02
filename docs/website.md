@@ -125,6 +125,18 @@ A browser only says what it plays with a script. Without JavaScript, the player 
 
 `src/Storage/PlayerStore.php` counts them, at the address `heard/`, and `public/assets/site.js` measures them in its part 7.
 
+## Only one plays
+
+With the session of the control panel open, the website and Music on the Mac do not play at the same time: the last one that starts goes on, and the other one pauses.
+
+- **It starts on the website:** the agent asks every 15 seconds, and pauses Music.
+- **It starts in Music:** the agent says it within 15 seconds, and the player of the website, which asks every 15 seconds, pauses. It takes 30 at most.
+- **It starts on another page or device** with the session of the owner: the player that was first pauses in the same way.
+
+**Now playing** shows the one that goes on, to everybody. What visitors and [listeners](listening.md) play is not shown there and pauses nothing. The agent only sees Music on its Mac, not on an iPhone, and a browser only says what it plays with JavaScript. The pause needs the agent 0.19.0 or later.
+
+`src/Storage/Playing.php` decides it with two files of `storage.cache`: `nowplaying.json`, of the agent, and `webplaying.json`, of the address `playing/`. Each player has an ID since it starts, and a player without news for one minute has stopped.
+
 ## Visitors
 
 The pages of the library and of the owner can have comments, `votes/` has the songs that visitors want the owner to listen to, and `recommend/` the ones that they recommend: see [What the visitors do](visitors.md).
@@ -158,7 +170,7 @@ These images never change. The pages show light copies of them in WebP, which ar
 
 ## Cache
 
-Pages are kept in `storage.cache`, except in development. `tools/db_import.php`, the agent and every change in the control panel delete them. The song that plays now is added on each visit, from the file `nowplaying.json` that the agent writes in that same folder.
+Pages are kept in `storage.cache`, except in development. `tools/db_import.php`, the agent and every change in the control panel delete them. The song that plays now is added on each visit, from two small files of that same folder: see [Only one plays](#only-one-plays).
 
 ## Light files
 

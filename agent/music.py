@@ -58,6 +58,12 @@ if (!music.running() || music.playerState() !== "playing") { "null"; } else {
 }
 """
 
+PAUSE = r"""
+var music = Application("Music");
+if (music.running() && music.playerState() === "playing") music.pause();
+!music.running() || music.playerState() !== "playing";
+"""
+
 
 def script(text, seconds, data=None):
     """Runs a script of JavaScript for Automation. It gets data as JSON in the standard input."""
@@ -76,6 +82,11 @@ def playing():
         return json.loads(answer or "null")
     except ValueError:
         return None
+
+
+def pause():
+    """Returns whether nothing plays now."""
+    return script(PAUSE, 10)[0] == "true"
 
 
 def favourites():

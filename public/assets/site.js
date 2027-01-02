@@ -534,6 +534,8 @@
   let asking = null;
   function close() {
     asking?.abort();
+    // What is taken away from the page does not say that it has stopped.
+    if (on && dock()?.contains(on.player)) silent();
     dock()?.remove();
   }
 
@@ -726,11 +728,46 @@
     if (isSong || heard.seconds >= 30) send();
   }
 
+  /* Only one plays, here or in Music: the last one that starts. The website is told while it plays here, and says whether to pause. */
+  const BEAT = 15000;
+  let on = null;
+
+  async function report(play, state) {
+    const body = new URLSearchParams(play.what);
+    body.set('id', play.id);
+    body.set('state', state);
+    try {
+      const answer = await fetch(`${BASE}playing/`, { method: 'POST', body, keepalive: true });
+      if (!answer.ok) return;
+      // Something else can have started while the answer came.
+      if ((await answer.json()).pause && on === play) play.pause();
+      if (state !== 'go') refresh();
+    } catch { /* Without connection, it goes on */ }
+  }
+
+  function sound(what, player, pause) {
+    const isStart = on?.player !== player;
+    if (isStart) on = { player, pause, id: Math.random().toString(36).slice(2, 14).padEnd(12, '0') };
+    if (!isStart && on.what === what && Date.now() < on.next) return;
+    on.what = what;
+    on.next = Date.now() + BEAT;
+    report(on, isStart ? 'start' : 'go');
+  }
+
+  function silent(player = on?.player) {
+    if (!on || on.player !== player) return;
+    report(on, 'stop');
+    on = null;
+  }
+
   const follow = (event, act) => document.addEventListener(event, ({ target }) => {
     if (target.nodeName === 'AUDIO' && target.dataset.heard) act(target);
   }, true);
   const length = (player) => (Number.isFinite(player.duration) ? player.duration : 0);
-  follow('timeupdate', (player) => hear(player.dataset.heard, player.currentTime, length(player), player.paused || player.seeking));
+  follow('timeupdate', (player) => {
+    hear(player.dataset.heard, player.currentTime, length(player), player.paused || player.seeking);
+    if (!player.paused && !player.seeking) sound(player.dataset.heard, player, () => player.pause());
+  });
   // After a pause or a jump, it starts to count from there.
   ['seeking', 'playing'].forEach((name) => follow(name, (player) => {
     if (heard?.what === player.dataset.heard && Date.now() - heard.seen <= LONGEST_PAUSE) {
@@ -738,12 +775,17 @@
       if (name === 'playing') heard.seen = Date.now();
     }
   }));
-  ['pause', 'error'].forEach((name) => follow(name, () => send(true)));
-  follow('ended', () => {
+  ['pause', 'error'].forEach((name) => follow(name, (player) => {
     send(true);
+    // At its end, a song also pauses.
+    if (!player.ended) silent(player);
+  }));
+  follow('ended', (player) => {
+    send(true);
+    if (!player.closest('.queue')?.querySelector('[rel=next]')) silent(player);
     if (heard) heard.isOver = true;
   });
-  addEventListener('pagehide', () => send(true));
+  addEventListener('pagehide', () => { send(true); silent(); });
 
   /* The player of YouTube says how it goes to who asks for it, without any script of theirs. */
   const YOUTUBE = 'https://www.youtube-nocookie.com';
@@ -757,11 +799,16 @@
     let info;
     try { ({ info } = JSON.parse(data)); } catch { return; }
     if (!info || typeof info !== 'object') return;
+    if (info.playerState === 2) silent(frame);
     if (video.frame !== frame) video = { frame };
     video = { ...video, ...info };
     const given = new URLSearchParams(frame.dataset.heard);
     const song = JSON.parse(given.get('videos'))[video.videoData?.video_id];
     if (!song || info.currentTime === undefined) return;
-    hear(new URLSearchParams({ song, token: given.get('token') }).toString(), info.currentTime, video.duration, video.playerState !== 1);
+    const what = new URLSearchParams({ song, token: given.get('token') }).toString();
+    hear(what, info.currentTime, video.duration, video.playerState !== 1);
+    if (video.playerState === 1) {
+      sound(what, frame, () => source.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), YOUTUBE));
+    }
   });
 })();

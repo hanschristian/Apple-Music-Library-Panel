@@ -25,6 +25,7 @@ use MusicLibrary\Storage\DiscoveryStore;
 use MusicLibrary\Storage\InsightStore;
 use MusicLibrary\Storage\OwnStore;
 use MusicLibrary\Storage\PlayerStore;
+use MusicLibrary\Storage\Playing;
 use MusicLibrary\Storage\RelatedStore;
 use MusicLibrary\Storage\SearchIndex;
 use MusicLibrary\Storage\RecommendationStore;
@@ -46,7 +47,7 @@ use MusicLibrary\Sync\Token;
  */
 final class App
 {
-    public const VERSION = '0.61.0';
+    public const VERSION = '0.62.0';
 
     /** Website of the project. */
     public const WEBSITE = 'https://hanschristian.net/music/';
@@ -177,6 +178,9 @@ final class App
         }
         if ($path === 'heard/' && $request->method === 'POST') {
             return $this->heard($request);
+        }
+        if ($path === 'playing/' && $request->method === 'POST') {
+            return $this->playing($request);
         }
         if (str_starts_with($path, 'audio/')) {
             $who = $this->who($request);
@@ -385,6 +389,40 @@ final class App
             $this->allowListening($view, $request, $who);
         }
         return $view;
+    }
+
+    /**
+     * The player of the owner says what it plays, and is told whether it has to pause. Only the script does it: without
+     * it, nobody knows what plays.
+     */
+    private function playing(Request $request): Response
+    {
+        $access = $this->owner($request);
+        if ($access === null || !$access->isToken($request->field('token'))) {
+            return new Response('', 403, ['Cache-Control' => 'no-store']);
+        }
+        $id = $request->field('id');
+        $kind = $request->field('station') === '' ? 'song' : 'station';
+        $uid = $request->field($kind);
+        $state = $request->field('state');
+        $catalog = new CatalogStore($this->db);
+        $isKnown = $state === 'stop' || ($kind === 'song' ? $catalog->songWithId($uid) : $catalog->stationOnMac($uid, '')) !== null;
+        if (!preg_match('/^[a-z0-9]{8,20}$/', $id) || !in_array($state, ['start', 'go', 'stop'], true) || !$isKnown) {
+            return new Response('', 422, ['Cache-Control' => 'no-store']);
+        }
+        $playing = $this->whatPlays(time());
+        $hasToPause = false;
+        if ($state === 'stop') {
+            $playing->stopWeb($id);
+        } else {
+            $hasToPause = $playing->setWeb($id, $kind, $uid, $state === 'start');
+        }
+        return new Response(
+            json_encode(['pause' => $hasToPause], JSON_THROW_ON_ERROR),
+            200,
+            ['Content-Type' => 'application/json', 'Cache-Control' => 'no-store'],
+            $access->cookies()
+        );
     }
 
     /**
@@ -837,10 +875,15 @@ final class App
         return $this->answer($request, $stored, type: 'application/xml');
     }
 
+    private function whatPlays(int $now): Playing
+    {
+        return new Playing($this->config->get('storage', 'cache'), $now);
+    }
+
     private function nowPlaying(View $view): string
     {
-        $folder = $this->config->get('storage', 'cache');
-        return (new NowPlaying($folder === '' ? '' : "$folder/nowplaying.json"))->html($view, time());
+        $now = time();
+        return (new NowPlaying($this->whatPlays($now)))->html($view, $now);
     }
 
     // Choices of the visitor

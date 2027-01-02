@@ -30,7 +30,7 @@ macOS asks for two permissions: Media & Apple Music, and Automation > Music.
 
 | Every | It looks at |
 |---|---|
-| 15 seconds | The song or the radio station that plays and, if it is turned on, whether someone wants [to listen](listening.md): every 2 while someone who can is there |
+| 15 seconds | The song or the radio station that plays, which it pauses when the owner has started something later on the website, and, if it is turned on, whether someone wants [to listen](listening.md): every 2 while someone who can is there |
 | 1 minute | The library, and what the panel asks for |
 | 5 minutes | The size and date of the files |
 | 1 day | Countries, photos and links that are missing |
@@ -86,7 +86,7 @@ It is at `api/`, inside the address of the website. Every request has the token 
 | `GET listen` | `songs` that someone waits for, and `awake` when there can be more soon |
 | `POST audio?song=&type=&part=&parts=` | One part of a song, of 1 MB, or `problem` when it cannot be sent |
 | `POST image` | One size of a cover of an album or a playlist, or of a photo |
-| `POST now-playing` | The song or the radio station that plays, or nothing |
+| `POST now-playing` | The song or the radio station that plays, or nothing. The answer has `pause`: whether Music has to pause, because the owner [started later on the website](website.md#only-one-plays) |
 | `POST report` | How a job goes, for the panel |
 
 | Error | Reason |

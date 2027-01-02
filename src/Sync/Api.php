@@ -13,6 +13,7 @@ use MusicLibrary\Storage\AgentStore;
 use MusicLibrary\Storage\Db;
 use MusicLibrary\Storage\OrderStore;
 use MusicLibrary\Storage\PlayerStore;
+use MusicLibrary\Storage\Playing;
 use TypeError;
 use UnexpectedValueException;
 
@@ -230,29 +231,17 @@ final class Api
         return $isSaved ? self::json([]) : self::json(['error' => 'image'], 422);
     }
 
-    /** @param array<string, mixed> $order song: null when nothing plays */
+    /** Says also whether Music has to pause. @param array<string, mixed> $order song: null when nothing plays */
     private function nowPlaying(array $order): Response
     {
         if ($this->cache === '') {
             return self::json(['error' => 'cache'], 409);
         }
-        $file = "$this->cache/nowplaying.json";
-        $old = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
         $song = is_array($order['song'] ?? null) ? array_map(
             static fn (string $field): string => mb_substr((string) ($order['song'][$field] ?? ''), 0, 500),
             array_combine(self::PLAYING, self::PLAYING)
         ) : null;
-        // The time is that of the server, as the clock of the Mac can be another one.
-        $last = !empty($old['playing']) ? array_diff_key($old, ['playing' => 0, 'last' => 0]) : ($old['last'] ?? null);
-        $data = $song === null
-            ? ['playing' => false, 'ts' => $this->now, 'last' => $last === null ? null : $last + ['ts' => $this->now]]
-            : ['playing' => true, 'ts' => $this->now] + $song;
-        if (!is_dir($this->cache)) {
-            mkdir($this->cache, 0700, true);
-        }
-        file_put_contents("$file.new", json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
-        rename("$file.new", $file);
-        return self::json([]);
+        return self::json(['pause' => (new Playing($this->cache, $this->now))->setMusic($song)]);
     }
 
     /** What the agent is doing, for the panel. @param array<string, mixed> $order kind, state and detail */

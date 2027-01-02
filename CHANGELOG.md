@@ -2,6 +2,15 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.62.0 · 2 Jan 2027
+
+### Added
+- Only one plays, the website or Music: the last one that starts. When the owner plays something on the website, the agent pauses Music on the Mac, and when Music starts, the player of the website pauses. What the visitors and the listeners play pauses nothing. [How it works](docs/website.md#only-one-plays).
+- **Now playing** has also what the owner plays on the website, while it plays, and not only what plays in Music.
+
+### Changed
+- It needs the Mac agent 0.19.0, which tells the website every 15 seconds what plays, and not only when it changes.
+
 ## 0.61.0 · 2 Jan 2027
 
 ### Added
