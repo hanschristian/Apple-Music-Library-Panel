@@ -6,6 +6,7 @@
  * @var list<string> $genres of the station
  * @var array{state: string, names: list<string>} $place on the map
  * @var bool $isNew
+ * @var bool $isMaking whether the Mac has been asked to make it in Music
  */
 use MusicLibrary\Panel\Form;
 use MusicLibrary\Panel\Sections\Radios;
@@ -41,6 +42,7 @@ $field = function (string $name, array $attributes = []) use ($form, $station, $
 <p><?= $form->button('create', 'primary') ?></p></form>
 <?php else: ?>
 <?= $form->check('enabled', $form->t('radio.shown'), (bool) $station['enabled']) ?>
+<?= $form->check('loved', $this->t('fields.loved.label'), (bool) $station['loved']) ?>
 <?= $form->save() ?>
 <?php if ($place['state'] === 'several'): ?>
 <?= $form->open('save', 'data-live') ?><?= $form->hidden('country', $station['country'] ?? '') ?><p><?= $form->t('radio.which_city') ?></p><ul class="pills">
@@ -64,6 +66,15 @@ $field = function (string $name, array $attributes = []) use ($form, $station, $
 <?= $form->open('logo', 'data-live') ?><?= $form->input('logo', 'image_file', '', ['type' => 'file', 'accept' => 'image/*', 'required' => true]) ?><?= $form->button('upload', 'minor') ?></form>
 </div>
 </section>
+<?php if ($station['imported'] === null): ?>
+<section class="card" aria-labelledby="station_to_music-h"><?= $form->head('station_to_music') ?>
+<?php if ($isMaking): ?>
+<p><?= $form->t('radio.making') ?></p>
+<?php else: ?>
+<?= $form->open('to-music', 'data-live') ?><p><?= $form->button('station_to_music', 'minor') ?></p></form>
+<?php endif ?>
+</section>
+<?php endif ?>
 <?php if (Radios::isDeletable($station)): ?>
 <section class="card" aria-labelledby="delete_station-h"><?= $form->head('delete_station') ?>
 <?= $form->open('delete') ?><p><?= $form->button('delete', 'danger') ?></p></form>

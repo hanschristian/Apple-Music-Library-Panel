@@ -40,7 +40,7 @@ A record that is not in the file leaves the library. Its address then shows an a
 | `songs` | **`id`** ([own ID](song-ids.md)), **`title`**, **`artist`**, **`album_artist`**, **`album`**, `genre`, `grouping`, `language` (several values are separated by slashes), and the other columns of the `songs` table that come from the Mac |
 | `aliases` | **`kind`** (`artist`, `album`, `genre`, `grouping`, `language`), **`name`**, **`variants`** |
 | `credits` | **`name`** of the joint credit, **`members`** |
-| `stations` | **`id`**, **`name`**, **`stream`**, `website`, `genre`, `city`, `country`, `language`, `description`, `image`, `enabled`, `play_count`, `last_played_at` |
+| `stations` | **`id`**, **`name`**, **`stream`**, `website`, `genre`, `city`, `country`, `language`, `description`, `image`, `enabled`, `play_count`, `last_played_at`, `loved` |
 | `playlists` | **`id`**, **`kind`** (`folder`, `manual`, `smart`, `web`), **`name`**, `parent`, `description`, `items` (IDs of songs and stations), `cover` (hash of its image in Music), `rules` (only for `web`) |
 
 The [Mac agent](agent.md) sends these same records, but only the ones that change, and says which ones left. It adds `sent`, a hash of the record, and `cover_hash`, of the image inside the file.

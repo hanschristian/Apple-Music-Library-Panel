@@ -47,13 +47,13 @@ final class Radios extends Section
         }
         $isNew = $station === null;
         $station ??= array_fill_keys(LibraryStore::STATION_FIELDS, null)
-            + ['uid' => 'new', 'enabled' => 1, 'own_image' => null, 'path' => null, 'imported' => null, 'own' => null];
+            + ['uid' => 'new', 'enabled' => 1, 'loved' => 0, 'own_image' => null, 'path' => null, 'imported' => null, 'own' => null];
         if ($isNew && $request->method === 'POST') {
             $station = $this->written($request) + $station;
         }
         return [
             'template' => 'radio', 'title' => $isNew ? $this->t('radio.new') : $station['name'], 'station' => $station,
-            'isNew' => $isNew, 'imported' => json_decode($station['imported'] ?? 'null', true) ?? [],
+            'isNew' => $isNew, 'isMaking' => !$isNew && (new OrderStore($this->desk->db))->isMaking($id), 'imported' => json_decode($station['imported'] ?? 'null', true) ?? [],
             'genres' => Terms::values($station['genre']), 'place' => $this->place($station),
             'suggested' => [
                 'genre' => $this->genres($store), 'country' => $this->desk->countries(), 'language' => $store->terms('language'),
@@ -82,6 +82,12 @@ final class Radios extends Section
             case 'test':
                 [$key, $values] = StreamCheck::check($station['stream']);
                 return $key === 'stream_ok' ? Outcome::done($key) : Outcome::error($key, $values);
+            case 'to-music':
+                if ($station['imported'] !== null) {
+                    return Outcome::error('form');
+                }
+                (new OrderStore($this->desk->db))->makeStation($id, $station['name'], $this->desk->now);
+                return Outcome::done('station_to_music', ['name' => $station['name']]);
             case 'logo':
                 $image = $this->desk->pictures->save($request->files['logo'] ?? null, self::LOGO_SIZE);
                 if ($image === null) {
@@ -182,7 +188,11 @@ final class Radios extends Section
                 return Outcome::error('required', field: $field);
             }
         }
-        $this->desk->db->transaction(function () use ($station, $imported, $own, $values): void {
+        $isLoved = isset($request->form['loved']) ? $request->field('loved') === '1' : null;
+        $this->desk->db->transaction(function () use ($station, $imported, $own, $values, $isLoved): void {
+            if ($isLoved !== null) {
+                (new OrderStore($this->desk->db))->loveStation($station['uid'], $isLoved, $this->desk->now);
+            }
             $this->desk->library->saveStation($station['uid'], $imported, $own, $station['position']);
             if (self::isInMusic($station)) {
                 $new = (new PanelStore($this->desk->db))->station($station['uid']);

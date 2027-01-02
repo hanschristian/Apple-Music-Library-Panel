@@ -546,6 +546,14 @@ msgstr "Ir para a pasta de playlists"
 msgid "titles.radio"
 msgstr "Ir para a página da estação"
 
+#. Mark this station as loved, on the website and in Music
+msgid "titles.love"
+msgstr "Marcar esta estação como favorita, no site e na app Música"
+
+#. This station is not loved any more, on the website and in Music
+msgid "titles.unlove"
+msgstr "Retirar esta estação das favoritas, no site e na app Música"
+
 #. Find it on {service}
 msgid "titles.listen"
 msgstr "Procurar no {service}"
@@ -871,6 +879,14 @@ msgstr "Abrir emissão"
 #. (plain HTTP)
 msgid "radio.http_note"
 msgstr "(HTTP sem encriptação)"
+
+#. Add to loved
+msgid "radio.love"
+msgstr "Marcar como favorita"
+
+#. Remove from loved
+msgid "radio.unlove"
+msgstr "Retirar das favoritas"
 
 #. {time}, counted since {date}
 msgid "radio.listened_since"
@@ -1532,9 +1548,9 @@ msgstr "Músicas, álbuns, artistas e géneros com mais reproduções contadas p
 msgid "modules.recent_played.title"
 msgstr "Ouvido recentemente"
 
-#. The last songs in my listening history, as of the last update of the site.
+#. The last songs in my listening history and the last radio stations, each one once, as of the last update of the site.
 msgid "modules.recent_played.help"
-msgstr "As últimas músicas do meu histórico de audição, à data da última atualização do site."
+msgstr "As últimas músicas do meu histórico de audição e as últimas estações de rádio, cada uma uma vez, à data da última atualização do site."
 
 #. Statistics
 msgid "modules.stats.title"
@@ -3492,6 +3508,14 @@ msgstr "Uma imagem quadrada fica melhor. É reduzida para 300 píxeis."
 msgid "panel.cards.delete_station.title"
 msgstr "Apagar a estação"
 
+#. Add to Music
+msgid "panel.cards.station_to_music.title"
+msgstr "Adicionar à app Música"
+
+#. The Mac makes the station in Music, with its data and its plays. Music does not take the image. To remove it later, delete it in Music.
+msgid "panel.cards.station_to_music.help"
+msgstr "O Mac cria a estação na app Música, com os seus dados e as suas reproduções. A app não aceita a imagem. Para a retirar depois, é preciso apagá-la na app Música."
+
 #. Only the ones added in the panel can be deleted. The ones of Music can be hidden.
 msgid "panel.cards.delete_station.help"
 msgstr "Só se podem apagar as adicionadas no painel. As da app Música podem ser ocultadas."
@@ -3799,6 +3823,14 @@ msgstr "Escrever todas na app Música"
 #. Ask the Mac to write in Music the data of every station
 msgid "panel.buttons.stations_copy_title"
 msgstr "Pedir ao Mac que escreva na app Música os dados de todas as estações"
+
+#. Add to Music
+msgid "panel.buttons.station_to_music"
+msgstr "Adicionar à app Música"
+
+#. Ask the Mac to make this station in Music
+msgid "panel.buttons.station_to_music_title"
+msgstr "Pedir ao Mac que crie esta estação na app Música"
 
 #. Add
 msgid "panel.buttons.add"
@@ -4778,6 +4810,10 @@ msgstr "Visível no site"
 msgid "panel.radio.copy_hint"
 msgstr "Cada alteração vai por si para a app Música. Isto é para o que foi escrito antes. A app Música não deixa mudar a imagem nem o endereço."
 
+#. The Mac has been asked to add it to Music. How it goes is in Changes.
+msgid "panel.radio.making"
+msgstr "Já foi pedido ao Mac que a adicione à app Música. O estado está em Alterações."
+
 #. Not secure: only a link
 msgid "panel.radio.http"
 msgstr "Não segura: só ligação"
@@ -5141,6 +5177,10 @@ msgstr "A emissão responde com áudio"
 #. The Mac will write them in Music: {stations}
 msgid "panel.done.stations_copied"
 msgstr "O Mac vai escrevê-las na app Música: {stations}"
+
+#. The Mac will add it to Music: {name}
+msgid "panel.done.station_to_music"
+msgstr "O Mac vai adicioná-la à app Música: {name}"
 
 #. Password changed. The other sessions are closed.
 msgid "panel.done.password"
@@ -6842,6 +6882,10 @@ msgstr "Lista alterada: {name}"
 msgid "panel.songs.station"
 msgstr "Estação de rádio alterada: {name}"
 
+#. New station in Music: {name}
+msgid "panel.songs.station_new"
+msgstr "Nova estação na app Música: {name}"
+
 #. Written in Music: {stations}
 msgid "panel.songs.stations"
 msgstr "Escritas na app Música: {stations}"
@@ -6869,6 +6913,14 @@ msgstr "A Música já não a tem."
 #. The folder has playlists now, so it has not been deleted.
 msgid "panel.songs.problems.not_empty"
 msgstr "A pasta já tem listas, por isso não foi apagada."
+
+#. Something was playing in Music, and adding the station would have stopped it. Try again when nothing plays.
+msgid "panel.songs.problems.playing"
+msgstr "Algo estava a tocar na app Música, e adicionar a estação tê-lo-ia parado. Tente de novo quando nada estiver a tocar."
+
+#. Music has not added the station. {message}
+msgid "panel.songs.problems.no_station"
+msgstr "A app Música não adicionou a estação. {message}"
 
 #. Asked: {name}. The Mac makes it in about a minute, if it is on.
 msgid "panel.done.folder_asked"

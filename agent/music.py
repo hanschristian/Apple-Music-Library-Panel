@@ -10,6 +10,7 @@ macOS asks for two permissions: Media & Apple Music, and Automation > Music.
 import json
 import os
 import subprocess
+import tempfile
 import time
 import unicodedata
 
@@ -116,7 +117,7 @@ def load():
         is_file = place is not None and place.isFileURL()
         if item.locationType() == ADDRESS and place is not None and not is_file:
             stations.append({"id": pid, "name": str(item.title() or ""), "stream": str(place.absoluteString()),
-                             "genre": str(item.genre() or "") or None,
+                             "genre": str(item.genre() or "") or None, "loved": pid in loved,
                              "play_count": int(item.playCount() or 0), "last_played_at": _time(item.lastPlayedDate())})
             continue
         album, artist = item.album(), item.artist()
@@ -309,12 +310,41 @@ var track = music.libraryPlaylists[0].urlTracks.whose({persistentID: input.stati
 if (!track) { "null"; } else {
     try {
         Object.keys(input.values).forEach(function (field) {
-            if (["name", "genre", "description", "comment"].indexOf(field) < 0) return;
-            old[field] = track[field]() || null;
-            if (old[field] !== input.values[field]) track[field] = input.values[field] || "";
+            var name = {name: "name", genre: "genre", description: "description", comment: "comment", loved: "favorited"}[field];
+            if (!name) return;
+            var is = typeof input.values[field] === "boolean";
+            old[field] = is ? track[name]() : track[name]() || null;
+            if (old[field] !== input.values[field]) track[name] = is ? input.values[field] : input.values[field] || "";
         });
     } catch (problem) { error = String(problem.message || problem); }
     JSON.stringify({old: old, error: error});
+}
+"""
+
+# Music has no command to make a station, but it opens the list of a file. Then it plays it, without a sound here, and
+# puts it in a new playlist, which is not wanted.
+MAKE_STATION = INPUT + r"""
+if (music.playerState() === "playing") { "playing"; } else {
+    var library = music.libraryPlaylists[0], found = [], error = "";
+    var stations = library.urlTracks.persistentID(), lists = music.userPlaylists.persistentID(), muted = music.mute();
+    var other = function (before) { return function (id) { return before.indexOf(id) < 0; }; };
+    music.mute = true;
+    try {
+        music.add([Path(input.file)]);
+    } catch (problem) { error = String(problem.message || problem); }
+    for (var i = 0; i < 40 && !found.length; i++) {
+        delay(0.25);
+        found = library.urlTracks.persistentID().filter(other(stations));
+    }
+    for (i = 0; i < 20 && music.playerState() !== "playing"; i++) delay(0.25);
+    try { music.stop(); } catch (nothing) {}
+    delay(0.5);
+    music.mute = muted;
+    music.userPlaylists.persistentID().filter(other(lists)).forEach(function (id) {
+        var list = music.userPlaylists.whose({persistentID: id})()[0];
+        if (list && list.tracks.length === 1 && list.tracks[0].persistentID() === found[0]) music.delete(list);
+    });
+    JSON.stringify({pid: found[0] || null, error: error});
 }
 """
 
@@ -414,6 +444,26 @@ def change_list(pid, values):
 
 def change_station(pid, values):
     return _changed(_ask(CHANGE_STATION, 60, {"station": pid, "values": values}))
+
+
+def has_station(pid):
+    return plays([{"pid": pid, "kind": "urlTracks"}])[0].get("error") != "missing"
+
+
+def make_station(name, address):
+    """Returns its persistent ID. What plays is never stopped for this."""
+    with tempfile.TemporaryDirectory(dir="/tmp") as folder:
+        file = os.path.join(os.path.realpath(folder), "station.pls")
+        with open(file, "w", encoding="utf-8") as text:
+            text.write("[playlist]\nNumberOfEntries=1\nFile1=%s\nTitle1=%s\nLength1=-1\nVersion=2\n"
+                       % (" ".join(address.split()), " ".join(name.split())))
+        answer = _ask(MAKE_STATION, 90, {"file": file})
+    if answer == "playing":
+        raise Problem("playing")
+    made = json.loads(answer)
+    if not made["pid"]:
+        raise Problem("no_station", message=made["error"])
+    return made["pid"]
 
 
 def make_folder(name):

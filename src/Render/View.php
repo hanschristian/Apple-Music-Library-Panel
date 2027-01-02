@@ -419,6 +419,12 @@ final class View
             . ($song['loved'] ? $this->heart() : '');
     }
 
+    /** @param array<string, mixed> $station */
+    public function station(array $station): string
+    {
+        return $this->link($station['path'], $station['name'], $this->text->t('titles.radio')) . ($station['loved'] ? $this->heart() : '');
+    }
+
     public function heart(): string
     {
         $name = $this->t('fields.loved.label');
@@ -1057,6 +1063,11 @@ final class View
     public function recentlyPlayed(array $page, array $block): string
     {
         $songs = $this->insights->recentlyPlayed($block['limit'], $page['scope'] ?? null);
+        if (!isset($page['scope'])) {
+            $songs = [...$songs, ...$this->catalog->lastStations($block['limit'])];
+            usort($songs, static fn (array $a, array $b): int => $b['value'] <=> $a['value']);
+            $songs = array_slice($songs, 0, $block['limit']);
+        }
         return !$songs ? '' : '<section class="card" aria-labelledby="recent-played">'
             . $this->head(
                 'recent-played',

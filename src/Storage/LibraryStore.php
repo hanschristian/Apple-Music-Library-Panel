@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace MusicLibrary\Storage;
 
+use MusicLibrary\Sync\LibraryBuilder;
+
 /** Songs, artists, albums, terms, stations and playlists. */
 final class LibraryStore
 {
@@ -396,6 +398,40 @@ final class LibraryStore
             $old['position'] ?? 1 + (int) $this->db->value('SELECT MAX(position) FROM stations')
         );
         $this->db->run('UPDATE stations SET sent = ? WHERE uid = ?', [$sent, $uid]);
+    }
+
+    /** @param array<string, mixed> $values loved, when Music has said it */
+    public function loveStation(string $uid, array $values): void
+    {
+        if (isset($values['loved'])) {
+            $this->db->run('UPDATE stations SET loved = ? WHERE uid = ?', [(int) $values['loved'], $uid]);
+        }
+    }
+
+    /**
+     * A station of the panel is in Music now, with that persistent ID. Its page, its image and its time stay, and
+     * Music gets the plays that it had here.
+     */
+    public function moveStationToMusic(string $uid, string $pid): void
+    {
+        $station = $this->db->rows('SELECT * FROM stations WHERE uid = ? AND imported IS NULL', [$uid])[0] ?? null;
+        if ($station === null) {
+            return;
+        }
+        // Music can have said it before the order was answered.
+        $this->db->run('DELETE FROM stations WHERE uid = ?', [$pid]);
+        $this->db->run("DELETE FROM urls WHERE key = ?", [LibraryBuilder::STATION . $pid]);
+        $imported = ['name' => $station['name'], 'stream' => $station['stream'], 'enabled' => 1];
+        $this->db->run('UPDATE stations SET uid = ?, imported = ?, sent = NULL WHERE uid = ?', [
+            $pid, json_encode($imported, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $uid,
+        ]);
+        $this->db->run('UPDATE urls SET key = ? WHERE key = ?', [LibraryBuilder::STATION . $pid, LibraryBuilder::STATION . $uid]);
+        $this->db->run('UPDATE orders SET uid = ? WHERE uid = ?', [$pid, $uid]);
+        $this->db->run(
+            "INSERT INTO plays_for_music (kind, uid, at) SELECT 'station', ?, at FROM station_time WHERE station = ? AND seconds >= ? ORDER BY at",
+            [$pid, $uid, PlayerStore::STATION_PLAY]
+        );
+        $this->db->run('UPDATE OR REPLACE station_time SET station = ? WHERE station = ?', [$pid, $uid]);
     }
 
     /** @param array<string, mixed> $values play_count and last_played_at, when Music has said them */

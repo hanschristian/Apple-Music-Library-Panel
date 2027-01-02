@@ -2,6 +2,17 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.61.0 · 2 Jan 2027
+
+### Added
+- A radio station that was added in the panel can be added to Music: its page in the panel has **Add to Music**. The Mac makes it there with its name, its address, its data and the plays that it had on the website, and its page keeps its address. Music does not take the image.
+- The favourite stations of Music have their heart on the website, in the lists, on their page and in **Now playing**. With the session of the panel open, the page of a station has a button to mark it or not, and its form in the panel has a box. The change goes to Music.
+- **Recently played** has the radio stations too, each one once, with the last time.
+
+### Changed
+- What plays goes on when something is changed on the same page with the tools of the owner.
+- It needs the Mac agent 0.18.0.
+
 ## 0.60.1 · 2 Jan 2027
 
 ### Fixed

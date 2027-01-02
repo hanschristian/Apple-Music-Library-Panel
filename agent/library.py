@@ -131,7 +131,7 @@ def read(library, server):
     songs, merged = merge(songs)
     ids = assign_ids(songs, files, server["songs"])
     records = {
-        "stations": [{k: v for k, v in s.items() if v or k == "play_count"}
+        "stations": [{k: v for k, v in s.items() if v or k in ("play_count", "loved")}
                      for s in library["stations"] if s["name"] and s["stream"]],
         "songs": list(filter(None, (song_record(ids[s["pid"]], s, files[s["path"]]) for s in songs))),
     }

@@ -468,6 +468,53 @@ foreach ($names as $name) {
 }
 same('the order of the stations of a genre', array_reverse($names), $listed('genre-radio-drama', ['genre-radio-drama-sort' => 'listened-desc']));
 same('the other lists keep theirs', $names, $listed('stations', ['genre-radio-drama-sort' => 'listened-desc']));
+// Loved stations, and one that goes to Music
+$orders = new MusicLibrary\Storage\OrderStore($library);
+$library->run('DELETE FROM orders');
+$love = static fn (string $uid): int => $library->value('SELECT loved FROM stations WHERE uid = ?', [$uid]);
+$known = $library->rows("SELECT uid, path FROM stations WHERE imported IS NOT NULL AND path IS NOT NULL AND uid NOT LIKE 'web-%' LIMIT 1")[0];
+same('no heart for the visitors', false, str_contains(visit($known['path'])->body, 'value="love"'));
+edit('edit/', ['page' => $known['path'], 'action' => 'love', 'do' => 'love']);
+same('loved on its page', [1, ['loved' => true]], [$love($known['uid']), (array) $orders->waiting(9)[0]['values']]);
+same('with its heart', [true, true], [str_contains(visit($known['path'])->body, 'class="love"'), $orders->isLoving($known['uid'])]);
+$orders->undo($library->value('SELECT MAX(batch) FROM orders'), 9);
+same('undone', [0, []], [$love($known['uid']), $orders->waiting(9)]);
+edit('radios/?id=' . rawurlencode($known['uid']), ['action' => 'save', 'loved' => '1']);
+same('loved in the panel', [1, 1], [$love($known['uid']), count($orders->waiting(9))]);
+$orders->answer($orders->waiting(9)[0]['id'], ['loved' => false], null, 9);
+edit($address, ['action' => 'save', 'loved' => '1', 'city' => 'Milan', 'country' => 'Italy']);
+same('the ones of the panel only on the website', [1, []], [$love($new['uid']), $orders->waiting(9)]);
+$own_page = $library->value('SELECT path FROM stations WHERE uid = ?', [$new['uid']]);
+$library->run('DELETE FROM station_time WHERE station = ?', [$new['uid']]);
+$library->run('INSERT INTO station_time (station, at, seconds) VALUES (?, 1000, 90), (?, 2000, 5)', [$new['uid'], $new['uid']]);
+edit($address, ['action' => 'to-music']);
+edit($address, ['action' => 'to-music']);
+$asked = $orders->waiting(9);
+same('a new station for Music, once', [1, 'station-new', 'Radio Nova', 'https://radio.example.com/nova', true], [
+    count($asked), $asked[0]['kind'], $asked[0]['values']->name, $asked[0]['values']->stream, $asked[0]['values']->loved,
+]);
+same('with its place in the comments', true, str_contains($asked[0]['values']->comment, 'Milan, Italy'));
+same('it is being made', true, str_contains(panel($address)->body, 'The Mac has been asked'));
+$pid = 'C00000000000000A';
+$orders->answer($asked[0]['id'], null, ['code' => 'playing', 'message' => ''], 9);
+same('not while Music plays', $new['uid'], $library->value("SELECT uid FROM stations WHERE name = 'Radio Nova'"));
+$orders->retry($library->value('SELECT MAX(batch) FROM orders'), 9);
+$library_store->updateStation($pid, ['name' => 'Radio Nova', 'stream' => 'https://radio.example.com/nova'], 'x');
+$orders->answer($asked[0]['id'], ['pid' => $pid], null, 9);
+(new MusicLibrary\Sync\Importer($library))->rebuildStations();
+same('one station, with the ID of Music, its page and its data', [[$pid, $own_page, 'Milan', 1]], array_map(
+    array_values(...), $library->rows("SELECT uid, path, city, loved FROM stations WHERE name = 'Radio Nova'")
+));
+same('its page is there', 200, visit($own_page)->status);
+same('its plays go to Music', [1000], array_column((new MusicLibrary\Storage\PlayerStore($library))->waiting(9), 'at'));
+same('and its time stays', 95, (int) $library->value('SELECT SUM(seconds) FROM station_time WHERE station = ?', [$pid]));
+same('what is in Music is not undone', 0, $orders->batches(1, 0, 9)[0]['canUndo']);
+same('the changes say so', true, str_contains(panel('songs/?tab=changes')->body, 'Radio Nova'));
+$library->run('DELETE FROM plays_for_music');
+$library->run('DELETE FROM orders');
+$library->run('DELETE FROM station_time WHERE station = ?', [$pid]);
+$library->run('UPDATE stations SET loved = 0 WHERE uid = ?', [$known['uid']]);
+$library->run('UPDATE stations SET uid = ?, imported = NULL WHERE uid = ?', [$new['uid'], $pid]);
 edit('radios/?id=' . rawurlencode($new['uid']), ['action' => 'delete']);
 same('station deleted', 0, $library->value("SELECT COUNT(*) FROM stations WHERE name = 'Radio Nova'"));
 

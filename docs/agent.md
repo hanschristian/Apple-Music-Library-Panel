@@ -80,7 +80,7 @@ It is at `api/`, inside the address of the website. Every request has the token 
 | `GET work?task=` | What is missing: `covers`, `playlist-covers`, `countries`, `photos`, `links`, `album-links`, `discogs` |
 | `POST batch?sync=&part=&kind=` | Records of the [import format](import-format.md), one per line, compressed with gzip. They wait until the commit |
 | `POST commit` | `sync`, number of `parts`, IDs `removed`, and IDs of the plays that Music has now, `played`. Applies everything in one transaction |
-| `GET orders` | The oldest orders that wait: `id`, `kind` (`song`, `list`, `station`, `folder`, `playlist` or `playlist-removal`), `uid` of what is changed, and `values` |
+| `GET orders` | The oldest orders that wait: `id`, `kind` (`song`, `list`, `station`, `station-new`, `folder`, `playlist` or `playlist-removal`), `uid` of what is changed, and `values` |
 | `POST orders` | `items` with the `id` of each order and what there was before, `old`, or the `code` and `message` of the problem |
 | `GET plays` | What the owner has played on the website and Music does not have: `id`, `kind` (`song` or `station`), `uid` and `at` |
 | `GET listen` | `songs` that someone waits for, and `awake` when there can be more soon |

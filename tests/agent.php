@@ -154,6 +154,18 @@ send(['station-time' => [$time, ['station' => 'unknown', 'stream' => 'https://ex
 same('plays and time of a station', [13, 1766100000, 5460], $heard());
 same('the songs do not change', $counted, [$agentDb->value('SELECT COUNT(*) FROM plays'), $agentDb->value('SELECT SUM(play_count) FROM songs')]);
 same('the time of the stations changes nothing of the library', $revision, agent('manifest')['revision']);
+$isLoved = static fn (): int => $agentDb->value('SELECT loved FROM stations WHERE uid = ?', [$station]);
+$record = ['id' => $station, 'name' => 'Name in Music', 'stream' => 'https://example.com/new.mp3'];
+send(['stations' => [$record + ['loved' => true]]]);
+send(['stations' => [$record]]);
+same('an agent that does not know of loved stations changes none', 1, $isLoved());
+(new MusicLibrary\Storage\OrderStore($agentDb))->loveStation($station, false, $agentTime);
+send(['stations' => [$record + ['loved' => true]]]);
+same('the website goes first until Music has it', 0, $isLoved());
+$agentDb->run('DELETE FROM orders');
+send(['stations' => [$record + ['loved' => true]]]);
+send(['stations' => [$record + ['loved' => false]]]);
+same('loved or not, as Music says', 0, $isLoved());
 send(['playlists' => [['id' => 'P1', 'kind' => 'manual', 'name' => 'New one', 'items' => [$boats], 'sent' => 'x']]]);
 same('new playlist', 1, $agentDb->value("SELECT COUNT(*) FROM playlist_items i JOIN playlists p ON p.id = i.playlist_id WHERE p.uid = 'P1'"));
 same('other playlists stay', 4 + 1, $agentDb->value('SELECT COUNT(*) FROM playlists WHERE path IS NOT NULL'));

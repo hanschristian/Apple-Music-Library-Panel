@@ -104,6 +104,11 @@ $growing = static fn (int $seconds): int => $heard(['station' => $stationUid, 'a
 same('a station that grows', [204, 204, 204], [$growing(20), $growing(40), $growing(100)]);
 same('is one play', [$stationPlays + 1, $start], $counted('stations', $stationUid));
 same('and keeps the longest time', 100, $library->value('SELECT seconds FROM station_time WHERE station = ? AND at = ?', [$stationUid, $start]));
+$home = static fn (): string => preg_match('~aria-labelledby="recent-played".*?</section>~s', visit('')->body, $m) ? $m[0] : '';
+$library->run('UPDATE station_time SET at = ? WHERE station = ? AND at = ?', [time() - 200, $stationUid, $start]);
+(new MusicLibrary\Render\PageCache("$folder/cache"))->clear();
+same('a station is among what was played, once', 1, substr_count($home(), "href=\"/music/$stationPath\" title=\"Go to"));
+$library->run('UPDATE station_time SET at = ? WHERE station = ? AND seconds = 100', [$start, $stationUid]);
 $isLast = static fn (int $at): bool => str_contains(visit('nowplaying')->body, gmdate('Y-m-d\TH:i:s\Z', $at));
 $recent = time() - 45;
 $library->run('INSERT INTO station_time (station, at, seconds) VALUES (?, ?, 40)', [$stationUid, $recent]);

@@ -526,6 +526,14 @@ msgstr "プレイリストフォルダへ"
 msgid "titles.radio"
 msgstr "ラジオ局のページへ"
 
+#. Mark this station as loved, on the website and in Music
+msgid "titles.love"
+msgstr "サイトとミュージックでこの局をお気に入りに追加"
+
+#. This station is not loved any more, on the website and in Music
+msgid "titles.unlove"
+msgstr "サイトとミュージックでこの局をお気に入りから削除"
+
 #. Find it on {service}
 msgid "titles.listen"
 msgstr "{service}で探す"
@@ -851,6 +859,14 @@ msgstr "ストリームを開く"
 #. (plain HTTP)
 msgid "radio.http_note"
 msgstr "（暗号化されていないHTTP）"
+
+#. Add to loved
+msgid "radio.love"
+msgstr "お気に入りに追加"
+
+#. Remove from loved
+msgid "radio.unlove"
+msgstr "お気に入りから削除"
 
 #. {time}, counted since {date}
 msgid "radio.listened_since"
@@ -1512,9 +1528,9 @@ msgstr "ミュージックが数えた再生回数が多い曲、アルバム、
 msgid "modules.recent_played.title"
 msgstr "最近再生した曲"
 
-#. The last songs in my listening history, as of the last update of the site.
+#. The last songs in my listening history and the last radio stations, each one once, as of the last update of the site.
 msgid "modules.recent_played.help"
-msgstr "サイトの最終更新時点での、再生履歴の最新の曲。"
+msgstr "サイトの最終更新時点での、再生履歴の最新の曲と、最近聴いたラジオ局（各局1回）。"
 
 #. Statistics
 msgid "modules.stats.title"
@@ -3472,6 +3488,14 @@ msgstr "正方形の画像が最適です。300ピクセルに縮小されます
 msgid "panel.cards.delete_station.title"
 msgstr "局を削除"
 
+#. Add to Music
+msgid "panel.cards.station_to_music.title"
+msgstr "ミュージックに追加"
+
+#. The Mac makes the station in Music, with its data and its plays. Music does not take the image. To remove it later, delete it in Music.
+msgid "panel.cards.station_to_music.help"
+msgstr "Macがミュージックに局を作成し、データと再生回数も入れます。画像は入れられません。後で取り除くには、ミュージックで削除します。"
+
 #. Only the ones added in the panel can be deleted. The ones of Music can be hidden.
 msgid "panel.cards.delete_station.help"
 msgstr "削除できるのはパネルで追加した局だけです。ミュージックの局は非表示にできます。"
@@ -3779,6 +3803,14 @@ msgstr "すべてミュージックに書き込む"
 #. Ask the Mac to write in Music the data of every station
 msgid "panel.buttons.stations_copy_title"
 msgstr "全局のデータをミュージックに書き込むようMacに依頼"
+
+#. Add to Music
+msgid "panel.buttons.station_to_music"
+msgstr "ミュージックに追加"
+
+#. Ask the Mac to make this station in Music
+msgid "panel.buttons.station_to_music_title"
+msgstr "この局をミュージックに作成するようMacに依頼"
 
 #. Add
 msgid "panel.buttons.add"
@@ -4758,6 +4790,10 @@ msgstr "サイトに表示"
 msgid "panel.radio.copy_hint"
 msgstr "変更は自動的にミュージックに反映されます。これは以前に書いた内容のためのものです。ミュージックでは画像とアドレスは変更できません。"
 
+#. The Mac has been asked to add it to Music. How it goes is in Changes.
+msgid "panel.radio.making"
+msgstr "Macにミュージックへの追加を依頼済みです。状況は「変更」で確認できます。"
+
 #. Not secure: only a link
 msgid "panel.radio.http"
 msgstr "安全でないためリンクのみ"
@@ -5121,6 +5157,10 @@ msgstr "配信は音声を返しています"
 #. The Mac will write them in Music: {stations}
 msgid "panel.done.stations_copied"
 msgstr "Macがミュージックに書き込みます：{stations}"
+
+#. The Mac will add it to Music: {name}
+msgid "panel.done.station_to_music"
+msgstr "Macがミュージックに追加します：{name}"
 
 #. Password changed. The other sessions are closed.
 msgid "panel.done.password"
@@ -6819,6 +6859,10 @@ msgstr "変更したプレイリスト：{name}"
 msgid "panel.songs.station"
 msgstr "変更したラジオ局：{name}"
 
+#. New station in Music: {name}
+msgid "panel.songs.station_new"
+msgstr "ミュージックの新しい局：{name}"
+
 #. Written in Music: {stations}
 msgid "panel.songs.stations"
 msgstr "ミュージックに書き込み：{stations}"
@@ -6846,6 +6890,14 @@ msgstr "ミュージックにはもうありません。"
 #. The folder has playlists now, so it has not been deleted.
 msgid "panel.songs.problems.not_empty"
 msgstr "フォルダにプレイリストがあるので、削除しませんでした。"
+
+#. Something was playing in Music, and adding the station would have stopped it. Try again when nothing plays.
+msgid "panel.songs.problems.playing"
+msgstr "ミュージックで再生中だったため、局を追加すると止まってしまいます。何も再生していないときにもう一度お試しください。"
+
+#. Music has not added the station. {message}
+msgid "panel.songs.problems.no_station"
+msgstr "ミュージックは局を追加しませんでした。{message}"
 
 #. Asked: {name}. The Mac makes it in about a minute, if it is on.
 msgid "panel.done.folder_asked"

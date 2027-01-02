@@ -32,6 +32,7 @@ import listen  # noqa: E402
 import lookups  # noqa: E402
 import music  # noqa: E402
 import pictures  # noqa: E402
+import orders  # noqa: E402
 import plays  # noqa: E402
 import settings  # noqa: E402
 import station_time  # noqa: E402
@@ -587,6 +588,19 @@ class Synchronisation(WithTheWebsite):
             with mock.patch.object(music, "open_hidden", side_effect=settings.Problem("no_music")):
                 agent.synchronise(self.website, force=True)
         self.assertEqual((1, [5, 5]), (self.website.state()["plays"], counts()))
+
+    def test_new_station(self):
+        values = {"name": "Radio Nova", "stream": "https://example.com/nova", "genre": "Jazz", "loved": True}
+        order = {"id": 7, "kind": "station-new", "uid": "web-radio-nova", "values": values}
+        with mock.patch.object(music, "make_station", side_effect=settings.Problem("playing")):
+            self.assertEqual("playing", orders.other(order)["code"])
+        changed = mock.Mock(return_value=({}, ""))
+        with mock.patch.object(music, "make_station", return_value="C0") as make, \
+                mock.patch.object(music, "has_station", return_value=True), mock.patch.object(music, "change_station", changed):
+            self.assertEqual({"id": 7, "old": {"pid": "C0"}}, orders.other(order))
+            orders.other(order)                      # the website did not get the answer
+            make.assert_called_once_with("Radio Nova", "https://example.com/nova")
+        changed.assert_called_with("C0", {"name": "Radio Nova", "genre": "Jazz", "loved": True})
 
     def test_id_of_the_file(self):
         uid = "a0000000-0000-4000-8000-000000000001"

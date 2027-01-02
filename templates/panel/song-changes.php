@@ -27,6 +27,7 @@ $value = function (string $field, mixed $value) use ($form, $folders): string {
         ? $form->t('songs.stations', ['stations' => $this->text->n('units.radio_station', $batch['total'])])
         : $form->t('songs.station', ['name' => (string) $first['title']]),
     'list' => $form->t("songs.$batch[kind]", ['name' => (string) $first['title']]),
+    'station-new' => $form->t('songs.station_new', ['name' => (string) ($first['title'] ?? $first['new']['name'])]),
     'playlist-removal' => $form->t('songs.playlist_removal', ['name' => $first['new']['name']]),
     default => $form->t("songs.$batch[kind]", ['name' => $first['new']['name']]),
 } ?></h2>

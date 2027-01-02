@@ -14,6 +14,7 @@ use MusicLibrary\Render\Layout;
 use MusicLibrary\Render\Pages;
 use MusicLibrary\Render\Request;
 use MusicLibrary\Storage\Order;
+use MusicLibrary\Storage\OrderStore;
 use MusicLibrary\Storage\PanelStore;
 use MusicLibrary\Sync\Text;
 
@@ -44,6 +45,7 @@ final class Editing extends Section
             'image' => $this->changeImage($page, $request->files['image'] ?? null),
             'image-remove' => $this->changeImage($page, null, true),
             'background' => $this->changeBackground($page, $request),
+            'love' => $this->love($page, $request),
             'page', 'page-options', 'page-delete' => isset($page['own'])
                 ? $this->changeOwnPage($page['own'], $action, $request)
                 : Outcome::error('form'),
@@ -262,6 +264,16 @@ final class Editing extends Section
         }
         $files->makeMosaics();
         return $done;
+    }
+
+    /** Marks the station of a page as a favourite, or not. @param array<string, mixed> $page */
+    private function love(array $page, Request $request): Outcome
+    {
+        if (!isset($page['station'])) {
+            return Outcome::error('form');
+        }
+        (new OrderStore($this->desk->db))->loveStation($page['station']['uid'], $request->field('do') === 'love', $this->desk->now);
+        return Outcome::done();
     }
 
     /** The image behind a page or behind its header, and its credits. @param array<string, mixed> $page */

@@ -64,13 +64,20 @@ The plays of Last.fm are matched by name. When a song has another name, the play
 | Description of a folder | No: Music has no place for it |
 | Name, genres and description of a radio station | Yes, with the genres from A to Z and separated by a slash, as in the songs |
 | City, country, language and website of a station | In its comments, one in each line: Music has no field for them. What the comments had is replaced |
+| Whether a station is a favourite | Yes, and what is marked in Music comes to the website |
 | Image and address of a station | No: Music refuses both changes. They are only on the website |
 
 They are orders, as the corrections of songs, and they are undone in **Changes** too. A new folder is only deleted if it is empty. No playlist or folder that was made in Music is ever deleted.
 
-Music has no command to take a playlist or a folder out of all the folders, only to take it to another one. The website changes, and **Changes** says that it has to be dragged in Music. After that, **Try again** ends the order. New stations are also made by hand in Music. **Write them all in Music**, in **Radios**, asks for all the data of every station that is in Music, for what was written before the agent 0.13.0. The image of a playlist that is chosen on the website stays on the website.
+Music has no command to take a playlist or a folder out of all the folders, only to take it to another one. The website changes, and **Changes** says that it has to be dragged in Music. After that, **Try again** ends the order. A station that was added in the panel can be [added to Music](#stations-for-music). **Write them all in Music**, in **Radios**, asks for all the data of every station that is in Music, for what was written before the agent 0.13.0. The image of a playlist that is chosen on the website stays on the website.
 
 The playlists made of rules are only on the website, because Music does not let other programs make smart playlists.
+
+### Stations for Music
+
+Music has no command to make a station, but it opens a file `.pls` with an address. Then it plays the station and puts it in a new playlist, **Internet Songs**. The agent turns the sound off for those seconds, stops it, deletes that playlist, and writes the name, the genres, the description, the comments and the favourite. If something plays in Music, it does nothing: **Changes** says so, and **Try again** asks for it again.
+
+The station of the panel gets the persistent ID of the one of Music, so there is only one. Its page, its image and its time stay, and its plays go to Music with the [plays of the owner](website.md#plays-of-the-owner). It cannot be undone from the website: it is deleted in Music.
 
 ### Images of the playlists
 

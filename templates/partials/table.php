@@ -15,7 +15,7 @@ $sort ??= null;
 $hasSource ??= false;
 $hasHeard ??= false;
 $columns = array_diff_key(($hasHeard ? ['heard' => ''] : []) + ['artist' => '', 'album' => '', 'year' => 'number', 'time' => 'number', 'plays' => 'number'] + ($hasSource ? ['source' => ''] : []), array_flip($without));
-$cell = fn (string $column, array $song): string => match ($column) {
+$cell = fn (string $column, array $song): string => isset($song['stream']) && $column !== 'heard' ? ($column === 'artist' ? $this->t('kind.radio_station') : '') : match ($column) {
     'artist' => $this->artist($song),
     'album' => $this->album($song),
     'year' => $this->year($song['year']),
@@ -29,6 +29,6 @@ $cell = fn (string $column, array $song): string => match ($column) {
 <thead><tr><?= $start === null ? '' : $this->column('position', 'table.number', $sort, 'number') ?><?= $this->column('title', 'table.title', $sort) ?><?php foreach ($columns as $column => $class): ?><?= $this->column($column, $column === 'source' ? 'loved.source' : "table.$column", $sort, $class) ?><?php endforeach ?></tr></thead>
 <tbody>
 <?php foreach ($songs as $i => $song): ?>
-<tr><?= $start === null ? '' : '<td class="number">' . ($song['position'] ?? $start + $i) . '</td>' ?><th scope="row"><?= $this->playButton($song) . $this->song($song) ?></th><?php foreach ($columns as $column => $class): ?><td<?= $class === '' ? '' : " class=\"$class\"" ?>><?= $cell($column, $song) ?></td><?php endforeach ?></tr>
+<tr><?= $start === null ? '' : '<td class="number">' . ($song['position'] ?? $start + $i) . '</td>' ?><th scope="row"><?= isset($song['stream']) ? $this->station($song) : $this->playButton($song) . $this->song($song) ?></th><?php foreach ($columns as $column => $class): ?><td<?= $class === '' ? '' : " class=\"$class\"" ?>><?= $cell($column, $song) ?></td><?php endforeach ?></tr>
 <?php endforeach ?>
 </tbody></table></div>

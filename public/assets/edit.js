@@ -27,7 +27,14 @@
     document.body.setAttribute('style', page.body.getAttribute('style') || '');
     // What was being written in the tags of the songs stays.
     const songs = document.getElementById('song-tags');
+    const playing = all('audio', main()).find((audio) => !audio.paused);
     main().replaceWith(page.getElementById('main'));
+    // What plays goes on, with the same element.
+    const place = playing && all('audio', main()).find((audio) => audio.src === playing.src);
+    if (place) {
+      place.replaceWith(playing);
+      playing.play().catch(() => {});
+    }
     if (songs) document.getElementById('song-tags')?.replaceWith(songs);
     document.querySelector('.own-bar').replaceWith(tools);
     document.querySelector('.foot').replaceWith(page.querySelector('.foot'));

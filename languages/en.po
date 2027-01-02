@@ -424,6 +424,12 @@ msgstr "Go to the playlist folder"
 msgid "titles.radio"
 msgstr "Go to the radio station page"
 
+msgid "titles.love"
+msgstr "Mark this station as loved, on the website and in Music"
+
+msgid "titles.unlove"
+msgstr "This station is not loved any more, on the website and in Music"
+
 msgid "titles.listen"
 msgstr "Find it on {service}"
 
@@ -672,6 +678,12 @@ msgstr "Open stream"
 
 msgid "radio.http_note"
 msgstr "(plain HTTP)"
+
+msgid "radio.love"
+msgstr "Add to loved"
+
+msgid "radio.unlove"
+msgstr "Remove from loved"
 
 msgid "radio.listened_since"
 msgstr "{time}, counted since {date}"
@@ -1169,7 +1181,7 @@ msgid "modules.recent_played.title"
 msgstr "Recently played"
 
 msgid "modules.recent_played.help"
-msgstr "The last songs in my listening history, as of the last update of the site."
+msgstr "The last songs in my listening history and the last radio stations, each one once, as of the last update of the site."
 
 msgid "modules.stats.title"
 msgstr "Statistics"
@@ -2667,6 +2679,12 @@ msgstr "A square image looks best. It is resized to 300 pixels."
 msgid "panel.cards.delete_station.title"
 msgstr "Delete the station"
 
+msgid "panel.cards.station_to_music.title"
+msgstr "Add to Music"
+
+msgid "panel.cards.station_to_music.help"
+msgstr "The Mac makes the station in Music, with its data and its plays. Music does not take the image. To remove it later, delete it in Music."
+
 msgid "panel.cards.delete_station.help"
 msgstr "Only the ones added in the panel can be deleted. The ones of Music can be hidden."
 
@@ -2897,6 +2915,12 @@ msgstr "Write them all in Music"
 
 msgid "panel.buttons.stations_copy_title"
 msgstr "Ask the Mac to write in Music the data of every station"
+
+msgid "panel.buttons.station_to_music"
+msgstr "Add to Music"
+
+msgid "panel.buttons.station_to_music_title"
+msgstr "Ask the Mac to make this station in Music"
 
 msgid "panel.buttons.add"
 msgstr "Add"
@@ -3633,6 +3657,9 @@ msgstr "Shown on the website"
 msgid "panel.radio.copy_hint"
 msgstr "Each change goes to Music by itself. This is for what was written before. Music does not let its image or its address be changed."
 
+msgid "panel.radio.making"
+msgstr "The Mac has been asked to add it to Music. How it goes is in Changes."
+
 msgid "panel.radio.http"
 msgstr "Not secure: only a link"
 
@@ -3905,6 +3932,9 @@ msgstr "The stream answers with audio"
 
 msgid "panel.done.stations_copied"
 msgstr "The Mac will write them in Music: {stations}"
+
+msgid "panel.done.station_to_music"
+msgstr "The Mac will add it to Music: {name}"
 
 msgid "panel.done.password"
 msgstr "Password changed. The other sessions are closed."
@@ -5395,6 +5425,9 @@ msgstr "Playlist changed: {name}"
 msgid "panel.songs.station"
 msgstr "Radio station changed: {name}"
 
+msgid "panel.songs.station_new"
+msgstr "New station in Music: {name}"
+
 msgid "panel.songs.stations"
 msgstr "Written in Music: {stations}"
 
@@ -5415,6 +5448,12 @@ msgstr "Music does not have it any more."
 
 msgid "panel.songs.problems.not_empty"
 msgstr "The folder has playlists now, so it has not been deleted."
+
+msgid "panel.songs.problems.playing"
+msgstr "Something was playing in Music, and adding the station would have stopped it. Try again when nothing plays."
+
+msgid "panel.songs.problems.no_station"
+msgstr "Music has not added the station. {message}"
 
 msgid "panel.done.folder_asked"
 msgstr "Asked: {name}. The Mac makes it in about a minute, if it is on."

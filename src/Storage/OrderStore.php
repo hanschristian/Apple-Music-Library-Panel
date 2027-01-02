@@ -39,6 +39,9 @@ final class OrderStore
 
     private const SWITCHES = ['loved', 'album_loved'];
 
+    /** Order that makes in Music a station that was added in the panel. */
+    public const NEW_STATION = 'station-new';
+
     /** Orders that change what there was before. The others make something new. */
     private const CORRECTIONS = ['song', 'list', 'station'];
 
@@ -147,6 +150,46 @@ final class OrderStore
         }
     }
 
+    /** Marks a station as a favourite, or not, on the website at once and then in Music if it is there. */
+    public function loveStation(string $uid, bool $isLoved, int $now): void
+    {
+        $station = $this->db->rows('SELECT imported, loved FROM stations WHERE uid = ?', [$uid])[0] ?? null;
+        if ($station === null || (bool) $station['loved'] === $isLoved) {
+            return;
+        }
+        if ($station['imported'] !== null) {
+            $this->add(null, 'station', $uid, ['loved' => !$isLoved], ['loved' => $isLoved], $now);
+        }
+        $this->write('station', $uid, ['loved' => $isLoved]);
+    }
+
+    /** Asks the Mac to make in Music a station that was added in the panel. */
+    public function makeStation(string $uid, string $name, int $now): void
+    {
+        if (!$this->isMaking($uid)) {
+            $this->add(null, self::NEW_STATION, $uid, [], ['name' => $name], $now);
+        }
+    }
+
+    public function isMaking(string $uid): bool
+    {
+        return (bool) $this->db->value(
+            "SELECT EXISTS (SELECT 1 FROM orders WHERE kind = ? AND uid = ? AND state = 'waiting')",
+            [self::NEW_STATION, $uid]
+        );
+    }
+
+    /** What Music gets of a new station: what the website has when the Mac asks. @return array<string, mixed> */
+    private function newStation(string $uid): array
+    {
+        $station = $this->db->rows('SELECT * FROM stations WHERE uid = ?', [$uid])[0] ?? [];
+        $fields = array_filter(
+            array_intersect_key($station, array_flip([...self::STATION_FIELDS, 'stream'])),
+            static fn (?string $value): bool => $value !== null && $value !== ''
+        );
+        return $this->forMusic($uid, $fields) + (($station['loved'] ?? 0) ? ['loved' => true] : []);
+    }
+
     /**
      * Asks the Mac to write in Music all that the website has of some stations. Nothing changes on the website.
      *
@@ -237,6 +280,12 @@ final class OrderStore
                         $this->setState($order['id'], 'cancelled', null, $now);
                     }
                     $this->write($order['kind'], $order['uid'], $back);
+                } elseif ($order['kind'] === self::NEW_STATION) {
+                    // What is in Music already is deleted there.
+                    if ($order['state'] === 'done') {
+                        continue;
+                    }
+                    $this->setState($order['id'], 'cancelled', null, $now);
                 } elseif ($order['kind'] !== 'playlist-removal') {
                     if (isset($order['old']['pid'])) {
                         $next = $this->add($next, 'playlist-removal', null, $order['new'], [
@@ -288,7 +337,7 @@ final class OrderStore
             "SELECT batch AS id, MIN(kind) AS kind, MIN(created_at) AS at, COUNT(*) AS total,
                  SUM(state = 'waiting') AS waiting, SUM(state = 'done') AS done, SUM(state = 'failed') AS failed,
                  SUM(state = 'cancelled') AS cancelled,
-                 SUM(kind <> 'playlist-removal' AND undone = 0 AND state <> 'cancelled') > 0 AS canUndo, MAX(undone) AS undone
+                 SUM(kind <> 'playlist-removal' AND undone = 0 AND state <> 'cancelled' AND NOT (kind = 'station-new' AND state = 'done')) > 0 AS canUndo, MAX(undone) AS undone
              FROM orders GROUP BY batch ORDER BY batch DESC LIMIT ? OFFSET ?",
             [$limit, $offset]
         );
@@ -306,8 +355,11 @@ final class OrderStore
         return array_map(
             fn (array $row): array => [
                 'id' => $row['id'], 'kind' => $row['kind'], 'uid' => $row['uid'],
-                'values' => (object) ($row['kind'] === 'station'
-                    ? $this->forMusic($row['uid'], self::decode($row['new'])) : self::decode($row['new'])),
+                'values' => (object) match ($row['kind']) {
+                    'station' => $this->forMusic($row['uid'], self::decode($row['new'])),
+                    self::NEW_STATION => $this->newStation($row['uid']),
+                    default => self::decode($row['new']),
+                },
             ],
             $this->db->rows("SELECT id, kind, uid, new FROM orders WHERE state = 'waiting' ORDER BY id LIMIT ?", [$limit])
         );
@@ -330,6 +382,9 @@ final class OrderStore
             }
             return;
         }
+        if ($order['kind'] === self::NEW_STATION && $problem === null) {
+            $this->joinStation($order['uid'], $old);
+        }
         $known = self::decode($order['old']);
         $new = self::decode($order['new']);
         $found = in_array($order['kind'], self::CORRECTIONS, true) ? array_intersect_key($old ?? [], $new) : $old ?? [];
@@ -341,9 +396,22 @@ final class OrderStore
         $this->setState($id, $problem === null ? 'done' : 'failed', $problem, $now);
     }
 
+    /** @param array<string, mixed>|null $made pid, the persistent ID that Music gave it */
+    private function joinStation(string $uid, ?array $made): void
+    {
+        if (preg_match('/^[0-9A-F]{16}$/', (string) ($made['pid'] ?? ''))) {
+            (new LibraryStore($this->db))->moveStationToMusic($uid, $made['pid']);
+        }
+    }
+
     /** @param array<string, mixed> $order @param array<string, mixed>|null $old */
     private function reverse(array $order, ?array $old, int $now): void
     {
+        if ($order['kind'] === self::NEW_STATION) {
+            // Music has it all the same.
+            $this->joinStation($order['uid'], $old);
+            return;
+        }
         $new = self::decode($order['new']);
         if (in_array($order['kind'], self::CORRECTIONS, true)) {
             $back = ($order['kind'] === 'station' ? [] : array_intersect_key($old ?? [], $new)) + self::decode($order['old']);
@@ -379,6 +447,16 @@ final class OrderStore
         return $pending;
     }
 
+    /** Whether Music does not know yet that a station is a favourite, or that it is not. */
+    public function isLoving(string $uid): bool
+    {
+        return (bool) $this->db->value(
+            "SELECT EXISTS (SELECT 1 FROM orders WHERE kind = 'station' AND uid = ? AND state IN ('waiting', 'failed')
+                 AND json_type(new, '$.loved') IS NOT NULL)",
+            [$uid]
+        );
+    }
+
     /**
      * The old values of an order whose new ones are still on the website.
      *
@@ -403,11 +481,11 @@ final class OrderStore
         $columns = match ($kind) {
             'song' => self::COLUMNS,
             'list' => self::LIST_COLUMNS,
-            default => array_combine(self::STATION_FIELDS, self::STATION_FIELDS),
+            default => array_combine([...self::STATION_FIELDS, 'loved'], [...self::STATION_FIELDS, 'loved']),
         };
         $row = $this->db->rows("SELECT * FROM $table WHERE uid = ?", [$uid])[0] ?? [];
         $values = $row ? array_map(static fn (string $column): mixed => $row[$column], $columns) : [];
-        foreach ($kind === 'song' && $row ? self::SWITCHES : [] as $field) {
+        foreach (array_intersect(self::SWITCHES, array_keys($values)) as $field) {
             $values[$field] = (bool) $values[$field];
         }
         return $values;
@@ -423,7 +501,12 @@ final class OrderStore
             return;
         }
         if ($kind === 'station') {
-            (new LibraryStore($this->db))->changeStation($uid, $values);
+            $library = new LibraryStore($this->db);
+            $library->loveStation($uid, $values);
+            unset($values['loved']);
+            if ($values) {
+                $library->changeStation($uid, $values);
+            }
             return;
         }
         if (array_key_exists('album_artist', $values) && $values['album_artist'] === null) {
@@ -458,7 +541,7 @@ final class OrderStore
                  COALESCE(s.path, p.path, r.path) AS path
              FROM orders o LEFT JOIN songs s ON o.kind = 'song' AND s.uid = o.uid
              LEFT JOIN playlists p ON o.kind = 'list' AND p.uid = o.uid
-             LEFT JOIN stations r ON o.kind = 'station' AND r.uid = o.uid
+             LEFT JOIN stations r ON o.kind IN ('station', 'station-new') AND r.uid = o.uid
              WHERE o.batch = ? ORDER BY o.state <> 'failed', o.id LIMIT ?",
             [$batch, $limit]
         );

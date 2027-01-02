@@ -142,7 +142,26 @@ def _check(path, values):
 def other(order):
     if order["kind"] in ("list", "station"):
         return change(order)
-    return playlist(order)
+    return station(order) if order["kind"] == "station-new" else playlist(order)
+
+
+def station(order):
+    """A station of the panel that Music does not have."""
+    values = dict(order["values"])
+    try:
+        address = values.pop("stream", "")
+        if not address:
+            raise Problem("no_station", message="")          # it has been deleted in the panel
+        pid = _journal().get(str(order["id"]), {}).get("pid")
+        if pid is None or not music.has_station(pid):
+            pid = music.make_station(values["name"], address)
+            remember(order["id"], {"pid": pid})
+        error = music.change_station(pid, values)[1]
+        if error:
+            log("Data of the station %s: %s" % (values["name"], error))      # it is there, without some of it
+        return {"id": order["id"], "old": {"pid": pid}}
+    except Problem as problem:
+        return failure(order, problem)
 
 
 def change(order):

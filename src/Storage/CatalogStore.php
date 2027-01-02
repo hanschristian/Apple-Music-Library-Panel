@@ -551,6 +551,21 @@ final class CatalogStore
         );
     }
 
+    /**
+     * The stations that were played last, each one once. Before its time was noted, only Music knows when.
+     *
+     * @return list<array<string, mixed>> with the time in value
+     */
+    public function lastStations(int $limit): array
+    {
+        return $this->db->rows(
+            'SELECT * FROM (SELECT s.*, MAX(COALESCE(s.last_played_at, 0), COALESCE(
+                 (SELECT MAX(t.at) FROM station_time t WHERE t.station = s.uid AND t.seconds >= ?), 0)) AS value
+             FROM stations s WHERE s.path IS NOT NULL) WHERE value > 0 ORDER BY value DESC, id LIMIT ?',
+            [PlayerStore::STATION_PLAY, $limit]
+        );
+    }
+
     /** @return iterable<string> addresses of every page that exists */
     public function paths(): iterable
     {

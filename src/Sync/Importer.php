@@ -103,9 +103,13 @@ final class Importer
             }
             $this->artists($changes);
             $this->albums($changes);
+            $orders = new OrderStore($this->db);
             foreach ($changes->records('stations') as $record) {
                 $this->library->updateStation($record['id'], self::stationRow($record), $record['sent'] ?? null);
                 $this->library->countStation($record['id'], $record);
+                if (!$orders->isLoving($record['id'])) {
+                    $this->library->loveStation($record['id'], $record);
+                }
             }
             $this->library->removeStations($removed['stations'] ?? []);
             [$playlists, $items] = $this->playlistRows($changes);
@@ -361,6 +365,7 @@ final class Importer
         $this->library->replaceStations($stations);
         foreach ($package->records('stations') as $record) {
             $this->library->countStation($record['id'], $record);
+            $this->library->loveStation($record['id'], $record);
         }
     }
 
