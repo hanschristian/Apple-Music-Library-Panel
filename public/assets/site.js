@@ -215,16 +215,15 @@
     });
   }
 
-  const note = () => element('span', { className: 'playing', ariaHidden: 'true', textContent: '♪' });
-
-  function mark(place, before) {
+  /* The styles put the bars before its name */
+  function mark(place, name) {
     place.classList.add('np-on');
-    before.before(note());
+    name.classList.add('playing');
   }
 
   function unmark(place) {
     place.classList.remove('np-on');
-    place.querySelector('.playing')?.remove();
+    place.querySelector('.playing')?.classList.remove('playing');
   }
 
   /* The rows and the page of the song that plays */
@@ -240,8 +239,7 @@
     });
     const header = document.querySelector('[data-song]');
     if (header && location.pathname === path) {
-      header.classList.add('np-on');
-      header.querySelector('h1').prepend(note());
+      mark(header, header.querySelector('h1'));
     }
   }
 

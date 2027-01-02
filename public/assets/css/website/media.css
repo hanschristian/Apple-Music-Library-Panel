@@ -407,6 +407,10 @@
 	a.play::after, a.play::before, .btn::after, .card::after, .hub a::after, .np::after {
 		transition: none;
 		}
+
+	[data-nowplaying=live] .kicker::before, .playing::before {
+		animation: none;
+		}
 	}
 
 /* @end */

@@ -1,8 +1,26 @@
 /* @group Playing */
 
-.playing {
-	color: var(--accent);
+/* The three bars of an equaliser, in the background of one box */
+[data-nowplaying=live] .kicker::before, .playing::before {
+	animation: playing 1.2s ease-in-out infinite;
+	background: linear-gradient(var(--accent-ink), var(--accent-ink)) 0 100% no-repeat, linear-gradient(var(--accent-ink), var(--accent-ink)) 50% 100% no-repeat, linear-gradient(var(--accent-ink), var(--accent-ink)) 100% 100% no-repeat;
+	background-size: .1875rem 50%, .1875rem 100%, .1875rem 70%;
+	content: "";
+	display: inline-block;
+	flex: none;
+	height: .75rem;
+	width: .8125rem;
+	}
+
+.playing::before {
 	margin-right: .375rem;
+	}
+
+@keyframes playing {
+	0%, 100% { background-size: .1875rem 35%, .1875rem 85%, .1875rem 60%; }
+	25% { background-size: .1875rem 70%, .1875rem 45%, .1875rem 100%; }
+	50% { background-size: .1875rem 100%, .1875rem 70%, .1875rem 45%; }
+	75% { background-size: .1875rem 60%, .1875rem 100%, .1875rem 80%; }
 	}
 
 /* @end */

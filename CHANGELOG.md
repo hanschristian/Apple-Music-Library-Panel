@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.63.0 · 2 Jan 2027
+
+### Changed
+- What plays now has its three moving bars again, in **Now playing**, in the lists, on the page of the song and in the stations. Version 0.59.0 had changed them for a still note, and this file did not say it. They are drawn only by the styles, without elements in the HTML, and they are still for whoever asks for less motion.
+
 ## 0.62.1 · 2 Jan 2027
 
 ### Fixed

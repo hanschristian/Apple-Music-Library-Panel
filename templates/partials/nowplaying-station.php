@@ -10,7 +10,7 @@
 $country = (string) $station['country'];
 ?>
 <section class="card np" data-nowplaying<?= $live ? '="live"' : '' ?> aria-labelledby="np-h"><?= $this->playableStation($station, 0) ?>
-<div class="main"><h2 class="kicker" id="np-h"><?= $live ? '<span class="playing" aria-hidden="true">♪</span>' : '' ?><?= $this->link('radio/', $this->text->t($live ? 'nowplaying.label' : 'nowplaying.last'), $this->text->t('nav_titles.radios')) ?></h2>
+<div class="main"><h2 class="kicker" id="np-h"><?= $this->link('radio/', $this->text->t($live ? 'nowplaying.label' : 'nowplaying.last'), $this->text->t('nav_titles.radios')) ?></h2>
 <?= $this->link($station['path'], $station['name'], null, ' class="title"') ?><?= $station['loved'] ? $this->heart() : '' ?>
 
 <?php if ($onAir !== ''): ?>

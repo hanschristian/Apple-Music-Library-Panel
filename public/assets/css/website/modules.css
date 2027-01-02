@@ -292,7 +292,7 @@
 	text-overflow: ellipsis;
 	}
 
-.main .detail > a:only-child, .main .title > :not(.playing, .love) {
+.main .detail > a:only-child, .main .title > :not(.love) {
 	overflow: hidden;
 	padding-block: .0625rem;
 	text-overflow: ellipsis;
