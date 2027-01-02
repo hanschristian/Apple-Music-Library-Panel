@@ -13,9 +13,8 @@ final class Order
             'plays' => 'number', 'heard' => 'date',
         ],
         'albums' => ['added' => 'date', 'year' => 'date', 'name' => 'text', 'artist' => 'text', 'plays' => 'number'],
-        'artists' => [
-            'artist' => 'text', 'country' => 'text', 'albums' => 'number', 'songs' => 'number', 'plays' => 'number',
-        ],
+        'artists' => ['name' => 'text', 'albums' => 'number', 'songs' => 'number', 'plays' => 'number'],
+        'countries' => ['name' => 'text', 'artists' => 'number', 'plays' => 'number'],
         'loved' => [
             'title' => 'text', 'artist' => 'text', 'album' => 'text', 'year' => 'date', 'time' => 'number', 'plays' => 'number',
             'heard' => 'date', 'source' => 'text',

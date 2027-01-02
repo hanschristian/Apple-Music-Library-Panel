@@ -133,8 +133,8 @@ same('they stay when the blocks move', 3, count($columns('songs/', 'songs-h')));
 change('songs/', ['do' => 'save', 'columns' => ['songs' => ['', 'artist', 'album', 'year', 'time', 'plays']]]);
 same('all of them again', $all, $columns('songs/', 'songs-h'));
 restart('songs');
-foreach (['artists/' => ['artists', 'table'], 'loved/' => ['loved', 'songs'], 'albums/' => ['albums', 'albums'], $artist => ['artist', 'songs']] as $path => [$type, $block]) {
-    change($path, ['do' => 'save', 'columns' => [$block => ['']]] + ($block === 'albums' ? ['view' => ['albums' => 'list']] : []));
+foreach (['artists/' => ['artists', 'artists'], 'loved/' => ['loved', 'songs'], 'albums/' => ['albums', 'albums'], $artist => ['artist', 'songs']] as $path => [$type, $block]) {
+    change($path, ['do' => 'save', 'columns' => [$block => ['']]] + (in_array($block, ['albums', 'artists'], true) ? ['view' => [$block => 'list']] : []));
     preg_match_all('~<th scope="col"~', visit($path)->body, $match);
     same("a table with only its first column: $path", 1, count($match[0]));
     restart($type);

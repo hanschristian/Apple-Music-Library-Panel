@@ -134,4 +134,28 @@ final class Scope
     {
         return new self("b.path IS NOT NULL AND b.id IN (SELECT s.album_id FROM songs s WHERE $songs->condition)", $songs->values);
     }
+
+    // Artists. Various Artists is not one
+
+    public static function allArtists(): self
+    {
+        return new self('a.path IS NOT NULL AND a.is_various = 0');
+    }
+
+    /** @param int $country ID of its term */
+    public static function artistsFrom(int $country): self
+    {
+        return new self('a.path IS NOT NULL AND a.is_various = 0 AND a.country_id = ?', [$country]);
+    }
+
+    /** The artists of the songs of a scope, and those of their albums. */
+    public static function artistsWith(self $songs): self
+    {
+        return new self(
+            "a.path IS NOT NULL AND a.is_various = 0 AND a.id IN (
+                 SELECT s.artist_id FROM songs s WHERE $songs->condition
+                 UNION SELECT b.artist_id FROM songs s JOIN albums b ON b.id = s.album_id WHERE $songs->condition)",
+            [...$songs->values, ...$songs->values]
+        );
+    }
 }

@@ -53,9 +53,7 @@ final class CatalogStore
     ];
 
     private const ARTIST_ORDERS = [
-        'artist' => 'a.sort %1$s, a.id',
-        // Artists without a country go last in both directions.
-        'country' => 'c.id IS NULL, c.sort %1$s, a.sort, a.id',
+        'name' => 'a.sort %1$s, a.id',
         'albums' => 'a.albums %1$s, a.sort, a.id',
         'songs' => 'a.songs %1$s, a.sort, a.id',
         'plays' => 'a.plays %1$s, a.sort, a.id',
@@ -74,7 +72,7 @@ final class CatalogStore
         return $this->db->rows(
             "SELECT COUNT(*) AS songs, COALESCE(SUM(length), 0) AS length,
                  (SELECT COUNT(*) FROM albums WHERE path IS NOT NULL) AS albums,
-                 (SELECT COUNT(*) FROM artists WHERE path IS NOT NULL) AS artists,
+                 (SELECT COUNT(*) FROM artists WHERE path IS NOT NULL AND is_various = 0) AS artists,
                  (SELECT COUNT(*) FROM terms WHERE kind = 'genre') AS genres,
                  (SELECT COUNT(*) FROM plays WHERE duplicate = 0) AS plays
              FROM songs WHERE path IS NOT NULL"
@@ -292,16 +290,42 @@ final class CatalogStore
 
     // Artists
 
-    /** @return list<array<string, mixed>> */
-    public function artists(Order $order, int $limit, int $offset = 0): array
+    /** @param Scope $scope of artists @return list<array<string, mixed>> */
+    public function artists(Scope $scope, Order $order, int $limit, int $offset = 0): array
     {
         return $this->db->rows(
-            'SELECT a.name AS artist, a.path AS artist_path, a.albums, a.songs, a.plays, c.kind, c.name, c.path
+            "SELECT a.id, a.name AS artist, a.path AS artist_path, a.albums, a.songs, a.plays, c.kind, c.name, c.path
              FROM artists a LEFT JOIN terms c ON c.id = a.country_id
-             WHERE a.path IS NOT NULL ORDER BY ' . $order->sql(self::ARTIST_ORDERS[$order->column])
+             WHERE {$scope->condition} ORDER BY " . $order->sql(self::ARTIST_ORDERS[$order->column])
             . ' LIMIT ? OFFSET ?',
-            [$limit, $offset]
+            [...$scope->values, $limit, $offset]
         );
+    }
+
+    /** @param Scope $scope of artists */
+    public function countArtists(Scope $scope): int
+    {
+        return (int) $this->db->value("SELECT COUNT(*) FROM artists a WHERE {$scope->condition}", $scope->values);
+    }
+
+    /**
+     * @param list<int> $artists
+     * @return array<int, list<string>> addresses of the albums with songs of each artist, the most recent first
+     */
+    public function albumPaths(array $artists): array
+    {
+        $paths = [];
+        $rows = $this->db->rows(
+            'SELECT DISTINCT l.artist_id, b.id, b.path, b.year, b.added_at FROM artist_songs l
+             JOIN songs s ON s.id = l.song_id JOIN albums b ON b.id = s.album_id
+             WHERE l.artist_id IN (SELECT value FROM json_each(?)) AND b.path IS NOT NULL
+             ORDER BY b.year DESC, b.added_at DESC, b.id',
+            [json_encode($artists)]
+        );
+        foreach ($rows as $row) {
+            $paths[$row['artist_id']][] = $row['path'];
+        }
+        return $paths;
     }
 
     /** @return array<string, mixed>|null everything about one artist */
@@ -370,6 +394,13 @@ final class CatalogStore
         return $this->db->rows("SELECT * FROM terms WHERE kind = ? ORDER BY $order, sort", [$kind]);
     }
 
+    /** @return array<int, int> number of artists of each country, by its ID */
+    public function artistsByCountry(): array
+    {
+        $scope = Scope::allArtists();
+        return $this->db->pairs("SELECT a.country_id, COUNT(*) FROM artists a WHERE {$scope->condition} AND a.country_id IS NOT NULL GROUP BY a.country_id");
+    }
+
     /** @return array<string, mixed>|null */
     public function term(string $path): ?array
     {
@@ -410,20 +441,6 @@ final class CatalogStore
     {
         return $this->row('SELECT * FROM terms WHERE kind = ? AND key = ?', [$kind, Text::fold($name)])
             ?? ['kind' => $kind, 'name' => $kind === 'genre' ? Genres::withoutHyphens($name) : $name, 'path' => null];
-    }
-
-    /** @return list<array<string, mixed>> artists of the songs of a term */
-    public function termArtists(array $term): array
-    {
-        $songs = 'FROM song_terms l JOIN songs s ON s.id = l.song_id JOIN albums b ON b.id = s.album_id
-                  WHERE l.term_id = ? AND s.path IS NOT NULL';
-        // The country of a song is that of its artist, so the artist of the album says nothing.
-        $both = $term['kind'] === 'country' ? '' : "UNION SELECT b.artist_id $songs";
-        return $this->db->rows(
-            "SELECT a.name AS artist, a.path AS artist_path, a.albums FROM artists a
-             WHERE a.is_various = 0 AND a.id IN (SELECT s.artist_id $songs $both) ORDER BY a.sort",
-            $both ? [$term['id'], $term['id']] : [$term['id']]
-        );
     }
 
     // Dates

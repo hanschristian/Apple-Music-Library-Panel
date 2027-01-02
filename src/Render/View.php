@@ -192,6 +192,9 @@ final class View
             'songs' => function (array $page): void {
                 echo $this->songList($page);
             },
+            'artists' => function (array $page): void {
+                echo $this->artistList($page);
+            },
         ] + array_map(fn (string $list): \Closure => function (array $page, array $block) use ($list): void {
             echo $this->tops($list, $page, $block);
         }, array_combine(self::TOPS, self::TOPS))
@@ -904,6 +907,41 @@ final class View
         ]);
     }
 
+    /**
+     * Card with the artists of this page, with their photos or as a table, and the links to the others.
+     *
+     * @param array<string, mixed> $page
+     */
+    public function artistList(array $page): string
+    {
+        $page = ($page['lists']['artists'] ?? []) + $page;
+        return empty($page['artists']) ? '' : $this->partial('artist-list', ['page' => $page]);
+    }
+
+    /**
+     * Photos for the grid of artists. An artist without one has the cover of its most recent album, as on its page.
+     *
+     * @param list<array<string, mixed>> $artists with id and artist_path
+     * @return array<int, string> files, by ID of the artist
+     */
+    public function artistPhotos(array $artists): array
+    {
+        $photos = array_filter(array_map(
+            fn (string $path): ?string => $this->images->photo($path)['small'] ?? null,
+            array_column($artists, 'artist_path', 'id')
+        ));
+        $others = array_values(array_diff(array_column($artists, 'id'), array_keys($photos)));
+        foreach ($others ? $this->catalog->albumPaths($others) : [] as $artist => $albums) {
+            foreach ($albums as $album) {
+                if ($cover = $this->images->cover($album)) {
+                    $photos[$artist] = $cover;
+                    break;
+                }
+            }
+        }
+        return $photos;
+    }
+
     /** The heading of a list says of what it is only when the page is about another thing. @param array<string, mixed> $page */
     private function listTitle(array $page, string $title): string
     {
@@ -959,6 +997,7 @@ final class View
     {
         return match ($column) {
             'source' => 'loved.source',
+            'artists' => 'headings.artists',
             'added', 'name', 'plays', 'heard', 'position', 'listened' => "sort.$column",
             default => "table.$column",
         };

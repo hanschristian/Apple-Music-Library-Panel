@@ -38,11 +38,8 @@ final class Layout
     /** Most played of each period, by the name of the block. */
     public const CHARTS = ['chart_week' => 'week', 'chart_month' => 'month', 'chart_year' => 'year', 'chart_all' => 'all'];
 
-    /** Lists with every album or song of the page: a visitor can sort them and see their other pages. */
-    public const LISTS = ['albums', 'songs'];
-
-    /** Blocks whose items go on in other pages. */
-    public const PAGED = [...self::LISTS, 'table'];
+    /** Lists with every album, song or artist of the page: a visitor can sort them and see their other pages. */
+    public const LISTS = ['albums', 'songs', 'artists'];
 
     /** How a block can show its items. The first one is the usual one, except in USUAL_VIEWS. */
     private const VIEWS = [
@@ -51,6 +48,7 @@ final class Layout
         'top_albums' => ['list', 'grid'], 'last_albums' => ['list', 'grid'], 'half_heard' => ['list', 'grid'],
         'year_albums' => ['list', 'grid'], 'chart_week' => ['list', 'grid'], 'chart_month' => ['list', 'grid'],
         'chart_year' => ['list', 'grid'], 'chart_all' => ['list', 'grid'], 'recent_played' => ['table', 'list'],
+        'artists' => ['grid', 'list'],
     ];
     private const USUAL_VIEWS = ['home.recent_played' => 'list'];
 
@@ -58,7 +56,7 @@ final class Layout
     private const MAIN = [
         'albums' => 'albums', 'compilations' => 'albums', 'songs' => 'songs', 'artist' => 'songs', 'genre' => 'songs',
         'language' => 'songs', 'country' => 'songs', 'decade' => 'songs', 'year' => 'songs', 'playlist' => 'songs',
-        'loved' => 'songs', 'combine' => 'songs', 'recent' => 'songs',
+        'loved' => 'songs', 'combine' => 'songs', 'recent' => 'songs', 'artists' => 'artists',
     ];
 
     /** Usual order of the lists. Null: the page has one of its own, which is no column. */
@@ -69,7 +67,7 @@ final class Layout
             'country' => 'artist-asc', 'year' => 'artist-asc', 'playlist' => 'artist-asc', 'folder' => 'artist-asc', 'combine' => 'artist-asc',
         ],
     ];
-    private const USUAL_ORDERS = ['songs' => 'title-asc', 'albums' => 'added-desc', 'table' => 'artist-asc'];
+    private const USUAL_ORDERS = ['songs' => 'title-asc', 'albums' => 'added-desc'];
     private const USUAL_ORDER = 'name-asc';
 
     /** Orders that were a setting until 0.38.0. */
@@ -82,12 +80,13 @@ final class Layout
     /** Columns that the tables do not show unless the owner wants them. */
     private const HIDDEN = ['loved.songs' => ['year', 'time', 'plays'], 'year.songs' => ['year'], 'recent.songs' => ['year', 'time', 'plays']];
 
-    /** Blocks that had another name, or were several ones, until 0.38.0. recent/ had the plays one by one until 0.52.0. */
+    /** Blocks that had another name, or were several ones, until 0.38.0. recent/ had the plays one by one until 0.52.0, and artists/ only a table until 0.66.0. */
     private const RENAMED = [
         'albums' => ['gallery' => ['albums']], 'compilations' => ['gallery' => ['albums']], 'songs' => ['table' => ['songs']],
         'charts' => ['periods' => ['chart_week', 'chart_month', 'chart_year', 'chart_all']],
         'personal' => ['charts' => ['chart_week', 'chart_month', 'chart_year', 'chart_all']],
         'recent' => ['plays' => ['songs']],
+        'artists' => ['table' => ['artists']],
     ];
 
     /** Blocks that are not of full width, or that have a limit. */
@@ -164,7 +163,7 @@ final class Layout
         ]],
         'year' => [[], ['header', 'last_played', 'albums', 'songs']],
         'playlist' => [[], ['header', 'last_played', 'listen', 'songs']],
-        'artists' => [[], ['header', 'top_artists', 'last_artists', 'table']],
+        'artists' => [[], ['header', 'top_artists', 'last_artists', 'artists']],
         'albums' => [[], ['header', 'top_albums', 'last_albums', 'albums']],
         'compilations' => [[], ['header', 'albums']],
         'songs' => [[], ['header', 'top_songs', 'last_songs', 'songs']],
@@ -235,7 +234,7 @@ final class Layout
         'figures' => [
             'stats_genres', 'stats_decades', 'stats_languages', 'stats_countries', 'stats_added_year', 'stats_added_month',
         ],
-        'library' => ['albums', 'songs', 'recent_added', 'random_album', 'decades', 'mix', 'sections', 'playlist_tree'],
+        'library' => ['albums', 'songs', 'artists', 'recent_added', 'random_album', 'decades', 'mix', 'sections', 'playlist_tree'],
         'loved' => ['loved', 'loved_recent'],
         'discover' => ['rediscover', 'half_heard', 'never_heard', 'quiet_artists'],
         'radios' => ['radios', 'radio_map', 'stations'],
@@ -337,7 +336,7 @@ final class Layout
     ];
 
     /** Blocks on every page of a list, besides the one in MAIN. The others are only on the first one. */
-    private const EVERY_PAGE = ['header', 'table', 'list', 'cover', 'photo', 'listen'];
+    private const EVERY_PAGE = ['header', 'list', 'cover', 'photo', 'listen'];
 
     /** @param array<string, mixed> $settings */
     public function __construct(private readonly array $settings)
@@ -499,7 +498,7 @@ final class Layout
         return match (true) {
             $block === 'quiet_artists' => ['songs', 'plays'],
             "$page.$block" === 'album.tracklist' => ['artist', 'plays', 'time'],
-            "$page.$block" === 'artists.table' => ['country', 'albums', 'songs', 'plays'],
+            $block === 'artists' => [...($page === 'country' ? [] : ['country']), 'albums', 'songs', 'plays'],
             $block === 'albums' => ['artist', 'year', 'genres'],
             $block === 'songs' => ['artist', 'album', 'year', 'time', 'plays', ...($page === 'loved' ? ['source'] : [])],
             isset(self::CHARTS[$block]) => ['songs', 'albums', 'artists', 'genres'],
@@ -515,7 +514,6 @@ final class Layout
             $block === 'songs' && $page === 'loved' => Order::COLUMNS['loved'],
             $block === 'songs' && $page === 'playlist' => Order::COLUMNS['playlist'] + Order::COLUMNS['songs'],
             in_array($block, self::LISTS, true) => Order::COLUMNS[$block],
-            "$page.$block" === 'artists.table' => Order::COLUMNS['artists'],
             in_array("$page.$block", ['genres.list', 'terms.list'], true) => Order::COLUMNS['terms'],
             self::hasStations($page, $block) => Order::COLUMNS['stations'],
             default => [],
@@ -537,8 +535,8 @@ final class Layout
     {
         $page = self::type($page);
         $limit = match (true) {
-            $block === 'albums' => (int) ($this->settings['paging.gallery_items'] ?? 24),
-            in_array("$page.$block", ['songs.songs', 'recent.songs', 'artists.table'], true) => (int) ($this->settings['paging.list_rows'] ?? Pages::LIST_ROWS),
+            in_array($block, ['albums', 'artists'], true) => (int) ($this->settings['paging.gallery_items'] ?? 24),
+            in_array("$page.$block", ['songs.songs', 'recent.songs'], true) => (int) ($this->settings['paging.list_rows'] ?? Pages::LIST_ROWS),
             $block === 'songs' => (int) ($this->settings['paging.table_rows'] ?? 250),
             default => self::size($page, $block)[1],
         };
@@ -566,7 +564,7 @@ final class Layout
     public function plain(string $page, array $block): array
     {
         $usual = $this->usual($page, $block['block']);
-        if (!in_array($block['block'], self::PAGED, true)) {
+        if (!in_array($block['block'], self::LISTS, true)) {
             unset($usual['limit']);
         }
         return array_filter($block, static fn (mixed $v, string $k): bool => !array_key_exists($k, $usual) || $usual[$k] !== $v, ARRAY_FILTER_USE_BOTH);

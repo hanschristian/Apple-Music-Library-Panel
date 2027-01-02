@@ -6,7 +6,7 @@ return [
         $summary = $this->t('pages.term_summary', [
             'songs' => $this->text->n('units.song', $term['songs']),
             'albums' => $this->text->n('units.album', $page['album_total']),
-            'artists' => $this->text->n('units.artist', count($page['artists'])),
+            'artists' => $this->text->n('units.artist', $page['artist_total']),
         ]); ?>
 <section <?= $this->highlight() ?> aria-labelledby="term-h"><div class="htext"><p class="kicker"><?= $this->t("kind.{$term['kind']}") ?></p>
 <h1 id="term-h" class="long-title"><?= self::e($page['name']) ?></h1>
@@ -26,16 +26,6 @@ return [
 <section class="card" aria-labelledby="radios-h"><?= $this->head('radios-h', $this->text->t('blocks.genre_radios', ['name' => $page['name']]), $this->more('radio/', 'nav_titles.radios'), 'genre_radios') ?>
 <?= $stations ?>
 </section>
-<?php endif;
-    },
-
-    'artists' => function (array $page): void {
-        if ($page['artists']): ?>
-<section class="card" aria-labelledby="artists-h"><h2 id="artists-h"><?= $this->t('headings.artists') ?></h2><ul class="cols">
-<?php foreach ($page['artists'] as $artist): ?>
-<li><?= $this->artist($artist) ?><?= $artist['albums'] ? " <span class=\"note\">{$this->n('units.album', $artist['albums'])}</span>" : '' ?></li>
-<?php endforeach ?>
-</ul></section>
 <?php endif;
     },
 ];

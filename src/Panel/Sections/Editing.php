@@ -169,7 +169,7 @@ final class Editing extends Section
     /** Items that a block can have. */
     public static function most(string $block): int
     {
-        return in_array($block, Layout::PAGED, true) ? self::MOST_ROWS : self::MOST_ITEMS;
+        return in_array($block, Layout::LISTS, true) ? self::MOST_ROWS : self::MOST_ITEMS;
     }
 
     /**

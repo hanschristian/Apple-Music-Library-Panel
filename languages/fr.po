@@ -4255,10 +4255,6 @@ msgstr "Toutes les valeurs"
 msgid "panel.blocks.years"
 msgstr "Années"
 
-#. Table
-msgid "panel.blocks.table"
-msgstr "Tableau"
-
 #. List
 msgid "panel.blocks.list"
 msgstr "Liste"

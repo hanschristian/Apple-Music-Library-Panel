@@ -334,6 +334,35 @@ same('order that does not exist', $byOrder('sort'), $firstOf('genres/', ['sort' 
 foreach (['genres/', 'language/', 'country/', 'songs/', 'loved/', 'artists/', 'albums/'] as $path) {
     same("buttons of $path", 1, substr_count(visit($path)->body, '<ul class="seg sort"'));
 }
+
+// A country is of the artists, and Various Artists is not one
+$card = static fn (string $path, array $query = []): string => preg_match('~id="artists-h".*?</section>~s', visit($path, query: $query)->body, $match) ? $match[0] : '';
+$namesIn = static function (string $html): array {
+    preg_match_all('~<span class="title">([^<]+)</span>~', $html, $match);
+    return array_map(html_entity_decode(...), $match[1]);
+};
+$real = 'FROM artists a WHERE a.path IS NOT NULL AND a.is_various = 0';
+same('Various Artists is not in the list', [1, array_column($library->rows("SELECT a.name $real ORDER BY a.sort, a.id"), 'name')], [
+    $library->value('SELECT COUNT(*) FROM artists WHERE path IS NOT NULL AND is_various = 1'), $namesIn($card('artists/')),
+]);
+foreach (['albums', 'songs', 'plays'] as $column) {
+    same("artists by $column", array_column($library->rows("SELECT a.name $real ORDER BY a.$column DESC, a.sort, a.id"), 'name'), $namesIn($card('artists/', ['sort' => "$column-desc"])));
+}
+$japan = $library->rows("SELECT id, path FROM terms WHERE kind = 'country' AND name = 'Japan'")[0];
+$from = array_column($library->rows("SELECT a.name $real AND a.country_id = ? ORDER BY a.sort DESC, a.id", [$japan['id']]), 'name');
+same('the artists of a country', [true, $from], [$from !== [], $namesIn($card($japan['path'], ['artists-sort' => 'name-desc']))]);
+$counts = array_map(intval(...), array_column($library->rows("SELECT COUNT(*) AS n $real AND a.country_id IS NOT NULL GROUP BY a.country_id ORDER BY n DESC"), 'n'));
+preg_match_all('~<span class="note number">(\d+) artists?</span>~', visit('country/', query: ['sort' => 'artists-desc'])->body, $match);
+same('a country has its number of artists', $counts, array_map(intval(...), $match[1]));
+same('artists with the country of another artist are not from there', 0, (static function () use ($library, $japan, $card, $namesIn): int {
+    $library->run("UPDATE artists SET country_id = NULL WHERE country_id = ?", [$japan['id']]);
+    (new PageCache(getenv('MUSIC_STORAGE_CACHE')))->clear();
+    $total = count($namesIn($card($japan['path'])));
+    (new MusicLibrary\Storage\LibraryStore($library))->summarise();
+    return $total;
+})());
+$library->run("UPDATE artists SET country_id = ? WHERE country = 'Japan'", [$japan['id']]);
+(new PageCache("$folder/cache"))->clear();
 $pressed = visit('songs/', query: ['sort' => 'plays-desc'])->body;
 same('the button of the order that is on turns it around', 1, preg_match('~<button type="submit" name="sort" value="plays-asc"[^>]* aria-pressed="true">[^<]*<span aria-hidden="true">↓~', $pressed));
 

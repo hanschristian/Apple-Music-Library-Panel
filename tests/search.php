@@ -40,7 +40,7 @@ foreach ($lists as $path => $list) {
             if (
                 !str_contains($page, 'content="noindex') || !str_contains($page, 'id="list"')
                 || !str_contains($page, '<link rel="canonical" href="https://example.com/music/' . $path)
-                || ($list !== 'albums' && !in_array($column, $hidden, true) && !str_contains($page, 'aria-sort="' . $direction . 'ending"'))
+                || (!in_array($list, ['albums', 'artists'], true) && !in_array($column, $hidden, true) && !str_contains($page, 'aria-sort="' . $direction . 'ending"'))
             ) {
                 $wrong[] = "$column-$direction";
             }
@@ -89,7 +89,8 @@ $set = static function (string $name, mixed $value) use ($library): void {
 $before = $rows('genre/bossa-nova/');
 $set('paging.list_rows', 2);
 $set('paging.gallery_items', 3);
-same('rows', [2, 2, $before], [$rows('artists/'), $rows('songs/'), $rows('genre/bossa-nova/')]);
+same('rows', [2, $before], [$rows('songs/'), $rows('genre/bossa-nova/')]);
+same('artists of a page', 3, preg_match('~id="artists-h".*?</section>~s', $body('artists/'), $match) ? substr_count($match[0], '<span class="title">') : 0);
 $asTable(true);
 same('rows of the albums', 3, $rows('albums/'));
 $asTable(false);

@@ -1124,7 +1124,6 @@ return array (
   'panel.blocks.versions' => '他のバージョン',
   'panel.blocks.values' => 'すべての値',
   'panel.blocks.years' => '年',
-  'panel.blocks.table' => '表',
   'panel.blocks.list' => '一覧',
   'panel.blocks.loved' => 'お気に入りの曲とアルバム',
   'panel.blocks.sections' => '探索するセクション',

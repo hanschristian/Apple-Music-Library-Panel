@@ -41,7 +41,7 @@ final class Pages
     public const LIST_ROWS = 50;
 
     /** What the address says of the lists whose pages are not in it: see Layout::main(). */
-    public const LISTS = ['albums', 'albums-sort', 'songs', 'songs-sort'];
+    public const LISTS = ['albums', 'albums-sort', 'songs', 'songs-sort', 'artists', 'artists-sort'];
 
     /** Genres of each album in the table of albums. */
     private const ALBUM_GENRES = 3;
@@ -129,7 +129,11 @@ final class Pages
         $personal = fn (): array => [$this->view->section('personal', 'personal/')];
         if ($kind = array_search($path, self::TERMS, true)) {
             $type = $kind === 'genre' ? 'genres' : 'terms';
-            $sort = $this->sort(Order::COLUMNS['terms'], $this->view->layout->block($type, 'list')['order']);
+            $order = $this->view->layout->block($type, 'list')['order'];
+            // A country belongs to the artists, so it has their number where the others have that of the songs.
+            $sort = $kind === 'country'
+                ? $this->sort(Order::COLUMNS['countries'], str_replace('songs-', 'artists-', $order))
+                : $this->sort(Order::COLUMNS['terms'], $order);
             $terms = $this->sortedTerms($kind, $sort['order']);
             $total = $this->text->n("units.$kind", count($terms));
             return $sort['page'] + [
@@ -206,6 +210,10 @@ final class Pages
     private function sortedTerms(string $kind, Order $order): array
     {
         $terms = $this->catalog->terms($kind);
+        if ($kind === 'country') {
+            $artists = $this->catalog->artistsByCountry();
+            $terms = array_map(static fn (array $t): array => $t + ['artists' => $artists[$t['id']] ?? 0], $terms);
+        }
         $names = array_map(fn (array $t): string => $this->text->term($kind, $t['name']), $terms);
         (new Collator(Languages::locale($this->text->language)))->asort($names);
         $terms = array_map(static fn (int $i): array => $terms[$i], array_keys($names));
@@ -280,13 +288,8 @@ final class Pages
     private function artists(): array
     {
         $total = $this->catalog->totals()['artists'];
-        $block = $this->view->layout->block('artists', 'table');
-        $sort = $this->sort(Order::COLUMNS['artists'], $block['order']);
-        $pager = $this->pager('artists/', $total, $block['limit'], $sort['query']);
-        return $sort['page'] + [
-            'type' => 'artists', 'name' => $this->text->t('nav.artists'), 'pager' => $pager,
-            'artists' => $this->catalog->artists($sort['order'], $pager['size'], $pager['start']),
-            'summary' => $this->text->n('units.artist', $total),
+        return $this->artistPages('artists/', 'artists', Scope::allArtists(), $total) + [
+            'type' => 'artists', 'name' => $this->text->t('nav.artists'), 'summary' => $this->text->n('units.artist', $total),
             'description' => $this->text->t('pages.artists_description', ['n' => $this->text->number($total)]),
         ];
     }
@@ -313,7 +316,7 @@ final class Pages
     }
 
     /**
-     * The lists of albums and songs that are on the page and whose pages are not in its address: see Layout::main().
+     * The lists of albums, songs and artists that are on the page and whose pages are not in its address: see Layout::main().
      *
      * @param array<string, mixed> $page
      * @return array<string, array<string, mixed>> by the name of the block
@@ -334,6 +337,11 @@ final class Pages
             if ($list === 'songs') {
                 $scope = View::scope($page);
                 $lists[$list] = $this->songPages($path, $type, $scope, $this->catalog->count($scope)['songs'], $query, true);
+                continue;
+            }
+            if ($list === 'artists') {
+                $scope = self::artistsOf($page['term']);
+                $lists[$list] = $this->artistPages($path, $type, $scope, $this->catalog->countArtists($scope), true);
                 continue;
             }
             $scope = match (true) {
@@ -387,6 +395,30 @@ final class Pages
             'pager' => $pager, 'albums' => $albums, 'is_table' => $isTable,
             'genres' => $isTable ? $this->catalog->genresOf(array_column($albums, 'id'), self::ALBUM_GENRES) : [],
         ];
+    }
+
+    /**
+     * Artists, with their photos or as a table, with their pager and sort.
+     *
+     * @param Scope $scope of artists
+     * @param bool $isOther it is not the main list of the page: see Layout::main()
+     * @return array<string, mixed>
+     */
+    private function artistPages(string $path, string $type, Scope $scope, int $total, bool $isOther = false): array
+    {
+        $block = $this->view->layout->block($type, 'artists');
+        $sort = $this->sort(Order::COLUMNS['artists'], $block['order'], prefix: $isOther ? 'artists-' : '');
+        $pager = $this->pager($path, $total, $block['limit'], $sort['query'], $isOther ? 'artists' : null);
+        return $sort['page'] + [
+            'pager' => $pager, 'is_table' => $block['view'] === 'list',
+            'artists' => $this->catalog->artists($scope, $sort['order'], $pager['size'], $pager['start']),
+        ];
+    }
+
+    /** The artists of a term. A song can have the country of the artist of its album, and that is not the one of its artist. */
+    private static function artistsOf(array $term): Scope
+    {
+        return $term['kind'] === 'country' ? Scope::artistsFrom($term['id']) : Scope::artistsWith(Scope::term($term['id']));
     }
 
     /** @return array<string, mixed> */
@@ -527,7 +559,7 @@ final class Pages
         $albums = $this->catalog->countAlbums(Scope::albumsWith($scope));
         return $this->songPages($path, $kind, $scope, $term['songs']) + [
             'type' => $kind, 'scope' => $scope, 'name' => $name, 'term' => $term, 'album_total' => $albums,
-            'artists' => $this->catalog->termArtists($term),
+            'artist_total' => $this->catalog->countArtists(self::artistsOf($term)),
             'decades' => $this->mainDecades($scope), 'crossing' => Combination::from([$kind => basename($path)], $this->catalog, $this->view->years),
             'crumbs' => [$this->view->link(
                 self::TERMS[$kind],

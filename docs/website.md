@@ -27,9 +27,15 @@ An address that has existed always answers: with its page, with a redirect to th
 
 ## Orders
 
-The lists of songs, and the ones of all the genres, countries, languages and groupings, have the same buttons as the lists of albums and of artists, one for each order. Pressing the one that is on turns the order around. The name of a column of a table does the same. The address `?sort=<column>-asc` or `?sort=<column>-desc` answers the whole page, and the script puts only the list in its place, without changing the address of the page. `src/Storage/Order.php` has the columns of each list.
+The lists of songs, and the ones of all the genres, countries, languages and groupings, have the same buttons as the lists of albums and of artists, one for each order. Artists are sorted by name, albums, songs or plays, and the countries by name, artists or plays. Pressing the one that is on turns the order around. The name of a column of a table does the same. The address `?sort=<column>-asc` or `?sort=<column>-desc` answers the whole page, and the script puts only the list in its place, without changing the address of the page. `src/Storage/Order.php` has the columns of each list.
 
 These are buttons and not links, so that search engines do not go through every order of every list. The lists in another order are not kept in the cache, and their canonical address is the one of the usual order.
+
+## Lists of artists
+
+`artists/` shows each artist with its photo, its albums, its songs and its plays. An artist without a photo has the cover of its most recent album, as on its own page. The owner can make it a table in the [options of the block](editing.md#blocks), which has also the country. The page of a country has the same list with its artists. Various Artists is not an artist, so it is not in these lists nor in their numbers.
+
+A country belongs to the artist, and only on the website: the files and Music have no field for it. `country/` says how many artists each one has. The songs take it from their artist or, when it is not known, from the artist of their album. That gives a country to the song but not to its artist, who is not in the list of that country.
 
 ## Lists of albums
 
@@ -37,7 +43,7 @@ These are buttons and not links, so that search engines do not go through every 
 
 `albums/compilations/` is the same list with only the compilations: the albums by Various Artists, and those with a song that has the mark "Compilation" of Music. It is also the page of Various Artists, so `artist/various-artists/` is a redirect to it. The addresses of its albums and songs do not change. `src/Sync/LibraryBuilder.php` decides which albums are compilations.
 
-The tables of artists and songs have the rows of the setting `paging.list_rows`, the lists of songs of the other pages those of `paging.table_rows`, and every list of albums, as covers or as a table, those of `paging.gallery_items`. They are in **Site settings**, in the panel, and each block can have [its own number](editing.md#blocks).
+The tables of songs have the rows of the setting `paging.list_rows`, the lists of songs of the other pages those of `paging.table_rows`, and every list of albums and artists, with images or as a table, those of `paging.gallery_items`. They are in **Site settings**, in the panel, and each block can have [its own number](editing.md#blocks).
 
 One list of each kind of page has its pages in the address, such as `songs/page/2/`. When a page has another one, its pages are in the query, such as `?albums=2`, and search engines do not index them.
 

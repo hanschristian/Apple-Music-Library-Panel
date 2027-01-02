@@ -2,6 +2,18 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.66.0 · 2 Jan 2027
+
+### Added
+- The block **Artists** shows each artist with its photo, its albums, its songs and its plays. It is on `artists/`, in place of the table, and on the page of each country, in place of the list of names. It is sorted by name, albums, songs or plays, with the same buttons as the albums, and the owner can make it a table. An artist without a photo has the cover of its most recent album.
+
+### Changed
+- `country/` says how many artists each country has, and not how many songs, and it can be sorted by that number.
+- Various Artists is not an artist: it is no longer in the list of artists nor in their number.
+
+### Fixed
+- The page of a country only has its own artists. It also had those of unknown country on an album by an artist from there.
+
 ## 0.65.0 · 2 Jan 2027
 
 ### Added

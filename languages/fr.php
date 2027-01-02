@@ -1144,7 +1144,6 @@ return array (
   'panel.blocks.versions' => 'Autres versions',
   'panel.blocks.values' => 'Toutes les valeurs',
   'panel.blocks.years' => 'Années',
-  'panel.blocks.table' => 'Tableau',
   'panel.blocks.list' => 'Liste',
   'panel.blocks.loved' => 'Morceaux et albums favoris',
   'panel.blocks.sections' => 'Rubriques à explorer',
