@@ -840,6 +840,7 @@ return array (
   'panel.figures.album_artists' => 'アルバムアーティスト',
   'panel.figures.countries' => '国',
   'panel.figures.playlists' => 'プレイリスト',
+  'panel.figures.plays' => '再生回数',
   'panel.figures.pages' => 'ページ',
   'panel.attention.songs_language' => '言語のない曲',
   'panel.attention.songs_language_help' => '言語は音声ファイルのタグです。',

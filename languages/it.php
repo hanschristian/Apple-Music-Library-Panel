@@ -860,6 +860,7 @@ return array (
   'panel.figures.album_artists' => 'Artisti dell’album',
   'panel.figures.countries' => 'Paesi',
   'panel.figures.playlists' => 'Playlist',
+  'panel.figures.plays' => 'Ascolti',
   'panel.figures.pages' => 'Pagine',
   'panel.attention.songs_language' => 'Brani senza lingua',
   'panel.attention.songs_language_help' => 'La lingua è un tag del file audio.',

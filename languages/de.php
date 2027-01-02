@@ -860,6 +860,7 @@ return array (
   'panel.figures.album_artists' => 'Albumkünstler',
   'panel.figures.countries' => 'Länder',
   'panel.figures.playlists' => 'Playlists',
+  'panel.figures.plays' => 'Wiedergaben',
   'panel.figures.pages' => 'Seiten',
   'panel.attention.songs_language' => 'Titel ohne Sprache',
   'panel.attention.songs_language_help' => 'Die Sprache ist ein Tag der Audiodatei.',

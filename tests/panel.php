@@ -153,6 +153,10 @@ foreach (['style.css', 'site.js'] as $file) {
     same("notice of $file", 1, preg_match('~^/\*! Music Library \| .* MIT License .*' . App::WEBSITE . ' \*/\n~', visit($file)->body));
 }
 same('licence', [true, true], [str_contains(visit('')->body, App::LICENSE), str_contains(panel()->body, App::LICENSE)]);
+same('plays in the dashboard', true, str_contains(
+    panel()->body,
+    '</a></span> <strong>' . number_format($library->value('SELECT COUNT(*) FROM plays WHERE duplicate = 0')) . '</strong>'
+) && str_contains(panel()->body, 'href="/music/stats/"'));
 same('version in the panel', true, str_contains(panel()->body, App::VERSION));
 same('name of the project in the footer', true, str_contains(visit('')->body, 'Powered by <a href="' . App::WEBSITE . '"'));
 same('clean texts', false, str_contains((string) $settings->get('site.footer'), 'x('));

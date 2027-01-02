@@ -2388,6 +2388,9 @@ msgstr "Countries"
 msgid "panel.figures.playlists"
 msgstr "Playlists"
 
+msgid "panel.figures.plays"
+msgstr "Plays"
+
 msgid "panel.figures.pages"
 msgstr "Pages"
 

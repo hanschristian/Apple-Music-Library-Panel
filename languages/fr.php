@@ -860,6 +860,7 @@ return array (
   'panel.figures.album_artists' => 'Artistes d’album',
   'panel.figures.countries' => 'Pays',
   'panel.figures.playlists' => 'Playlists',
+  'panel.figures.plays' => 'Écoutes',
   'panel.figures.pages' => 'Pages',
   'panel.attention.songs_language' => 'Morceaux sans langue',
   'panel.attention.songs_language_help' => 'La langue est une balise du fichier audio.',

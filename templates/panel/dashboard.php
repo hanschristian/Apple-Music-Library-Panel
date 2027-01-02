@@ -13,7 +13,7 @@
 use MusicLibrary\Panel\Sections\Dashboard;
 
 $percent = static fn (int $part, int $whole): string => $whole ? (string) round(100 * $part / $whole) : '0';
-$addresses = ['songs' => 'songs/', 'albums' => 'albums/', 'album_artists' => 'artists/', 'countries' => 'country/', 'playlists' => 'playlist/'];
+$addresses = ['songs' => 'songs/', 'albums' => 'albums/', 'album_artists' => 'artists/', 'countries' => 'country/', 'playlists' => 'playlist/', 'plays' => 'stats/'];
 ?>
 <section class="card" aria-labelledby="library-h"><?= $form->head('library') ?>
 <ul class="tiles">

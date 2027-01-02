@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.65.1 · 2 Jan 2027
+
+### Added
+- **Library**, in the dashboard of the panel, has the number of plays: all the ones of the listening history, as on the home page. It leads to the statistics.
+
 ## 0.65.0 · 2 Jan 2027
 
 ### Added
