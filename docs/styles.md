@@ -34,6 +34,10 @@ The colours, the gradients and the fonts that the owner chooses are not in these
 - Variables go before the other properties. The prefix of a browser does not count for the order: `-webkit-mask` goes just before `mask`.
 - Each group is between `/* @group Name */` and `/* @end */`, which Espresso shows as a folder.
 - The steps of an animation have one line each.
+- The rules are the ones of the smallest screen. `media` adds what changes from each width, in `em`.
+- Texts and spaces are in `rem`, and only borders and shadows in `px`. Nothing sets the size of the text of the page in pixels.
+- The colours are variables of `variables`, or are mixed from them. A rule has no colour of its own.
+- No `!important`, except for `[hidden]` and for what each person asks of the browser, such as less motion.
 - The media and container queries go in the file `media`. Only the ones that are inside a `@supports` stay with their rules.
 
 ## When the order changes the result

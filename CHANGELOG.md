@@ -2,6 +2,22 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.59.0 · 2 Jan 2027
+
+### Changed
+- The whole front end, on the website, in the panel, in the editor and in the installer, follows one set of rules: [how the styles are written](docs/styles.md) and the [Definition of Done](docs/definition-of-done.md).
+- The styles start from the smallest screen. Sizes follow the size of the text that each person has in the browser, and every colour is a variable.
+- The size of the text, in **Theme**, is a share of that size, such as 100%. A size that was saved in pixels is changed to it.
+- Every field has a visible label, also the search, except the ones inside a table, whose column has the name. An error is said beside its field.
+- The names of the classes say what they are, and the HTML has no elements that only the design needed.
+- Links to other websites say the name of the website and not its address.
+- The lines of the chart of visits are also different without their colour.
+
+### Fixed
+- Some texts had too little contrast: the main buttons, the hearts, the chips of the dark theme, the headings of the footer and, on the pages with a photo behind, the header and the cards.
+- Some links and boxes to tick were smaller than 24 pixels.
+- Without styles, the title, the artist and the plays of each row were one word.
+
 ## 0.58.1 · 1 Jan 2027
 
 ### Fixed

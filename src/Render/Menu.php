@@ -147,7 +147,7 @@ final class Menu
             isset($this->sections[$to]) => $this->view->text->t("nav.{$this->sections[$to]}"),
             $other !== '' => $other,
             str_starts_with($to, 'own:') => $this->view->ownPages()[(int) substr($to, 4)]['title'] ?? $to,
-            self::isAddress($to) => trim((string) preg_replace('~^(https?://(www\.)?|mailto:)~i', '', $to), '/'),
+            self::isAddress($to) => str_starts_with(strtolower($to), 'mailto:') ? substr($to, 7) : View::siteName($to),
             $to === 'search/' => $this->view->text->t('search.title'),
             default => $this->view->pageName($to),
         };

@@ -14,7 +14,6 @@ $tag = ($ranked ??= false) ? 'ol' : 'ul';
 <<?= $tag ?> class="grid">
 <?php foreach ($albums as $album): ?>
 <?php $cover = $this->images->cover($album['path']) ?>
-<li><a href="<?= $this->url($album['path']) ?>" title="<?= self::e($album['title']) ?>"><?php if ($cover): ?><img class="cov" src="<?= $this->image($cover) ?>" alt="" width="300" height="300" loading="lazy" decoding="async"><?php else: ?><span class="cov nocover"></span><?php endif ?><span class="t"><?= self::e($this->cut($album['title'])) ?></span></a><span class="s"><?= $this->facts($artist ? $this->artist($album) : '', $this->year($album['year'])) ?></span><?= ($text = $note($album)) === '' ? '' : "<span class=\"s\">$text</span>" ?>
-
+<li><a href="<?= $this->url($album['path']) ?>" title="<?= self::e($album['title']) ?>"><?php if ($cover): ?><img class="thumbnail" src="<?= $this->image($cover) ?>" alt="" width="300" height="300" loading="lazy" decoding="async"><?php else: ?><span class="thumbnail nocover"></span><?php endif ?><span class="title"><?= self::e($this->cut($album['title'])) ?></span></a> <span class="detail"><?= $this->facts($artist ? $this->artist($album) : '', $this->year($album['year'])) ?></span><?= ($text = $note($album)) === '' ? '' : " <span class=\"detail\">$text</span>" ?></li>
 <?php endforeach ?>
 </<?= $tag ?>>

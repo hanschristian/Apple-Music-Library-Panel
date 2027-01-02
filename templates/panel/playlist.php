@@ -56,7 +56,7 @@ foreach (Playlists::SORTS as $sort) {
 <?php endif ?>
 </section>
 <?php else: ?>
-<section class="card" aria-labelledby="playlist-h"><?= $form->head($playlist['kind'] === 'folder' ? 'folder' : 'playlist', $playlist['path'] === null ? '' : $this->link($playlist['path'], $this->text->t('panel.view'), $this->text->t('panel.view_page'), ' class="pill"')) ?>
+<section class="card" aria-labelledby="<?= $playlist['kind'] === 'folder' ? 'folder' : 'playlist' ?>-h"><?= $form->head($playlist['kind'] === 'folder' ? 'folder' : 'playlist', $playlist['path'] === null ? '' : $this->link($playlist['path'], $this->text->t('panel.view'), $this->text->t('panel.view_page'), ' class="pill"')) ?>
 <?= $form->open('change', 'data-autosave') ?>
 <?php if ($isInMusic): ?>
 <div class="fields">
@@ -72,12 +72,12 @@ foreach (Playlists::SORTS as $sort) {
 <section class="card" aria-labelledby="playlist_image-h"><?= $form->head('playlist_image') ?>
 <div class="picture">
 <?php if ($playlist['path'] !== null && ($image = $this->playlistImage($playlist)) !== null): ?>
-<img src="<?= $this->url($image) ?>" alt="<?= $form->t('current_image') ?>" width="150" height="150">
+<img src="<?= $this->url($image) ?>" alt="<?= $form->t('current_image') ?>"<?= $this->dimensions($image) ?>>
 <?php endif ?>
 <?php if ($playlist['own_image'] !== null): ?>
-<?= $form->open('image-remove', 'data-live') ?><?= $form->button('remove', 'small') ?></form>
+<?= $form->open('image-remove', 'data-live') ?><?= $form->button('remove', 'minor') ?></form>
 <?php endif ?>
-<?= $form->open('image', 'data-live') ?><?= $form->input('image', 'image_file', '', ['type' => 'file', 'accept' => 'image/*', 'required' => true]) ?><?= $form->button('upload', 'small') ?></form>
+<?= $form->open('image', 'data-live') ?><?= $form->input('image', 'image_file', '', ['type' => 'file', 'accept' => 'image/*', 'required' => true]) ?><?= $form->button('upload', 'minor') ?></form>
 </div>
 </section>
 <?php if ($isWeb): ?>

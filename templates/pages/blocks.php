@@ -6,5 +6,5 @@
  */
 ?>
 <?= isset($page['crumbs']) ? $this->partial('crumbs', ['links' => $page['crumbs'], 'here' => $page['name']]) : '' ?>
-<?= $this->layout->has($page['type'], 'header') ? '' : '<h1 class="vh">' . self::e($page['name'] ?: $this->custom('title')) . '</h1>' ?>
+<?= $this->layout->has($page['type'], 'header') ? '' : '<h1 class="spoken">' . self::e($page['name'] ?: $this->custom('title')) . '</h1>' ?>
 <?= $this->blocks($page['type'], $page) ?>

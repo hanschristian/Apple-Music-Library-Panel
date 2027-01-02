@@ -12,9 +12,9 @@ $most = max(1, ...array_column($rows, 1));
 <ol class="bars">
 <?php foreach ($rows as $i => $row): ?>
 <?php [$name, $value] = $row ?>
-<li><span class="bl"><?= $ranked ? '<span class="i n">' . $i + 1 . '</span>' : '' ?><span class="t"><?= $name ?></span><?= $row[2] ?? '' ?><span class="v"><?= $kind === 'number' ? $this->number($value) : $this->value($value, $kind) ?></span></span>
+<li><span class="bar-text"><?= $ranked ? '<span class="place number">' . $i + 1 . '</span>' : '' ?> <span class="title"><?= $name ?></span><?= $row[2] ?? '' ?><span class="value"><?= $kind === 'number' ? $this->number($value) : $this->value($value, $kind) ?></span></span>
 <?php if ($kind !== 'ago'): ?>
-<span class="bar"><span style="width:<?= round(100 * $value / $most, 1) ?>%"></span></span>
-<?php endif ?>
+<span class="bar" style="--part:<?= round(100 * $value / $most, 1) ?>%"></span>
+<?php endif ?></li>
 <?php endforeach ?>
 </ol>

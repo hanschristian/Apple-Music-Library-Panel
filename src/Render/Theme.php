@@ -49,14 +49,14 @@ final class Theme
             'accent' => '#6c57ee', 'accent-mid' => '#8e7bfb', 'accent2' => '#bcaeff', 'accent-ink' => '#3023a3',
             'button' => '#5441cb', 'button-mid' => '#6551de', 'button2' => '#7561ea',
             'teal' => '#3db5aa', 'teal-mid' => '#72dacd', 'teal2' => '#b2f3ea', 'teal-ink' => '#0b4741',
-            'glass' => '#ffffff', 'inner' => '#ffffff', 'shadow' => '#281e5a', 'love' => '#c2225c',
+            'glass' => '#ffffff', 'inner' => '#ffffff', 'shadow' => '#281e5a', 'love' => '#a81a4e',
         ],
         'dark' => [
             'fg' => '#f2f0fa', 'muted' => '#c3bfd9', 'text2' => '#d9d6ea', 'link' => '#c4bbff',
             'accent' => '#6c57ee', 'accent-mid' => '#8e7bfb', 'accent2' => '#bcaeff', 'accent-ink' => '#f1eeff',
             'button' => '#5441cb', 'button-mid' => '#6551de', 'button2' => '#7561ea',
             'teal' => '#3db5aa', 'teal-mid' => '#72dacd', 'teal2' => '#b2f3ea', 'teal-ink' => '#d9fdf8',
-            'glass' => '#2c2848', 'inner' => '#ffffff', 'shadow' => '#05040a', 'love' => '#ff7aa6',
+            'glass' => '#2c2848', 'inner' => '#ffffff', 'shadow' => '#05040a', 'love' => '#ff94b8',
         ],
         // Gradients: angle and stops (colour, position and opacity). Spots of light: colour, x, y, size and opacity.
         'gradients' => [
@@ -88,7 +88,7 @@ final class Theme
         ],
         'glass' => ['blur' => 30, 'saturate' => 190, 'opacity' => 46, 'opacity_dark' => 78],
         'radius' => 34,
-        'font_size' => '16px',
+        'font_size' => '100%',
         'measure' => '74rem',
     ];
 
@@ -103,12 +103,12 @@ final class Theme
     {
         $theme = self::values($settings);
         $common = sprintf(
-            '--blur:%spx;--saturate:%s%%;--r-panel:%spx;--font-size:%s;--measure:%s;',
+            '--blur:%spx;--saturate:%s%%;--r-panel:%srem;--font-size:%s;--measure:%s;',
             $theme['glass']['blur'],
             $theme['glass']['saturate'],
-            $theme['radius'],
-            $theme['font_size'],
-            $theme['measure']
+            $theme['radius'] / 16,
+            self::relative($theme['font_size']),
+            self::relative($theme['measure'])
         );
         $light = self::mode($theme, 'light');
         $dark = self::mode($theme, 'dark');
@@ -116,6 +116,12 @@ final class Theme
         return self::fontFaces($settings, $base, $withAllFonts) . ":root{{$common}{$light}}"
             . "@media (prefers-color-scheme:dark){:root:not([data-theme=light]){{$dark}}}"
             . ":root[data-theme=dark]{{$dark}}\n";
+    }
+
+    /** A size that was saved in pixels, in the unit that follows the size of the text of each browser. */
+    public static function relative(string $size): string
+    {
+        return str_ends_with($size, 'px') ? (float) $size / 16 . 'rem' : $size;
     }
 
     /** @param array<string, mixed> $settings */
@@ -196,8 +202,8 @@ final class Theme
     public static function spots(array $spots): string
     {
         return implode(',', array_map(static fn (array $s): string => sprintf(
-            'radial-gradient(circle %spx at %s%% %s%%,%s,transparent 70%%)',
-            $s['size'],
+            'radial-gradient(circle %srem at %s%% %s%%,%s,transparent 70%%)',
+            $s['size'] / 16,
             $s['x'],
             $s['y'],
             self::colour($s['color'], $s['opacity'])

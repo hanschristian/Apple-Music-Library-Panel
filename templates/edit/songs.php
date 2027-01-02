@@ -39,7 +39,7 @@ $first = array_flip(Songs::FIRST);
 <details class="edit-options"><summary title="<?= $form->t('edit.more_fields_title') ?>"><?= $form->t('edit.more_fields') ?></summary>
 <?= $fields(array_diff_key($groups, $first), $rows) ?>
 </details>
-<p><button class="btn primary" title="<?= $form->t('buttons.correct_title') ?>"><?= $form->t('edit.save_songs', ['songs' => $count]) ?></button></p>
+<p><button type="submit" class="btn primary" title="<?= $form->t('buttons.correct_title') ?>"><?= $form->t('edit.save_songs', ['songs' => $count]) ?></button></p>
 </form>
 <?php foreach ($suggestions as $field => $texts): ?>
 <?= Form::suggestions("song-list-$field", $texts) ?>

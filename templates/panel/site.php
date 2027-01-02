@@ -16,10 +16,10 @@ $variables = ['site_title', 'tagline', 'updated', 'year', 'songs', 'albums', 'ar
 <section class="card" aria-labelledby="icon-h"><?= $form->head('icon') ?>
 <div class="picture">
 <?php if ($icon): ?>
-<img src="<?= $this->url($icon[180]) ?>" alt="<?= $form->t('current_image') ?>" width="90" height="90">
-<?= $form->open('icon-remove', 'data-live') ?><?= $form->button('remove', 'small') ?></form>
+<img src="<?= $this->url($icon[180]) ?>" alt="<?= $form->t('current_image') ?>" width="180" height="180">
+<?= $form->open('icon-remove', 'data-live') ?><?= $form->button('remove', 'minor') ?></form>
 <?php endif ?>
-<?= $form->open('icon', 'data-live') ?><?= $form->input('icon', 'icon_file', '', ['type' => 'file', 'accept' => 'image/png,image/webp,image/jpeg', 'required' => true]) ?><?= $form->button('upload', 'small') ?></form>
+<?= $form->open('icon', 'data-live') ?><?= $form->input('icon', 'icon_file', '', ['type' => 'file', 'accept' => 'image/png,image/webp,image/jpeg', 'required' => true]) ?><?= $form->button('upload', 'minor') ?></form>
 </div>
 </section>
 <section class="card" aria-labelledby="languages-h"><?= $form->head('languages') ?>

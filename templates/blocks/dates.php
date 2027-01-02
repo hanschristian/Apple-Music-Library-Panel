@@ -6,9 +6,9 @@ return [
     },
 
     'decades' => function (): void { ?>
-<div class="duo">
+<div class="parts">
 <?php foreach ($this->catalog->decades() as $decade => $years): ?>
-<section class="card" aria-labelledby="d-<?= $decade ?>"><div class="sechead"><h2 id="d-<?= $decade ?>"><?= $this->decade($decade) ?></h2><span class="m"><?= $this->n('units.song', array_sum($years)) ?></span></div>
+<section class="card" aria-labelledby="d-<?= $decade ?>"><div class="sechead"><h2 id="d-<?= $decade ?>"><?= $this->decade($decade) ?></h2><span class="note"><?= $this->n('units.song', array_sum($years)) ?></span></div>
 <?= $this->partial('years', ['years' => $years]) ?>
 </section>
 <?php endforeach ?>

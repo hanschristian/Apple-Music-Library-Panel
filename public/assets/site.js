@@ -53,11 +53,11 @@
     const input = element('input', { id: 'palette-q', name: 'q', type: 'search', autocomplete: 'off', maxLength: 100, placeholder: TEXTS.placeholder });
     const list = element('div', { id: 'palette-list', role: 'listbox', ariaLabel: TEXTS.results });
     const extra = element('div', { className: 'palette-extra' });
-    const status = element('p', { className: 'vh', role: 'status' });
+    const status = element('p', { className: 'spoken', role: 'status' });
     const key = (name) => element('kbd', { textContent: name });
-    const form = element('form', { className: 'palette-form', role: 'search', action: SEARCH },
-      element('label', { className: 'vh', htmlFor: 'palette-q', textContent: TEXTS.label }), input, key('Esc'));
-    const dialog = element('dialog', { className: 'palette', ariaLabel: TEXTS.title }, form,
+    const form = element('form', { className: 'palette-form', action: SEARCH },
+      element('label', { htmlFor: 'palette-q', textContent: TEXTS.title }), input, key('Esc'));
+    const dialog = element('dialog', { className: 'palette', ariaLabel: TEXTS.title }, element('search', {}, form),
       element('div', { className: 'palette-body' }, list, extra), status,
       element('p', { className: 'palette-keys' },
         element('span', {}, key('Enter'), ` ${TEXTS.enter}`),
@@ -117,7 +117,7 @@
         element('span', { className: 'overline', ariaHidden: 'true', textContent: group.name }),
         ...group.items.map(([name, detail, url]) => {
           const option = element('div', { id: `option-${count++}`, role: 'option' },
-            element('span', { textContent: name }), element('span', { className: 'm', textContent: detail }));
+            element('span', { textContent: name }), element('span', { className: 'note', textContent: detail }));
           option.dataset.url = url;
           option.addEventListener('click', () => go(option));
           return option;
@@ -214,16 +214,16 @@
     });
   }
 
-  const equalizer = () => element('span', { className: 'eq', ariaHidden: 'true' }, element('i'), element('i'), element('i'));
+  const note = () => element('span', { className: 'playing', ariaHidden: 'true', textContent: '♪' });
 
   function mark(place, before) {
     place.classList.add('np-on');
-    before.before(equalizer());
+    before.before(note());
   }
 
   function unmark(place) {
     place.classList.remove('np-on');
-    place.querySelector('.eq')?.remove();
+    place.querySelector('.playing')?.remove();
   }
 
   /* The rows and the page of the song that plays */
@@ -240,7 +240,7 @@
     const header = document.querySelector('[data-song]');
     if (header && location.pathname === path) {
       header.classList.add('np-on');
-      header.querySelector('h1').prepend(equalizer());
+      header.querySelector('h1').prepend(note());
     }
   }
 
@@ -256,7 +256,7 @@
       if (!answer.ok) return;
       const now = new DOMParser().parseFromString(await answer.text(), 'text/html').querySelector('[data-nowplaying]');
       document.querySelector('[data-nowplaying]')?.replaceWith(now);
-      markSong(now.dataset.nowplaying === 'live' ? now.querySelector('a.t')?.pathname : null);
+      markSong(now.dataset.nowplaying === 'live' ? now.querySelector('a.title')?.pathname : null);
       times();
     } catch { /* Without connection, the page stays as it is */ }
   }
@@ -269,9 +269,9 @@
   /* Only one thing plays at a time. */
   document.addEventListener('play', ({ target: player }) => {
     all('audio').filter((other) => other !== player).forEach((other) => other.pause());
-    if (!player.closest('#player')) close();
+    if (!player.closest('.docked')) close();
     const station = player.closest('[data-station]');
-    if (station && !station.classList.contains('np-on')) mark(station, station.querySelector('.t'));
+    if (station && !station.classList.contains('np-on')) mark(station, station.querySelector('.title'));
   }, true);
   ['pause', 'ended', 'error'].forEach((name) => document.addEventListener(name, ({ target }) => {
     const station = target.closest?.('[data-station]');
@@ -526,7 +526,7 @@
   });
 
   /* ---- 6. The player that stays ---- */
-  const dock = () => document.getElementById('player');
+  const dock = () => document.querySelector('.docked');
   const playingHere = () => all('main :is(.queue, .player) audio').find((audio) => !audio.paused);
 
   let pressed = null;
@@ -547,7 +547,7 @@
     place(player);
   }
 
-  const corner = (audio) => element('aside', { id: 'player', ariaLabel: audio.getAttribute('aria-label') });
+  const corner = (audio) => element('aside', { className: 'docked', ariaLabel: audio.getAttribute('aria-label') });
 
   /* Plays the song, album or station of an image, with the player of its page. */
   async function playImage(link) {
@@ -653,7 +653,7 @@
   }
 
   document.addEventListener('click', (event) => {
-    const button = event.target.closest('.plays button, #player .close');
+    const button = event.target.closest('.plays button, .docked .close');
     if (button?.matches('.close')) {
       close();
       (pressed?.isConnected ? pressed : document.querySelector('.plays button'))?.focus({ preventScroll: true });
@@ -662,7 +662,7 @@
       playVideo(button);
     }
     const link = event.target.closest('a[href]');
-    if (!link || event.defaultPrevented || link.target || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (link.matches('.play')) {
       event.preventDefault();
       playImage(link);

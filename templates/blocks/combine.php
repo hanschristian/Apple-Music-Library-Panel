@@ -8,7 +8,7 @@ return [
         $chosen = $page['combination']->chosen;
         $totals = $page['totals'];
         $library = $this->catalog->summary(Scope::all()); ?>
-<section class="card highlight" aria-labelledby="combine-h"><?= $chosen ? "<p class=\"kicker\">{$this->t('combine.title')}</p>" : '' ?><h1 id="combine-h" class="cl2"><?= self::e($page['name']) ?></h1>
+<section class="card highlight" aria-labelledby="combine-h"><?= $chosen ? "<p class=\"kicker\">{$this->t('combine.title')}</p>" : '' ?><h1 id="combine-h" class="long-title"><?= self::e($page['name']) ?></h1>
 <?= $chosen ? '' : "<p class=\"lead\">{$this->t('combine.intro')}</p>" ?>
 <?= $this->partial('combine', ['id' => 'combine', 'choices' => $page['choices'], 'chosen' => $page['combination']->slugs()]) ?>
 <?php if ($totals && $totals['songs']): ?>
@@ -18,7 +18,7 @@ return [
 <?php endforeach ?>
 <div class="inner"><dt><?= $this->t('fields.duration.label') ?></dt><dd><?= self::e($this->text->totalLength($totals['length'])) ?></dd></div>
 </dl>
-<p class="more m"><?= $this->facts(
+<p class="more note"><?= $this->facts(
     $this->t('combine.share', [
         'songs' => $this->text->percent($totals['songs'], $library['songs']),
         'plays' => $this->text->percent($totals['plays'], $library['plays']),
@@ -48,7 +48,7 @@ return [
         }
         $charts = array_filter($charts);
         if ($charts): ?>
-<div class="duo">
+<div class="parts">
 <?php foreach ($charts as $kind => $rows): ?>
 <section class="card" aria-labelledby="by-<?= $kind ?>"><h2 id="by-<?= $kind ?>"><?= $this->t("modules.stats.charts.$titles[$kind].title") ?></h2>
 <?= $this->partial('bars', ['rows' => $rows, 'kind' => 'number']) ?>

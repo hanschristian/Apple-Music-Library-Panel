@@ -4,7 +4,7 @@ return [
     'header' => function (array $page): void {
         $text = '<p class="lead">' . $this->t('recommend.intro') . '</p>';
         if ($this->takes('recommend')) {
-            $text .= '<form action="' . $this->url('recommend/') . '"><button class="btn primary" name="write" title="'
+            $text .= '<form action="' . $this->url('recommend/') . '"><button type="submit" class="btn primary" name="write" title="'
                 . $this->t('recommend.write_title') . '">' . $this->t('recommend.write') . '</button></form>';
         }
         echo $this->partial('header', ['title' => $page['name'], 'text' => $text]);
@@ -22,7 +22,7 @@ return [
 <?php endforeach ?>
 </ul>
 <?php else: ?>
-<p class="m"><?= $this->t('recommend.none') ?></p>
+<p class="note"><?= $this->t('recommend.none') ?></p>
 <?php endif ?>
 </section>
 <?php },

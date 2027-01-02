@@ -5,11 +5,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $this->t('panel.name') ?></title>
+<meta name="description" content="<?= $this->t('panel.description') ?>">
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="<?= $this->url('admin/panel.css') ?>">
 </head>
 <body class="own panel door">
-<main>
+<a class="skip" href="#main" title="<?= $this->t('titles.skip') ?>"><?= $this->t('skip') ?></a>
+<main id="main">
 <h1><?= $this->t('panel.name') ?></h1>
 <div class="card"><p><?= $this->t('panel.no_secret') ?></p>
 <pre><code>[security]

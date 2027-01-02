@@ -5,12 +5,12 @@ if ($pager['total'] < 2) {
 }
 $address = fn (int $number): string => $this->url("admin/{$pager['base']}&page=$number");
 ?>
-<nav class="pages" aria-label="<?= $this->t('panel.pages_label') ?>">
+<nav class="pages" aria-label="<?= $this->t('panel.pages_label') ?>"><ul>
 <?php if ($pager['number'] > 1): ?>
-<a class="btn small" href="<?= $address($pager['number'] - 1) ?>" rel="prev" title="<?= $this->t('panel.previous_title') ?>"><?= $this->t('panel.previous') ?></a>
+<li><a class="btn minor" href="<?= $address($pager['number'] - 1) ?>" rel="prev" title="<?= $this->t('panel.previous_title') ?>"><?= $this->t('panel.previous') ?></a></li>
 <?php endif ?>
-<span><?= $this->pageOf($pager) ?></span>
+<li aria-current="page"><?= $this->pageOf($pager) ?></li>
 <?php if ($pager['number'] < $pager['total']): ?>
-<a class="btn small" href="<?= $address($pager['number'] + 1) ?>" rel="next" title="<?= $this->t('panel.next_title') ?>"><?= $this->t('panel.next') ?></a>
+<li><a class="btn minor" href="<?= $address($pager['number'] + 1) ?>" rel="next" title="<?= $this->t('panel.next_title') ?>"><?= $this->t('panel.next') ?></a></li>
 <?php endif ?>
-</nav>
+</ul></nav>

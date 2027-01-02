@@ -21,6 +21,8 @@ An issue is closed when every point that applies to it is met.
 - [ ] Acronyms use `<abbr title="">`.
 - [ ] Every link and action button has a `title` that describes its content or function.
 - [ ] Text and controls meet WCAG 2.2 level AA in the light and dark themes.
+- [ ] Every field has a visible label, or the heading of its column in a table, and its error is beside it.
+- [ ] It can be read and used without styles, without JavaScript, only with the keyboard, at 320 px and with the text at 200%.
 
 ## Privacy and security
 

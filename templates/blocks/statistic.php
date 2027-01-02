@@ -10,7 +10,7 @@ return [
     'values' => function (array $page): void {
         $rows = Statistics::rows($page['chart'], $this); ?>
 <section class="card" aria-label="<?= self::e($page['name']) ?>">
-<?= $rows ? $this->partial('bars', ['rows' => $rows, 'kind' => 'number']) : '<p class="m">' . $this->t('modules.stats.empty') . '</p>' ?>
+<?= $rows ? $this->partial('bars', ['rows' => $rows, 'kind' => 'number']) : '<p class="note">' . $this->t('modules.stats.empty') . '</p>' ?>
 </section>
 <?php },
 ];

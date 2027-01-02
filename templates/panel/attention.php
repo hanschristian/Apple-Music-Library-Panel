@@ -19,11 +19,11 @@ $asksCountry = $list === 'artists_country';
 <?php endif ?>
 <?php if ($items): ?>
 <?= $asksCountry ? $form->open('countries', 'data-live') : '' ?>
-<div class="scroll"><table>
+<div class="scroll"><table><caption class="spoken"><?= $form->t("attention.$list") ?></caption>
 <thead><tr><th scope="col"><?= $form->t('name_column') ?></th><?= $hasDetail ? "<th scope=\"col\">{$form->t('detail_column')}</th>" : '' ?><?= $asksCountry ? "<th scope=\"col\">{$this->t('table.country')}</th>" : '' ?></tr></thead>
 <tbody>
 <?php foreach ($items as $item): ?>
-<tr><td><?= $this->link($item['path'], $item['name'], $this->text->t('panel.view_page')) ?></td><?= $hasDetail ? '<td>' . self::e($item['detail']) . '</td>' : '' ?>
+<tr><th scope="row"><?= $this->link($item['path'], $item['name'], $this->text->t('panel.view_page')) ?></th><?= $hasDetail ? '<td>' . self::e($item['detail']) . '</td>' : '' ?>
 <?php if ($asksCountry): ?>
 <?php
         $text = $sent[$item['id']] ?? '';

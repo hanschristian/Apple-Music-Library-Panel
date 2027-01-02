@@ -17,16 +17,13 @@ $before = 0;
 ?>
 <nav class="pager" aria-label="<?= $this->t('pager.label') ?>"><ul>
 <?php if ($pager['previous'] !== null): ?>
-<li><?= $this->link($pager['previous'], $this->text->t('pager.previous'), $this->text->t('pager.previous_title'), ' rel="prev"') ?>
-
+<li><?= $this->link($pager['previous'], $this->text->t('pager.previous'), $this->text->t('pager.previous_title'), ' rel="prev"') ?></li>
 <?php endif ?>
 <?php foreach ($near as $n): ?>
-<?= $n - $before > 1 ? '<li><span>…</span>' : '' ?><li><?= $this->link($path($n), (string) $n, $this->text->t('pager.page_title', ['n' => $n]), $n === $pager['number'] ? ' aria-current="page"' : '') ?>
-
+<?= $n - $before > 1 ? '<li><span>…</span></li>' : '' ?><li><?= $this->link($path($n), (string) $n, $this->text->t('pager.page_title', ['n' => $n]), $n === $pager['number'] ? ' aria-current="page"' : '') ?></li>
 <?php $before = $n ?>
 <?php endforeach ?>
 <?php if ($pager['next'] !== null): ?>
-<li><?= $this->link($pager['next'], $this->text->t('pager.next'), $this->text->t('pager.next_title'), ' rel="next"') ?>
-
+<li><?= $this->link($pager['next'], $this->text->t('pager.next'), $this->text->t('pager.next_title'), ' rel="next"') ?></li>
 <?php endif ?>
 </ul></nav>

@@ -20,8 +20,8 @@ const Forms = (() => {
   function say(text, kind) {
     clearTimeout(timer);
     message.textContent = text;
-    message.className = kind;
-    if (kind === 'good') timer = setTimeout(() => { message.textContent = ''; message.className = ''; }, 4000);
+    message.className = `message ${kind}`;
+    if (kind === 'good') timer = setTimeout(() => { message.textContent = ''; message.className = 'message'; }, 4000);
   }
 
   function later(work) {
@@ -34,12 +34,16 @@ const Forms = (() => {
 
   /* ---- 1. Each field when it changes ---- */
   function mark(field, text) {
-    field.closest('.field, .checks, td, li, label')?.querySelector('.error.now')?.remove();
+    document.getElementById('error-now')?.remove();
     field.toggleAttribute('aria-invalid', false);
+    const about = (field.getAttribute('aria-describedby') || '').split(' ').filter((id) => id && id !== 'error-now');
     if (text) {
       field.setAttribute('aria-invalid', 'true');
-      (field.closest('.field, .checks, td, li') || field.parentNode).append(element('p', { className: 'error now', textContent: text }));
+      about.push('error-now');
+      (field.closest('.field, .checks, td, li') || field.parentNode).append(element('p', { id: 'error-now', className: 'error now', textContent: text }));
     }
+    if (about.length) field.setAttribute('aria-describedby', about.join(' '));
+    else field.removeAttribute('aria-describedby');
   }
 
   async function save(form, field, show) {
@@ -171,11 +175,12 @@ const Forms = (() => {
     };
     // A second press leaves the text as a paragraph again.
     const block = (name) => run('formatBlock', document.queryCommandValue('formatBlock') === name ? 'p' : name);
-    const tool = (name, sign, work) => element('button', { type: 'button', className: 'mini', title: TEXTS[name], ariaLabel: TEXTS[name], onclick: work, innerHTML: sign });
+    const tool = (name, sign, work) => element('button', { type: 'button', className: 'mini', title: TEXTS[name], ariaLabel: TEXTS[name], onclick: work, textContent: sign });
 
-    const url = element('input', { type: 'text', inputMode: 'url', placeholder: 'https://', ariaLabel: TEXTS.address, title: TEXTS.address });
-    const about = element('input', { type: 'text', placeholder: TEXTS.link_title, ariaLabel: TEXTS.link_title, title: TEXTS.link_title });
-    const link = element('span', { className: 'tools-link', hidden: true }, url, about, tool('link_add', '✓', addLink));
+    const url = element('input', { type: 'text', inputMode: 'url', placeholder: 'https://', title: TEXTS.address });
+    const about = element('input', { type: 'text', title: TEXTS.link_title });
+    const link = element('span', { className: 'tools-link', hidden: true },
+      element('label', { textContent: TEXTS.address }, url), element('label', { textContent: TEXTS.link_title }, about), tool('link_add', '✓', addLink));
     function addLink() {
       link.hidden = true;
       if (!range || !url.value.trim()) return;
@@ -201,12 +206,12 @@ const Forms = (() => {
     const tools = element('div', { className: 'tools', role: 'toolbar', ariaLabel: TEXTS.tools },
       tool('heading', 'H2', () => block('h2')),
       tool('subheading', 'H3', () => block('h3')),
-      tool('bold', '<b>B</b>', () => run('bold')),
-      tool('italic', '<i>I</i>', () => run('italic')),
+      tool('bold', 'B', () => run('bold')),
+      tool('italic', 'I', () => run('italic')),
       tool('list', '•', () => run('insertUnorderedList')),
       tool('numbers', '1.', () => run('insertOrderedList')),
       tool('quote', '”', () => block('blockquote')),
-      tool('link', '<u>A</u>', () => {
+      tool('link', 'A', () => {
         const selection = getSelection();
         range = selection.rangeCount && text.contains(selection.anchorNode) ? selection.getRangeAt(0).cloneRange() : null;
         const old = range && selection.anchorNode.parentElement.closest('a');

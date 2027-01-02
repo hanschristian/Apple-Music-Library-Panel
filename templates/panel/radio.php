@@ -45,23 +45,23 @@ $field = function (string $name, array $attributes = []) use ($form, $station, $
 <?php if ($place['state'] === 'several'): ?>
 <?= $form->open('save', 'data-live') ?><?= $form->hidden('country', $station['country'] ?? '') ?><p><?= $form->t('radio.which_city') ?></p><ul class="pills">
 <?php foreach ($place['names'] as $name): ?>
-<li><button class="pill" name="city" value="<?= self::e($name) ?>" title="<?= $form->t('radio.choose_city', ['name' => $name]) ?>"><?= self::e($name) ?></button>
+<li><button type="submit" class="pill" name="city" value="<?= self::e($name) ?>" title="<?= $form->t('radio.choose_city', ['name' => $name]) ?>"><?= self::e($name) ?></button></li>
 <?php endforeach ?>
 </ul></form>
 <?php endif ?>
-<?= $form->open('test', 'data-live') ?><p><?= $form->button('test', 'small') ?></p></form>
+<?= $form->open('test', 'data-live') ?><p><?= $form->button('test', 'minor') ?></p></form>
 <?php endif ?>
 </section>
 <?php if (!$isNew): ?>
 <section class="card" aria-labelledby="logo-h"><?= $form->head('logo') ?>
 <div class="picture">
 <?php if (($logo = $this->stationLogo($station)) !== null): ?>
-<img src="<?= $this->url($logo) ?>" alt="<?= $form->t('current_image') ?>" width="110" height="110">
+<img src="<?= $this->url($logo) ?>" alt="<?= $form->t('current_image') ?>"<?= $this->dimensions($logo) ?>>
 <?php endif ?>
 <?php if ($station['own_image'] !== null): ?>
-<?= $form->open('logo-remove', 'data-live') ?><?= $form->button('remove', 'small') ?></form>
+<?= $form->open('logo-remove', 'data-live') ?><?= $form->button('remove', 'minor') ?></form>
 <?php endif ?>
-<?= $form->open('logo', 'data-live') ?><?= $form->input('logo', 'image_file', '', ['type' => 'file', 'accept' => 'image/*', 'required' => true]) ?><?= $form->button('upload', 'small') ?></form>
+<?= $form->open('logo', 'data-live') ?><?= $form->input('logo', 'image_file', '', ['type' => 'file', 'accept' => 'image/*', 'required' => true]) ?><?= $form->button('upload', 'minor') ?></form>
 </div>
 </section>
 <?php if (Radios::isDeletable($station)): ?>

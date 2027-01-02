@@ -5,6 +5,7 @@ namespace MusicLibrary\Panel;
 
 use DateTimeZone;
 use MusicLibrary\I18n\Languages;
+use MusicLibrary\Render\Theme;
 use MusicLibrary\Render\View;
 
 /** HTML of the forms of the panel. Its methods return HTML, already escaped. */
@@ -46,7 +47,7 @@ final class Form
     /** @param string $text key of panel.buttons, which has the title in <key>_title */
     public function button(string $text, string $class = '', string $attributes = ''): string
     {
-        return '<button class="btn' . ($class === '' ? '' : " $class") . "\"$attributes title=\""
+        return '<button type="submit" class="btn' . ($class === '' ? '' : " $class") . "\"$attributes title=\""
             . $this->t("buttons.{$text}_title") . '">' . $this->t("buttons.$text") . '</button>';
     }
 
@@ -115,9 +116,10 @@ final class Form
     {
         $id = $this->id($name);
         $off = $value === '1' ? "<input type=\"hidden\" name=\"$name\" value=\"0\">" : '';
-        return "<label class=\"check\" for=\"$id\">$off<input type=\"checkbox\" id=\"$id\" name=\"$name\" value=\""
-            . View::e($value) . '"' . ($isOn ? ' checked' : '') . "><span>$html"
-            . ($hint === '' ? '' : "<small>$hint</small>") . '</span></label>';
+        $check = "<label class=\"check\" for=\"$id\">$off<input type=\"checkbox\" id=\"$id\" name=\"$name\" value=\""
+            . View::e($value) . '"' . ($isOn ? ' checked' : '') . ($hint === '' ? '' : " aria-describedby=\"$id-hint\"")
+            . "><span>$html</span></label>";
+        return $hint === '' ? $check : "<div class=\"field\">$check<p class=\"hint\" id=\"$id-hint\">$hint</p></div>";
     }
 
     /**
@@ -140,7 +142,7 @@ final class Form
             'html' => $this->area($name, $label, $value, ['data-editor' => true, 'rows' => 6]),
             'code' => $this->input($name, $label, $value, ['maxlength' => 300, 'spellcheck' => 'false']),
             'words' => $this->area($name, $label, implode("\n", $value), ['rows' => 5]),
-            'length' => $this->input($name, $label, $value, ['size' => 8]),
+            'length' => $this->input($name, $label, Theme::relative((string) $value), ['size' => 8]),
             'whole' => $this->input($name, $label, $value, ['type' => 'number', 'required' => true] + $range),
             'decimal' => $this->input($name, $label, $value, ['type' => 'number', 'step' => 0.1, 'required' => true] + $range),
             'colour' => $this->input($name, $label, $value, ['type' => 'color']),
@@ -176,7 +178,7 @@ final class Form
     {
         $html = "<datalist id=\"$id\">";
         foreach ($values as $value) {
-            $html .= '<option value="' . View::e($value) . '">';
+            $html .= '<option value="' . View::e($value) . '"></option>';
         }
         return "$html</datalist>";
     }

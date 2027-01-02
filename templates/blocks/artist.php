@@ -5,7 +5,7 @@ $photo = function (array $artist, string $class = ''): string {
     if ($photo !== null) {
         $alt = $this->t($artist['members'] ? 'alt.artist_mosaic' : 'alt.artist_photo', ['name' => $artist['name']]);
         return "<img class=\"cover$class\" src=\"{$this->image($photo['large'])}\" srcset=\"{$this->image($photo['small'])}"
-            . " 300w, {$this->image($photo['large'])} 600w\" sizes=\"(max-width: 920px) 160px, 340px\" alt=\"$alt\""
+            . " 300w, {$this->image($photo['large'])} 600w\" sizes=\"(max-width: 57.5em) 10rem, 21rem\" alt=\"$alt\""
             . ' width="600" height="600" fetchpriority="high">';
     }
     // Without a photo, the cover of the most recent album.
@@ -23,7 +23,7 @@ $photo = function (array $artist, string $class = ''): string {
 
 return [
     'photo' => function (array $page) use ($photo): void { ?>
-<section class="card art cvc" aria-label="<?= $this->t('alt.artist_photo', ['name' => $page['artist']['name']]) ?>"><?= $this->replaceable($photo($page['artist']), $this->images->isChosen($page['artist']['path'])) ?></section>
+<section class="card art art-aside" aria-label="<?= $this->t('alt.artist_photo', ['name' => $page['artist']['name']]) ?>"><?= $this->replaceable($photo($page['artist']), $this->images->isChosen($page['artist']['path'])) ?></section>
 <?php },
 
     'listen' => function (array $page): void {
@@ -40,8 +40,8 @@ return [
             $list
         ));
         $links = array_map(function (string $url): string {
-            $text = (string) preg_replace('~^https?://(www\.)?~', '', $url);
-            return $this->external($url, mb_strimwidth($text, 0, 40, '…'), $this->text->t('titles.external'));
+            return $this->external($url, self::siteName($url), $this->text->t('titles.external') . ': '
+                . mb_strimwidth((string) preg_replace('~^https?://(www\.)?~', '', $url), 0, 80, '…'));
         }, array_slice($discogs['links'] ?? [], 0, 8));
         $country = $artist['country'] === null ? []
             : [['kind' => 'country', 'name' => $artist['country'], 'path' => $artist['country_path']]];
@@ -64,11 +64,11 @@ return [
         $artist = $page['artist']; ?>
 <section <?= $this->highlight() ?> aria-labelledby="artist-h">
 <?php if ($this->layout->has('artist', 'photo')): ?>
-<div class="cvn"><?= $this->replaceable($photo($artist, ' small'), $this->images->isChosen($artist['path'])) ?></div>
+<div class="art-head"><?= $this->replaceable($photo($artist, ' small'), $this->images->isChosen($artist['path'])) ?></div>
 <?php endif ?>
 <div class="htext"><p class="kicker"><?= $this->t('kind.artist') ?></p>
-<h1 id="artist-h" class="cl2"><?= self::e($artist['name']) ?></h1>
-<p class="m"><?= $this->facts(
+<h1 id="artist-h" class="long-title"><?= self::e($artist['name']) ?></h1>
+<p class="note"><?= $this->facts(
     $artist['albums'] ? $this->n('units.album', $artist['albums']) : '',
     $this->n('units.song', $artist['songs']),
     $artist['plays'] ? $this->n('units.play', $artist['plays']) : '',

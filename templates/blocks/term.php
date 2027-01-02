@@ -9,12 +9,12 @@ return [
             'artists' => $this->text->n('units.artist', count($page['artists'])),
         ]); ?>
 <section <?= $this->highlight() ?> aria-labelledby="term-h"><div class="htext"><p class="kicker"><?= $this->t("kind.{$term['kind']}") ?></p>
-<h1 id="term-h" class="cl2"><?= self::e($page['name']) ?></h1>
-<p class="m"><?= $this->facts($summary, self::e($this->text->totalLength($term['length'])), $this->pageOf($page['pager'])) ?></p>
+<h1 id="term-h" class="long-title"><?= self::e($page['name']) ?></h1>
+<p class="note"><?= $this->facts($summary, self::e($this->text->totalLength($term['length'])), $this->pageOf($page['pager'])) ?></p>
 <?= $this->crossForm($page, ($page['decades'] ? '<p class="chips">' . implode(' ', array_map(
     fn (string $decade): string => $this->cross($page, ['kind' => 'decade', 'name' => $decade, 'path' => "date/$decade/"]),
     $page['decades']
-)) . '</p>' : '') . "<button class=\"btn small\" title=\"{$this->t('combine.from_title', ['name' => $page['name']])}\">{$this->t('combine.from')}</button>") ?>
+)) . '</p>' : '') . "<button type=\"submit\" class=\"btn minor\" title=\"{$this->t('combine.from_title', ['name' => $page['name']])}\">{$this->t('combine.from')}</button>") ?>
 
 </div></section>
 <?php },
@@ -33,8 +33,7 @@ return [
         if ($page['artists']): ?>
 <section class="card" aria-labelledby="artists-h"><h2 id="artists-h"><?= $this->t('headings.artists') ?></h2><ul class="cols">
 <?php foreach ($page['artists'] as $artist): ?>
-<li><?= $this->artist($artist) ?><?= $artist['albums'] ? " <span class=\"m\">{$this->n('units.album', $artist['albums'])}</span>" : '' ?>
-
+<li><?= $this->artist($artist) ?><?= $artist['albums'] ? " <span class=\"note\">{$this->n('units.album', $artist['albums'])}</span>" : '' ?></li>
 <?php endforeach ?>
 </ul></section>
 <?php endif;

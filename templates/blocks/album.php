@@ -10,7 +10,7 @@ $cover = function (array $album, string $class = ''): string {
 
 return [
     'cover' => function (array $page) use ($cover): void { ?>
-<section class="card art cvc" aria-label="<?= $this->t('alt.cover', ['title' => $page['album']['title']]) ?>"><?= $this->replaceable($cover($page['album']), $this->images->isChosen($page['album']['path'])) ?></section>
+<section class="card art art-aside" aria-label="<?= $this->t('alt.cover', ['title' => $page['album']['title']]) ?>"><?= $this->replaceable($cover($page['album']), $this->images->isChosen($page['album']['path'])) ?></section>
 <?php },
 
     // The same players as those of a song, with all the songs of the album.
@@ -62,13 +62,13 @@ return [
         $discs = count(array_unique(array_map(static fn (array $s): int => $s['disc'] ?: 1, $album['tracks']))); ?>
 <section <?= $this->highlight() ?> aria-labelledby="album-h">
 <?php if ($this->layout->has('album', 'cover')): ?>
-<div class="cvn"><?= $this->replaceable($cover($album, ' small'), $this->images->isChosen($album['path'])) ?></div>
+<div class="art-head"><?= $this->replaceable($cover($album, ' small'), $this->images->isChosen($album['path'])) ?></div>
 <?php endif ?>
 <div class="htext"><p class="kicker"><?= $this->t($album['compilation'] ? 'kind.compilation' : 'kind.album') ?></p>
-<h1 id="album-h" class="cl2"><?= self::e($album['title']) ?></h1>
+<h1 id="album-h" class="long-title"><?= self::e($album['title']) ?></h1>
 <p class="by"><?= $this->artist($album) ?></p>
 <p class="chips"><?= $this->year($album['year']) ?> <?= $this->terms([...$album['genres'], ...$album['languages'], ...$country]) ?></p>
-<p class="m"><?= $this->facts(
+<p class="note"><?= $this->facts(
     $this->n('units.song', $album['songs']),
     $this->text->length($album['length']),
     $discs > 1 ? $this->n('units.disc', $discs) : '',
@@ -90,8 +90,7 @@ return [
 <?= count($discs) > 1 ? '<h3>' . $this->t('table.disc', ['n' => $disc]) . '</h3>' : '' ?>
 <ol class="tracks">
 <?php foreach ($songs as $song): ?>
-<li><span class="i n"><?= $song['track'] ?></span><span class="main"><span class="t"><?= $this->playButton($song) . $this->song($song) ?></span><?= $artists ? '<span class="s">' . $this->artist($song) . '</span>' : '' ?></span><?php if (isset($is['plays'])): ?><span class="v n" title="<?= $this->t('table.plays') ?>"><?= $song['plays'] ? $this->number($song['plays']) : '' ?></span><?php endif ?><?php if (isset($is['time'])): ?><span class="v n" title="<?= $this->t('table.time') ?>"><?= $this->text->length($song['length']) ?></span><?php endif ?>
-
+<li><span class="place number"><?= $song['track'] ?></span> <span class="main"><span class="title"><?= $this->playButton($song) . $this->song($song) ?></span><?= $artists ? ' <span class="detail">' . $this->artist($song) . '</span>' : '' ?></span><?php if (isset($is['plays'])): ?> <span class="value number" title="<?= $this->t('table.plays') ?>"><?= $song['plays'] ? $this->number($song['plays']) : '' ?></span><?php endif ?><?php if (isset($is['time'])): ?> <span class="value number" title="<?= $this->t('table.time') ?>"><?= $this->text->length($song['length']) ?></span><?php endif ?></li>
 <?php endforeach ?>
 </ol>
 <?php endforeach ?>

@@ -550,9 +550,9 @@ msgstr "Ir a la página de la emisora"
 msgid "titles.listen"
 msgstr "Buscarlo en {service}"
 
-#. Open the stream in a new tab
+#. Open the stream
 msgid "titles.stream"
-msgstr "Abrir la emisión en una pestaña nueva"
+msgstr "Abrir la emisión"
 
 #. Official website of the station
 msgid "titles.website"
@@ -868,9 +868,9 @@ msgstr "Reproducir {name}"
 msgid "radio.open_stream"
 msgstr "Abrir emisión"
 
-#. (plain HTTP: opens in its own tab)
+#. (plain HTTP)
 msgid "radio.http_note"
-msgstr "(HTTP sin cifrar: se abre en su propia pestaña)"
+msgstr "(HTTP sin cifrar)"
 
 #. {time}, counted since {date}
 msgid "radio.listened_since"
@@ -2576,10 +2576,6 @@ msgstr "Ver las canciones que cumplen todo esto, con sus estadísticas"
 msgid "js.title"
 msgstr "Buscar"
 
-#. Search songs, albums, artists, genres and playlists
-msgid "js.label"
-msgstr "Buscar canciones, álbumes, artistas, géneros y listas"
-
 #. Songs, albums, artists, genres, playlists
 msgid "js.placeholder"
 msgstr "Canciones, álbumes, artistas, géneros, listas"
@@ -2691,6 +2687,10 @@ msgstr "La biblioteca no se puede mostrar en este momento. Vuelve a intentarlo e
 #. Control panel
 msgid "panel.name"
 msgstr "Panel de control"
+
+#. Management of the website: library, appearance and settings.
+msgid "panel.description"
+msgstr "Gestión de la web: biblioteca, aspecto y ajustes."
 
 #. Sections of the panel
 msgid "panel.nav_label"
@@ -4542,17 +4542,17 @@ msgstr "Esquinas de las tarjetas (px)"
 msgid "panel.settings.theme.font_size"
 msgstr "Tamaño del texto"
 
-#. A number with its unit, such as 16px or 1rem.
+#. A share of the size that each browser has, such as 100% or 110%.
 msgid "panel.settings.theme.font_size_hint"
-msgstr "Un número con su unidad, como 16px o 1rem."
+msgstr "Una parte del tamaño que tiene cada navegador, como 100% o 110%."
 
 #. Width of the page
 msgid "panel.settings.theme.measure"
 msgstr "Ancho de la página"
 
-#. A number with its unit, such as 74rem or 1200px.
+#. A number with its unit, such as 74rem.
 msgid "panel.settings.theme.measure_hint"
-msgstr "Un número con su unidad, como 74rem o 1200px."
+msgstr "Un número con su unidad, como 74rem."
 
 #. Keep the visits for
 msgid "panel.settings.analytics.retention_months"
@@ -4946,6 +4946,14 @@ msgstr "Solo si no es uno de los candidatos."
 msgid "panel.discogs.address_none"
 msgstr "Dirección o número de su disco en Discogs"
 
+#. Main record
+msgid "panel.discogs.master"
+msgstr "Disco principal"
+
+#. Release
+msgid "panel.discogs.release"
+msgstr "Edición"
+
 #. Open it on Discogs
 msgid "panel.discogs.open"
 msgstr "Abrir en Discogs"
@@ -5250,9 +5258,9 @@ msgstr "No es una de las opciones."
 msgid "panel.errors.zone"
 msgstr "No es una zona horaria de la lista."
 
-#. It is not a size with its unit, such as 16px.
+#. It is not a size with its unit, such as 74rem or 100%.
 msgid "panel.errors.length"
-msgstr "No es un tamaño con su unidad, como 16px."
+msgstr "No es un tamaño con su unidad, como 74rem o 100%."
 
 #. It is not a colour such as #5b4ee8.
 msgid "panel.errors.colour"

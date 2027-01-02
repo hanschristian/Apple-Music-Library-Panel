@@ -67,31 +67,28 @@ foreach ($data['columns'] as $column) {
 <?= $editor?->bar() ?>
 <header class="top">
 <div class="masthead">
-<a class="brand" href="<?= $this->url() ?>" title="<?= $this->t('titles.home') ?>"><?php if ($icon): ?><img class="logo own" src="<?= $this->url($icon['180']) ?>" alt="" width="34" height="34"><?php else: ?><span class="logo" aria-hidden="true"></span><?php endif ?><span><?= self::e($title) ?></span></a>
-<a class="btn primary icon search-link" href="<?= $this->url('search/') ?>" title="<?= $this->t('nav_titles.search') ?>"><?= $search ?><span class="vh"><?= $this->t('search.title') ?></span></a>
+<a class="brand" href="<?= $this->url() ?>" title="<?= $this->t('titles.home') ?>"><?php if ($icon): ?><img src="<?= $this->url($icon['180']) ?>" alt="" width="180" height="180"><?php endif ?><span><?= self::e($title) ?></span></a>
+<a class="btn primary icon search-link" href="<?= $this->url('search/') ?>" title="<?= $this->t('nav_titles.search') ?>"><?= $search ?><span class="spoken"><?= $this->t('search.title') ?></span></a>
 </div>
 <nav class="mainnav" aria-label="<?= $this->t('nav_label') ?>"><ul>
 <?php foreach ($menu->links($data['line']) as $link): ?>
-<li><?= $menu::html($link, $here($link['path'])) ?>
-
+<li><?= $menu::html($link, $here($link['path'])) ?></li>
 <?php endforeach ?>
 <?php foreach ($groups as $group): ?>
 <?php $current = $group['isOpen'] ? ' aria-current="page"' : '' ?>
-<li class="grp"><?= $menu::html(['text' => $group['title'], 'title' => $group['about']] + $group['links'][0], ' class="hub"' . $current) ?><details class="menu"><summary title="<?= self::e($group['about']) ?>"<?= $current ?>><?= self::e($group['title']) ?> <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><ul>
+<li><?= $menu::html(['text' => $group['title'], 'title' => $group['about']] + $group['links'][0], ' class="hub"' . $current) ?><details class="menu"><summary title="<?= self::e($group['about']) ?>"<?= $current ?>><?= self::e($group['title']) ?> <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></summary><ul>
 <?php foreach ($group['links'] as $link): ?>
-<li><?= $menu::html($link, $here($link['path'])) ?>
-
+<li><?= $menu::html($link, $here($link['path'])) ?></li>
 <?php endforeach ?>
-</ul></details>
+</ul></details></li>
 <?php endforeach ?>
 </ul></nav>
-<form class="search top-search" role="search" action="<?= $this->url('search/') ?>"><label for="top-q" class="vh"><?= $this->t('search.label') ?></label><input id="top-q" type="search" name="q" value="<?= self::e($page['query'] ?? '') ?>" placeholder="<?= $this->t('search.placeholder') ?>" autocomplete="off" maxlength="100" aria-keyshortcuts="Meta+K Control+K /"><button type="submit" class="btn primary icon" title="<?= $this->t('search.button_title') ?>"><?= $search ?><span class="vh"><?= $this->t('search.button') ?></span></button></form>
+<search class="top-search"><form class="search" action="<?= $this->url('search/') ?>"><label for="top-q"><?= $this->t('search.title') ?></label><input id="top-q" type="search" name="q" value="<?= self::e($page['query'] ?? '') ?>" placeholder="<?= $this->t('search.placeholder') ?>" autocomplete="off" maxlength="100" aria-keyshortcuts="Meta+K Control+K /"><button type="submit" class="btn primary icon" title="<?= $this->t('search.button_title') ?>"><?= $search ?><span class="spoken"><?= $this->t('search.button') ?></span></button></form></search>
 </header>
 <?php if ($open !== null): ?>
 <nav class="subnav" aria-label="<?= $this->t('subnav_label', ['name' => $open['title']]) ?>"><ul>
 <?php foreach ($open['links'] as $link): ?>
-<li><?= $menu::html($link, $here($link['path'])) ?>
-
+<li><?= $menu::html($link, $here($link['path'])) ?></li>
 <?php endforeach ?>
 </ul></nav>
 <?php endif ?>

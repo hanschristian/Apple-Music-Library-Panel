@@ -285,7 +285,7 @@ edit('theme/', ['action' => 'settings', 's' => ['theme.light.accent' => '#112233
 same('colour', true, str_contains(visit('style.css')->body, '--accent:#112233'));
 same('wrong colour', false, edit('theme/', ['action' => 'settings', 's' => ['theme.light.accent' => 'red;}']])['ok']);
 edit('site/', ['action' => 'settings', 's' => ['paging.list_rows' => '12']]);
-same('rows of the lists', [true, 12], [str_contains(panel('site/')->body, 'name="s[paging.list_rows]"'), substr_count(visit('songs/')->body, '<tr><td>')]);
+same('rows of the lists', [true, 12], [str_contains(panel('site/')->body, 'name="s[paging.list_rows]"'), substr_count(visit('songs/')->body, '<tr><th scope="row">')]);
 edit('site/', ['action' => 'settings', 's' => ['paging.list_rows' => '10']]);
 // Fonts
 $styles = <<<'CSS'
@@ -436,7 +436,7 @@ $library_store->changeStation($was['uid'], ['name' => 'Another name']);
 same('they stay removed', '', $library->value('SELECT genre FROM stations WHERE uid = ?', [$was['uid']]));
 $library_store->saveStation($was['uid'], json_decode($was['imported'], true), json_decode($was['own'] ?? '[]', true), $was['position']);
 same('a genre without stations shows nothing', false, str_contains(visit('radio/')->body, 'genre-radio-drama'));
-preg_match_all('~<li class="inner" data-station>.*?class="t"[^>]*>([^<]+)<~s', visit('radio/')->body, $match);
+preg_match_all('~<li class="inner" data-station>.*?class="title"[^>]*>([^<]+)<~s', visit('radio/')->body, $match);
 $names = $match[1];
 sort($names, SORT_FLAG_CASE | SORT_STRING);
 same('stations from A to Z', $names, $match[1]);
@@ -444,7 +444,7 @@ same('stations from A to Z', $names, $match[1]);
 $listed = static function (string $block, array $query) : array {
     $body = visit('radio/', query: $query)->body;
     preg_match('~<form class="list" id="' . $block . '-list".*?</form>~s', $body, $part);
-    preg_match_all('~class="t"[^>]*>([^<]+)<~', $part[0] ?? '', $match);
+    preg_match_all('~class="title"[^>]*>([^<]+)<~', $part[0] ?? '', $match);
     return $match[1];
 };
 $uids = $library->pairs('SELECT name, uid FROM stations WHERE path IS NOT NULL');
@@ -525,7 +525,7 @@ foreach ([['7', 'albums/', 'https://forum.example.org/topic/5'], ['8', '', '-']]
 }
 $body = panel('analytics/?period=30d')->body;
 same('visitors now, in the panel', [true, true, true], array_map(static fn (string $text): bool => str_contains($body, $text), [
-    '<strong>2</strong>', '<td><a href="/music/albums/"', 'href="https://forum.example.org/topic/5"',
+    '<strong>2</strong>', '<th scope="row"><a href="/music/albums/"', 'href="https://forum.example.org/topic/5"',
 ]));
 putenv('MUSIC_STORAGE_ACCESS_LOG');
 $visits->run("INSERT INTO dict (id, kind, value) VALUES (3, 1, '/music/gone/')");

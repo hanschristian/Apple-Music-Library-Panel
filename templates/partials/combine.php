@@ -19,5 +19,5 @@ use MusicLibrary\Storage\Combination;
 <?php endforeach ?>
 </select></label>
 <?php endforeach ?>
-<button class="btn primary" title="<?= $this->t('combine.button_title') ?>"><?= $this->t('combine.button') ?></button>
+<button type="submit" class="btn primary" title="<?= $this->t('combine.button_title') ?>"><?= $this->t('combine.button') ?></button>
 </form>

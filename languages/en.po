@@ -428,7 +428,7 @@ msgid "titles.listen"
 msgstr "Find it on {service}"
 
 msgid "titles.stream"
-msgstr "Open the stream in a new tab"
+msgstr "Open the stream"
 
 msgid "titles.website"
 msgstr "Official website of the station"
@@ -671,7 +671,7 @@ msgid "radio.open_stream"
 msgstr "Open stream"
 
 msgid "radio.http_note"
-msgstr "(plain HTTP: opens in its own tab)"
+msgstr "(plain HTTP)"
 
 msgid "radio.listened_since"
 msgstr "{time}, counted since {date}"
@@ -1974,9 +1974,6 @@ msgstr "See the songs that are all of this, with their statistics"
 msgid "js.title"
 msgstr "Search"
 
-msgid "js.label"
-msgstr "Search songs, albums, artists, genres and playlists"
-
 msgid "js.placeholder"
 msgstr "Songs, albums, artists, genres, playlists"
 
@@ -2063,6 +2060,9 @@ msgstr "The library cannot be shown at this moment. Try again in a few minutes."
 
 msgid "panel.name"
 msgstr "Control panel"
+
+msgid "panel.description"
+msgstr "Management of the website: library, appearance and settings."
 
 msgid "panel.nav_label"
 msgstr "Sections of the panel"
@@ -3457,13 +3457,13 @@ msgid "panel.settings.theme.font_size"
 msgstr "Size of the text"
 
 msgid "panel.settings.theme.font_size_hint"
-msgstr "A number with its unit, such as 16px or 1rem."
+msgstr "A share of the size that each browser has, such as 100% or 110%."
 
 msgid "panel.settings.theme.measure"
 msgstr "Width of the page"
 
 msgid "panel.settings.theme.measure_hint"
-msgstr "A number with its unit, such as 74rem or 1200px."
+msgstr "A number with its unit, such as 74rem."
 
 msgid "panel.settings.analytics.retention_months"
 msgstr "Keep the visits for"
@@ -3759,6 +3759,12 @@ msgstr "Only when it is not one of the candidates."
 msgid "panel.discogs.address_none"
 msgstr "Address or number of its record on Discogs"
 
+msgid "panel.discogs.master"
+msgstr "Main record"
+
+msgid "panel.discogs.release"
+msgstr "Release"
+
 msgid "panel.discogs.open"
 msgstr "Open it on Discogs"
 
@@ -3988,7 +3994,7 @@ msgid "panel.errors.zone"
 msgstr "It is not a time zone of the list."
 
 msgid "panel.errors.length"
-msgstr "It is not a size with its unit, such as 16px."
+msgstr "It is not a size with its unit, such as 74rem or 100%."
 
 msgid "panel.errors.colour"
 msgstr "It is not a colour such as #5b4ee8."

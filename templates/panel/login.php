@@ -11,6 +11,7 @@
 <?= $form->input('password', 'account.password', '', ['type' => 'password', 'required' => true, 'autocomplete' => 'current-password']) ?>
 <p><?= $form->button('enter', 'primary') ?></p>
 </form>
+<noscript><p class="hint"><?= $form->t('account.passkey_script') ?></p></noscript>
 <?= $form->open('passkey', 'hidden data-passkey="get" data-options="' . self::e(json_encode($options)) . '"') ?><?= $form->hidden('to', $to) ?><?= $form->hidden('answer', '') ?>
 <p><?= $form->button('passkey_enter') ?></p>
 </form>

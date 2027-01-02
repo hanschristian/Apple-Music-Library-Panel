@@ -38,6 +38,12 @@ final class Services
             . (count($ids) > 1 ? '&playlist=' . implode(',', $ids) : '');
     }
 
+    /** Page of the same video as an embedded player, for who cannot or does not want to use it. */
+    public static function watch(string $player): string
+    {
+        return 'https://www.youtube.com/watch?v=' . substr(strtok($player, '?') ?: '', -11);
+    }
+
     /**
      * @param array<string, mixed> $album
      * @return array<string, string>

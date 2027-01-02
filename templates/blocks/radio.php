@@ -12,11 +12,11 @@ return [
         } ?>
 <section <?= $this->highlight() ?> aria-labelledby="page-h" data-station>
 <?php if ($avatar !== null || $this->editor !== null): ?>
-<div class="cvn show"><?= $this->replaceable($avatar === null
-    ? '<span class="cover nocover small"></span>'
-    : "<img class=\"cover small\" src=\"{$this->image($avatar)}\" alt=\"{$this->t('alt.station_logo', ['name' => $station['name']])}\" width=\"300\" height=\"300\">", $station['own_image'] !== null) ?></div>
+<div class="art-head always"><?= $this->replaceable($avatar === null
+    ? '<span class="cover nocover"></span>'
+    : "<img class=\"cover\" src=\"{$this->image($avatar)}\" alt=\"{$this->t('alt.station_logo', ['name' => $station['name']])}\" width=\"300\" height=\"300\">", $station['own_image'] !== null) ?></div>
 <?php endif ?>
-<div class="htext"><p class="kicker"><?= $this->t('kind.radio_station') ?></p><h1 id="page-h" class="cl2 t"><?= self::e($station['name']) ?></h1>
+<div class="htext"><p class="kicker"><?= $this->t('kind.radio_station') ?></p><h1 id="page-h" class="long-title title"><?= self::e($station['name']) ?></h1>
 <?= $station['description'] ? '<p class="lead">' . self::e($station['description']) . '</p>' : '' ?>
 <?= $terms ? "<p class=\"chips\">{$this->terms($terms)}</p>" : '' ?>
 <div class="player">
@@ -24,14 +24,13 @@ return [
 <p class="only"><span><strong><?= $this->link($station['path'], $station['name'], $this->text->t('titles.radio')) ?></strong></span><?= $this->partial('close') ?></p>
 <?php endif ?>
 <?= $this->partial('player', ['station' => $station]) ?>
-<p class="m" role="status"></p></div></div></section>
+<p class="note" role="status"></p></div></div></section>
 <?php },
 
     'details' => function (array $page): void {
         $station = $page['station'];
         $website = (string) $station['website'];
-        $address = rtrim((string) preg_replace('~^https?://(www\.)?~', '', $website), '/');
-        $note = str_starts_with($station['stream'], 'https://') ? '' : ' <span class="m">' . $this->t('radio.http_note') . '</span>';
+        $note = str_starts_with($station['stream'], 'https://') ? '' : ' <span class="note">' . $this->t('radio.http_note') . '</span>';
         $since = $this->catalog->stationsSince();
         $listened = !$station['listened'] ? '' : $this->t('radio.listened_since', [
             'time' => $this->text->totalLength($station['listened']), 'date' => $this->text->date($since),
@@ -41,8 +40,8 @@ return [
 <?= $this->fact('station_time', $listened) ?>
 <?= $this->fact('station_last', $station['last_played_at'] ? self::e($this->text->date($station['last_played_at'])) : '') ?>
 <?= $this->fact('city', self::e($station['city'])) ?>
-<?= $this->fact('website', $website === '' ? '' : $this->external($website, $address, $this->text->t('titles.website'))) ?>
-<?= $this->fact('stream', $this->external($station['stream'], $station['stream'], $this->text->t('titles.stream')) . $note) ?>
+<?= $this->fact('website', $website === '' ? '' : $this->external($website, self::siteName($website), $this->text->t('titles.website'))) ?>
+<?= $this->fact('stream', $this->external($station['stream'], $this->text->t('radio.open_stream'), $this->text->t('titles.stream')) . $note) ?>
 </dl></section>
 <?php },
 ];

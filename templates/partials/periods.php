@@ -12,17 +12,14 @@ if (!$periods) {
 ?>
 <section class="card" aria-labelledby="top-songs"><?= $this->head('top-songs', $title, $isWhole ? $this->more('charts/', 'titles.more_charts') : null, 'charts') ?>
 <div class="tabs">
+<fieldset class="seg"><legend class="spoken"><?= $this->t('panel.period') ?></legend>
 <?php foreach (array_keys($periods) as $period): ?>
-<input type="radio" name="period" id="tab-<?= $period ?>" class="vh"<?= $period === 'all' ? ' checked' : '' ?>>
+<label title="<?= $this->t("periods_help.$period") ?>"><input type="radio" name="period" value="<?= $period ?>" class="spoken"<?= $period === 'all' ? ' checked' : '' ?>><?= $this->t("periods.$period") ?></label>
 <?php endforeach ?>
-<div class="seg tablist">
-<?php foreach (array_keys($periods) as $period): ?>
-<label for="tab-<?= $period ?>" title="<?= $this->t("periods_help.$period") ?>"><?= $this->t("periods.$period") ?></label>
-<?php endforeach ?>
-</div>
+</fieldset>
 <?php foreach ($periods as $period => $songs): ?>
-<div class="panel panel-<?= $period ?>"><?= $songs
+<section data-period="<?= $period ?>"><h3 class="spoken"><?= $this->t("periods.$period") ?></h3><?= $songs
     ? $this->partial('songs', ['songs' => $songs, 'kind' => 'plays', 'ranked' => true])
-    : '<p class="m">' . $this->t('modules.charts.empty') . '</p>' ?></div>
+    : '<p class="note">' . $this->t('modules.charts.empty') . '</p>' ?></section>
 <?php endforeach ?>
 </div></section>

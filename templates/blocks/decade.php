@@ -4,13 +4,13 @@ return [
     'header' => function (array $page): void { ?>
 <section <?= $this->highlight() ?> aria-labelledby="decade-h"><div class="htext"><p class="kicker"><?= $this->t('kind.decade') ?></p>
 <h1 id="decade-h"><?= self::e($page['name']) ?></h1>
-<p class="m"><?= $this->facts(
+<p class="note"><?= $this->facts(
     $this->t('pages.decade_span', ['start' => $page['start'], 'end' => $page['start'] + 9]),
     $this->n('units.song', $page['totals']['songs']),
     self::e($this->text->totalLength($page['totals']['length'])),
     $this->pageOf($page['pager'])
 ) ?></p>
-<form action="<?= $this->url('combine/') ?>"><button class="btn small" name="decade" value="<?= $page['start'] - 1 ?>s" title="<?= $this->t('combine.from_title', ['name' => $page['name']]) ?>"><?= $this->t('combine.from') ?></button></form>
+<form action="<?= $this->url('combine/') ?>"><button type="submit" class="btn minor" name="decade" value="<?= $page['start'] - 1 ?>s" title="<?= $this->t('combine.from_title', ['name' => $page['name']]) ?>"><?= $this->t('combine.from') ?></button></form>
 </div></section>
 <?php },
 

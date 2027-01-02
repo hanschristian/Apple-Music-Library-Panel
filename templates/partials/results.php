@@ -27,6 +27,6 @@
         default => [$this->thumbnail(null), $this->term($item), [$songs]],
     };
 ?>
-<li><?= $image ?><span class="main"><span class="t"><?= $name ?></span><span class="s"><?= $this->facts($mixed ? $this->t("kind.$kind") : '', ...$about) ?></span><?= $excerpt === '' ? '' : "<span class=\"x\">$excerpt</span>" ?></span><span class="v"><?= $kind === 'song' && $item['plays'] ? $this->n('units.play', $item['plays']) : '' ?></span>
+<li><?= $image ?> <span class="main"><span class="title"><?= $name ?></span> <span class="detail"><?= $this->facts($mixed ? $this->t("kind.$kind") : '', ...$about) ?></span><?= $excerpt === '' ? '' : " <span class=\"excerpt\">$excerpt</span>" ?></span><?= $kind === 'song' && $item['plays'] ? " <span class=\"value\">{$this->n('units.play', $item['plays'])}</span>" : '' ?></li>
 <?php endforeach ?>
 </ol>

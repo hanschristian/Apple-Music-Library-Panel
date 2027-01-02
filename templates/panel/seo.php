@@ -25,12 +25,11 @@ foreach ($targets as $group => $names) {
 <?php foreach ($pages as $page): ?>
 <li><?= $this->link($page['path'], $page['name']) ?>
 <?php if ($page['inside'] > 0): ?>
- <small><?= $form->t('seo.inside', ['count' => $page['inside']]) ?></small>
+ <span class="detail"><?= $form->t('seo.inside', ['count' => $page['inside']]) ?></span>
 <?php endif ?>
 <?php if (!$page['isIndexed'] || ($page['inside'] > 0 && !$page['areIndexed'])): ?>
- <small><?= $form->t($page['isIndexed'] ? 'seo.inside_hidden' : 'seo.hidden') ?></small>
-<?php endif ?>
-
+ <span class="detail"><?= $form->t($page['isIndexed'] ? 'seo.inside_hidden' : 'seo.hidden') ?></span>
+<?php endif ?></li>
 <?php endforeach ?>
 </ul></div>
 <?php endforeach ?>
@@ -43,7 +42,7 @@ foreach ($targets as $group => $names) {
 <?= $form->setting('site.sitemap') ?>
 <?= $form->save() ?>
 <?php if ($hasSitemap): ?>
-<p><a href="<?= $this->url('sitemap.xml') ?>" title="<?= $form->t('seo.open', ['name' => 'sitemap.xml']) ?>">sitemap.xml</a></p>
+<p><a href="<?= $this->url('sitemap.xml') ?>" title="<?= $form->t('seo.open', ['name' => 'sitemap.xml']) ?>"><?= $form->t('cards.site_map.title') ?></a></p>
 <?php endif ?>
 </section>
 <section class="card" aria-labelledby="verify-h"><?= $form->head('verify') ?>
@@ -60,7 +59,7 @@ foreach ($targets as $group => $names) {
 <ul class="lines">
 <?php foreach ($redirects as $from => $to): ?>
 <li><code><?= self::e($this->base . $from) ?></code> <span><?= $form->t('seo.goes_to') ?> <?= $to === null ? $form->t('menus.no_page') : Menu::html($to) ?></span>
-<?= $form->open('redirect-remove', 'data-live') ?><?= $form->hidden('from', $from) ?><?= $form->button('remove', 'small', ' aria-label="' . $form->t('seo.remove', ['name' => $from]) . '"') ?></form>
+<?= $form->open('redirect-remove', 'data-live') ?><?= $form->hidden('from', $from) ?><?= $form->button('remove', 'minor', ' aria-label="' . $form->t('seo.remove', ['name' => $from]) . '"') ?></form></li>
 <?php endforeach ?>
 </ul>
 <?php endif ?>
@@ -68,5 +67,5 @@ foreach ($targets as $group => $names) {
 <?= $form->input('from', 'seo.from', '', ['required' => true, 'maxlength' => 500, 'placeholder' => $this->base]) ?>
 <?= $form->select('to', 'seo.to', $groups + [MenuEditor::OTHER => $form->text('menus.other')], '') ?>
 <?= $form->input('address', 'menus.address', '', ['maxlength' => 500, 'placeholder' => 'https://']) ?>
-<p><?= $form->button('add', 'small') ?></p></form>
+<p><?= $form->button('add', 'minor') ?></p></form>
 </section>

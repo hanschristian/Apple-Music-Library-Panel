@@ -3,42 +3,52 @@
 /* MusicLibrary\Render\Theme writes the colours, gradients, lights, glass, radius and font size before this file. The ones that end in -a or -b are the opacities of the glass */
 
 :root {
+	--black: #000;
 	--btn-a: 82%;
 	--btn-b: 42%;
 	--btn-glow: 55%;
 	--btn-hi: 100%;
-	--depth: 0 34px 60px -32px color-mix(in srgb, var(--shadow) 50%, transparent), 0 12px 24px -16px color-mix(in srgb, var(--shadow) 28%, transparent);
+	--chosen: linear-gradient(180deg, var(--white), color-mix(in srgb, var(--white) 88%, transparent));
+	--danger: #a81d4c;
+	--depth: 0 2.125rem 3.75rem -2rem color-mix(in srgb, var(--shadow) 50%, transparent), 0 .75rem 1.5rem -1rem color-mix(in srgb, var(--shadow) 28%, transparent);
 	--field-a: 55%;
-	--gap: 26px;
+	--gap: 1.125rem;
 	--glass-filter: blur(var(--blur)) saturate(var(--saturate));
-	--gloss: linear-gradient(color-mix(in srgb, #fff var(--gloss-a), transparent), transparent);
+	--gloss: linear-gradient(color-mix(in srgb, var(--white) var(--gloss-a), transparent), transparent);
 	--gloss-a: 75%;
 	--glow-a: 34%;
-	--h-ctl: 46px;
-	--h-dense: 38px;
+	--h-ctl: 2.875rem;
+	--h-dense: 2.375rem;
 	--hi-a: 95%;
-	--hilite: inset 0 1px 1px color-mix(in srgb, #fff var(--hi-a), transparent), inset 0 -1px 2px color-mix(in srgb, #fff 30%, transparent);
+	--hilite: inset 0 1px 1px color-mix(in srgb, var(--white) var(--hi-a), transparent), inset 0 -1px 2px color-mix(in srgb, var(--white) 30%, transparent);
+	--ink: #1d1b2e;
 	--inner-a: 55%;
 	--inner-bg: linear-gradient(180deg, color-mix(in srgb, var(--inner) var(--inner-a), transparent), color-mix(in srgb, var(--inner) calc(var(--inner-a) * .5), transparent));
-	--lift: 0 16px 26px -16px color-mix(in srgb, var(--shadow) 65%, transparent);
+	--lift: 0 1rem 1.625rem -1rem color-mix(in srgb, var(--shadow) 65%, transparent);
 	--meter: linear-gradient(90deg, var(--teal-mid), var(--accent-mid));
-	--pad: 30px;
+	--night: #100b22;
+	--on-photo: #f0eef8;
+	--on-photo-soft: #e2dfef;
+	--pad: 1.375rem;
 	--panel: linear-gradient(160deg, color-mix(in srgb, var(--glass) var(--glass-a), transparent), color-mix(in srgb, var(--glass) calc(var(--glass-a) * .35), transparent));
 	--pill: linear-gradient(180deg, color-mix(in srgb, var(--inner) var(--pill-a), transparent), color-mix(in srgb, var(--inner) var(--pill-b), transparent));
 	--pill-a: 78%;
 	--pill-b: 38%;
 	--primary: linear-gradient(180deg, var(--button2) 0%, var(--button-mid) 46%, var(--button) 100%);
-	--r-cov: 12px;
-	--r-ctl: 999px;
+	--r-cov: .75rem;
+	--r-ctl: 62.4375rem;
 	--r-hero: calc(var(--r-panel) + 2px);
-	--r-inner: 22px;
-	--r-row: 18px;
-	--rim: linear-gradient(150deg, color-mix(in srgb, #fff var(--rim-a), transparent), color-mix(in srgb, #fff 20%, transparent) 32%, transparent 55%, color-mix(in srgb, #fff 65%, transparent) 100%);
+	--r-inner: 1.375rem;
+	--r-row: 1.125rem;
+	--rim: linear-gradient(150deg, color-mix(in srgb, var(--white) var(--rim-a), transparent), color-mix(in srgb, var(--white) 20%, transparent) 32%, transparent 55%, color-mix(in srgb, var(--white) 65%, transparent) 100%);
 	--rim-a: 98%;
 	--row-a: 32%;
 	--search-a: 50%;
 	--secondary: linear-gradient(180deg, var(--teal2) 0%, var(--teal-mid) 46%, var(--teal) 100%);
 	--seg-a: 28%;
+	--veil: linear-gradient(to top, color-mix(in srgb, var(--night) 86%, transparent), color-mix(in srgb, var(--night) 66%, transparent) 60%, color-mix(in srgb, var(--night) 56%, transparent));
+	--warning: #ffba5a;
+	--white: #fff;
 	}
 
 :root[data-theme=dark] {

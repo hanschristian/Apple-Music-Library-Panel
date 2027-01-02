@@ -4,5 +4,5 @@
 <?= $form->input('code', 'code.field', '', ['required' => true, 'autocomplete' => 'one-time-code', 'autofocus' => true, 'maxlength' => 20]) ?>
 <p class="actions"><?= $form->button('enter', 'primary') ?></p>
 </form>
-<?= $form->open('leave') ?><p><?= $form->button('other_account', 'small') ?></p></form>
+<?= $form->open('leave') ?><p><?= $form->button('other_account', 'minor') ?></p></form>
 </div>

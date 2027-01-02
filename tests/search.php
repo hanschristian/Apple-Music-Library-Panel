@@ -81,7 +81,7 @@ same('it can have another order', true, str_contains($body('albums/', ['sort' =>
 $asTable(false);
 
 // Rows of the tables of artists, songs and albums
-$rows = static fn (string $path, array $query = []): int => substr_count($body($path, $query), '<tr><td>');
+$rows = static fn (string $path, array $query = []): int => substr_count($body($path, $query), '<tr><th scope="row">');
 $set = static function (string $name, mixed $value) use ($library): void {
     (new MusicLibrary\Storage\SettingsStore($library))->set($name, $value);
     (new MusicLibrary\Render\PageCache(getenv('MUSIC_STORAGE_CACHE')))->clear();
@@ -93,7 +93,7 @@ same('rows', [2, 2, $before], [$rows('artists/'), $rows('songs/'), $rows('genre/
 $asTable(true);
 same('rows of the albums', 3, $rows('albums/'));
 $asTable(false);
-same('as many covers as rows', 3, substr_count(explode('class="pager"', explode('id="list"', $body('albums/'))[1])[0], '<li>'));
+same('as many covers as rows', 3, substr_count(explode('class="pager"', explode('id="list"', $body('albums/'))[1])[0], '<li><a '));
 $set('paging.gallery_items', null);
 $set('paging.list_rows', null);
 
@@ -155,7 +155,7 @@ same('without anything chosen', false, str_contains($body('combine/'), 'content=
 $three = $both + ['language' => 'french'];
 same('three at the same time', true, str_contains($body('combine/', $three), '<dt>Songs</dt><dd>1</dd>'));
 $page = $body('combine/', ['genre' => 'bossa-nova', 'country' => 'japan']);
-same('no songs', [true, false], [str_contains($page, 'No song has everything'), str_contains($page, '<div class="duo">')]);
+same('no songs', [true, false], [str_contains($page, 'No song has everything'), str_contains($page, '<div class="parts">')]);
 $redirects = [
     'empty choices' => [$both + ['decade' => '', 'language' => ''], '?genre=bossa-nova&country=portugal'],
     'one more' => [$both + ['add' => 'decade:1960s'], '?genre=bossa-nova&decade=1960s&country=portugal'],
@@ -179,12 +179,12 @@ $library->run('INSERT INTO settings (name, value) VALUES (?, ?)', ['blocks.genre
 ]])]);
 $page = $body("genre/$one/");
 same('a genre crosses with its genres', [true, 0], [
-    str_contains($page, "<button name=\"genre2\" value=\"$other\""), preg_match("~<ol class=\"bars\">.*?<a .*?</ol>~s", $page),
+    str_contains($page, "<button type=\"submit\" name=\"genre2\" value=\"$other\""), preg_match("~<ol class=\"bars\">.*?<a .*?</ol>~s", $page),
 ]);
 $library->run("DELETE FROM settings WHERE name = 'blocks.genre'");
 same('two genres', true, str_contains($body('combine/', ['genre' => $one, 'genre2' => $other]), 'name="genre3"'));
 same('a language crosses with its decades', 1, preg_match(
-    '~<input type="hidden" name="language" value="french"><p class="chips"><button name="decade" value="\d{4}s"~',
+    '~<input type="hidden" name="language" value="french"><p class="chips"><button type="submit" name="decade" value="\d{4}s"~',
     $body('language/french/')
 ));
 $page = $body('genres/');
@@ -221,14 +221,14 @@ same('a year leaves out the decade', ['year' => (string) $played['year']], Combi
 )->slugs());
 same('a year without plays', [], Combination::from(['heard' => '1900'], new CatalogStore($library), $inYear)->slugs());
 same('the year of listening keeps its artists', 1, preg_match(
-    '~<input type="hidden" name="heard" value="2020"><ol class="bars">.*?<button name="artist" value="' . preg_quote($choices['artist and heard']['artist']) . '"~s',
+    '~<input type="hidden" name="heard" value="2020"><ol class="bars">.*?<button type="submit" name="artist" value="' . preg_quote($choices['artist and heard']['artist']) . '"~s',
     $body('history/2020/')
 ));
 foreach (['genre/bossa-nova/', "date/" . LibraryBuilder::decade($played['year']) . "/$played[year]/", $played['artist']] as $path) {
     $library->run('INSERT OR REPLACE INTO settings (name, value) VALUES (?, ?)', ['blocks.' . ['g' => 'genre', 'd' => 'year', 'a' => 'artist'][$path[0]], json_encode(['rows' => [
         ['size' => 'full', 'columns' => [[['block' => 'header'], ['block' => 'plays_year']]]],
     ]])]);
-    same("plays by year of $path", [true, false], [str_contains($html = $body($path), '<button name="heard" value="'), str_contains($html, 'href="/music/history/')]);
+    same("plays by year of $path", [true, false], [str_contains($html = $body($path), '<button type="submit" name="heard" value="'), str_contains($html, 'href="/music/history/')]);
 }
 $library->run("DELETE FROM settings WHERE name IN ('blocks.genre', 'blocks.year', 'blocks.artist')");
 same('no links to combinations', 0, preg_match('~href="[^"]*combine/\?~', $body('combine/', $both) . $body('genre/bossa-nova/')));

@@ -2,7 +2,7 @@
 /** Where a listener enters with their link. @var array<string, mixed> $page code, isWrong and listener */
 $listener = $page['listener'];
 $button = fn (string $code, string $name): string => '<form method="post" action="' . $this->url('listen/') . '"><input type="hidden" name="code" value="'
-    . self::e($code) . '"><button class="btn primary" title="' . $this->t("listen.{$name}_title") . '">' . $this->t("listen.$name") . '</button></form>';
+    . self::e($code) . '"><button type="submit" class="btn primary" title="' . $this->t("listen.{$name}_title") . '">' . $this->t("listen.$name") . '</button></form>';
 ?>
 <section class="card" aria-labelledby="listen-h"><h1 id="listen-h"><?= self::e($page['name']) ?></h1>
 <?php if ($listener !== null): ?>

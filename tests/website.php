@@ -140,7 +140,7 @@ $body = visit('albums/')->body;
 same('languages for the search engines', count(Languages::ALL), substr_count($body, '<link rel="alternate" hreflang='));
 same('choice of language with links', true, str_contains($body, 'href="/music/albums/?hl=es"'));
 $body = visit('search/', query: ['q' => 'tide'])->body;
-same('a search has buttons', [false, true], [str_contains($body, 'hl='), str_contains($body, '<button name="lang"')]);
+same('a search has buttons', [false, true], [str_contains($body, 'hl='), str_contains($body, '<button type="submit" name="lang"')]);
 (new SettingsStore($library))->set('site.languages.links', false);
 (new PageCache("$folder/cache"))->clear();
 $response = visit('albums/', ['lang' => 'es'], query: ['hl' => 'fr']);
@@ -177,7 +177,7 @@ same('the musical history is in the statistics', [301, '/music/stats/', 301], [
 same('the years are there', true, str_contains(visit('stats/')->body, 'href="/music/history/2025/"'));
 (new PageCache("$folder/cache"))->clear();
 $recent = visit('recent/')->body;
-preg_match_all('~<tr><td>.*?href="/music/(song/[^"]+)"~', $recent, $match);
+preg_match_all('~<tr><th scope="row">.*?href="/music/(song/[^"]+)"~', $recent, $match);
 same('each song once, by its last play', array_column(
     $library->rows('SELECT path FROM songs WHERE path IS NOT NULL AND heard_at > 0 ORDER BY heard_at DESC, sort, id LIMIT 50'),
     'path'
@@ -226,10 +226,10 @@ $library->run('RELEASE discoveries');
 // Statistics
 $library->run("INSERT INTO settings (name, value) VALUES ('blocks.stats', '{\"left\":[],\"right\":[{\"block\":\"genres\",\"limit\":3}]}')");
 $body = visit('stats/')->body;
-same('first values of a chart', [3, true], [substr_count($body, 'class="bl"'), str_contains($body, 'href="/music/stats/genres/"')]);
+same('first values of a chart', [3, true], [substr_count($body, 'class="bar-text"'), str_contains($body, 'href="/music/stats/genres/"')]);
 same('all of them on its page', (int) $library->value("SELECT COUNT(*) FROM terms WHERE kind = 'genre'"), substr_count(
     visit('stats/genres/')->body,
-    'class="bl"'
+    'class="bar-text"'
 ));
 $library->run("DELETE FROM settings WHERE name = 'blocks.stats'");
 (new PageCache("$folder/cache"))->clear();
@@ -309,10 +309,10 @@ foreach (['songs', 'plays'] as $column) {
 }
 same('order that does not exist', $byOrder('sort'), $firstOf('genres/', ['sort' => 'path-desc']));
 foreach (['genres/', 'language/', 'country/', 'songs/', 'loved/', 'artists/', 'albums/'] as $path) {
-    same("buttons of $path", 1, substr_count(visit($path)->body, '<div class="sort"><div class="seg" role="group"'));
+    same("buttons of $path", 1, substr_count(visit($path)->body, '<ul class="seg sort"'));
 }
 $pressed = visit('songs/', query: ['sort' => 'plays-desc'])->body;
-same('the button of the order that is on turns it around', 1, preg_match('~<button name="sort" value="plays-asc"[^>]* aria-pressed="true" data-order="desc">~', $pressed));
+same('the button of the order that is on turns it around', 1, preg_match('~<button type="submit" name="sort" value="plays-asc"[^>]* aria-pressed="true">[^<]*<span aria-hidden="true">↓~', $pressed));
 
 $response = visit('album/the-forgotten-few/old-album/');
 same('archived page', [200, true], [$response->status, str_contains($response->body, 'content="noindex')]);
@@ -386,19 +386,19 @@ $address = static function (string $url) use ($library, $paper): string {
 };
 $body = $address('https://music.youtube.com/watch?v=abcDEF_-123');
 $embed = static fn (string $id): string => "value=\"https://www.youtube-nocookie.com/embed/$id?autoplay=1&amp;playsinline=1\"";
-same('player of a song', [true, true], [str_contains($body, $embed('abcDEF_-123')), str_contains($body, '<template><aside id="player"')]);
+same('player of a song', [true, true], [str_contains($body, $embed('abcDEF_-123')), str_contains($body, '<template><aside class="docked"')]);
 same('the page asks nothing of YouTube', 0, preg_match('~<iframe[^>]* src=~', $body));
 $play = '<a class="play" href="/music/song/the-lanterns/paper-boats/" title="Play ';
 $found = visit('search/', [], [], ['q' => 'paper boats'])->body;
 same('its image plays it in a list', 1, substr_count($found, $play));
 $album = visit('album/the-lanterns/harbour-lights/')->body;
-same('and its album has a player', [true, true], [str_contains($album, $embed('abcDEF_-123')), str_contains($album, '<template><aside id="player"')]);
-same('a button before the title', true, (bool) preg_match('~<a class="play" href="/music/song/the-lanterns/paper-boats/" title="[^"]+"></a><a href="/music/song/the-lanterns/paper-boats/"~', $album));
+same('and its album has a player', [true, true], [str_contains($album, $embed('abcDEF_-123')), str_contains($album, '<template><aside class="docked"')]);
+same('a button before the title', true, (bool) preg_match('~<a class="play button" href="/music/song/the-lanterns/paper-boats/" title="[^"]+"><span class="spoken">[^<]+</span></a><a href="/music/song/the-lanterns/paper-boats/"~', $album));
 same('the same in the tables', [true, true], array_map(
-    static fn (string $path): bool => (bool) preg_match('~<td><a class="play" href="[^"]+" title="[^"]+"></a><a ~', visit($path)->body),
+    static fn (string $path): bool => (bool) preg_match('~<th scope="row"><a class="play button" href="[^"]+" title="[^"]+"><span class="spoken">[^<]+</span></a><a ~', visit($path)->body),
     ['songs/', 'recent/']
 ));
-same('its place stays without a player', true, str_contains(visit('songs/')->body, '<td><span class="play"></span><a '));
+same('nothing takes its place without a player', true, str_contains(visit('songs/')->body, '<th scope="row"><a href'));
 same('an album plays its songs in order', 'https://www.youtube-nocookie.com/embed/aaaaaaaaaaa?autoplay=1&playsinline=1&playlist=aaaaaaaaaaa,bbbbbbbbbbb', MusicLibrary\Render\Services::player([
     'https://music.youtube.com/watch?v=aaaaaaaaaaa', 'https://example.com/watch?v=ccccccccccc', 'https://www.youtube.com/watch?v=bbbbbbbbbbb',
 ]));

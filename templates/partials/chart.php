@@ -23,9 +23,9 @@ $lists = [
 ];
 $shown = array_filter(array_diff_key($lists, array_flip($without)), static fn (string $list): bool => (bool) $chart[$list], ARRAY_FILTER_USE_KEY);
 ?>
-<section class="card" id="<?= $period ?>" aria-labelledby="h-<?= $period ?>"><div class="sechead"><h2 id="h-<?= $period ?>"><?= $isLinked ? $this->link("charts/#$period", $title, $this->text->t('titles.period_charts', ['period' => $this->text->t("periods.$period")])) : self::e($title) ?> <span class="m"><?= $this->n($period === 'all' ? 'units.play' : 'units.scrobble', $chart['total']) ?></span></h2><?= $this->help('charts') ?></div>
+<section class="card" id="<?= $period ?>" aria-labelledby="h-<?= $period ?>"><div class="sechead"><h2 id="h-<?= $period ?>"><?= $isLinked ? $this->link("charts/#$period", $title, $this->text->t('titles.period_charts', ['period' => $this->text->t("periods.$period")])) : self::e($title) ?> <span class="note"><?= $this->n($period === 'all' ? 'units.play' : 'units.scrobble', $chart['total']) ?></span></h2><?= $this->help('charts') ?></div>
 <?php if ($shown): ?>
-<div class="<?= $isShort ? 'quad' : 'duo' ?>">
+<div class="<?= $isShort ? 'short-parts' : 'parts' ?>">
 <?php foreach ($shown as $list => $html): ?>
 <section><h3><?= $this->t("headings.$list") ?></h3>
 <?= $html($chart[$list]) ?>
@@ -33,6 +33,6 @@ $shown = array_filter(array_diff_key($lists, array_flip($without)), static fn (s
 <?php endforeach ?>
 </div>
 <?php else: ?>
-<p class="m"><?= $this->t('modules.charts.empty') ?></p>
+<p class="note"><?= $this->t('modules.charts.empty') ?></p>
 <?php endif ?>
 </section>

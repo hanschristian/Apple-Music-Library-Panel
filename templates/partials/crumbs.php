@@ -6,4 +6,4 @@
  * @var string $here
  */
 ?>
-<nav class="crumbs" aria-label="<?= $this->t('crumbs.label') ?>"><?= implode(' / ', [$this->link('', $this->text->t('crumbs.root'), $this->text->t('titles.home')), ...$links]) ?> / <span><?= self::e($this->cut($here)) ?></span></nav>
+<nav class="crumbs" aria-label="<?= $this->t('crumbs.label') ?>"><ol><li><?= implode('</li><li>', [$this->link('', $this->text->t('crumbs.root'), $this->text->t('titles.home')), ...$links]) ?></li><li aria-current="page"><?= self::e($this->cut($here)) ?></li></ol></nav>

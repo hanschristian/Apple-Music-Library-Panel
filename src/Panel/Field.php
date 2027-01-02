@@ -60,7 +60,7 @@ final class Field
             'words' => self::words($text, (int) $this->most),
             'code' => self::code($text),
             'colour' => self::colour($text),
-            'length' => preg_match('/^\d{1,4}(\.\d{1,3})?(px|rem|em|%)$/', $text) ? $text : throw new InvalidValue('length'),
+            'length' => preg_match('/^\d{1,4}(\.\d{1,3})?(rem|em|%)$/', $text) ? $text : throw new InvalidValue('length'),
         };
     }
 

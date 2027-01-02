@@ -17,7 +17,7 @@ $colour = fn (string $name, string $value): string => "<input type=\"color\" nam
 ?>
 <section class="card" aria-labelledby="colours-h"><?= $form->head('colours') ?>
 <?= $form->open('settings', 'data-autosave data-refresh') ?>
-<div class="scroll"><table class="colours">
+<div class="scroll"><table class="colours"><caption class="spoken"><?= $form->t('cards.colours.title') ?></caption>
 <thead><tr><th scope="col"><?= $form->t('colour') ?></th><th scope="col"><?= $this->t('preferences.light') ?></th><th scope="col"><?= $this->t('preferences.dark') ?></th></tr></thead>
 <tbody>
 <?php foreach (array_keys($theme['light']) as $name): ?>
@@ -39,9 +39,9 @@ $colour = fn (string $name, string $value): string => "<input type=\"color\" nam
 <?php foreach (['background', 'highlight'] as $name): ?>
 <?php $prefix = "theme.gradients.$mode.$name" ?>
 <fieldset><legend><?= $form->t("gradient.$name") ?></legend>
-<div class="preview" style="background:<?= Theme::gradient($gradients[$name]) ?>"></div>
+<div class="preview" style="--preview:<?= Theme::gradient($gradients[$name]) ?>"></div>
 <?= $form->setting("$prefix.angle", 'gradient.angle', $gradients[$name]['angle']) ?>
-<table data-group><thead><tr><th scope="col"><?= $form->t('colour') ?></th><th scope="col"><?= $form->t('gradient.at') ?></th><th scope="col"><?= $form->t('gradient.opacity') ?></th></tr></thead><tbody>
+<table data-group><caption class="spoken"><?= $form->t("gradient.$name") ?></caption><thead><tr><th scope="col"><?= $form->t('colour') ?></th><th scope="col"><?= $form->t('gradient.at') ?></th><th scope="col"><?= $form->t('gradient.opacity') ?></th></tr></thead><tbody>
 <?php foreach ([...$gradients[$name]['stops'], ...(count($gradients[$name]['stops']) < 6 ? [null] : [])] as $i => $stop): ?>
 <?php $row = "s[$prefix.stops][$i]" ?>
 <tr><td><?= $colour("{$row}[colour]", $stop[0] ?? '#ffffff') ?></td><td><?= $number("{$row}[at]", 'gradient.at', $stop[1] ?? '', 0, 100) ?></td><td><?= $number("{$row}[opacity]", 'gradient.opacity', $stop[2] ?? 100, 0, 100) ?></td></tr>
@@ -50,8 +50,8 @@ $colour = fn (string $name, string $value): string => "<input type=\"color\" nam
 </fieldset>
 <?php endforeach ?>
 <fieldset class="spots"><legend><?= $form->t('gradient.spots') ?></legend>
-<div class="preview" style="background:<?= implode(',', array_filter([$gradients['spots'] ? Theme::spots($gradients['spots']) : '', Theme::gradient($gradients['background'])])) ?>"></div>
-<div class="scroll"><table data-group><thead><tr><th scope="col"><?= $form->t('colour') ?></th><?php foreach (['x', 'y', 'size', 'opacity'] as $part): ?><th scope="col"><?= $form->t("gradient.$part") ?></th><?php endforeach ?></tr></thead><tbody>
+<div class="preview" style="--preview:<?= implode(',', array_filter([$gradients['spots'] ? Theme::spots($gradients['spots']) : '', Theme::gradient($gradients['background'])])) ?>"></div>
+<div class="scroll"><table data-group><caption class="spoken"><?= $form->t('gradient.spots') ?></caption><thead><tr><th scope="col"><?= $form->t('colour') ?></th><?php foreach (['x', 'y', 'size', 'opacity'] as $part): ?><th scope="col"><?= $form->t("gradient.$part") ?></th><?php endforeach ?></tr></thead><tbody>
 <?php foreach ([...$gradients['spots'], ...(count($gradients['spots']) < 6 ? [null] : [])] as $i => $spot): ?>
 <?php $row = "s[theme.gradients.$mode.spots][$i]" ?>
 <tr><td><?= $colour("{$row}[colour]", $spot['color'] ?? '#ffffff') ?></td><td><?= $number("{$row}[x]", 'gradient.x', $spot['x'] ?? 50, 0, 100) ?></td><td><?= $number("{$row}[y]", 'gradient.y', $spot['y'] ?? 50, 0, 100) ?></td><td><?= $number("{$row}[size]", 'gradient.size', $spot['size'] ?? '', 50, 2000) ?></td><td><?= $number("{$row}[opacity]", 'gradient.opacity', $spot['opacity'] ?? 50, 0, 100) ?></td></tr>
@@ -79,8 +79,8 @@ $colour = fn (string $name, string $value): string => "<input type=\"color\" nam
 <?php if ($fonts): ?>
 <ul class="lines">
 <?php foreach ($fonts as $name => $size): ?>
-<li><span style="font-family:'<?= $name ?>'"><strong><?= $name ?></strong> AaBbCc 0123 áéîõüñç</span> <small><?= $form->t('fonts.size', ['n' => $this->text->number($size)]) ?></small>
-<?= $form->open('font-remove', 'data-live') ?><?= $form->hidden('name', $name) ?><?= $form->button('remove', 'small') ?></form></li>
+<li><span class="sample" style="--sample:'<?= $name ?>'"><strong><?= $name ?></strong> AaBbCc 0123 áéîõüñç</span> <span class="detail"><?= $form->t('fonts.size', ['n' => $this->text->number($size)]) ?></span>
+<?= $form->open('font-remove', 'data-live') ?><?= $form->hidden('name', $name) ?><?= $form->button('remove', 'minor') ?></form></li>
 <?php endforeach ?>
 </ul>
 <?php endif ?>

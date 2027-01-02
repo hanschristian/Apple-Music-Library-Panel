@@ -14,7 +14,7 @@ $without ??= [];
 $sort ??= null;
 $hasSource ??= false;
 $hasHeard ??= false;
-$columns = array_diff_key(($hasHeard ? ['heard' => ''] : []) + ['artist' => '', 'album' => '', 'year' => 'n', 'time' => 'n', 'plays' => 'n'] + ($hasSource ? ['source' => ''] : []), array_flip($without));
+$columns = array_diff_key(($hasHeard ? ['heard' => ''] : []) + ['artist' => '', 'album' => '', 'year' => 'number', 'time' => 'number', 'plays' => 'number'] + ($hasSource ? ['source' => ''] : []), array_flip($without));
 $cell = fn (string $column, array $song): string => match ($column) {
     'artist' => $this->artist($song),
     'album' => $this->album($song),
@@ -25,11 +25,10 @@ $cell = fn (string $column, array $song): string => match ($column) {
     'source' => $this->facts($song['apple'] ? $this->t('loved.apple') : '', $song['lastfm'] ? $this->t('loved.lastfm') : ''),
 };
 ?>
-<div class="scroll"><table>
-<thead><tr><?= $start === null ? '' : $this->column('position', 'table.number', $sort, 'n') ?><?= $this->column('title', 'table.title', $sort) ?><?php foreach ($columns as $column => $class): ?><?= $this->column($column, $column === 'source' ? 'loved.source' : "table.$column", $sort, $class) ?><?php endforeach ?></tr></thead>
+<div class="scroll"><table><caption class="spoken"><?= $this->t('headings.songs') ?></caption>
+<thead><tr><?= $start === null ? '' : $this->column('position', 'table.number', $sort, 'number') ?><?= $this->column('title', 'table.title', $sort) ?><?php foreach ($columns as $column => $class): ?><?= $this->column($column, $column === 'source' ? 'loved.source' : "table.$column", $sort, $class) ?><?php endforeach ?></tr></thead>
 <tbody>
 <?php foreach ($songs as $i => $song): ?>
-<tr><?= $start === null ? '' : '<td class="n">' . ($song['position'] ?? $start + $i) ?><td><?= $this->playButton($song) . $this->song($song) ?><?php foreach ($columns as $column => $class): ?><td<?= $class === '' ? '' : " class=\"$class\"" ?>><?= $cell($column, $song) ?><?php endforeach ?>
-
+<tr><?= $start === null ? '' : '<td class="number">' . ($song['position'] ?? $start + $i) . '</td>' ?><th scope="row"><?= $this->playButton($song) . $this->song($song) ?></th><?php foreach ($columns as $column => $class): ?><td<?= $class === '' ? '' : " class=\"$class\"" ?>><?= $cell($column, $song) ?></td><?php endforeach ?></tr>
 <?php endforeach ?>
 </tbody></table></div>

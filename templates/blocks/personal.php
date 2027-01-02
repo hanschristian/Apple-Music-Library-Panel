@@ -26,7 +26,7 @@ return [
 <h3><?= $this->t('headings.albums') ?></h3>
 <?= $this->albumsAs($block['view'], $albums) ?>
 <?php endif ?>
-<?= $songs || $albums ? '' : '<p class="m">' . $this->t('loved.empty') . '</p>' ?>
+<?= $songs || $albums ? '' : '<p class="note">' . $this->t('loved.empty') . '</p>' ?>
 </section>
 <?php },
 ];

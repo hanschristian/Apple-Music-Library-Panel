@@ -5,8 +5,8 @@
 .actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 10px;
-	margin-top: 16px;
+	gap: .625rem;
+	margin-top: 1rem;
 	}
 
 .btn {
@@ -14,24 +14,23 @@
 	background: linear-gradient(180deg, color-mix(in srgb, var(--inner) var(--btn-a), transparent), color-mix(in srgb, var(--inner) var(--btn-b), transparent));
 	border: 0;
 	border-radius: var(--r-ctl);
-	box-shadow: inset 0 1px 1px color-mix(in srgb, #fff var(--btn-hi), transparent), inset 0 -3px 6px color-mix(in srgb, #fff var(--btn-glow), transparent), 0 16px 28px -16px color-mix(in srgb, var(--shadow) 60%, transparent), 0 4px 10px -5px color-mix(in srgb, var(--shadow) 28%, transparent);
+	box-shadow: inset 0 1px 1px color-mix(in srgb, var(--white) var(--btn-hi), transparent), inset 0 -3px 6px color-mix(in srgb, var(--white) var(--btn-glow), transparent), 0 16px 28px -16px color-mix(in srgb, var(--shadow) 60%, transparent), 0 4px 10px -5px color-mix(in srgb, var(--shadow) 28%, transparent);
 	color: var(--fg);
-	cursor: pointer;
 	display: inline-flex;
 	font: inherit;
 	font-size: .9375rem;
-	gap: 8px;
-	height: var(--h-ctl);
+	gap: .5rem;
 	justify-content: center;
+	min-height: var(--h-ctl);
 	overflow: hidden;
-	padding: 0 22px;
+	padding: .375rem 1.375rem;
 	position: relative;
 	white-space: nowrap;
 	}
 
 .btn::after, .pill::after, .pills a::after, .pills button::after {
 	background: var(--gloss);
-	border-radius: 999px;
+	border-radius: 62.4375rem;
 	content: "";
 	height: 46%;
 	left: 12%;
@@ -42,44 +41,45 @@
 	}
 
 .btn.icon {
+	height: var(--h-ctl);
 	padding: 0;
 	width: var(--h-ctl);
 	}
 
 .btn.primary {
 	background: var(--primary);
-	box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -4px 10px rgba(255, 255, 255, .3), 0 20px 32px -12px color-mix(in srgb, var(--accent) 85%, transparent), 0 5px 12px -5px color-mix(in srgb, var(--accent) 50%, transparent);
-	color: #fff;
+	box-shadow: inset 0 1px 1px color-mix(in srgb, var(--white) 95%, transparent), inset 0 -4px 10px color-mix(in srgb, var(--white) 15%, transparent), 0 20px 32px -12px color-mix(in srgb, var(--accent) 85%, transparent), 0 5px 12px -5px color-mix(in srgb, var(--accent) 50%, transparent);
+	color: var(--white);
 	font-weight: 600;
-	text-shadow: 0 1px 2px rgba(40, 20, 120, .35);
+	text-shadow: 0 1px 2px color-mix(in srgb, var(--night) 35%, transparent);
 	}
 
 .btn.primary::after {
-	background: linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, 0));
+	background: linear-gradient(color-mix(in srgb, var(--white) 12%, transparent), transparent);
 	height: 30%;
 	}
 
 .btn.primary:hover, .btn.secondary:hover {
-	color: #fff;
+	color: var(--white);
 	filter: brightness(1.05);
 	}
 
 .btn.secondary {
 	background: var(--secondary);
-	box-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), inset 0 -4px 10px rgba(255, 255, 255, .3), 0 20px 32px -12px color-mix(in srgb, var(--teal) 85%, transparent), 0 5px 12px -5px color-mix(in srgb, var(--teal) 45%, transparent);
-	color: #fff;
+	box-shadow: inset 0 1px 1px color-mix(in srgb, var(--white) 95%, transparent), inset 0 -4px 10px color-mix(in srgb, var(--white) 30%, transparent), 0 20px 32px -12px color-mix(in srgb, var(--teal) 85%, transparent), 0 5px 12px -5px color-mix(in srgb, var(--teal) 45%, transparent);
+	color: var(--white);
 	font-weight: 600;
-	text-shadow: 0 1px 2px rgba(10, 90, 80, .35);
+	text-shadow: 0 1px 2px color-mix(in srgb, var(--night) 35%, transparent);
 	}
 
 .btn.secondary::after {
-	background: linear-gradient(rgba(255, 255, 255, .75), rgba(255, 255, 255, 0));
+	background: linear-gradient(color-mix(in srgb, var(--white) 75%, transparent), transparent);
 	}
 
-.btn.small {
+.btn.minor {
 	font-size: .875rem;
-	height: var(--h-dense);
-	padding: 0 16px;
+	min-height: var(--h-dense);
+	padding: .25rem 1rem;
 	}
 
 /* @end */
@@ -91,7 +91,6 @@
 .chips button, .pills button {
 	border: 0;
 	color: inherit;
-	cursor: pointer;
 	font-family: inherit;
 	line-height: inherit;
 	}
@@ -99,19 +98,19 @@
 /* Chips: genres violet, languages and countries teal */
 
 .chip, .chips a, .chips button {
-	background: linear-gradient(180deg, color-mix(in srgb, var(--accent2) 45%, transparent), color-mix(in srgb, var(--accent) 18%, transparent));
+	background: linear-gradient(180deg, color-mix(in srgb, var(--accent2) 30%, transparent), color-mix(in srgb, var(--accent) 18%, transparent));
 	border-radius: var(--r-ctl);
-	box-shadow: inset 0 1px 1px color-mix(in srgb, #fff 75%, transparent);
+	box-shadow: inset 0 1px 1px color-mix(in srgb, var(--white) 75%, transparent);
 	color: var(--accent-ink);
 	display: inline-block;
 	font-size: .8125rem;
 	font-weight: 600;
-	padding: 4px 11px;
+	padding: .25rem .6875rem;
 	white-space: nowrap;
 	}
 
-.chip.teal, .chips a[href*="/country/"], .chips a[href*="/language/"] {
-	background: linear-gradient(180deg, color-mix(in srgb, var(--teal-mid) 42%, transparent), color-mix(in srgb, var(--teal) 20%, transparent));
+.chip.origin, .chips a[href*="/country/"], .chips a[href*="/language/"] {
+	background: linear-gradient(180deg, color-mix(in srgb, var(--teal-mid) 32%, transparent), color-mix(in srgb, var(--teal) 20%, transparent));
 	color: var(--teal-ink);
 	}
 
@@ -119,8 +118,8 @@
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
-	margin: 0 0 12px;
+	gap: .375rem;
+	margin: 0 0 .75rem;
 	}
 
 .chips a:hover, .chips button:hover {
@@ -135,18 +134,18 @@
 
 .more .pill, .sechead .pill {
 	font-size: .8125rem;
-	padding: 6px 13px;
+	padding: .375rem .8125rem;
 	}
 
 .pager a, .pager span, .pill, .pills a, .pills button {
 	background: var(--pill);
 	border-radius: var(--r-ctl);
-	box-shadow: inset 0 1px 1px color-mix(in srgb, #fff var(--hi-a), transparent), 0 10px 18px -12px color-mix(in srgb, var(--shadow) 55%, transparent);
+	box-shadow: inset 0 1px 1px color-mix(in srgb, var(--white) var(--hi-a), transparent), 0 10px 18px -12px color-mix(in srgb, var(--shadow) 55%, transparent);
 	display: inline-block;
 	font-size: .875rem;
 	line-height: 1.3;
 	overflow: hidden;
-	padding: 7px 15px;
+	padding: .4375rem .9375rem;
 	position: relative;
 	white-space: nowrap;
 	}
@@ -154,13 +153,13 @@
 .pills {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: .5rem;
 	list-style: none;
 	margin: 0;
 	padding: 0;
 	}
 
-.pills .m {
+.pills .note {
 	font-size: .75rem;
 	margin-left: 2px;
 	}
@@ -177,7 +176,6 @@
 .bars button, th button, .yearly button {
 	background: none;
 	border: 0;
-	cursor: pointer;
 	font: inherit;
 	letter-spacing: inherit;
 	text-transform: inherit;
@@ -185,12 +183,14 @@
 
 .bars button {
 	color: inherit;
-	padding: 4px 0;
+	padding: .25rem 0;
 	text-align: left;
 	}
 
 .yearly button {
-	color: var(--link);
+	color: var(--accent-ink);
+	min-height: 1.5rem;
+	min-width: 1.5rem;
 	padding: 0;
 	text-align: left;
 	}
@@ -205,16 +205,18 @@
 
 .seg {
 	background: color-mix(in srgb, var(--inner) var(--seg-a), transparent);
+	border: 0;
 	border-radius: var(--r-ctl);
-	box-shadow: inset 0 2px 5px color-mix(in srgb, var(--shadow) 18%, transparent), inset 0 -1px 0 color-mix(in srgb, #fff 80%, transparent);
+	box-shadow: inset 0 2px 5px color-mix(in srgb, var(--shadow) 18%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--white) 80%, transparent);
 	display: inline-flex;
 	font-size: .8125rem;
 	gap: 2px;
 	list-style: none;
 	margin: 0;
 	max-width: 100%;
+	min-width: 0;
 	overflow-x: auto;
-	padding: 4px;
+	padding: .25rem;
 	}
 
 .seg :is(a, label, button) {
@@ -222,41 +224,27 @@
 	border: 0;
 	border-radius: var(--r-ctl);
 	color: var(--text2);
-	cursor: pointer;
 	display: block;
 	font: inherit;
-	padding: 7px 15px;
+	padding: .4375rem .9375rem;
 	white-space: nowrap;
 	}
 
-.seg :is([aria-current], [aria-pressed=true]) {
-	background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .88));
-	box-shadow: inset 0 1px 1px #fff, 0 6px 14px -6px color-mix(in srgb, var(--shadow) 55%, transparent);
-	color: #1d1b2e;
+.seg :is([aria-current], [aria-pressed=true], :has(:checked)) {
+	background: var(--chosen);
+	box-shadow: inset 0 1px 1px var(--white), 0 6px 14px -6px color-mix(in srgb, var(--shadow) 55%, transparent);
+	color: var(--ink);
 	font-weight: 600;
 	}
 
-.seg.wrap {
+.seg.long {
 	border-radius: var(--r-inner);
 	flex-wrap: wrap;
 	overflow: visible;
 	}
 
 .sort {
-	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-	margin: 0 0 20px;
-	}
-
-.sort button[data-order]::after, th[aria-sort] button::after {
-	content: "\2193" / "";
-	margin-left: 4px;
-	}
-
-.sort button[data-order=asc]::after, th[aria-sort=ascending] button::after {
-	content: "\2191" / "";
+	margin: 0 0 1.25rem;
 	}
 
 /* Direction of the column that sorts */
@@ -266,20 +254,20 @@ th[aria-sort] button {
 
 th button {
 	color: inherit;
-	padding: 4px 0;
+	padding: .25rem 0;
 	}
 
 /* The pill goes to the option under the pointer and comes back. A browser without anchors keeps it on the chosen one. */
 @supports (left: anchor(--pill left)) {
-	.seg:not(.tablist) {
+	.seg {
 		isolation: isolate;
 		position: relative;
 		}
 
-	.seg:not(.tablist)::before {
-		background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .88));
+	.seg::before {
+		background: var(--chosen);
 		border-radius: var(--r-ctl);
-		box-shadow: inset 0 1px 1px #fff, 0 6px 14px -6px color-mix(in srgb, var(--shadow) 55%, transparent);
+		box-shadow: inset 0 1px 1px var(--white), 0 6px 14px -6px color-mix(in srgb, var(--shadow) 55%, transparent);
 		content: "";
 		inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
 		position: absolute;
@@ -287,33 +275,42 @@ th button {
 		z-index: -1;
 		}
 
-	.seg:not(.tablist) :is([aria-current], [aria-pressed=true]) {
+	.seg :is([aria-current], [aria-pressed=true], :has(:checked)) {
 		anchor-name: --pill;
 		background: none;
 		box-shadow: none;
 		}
 
 	@media (hover: hover) {
-		.seg:not(.tablist):has(:is(a, button):hover) :is([aria-current], [aria-pressed=true]):not(:hover) {
+		.seg:has(:is(a, button, label):hover) :is([aria-current], [aria-pressed=true], :has(:checked)):not(:hover) {
 			anchor-name: none;
 			color: var(--text2);
 			}
 
-		.seg:not(.tablist) :is(a, button):hover {
+		.seg :is(a, button, label):hover {
 			anchor-name: --pill;
-			color: #1d1b2e;
+			color: var(--ink);
 			}
 		}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.seg:not(.tablist)::before {
+		.seg::before {
 			transition: inset .28s cubic-bezier(.3, .9, .35, 1);
 			}
 
-		.seg:not(.tablist) :is(a, button) {
+		.seg :is(a, button, label) {
 			transition: color .2s;
 			}
 		}
+	}
+
+.seg label:has(:focus-visible) {
+	outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+	outline-offset: 2px;
+	}
+
+.seg li {
+	flex: none;
 	}
 
 /* @end */
@@ -321,17 +318,17 @@ th button {
 /* @group Pager */
 
 .pager a[aria-current] {
-	background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 80%, #000));
-	color: #fff;
+	background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 80%, var(--black)));
+	color: var(--white);
 	font-weight: 600;
 	}
 
 .pager ul {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: .375rem;
 	list-style: none;
-	margin: 18px 0 0;
+	margin: 1.125rem 0 0;
 	padding: 0;
 	}
 
@@ -339,30 +336,32 @@ th button {
 
 /* @group Tabs */
 
-/* Top songs of the home page, without JavaScript */
-
-#tab-all:checked ~ .panel-all, #tab-month:checked ~ .panel-month, #tab-week:checked ~ .panel-week, #tab-year:checked ~ .panel-year {
-	display: block;
+/* Top songs of the home page, without JavaScript. A browser without :has() shows every period, with its name */
+.tabs section + section {
+	margin-top: 1rem;
 	}
 
-#tab-all:checked ~ .tablist [for=tab-all], #tab-month:checked ~ .tablist [for=tab-month], #tab-week:checked ~ .tablist [for=tab-week], #tab-year:checked ~ .tablist [for=tab-year] {
-	background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .88));
-	box-shadow: inset 0 1px 1px #fff, 0 6px 14px -6px color-mix(in srgb, var(--shadow) 55%, transparent);
-	color: #1d1b2e;
-	font-weight: 600;
+@supports selector(:has(a)) {
+	.tabs:has([value=all]:checked) > [data-period=all], .tabs:has([value=month]:checked) > [data-period=month], .tabs:has([value=week]:checked) > [data-period=week], .tabs:has([value=year]:checked) > [data-period=year] {
+		display: block;
+		}
+
+	.tabs > section {
+		display: none;
+		margin-top: .875rem;
+		}
 	}
 
-#tab-all:focus-visible ~ .tablist [for=tab-all], #tab-month:focus-visible ~ .tablist [for=tab-month], #tab-week:focus-visible ~ .tablist [for=tab-week], #tab-year:focus-visible ~ .tablist [for=tab-year] {
-	outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
-	outline-offset: 2px;
-	}
+/* @end */
 
-.tabs .panel {
-	display: none;
-	}
+/* @group Names of the periods */
 
-.tabs .tablist {
-	margin-bottom: 14px;
+@supports not selector(:has(a)) {
+	.tabs .spoken:is(h3) {
+		height: auto;
+		position: static;
+		width: auto;
+		}
 	}
 
 /* @end */
@@ -375,30 +374,30 @@ th button {
 	align-items: center;
 	background: color-mix(in srgb, var(--inner) var(--search-a), transparent);
 	border-radius: var(--r-ctl);
-	box-shadow: inset 0 2px 6px color-mix(in srgb, var(--shadow) 16%, transparent), inset 0 -1px 0 color-mix(in srgb, #fff 95%, transparent), 0 1px 0 color-mix(in srgb, #fff 70%, transparent);
+	box-shadow: inset 0 2px 6px color-mix(in srgb, var(--shadow) 16%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--white) 95%, transparent), 0 1px 0 color-mix(in srgb, var(--white) 70%, transparent);
 	display: flex;
-	height: 50px;
-	padding: 4px 4px 4px 18px;
+	min-height: 3.125rem;
+	padding: .25rem .25rem .25rem 1.125rem;
 	position: relative;
 	}
 
-.search.big {
-	height: 56px;
-	margin: 14px 0;
+.search.main-search {
+	margin: .875rem 0;
 	max-width: 40rem;
+	min-height: 3.5rem;
 	}
 
-.search.big input {
+.search.main-search input {
 	width: 0;
 	}
 
 .search .btn.icon {
-	height: 42px;
-	width: 42px;
+	height: 2.625rem;
+	width: 2.625rem;
 	}
 
-.search.big .btn {
-	height: 46px;
+.search.main-search .btn {
+	min-height: 2.875rem;
 	}
 
 .search:focus-within {
@@ -413,10 +412,10 @@ th button {
 	flex: 1;
 	font: inherit;
 	font-size: .9375rem;
-	height: 40px;
+	min-height: 2.5rem;
 	min-width: 0;
 	padding: 0;
-	width: 230px;
+	width: 12rem;
 	}
 
 .search input:focus-visible {
@@ -428,6 +427,13 @@ th button {
 	opacity: 1;
 	}
 
+.search label {
+	color: var(--text2);
+	font-size: .8125rem;
+	margin-right: .625rem;
+	white-space: nowrap;
+	}
+
 /* @end */
 
 /* @group Search palette */
@@ -437,17 +443,16 @@ th button {
 .allres {
 	color: var(--accent-ink);
 	display: block;
-	padding: 12px;
+	padding: .75rem;
 	}
 
 .linkbtn, .palette-extra li button {
 	background: none;
 	border: 0;
-	border-radius: 12px;
+	border-radius: .75rem;
 	color: inherit;
-	cursor: pointer;
 	font: inherit;
-	padding: 8px 12px;
+	padding: .5rem .75rem;
 	}
 
 .overline {
@@ -457,7 +462,7 @@ th button {
 	font-weight: 600;
 	letter-spacing: .08em;
 	margin: 0;
-	padding: 4px 12px;
+	padding: .25rem .75rem;
 	text-transform: uppercase;
 	}
 
@@ -471,7 +476,7 @@ th button {
 	color: var(--fg);
 	max-height: 80vh;
 	padding: 0;
-	width: min(640px, 92vw);
+	width: min(40rem, 92vw);
 	}
 
 .palette [aria-selected=true] {
@@ -487,11 +492,11 @@ th button {
 .palette-body {
 	max-height: 56vh;
 	overflow: auto;
-	padding: 8px;
+	padding: .5rem;
 	}
 
 .palette-extra .empty {
-	padding: 12px;
+	padding: .75rem;
 	}
 
 .palette-extra ul {
@@ -504,8 +509,8 @@ th button {
 	align-items: center;
 	border-bottom: 1px solid color-mix(in srgb, var(--muted) 20%, transparent);
 	display: flex;
-	gap: 10px;
-	padding: 14px 18px;
+	gap: .625rem;
+	padding: .875rem 1.125rem;
 	}
 
 .palette-form input {
@@ -515,7 +520,7 @@ th button {
 	flex: 1;
 	font: inherit;
 	font-size: 1.125rem;
-	height: 44px;
+	min-height: 2.75rem;
 	min-width: 0;
 	}
 
@@ -524,16 +529,16 @@ th button {
 	}
 
 .palette-group {
-	padding: 6px 0;
+	padding: .375rem 0;
 	}
 
 .palette kbd {
 	background: color-mix(in srgb, var(--inner) var(--field-a), transparent);
-	border-radius: 6px;
+	border-radius: .375rem;
 	color: var(--text2);
 	font: inherit;
 	font-size: .6875rem;
-	padding: 1px 6px;
+	padding: 1px .375rem;
 	}
 
 .palette-keys {
@@ -542,25 +547,34 @@ th button {
 	display: flex;
 	flex-wrap: wrap;
 	font-size: .75rem;
-	gap: 6px 16px;
+	gap: .375rem 1rem;
 	margin: 0;
-	padding: 10px 18px;
+	padding: .625rem 1.125rem;
 	}
 
 .palette [role=option] {
-	border-radius: 14px;
-	cursor: pointer;
+	border-radius: .875rem;
 	display: flex;
-	gap: 10px;
+	gap: .625rem;
 	justify-content: space-between;
-	padding: 10px 12px;
+	padding: .625rem .75rem;
 	}
 
-.palette [role=option] .m {
+.palette [role=option] .note {
 	font-size: .8125rem;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+	}
+
+.palette-form:focus-within {
+	outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+	outline-offset: -3px;
+	}
+
+.palette-form label {
+	color: var(--text2);
+	font-size: .8125rem;
 	}
 
 /* @end */
@@ -572,39 +586,39 @@ th button {
 .combine {
 	align-items: end;
 	display: grid;
-	gap: 14px;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-	margin: 18px 0;
+	gap: .875rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.875rem), 1fr));
+	margin: 1.125rem 0;
 	}
 
 .combine label {
 	color: var(--text2);
 	display: grid;
 	font-size: .8125rem;
-	gap: 6px;
+	gap: .375rem;
 	min-width: 0;
 	}
 
 .combine option {
-	background: #fff;
-	color: #1d1b2e;
+	background: var(--white);
+	color: var(--ink);
 	}
 
 .combine select {
 	background: color-mix(in srgb, var(--inner) var(--search-a), transparent);
 	border: 0;
 	border-radius: var(--r-ctl);
-	box-shadow: inset 0 2px 6px color-mix(in srgb, var(--shadow) 16%, transparent), inset 0 -1px 0 color-mix(in srgb, #fff var(--hi-a), transparent);
+	box-shadow: inset 0 2px 6px color-mix(in srgb, var(--shadow) 16%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--white) var(--hi-a), transparent);
 	color: var(--fg);
 	font: inherit;
 	font-size: .9375rem;
-	height: var(--h-ctl);
-	padding: 0 16px;
+	min-height: var(--h-ctl);
+	padding: 0 1rem;
 	width: 100%;
 	}
 
 .head form:not(.search) {
-	margin-top: 14px;
+	margin-top: .875rem;
 	}
 
 /* @end */
@@ -613,25 +627,24 @@ th button {
 
 .card > .help, .head > .help {
 	position: absolute;
-	right: 18px;
-	top: 18px;
+	right: 1.125rem;
+	top: 1.125rem;
 	}
 
 .help {
 	background: color-mix(in srgb, var(--inner) var(--field-a), transparent);
 	border: 0;
 	border-radius: 50%;
-	box-shadow: inset 0 1px 1px color-mix(in srgb, #fff 90%, transparent);
+	box-shadow: inset 0 1px 1px color-mix(in srgb, var(--white) 90%, transparent);
 	color: var(--text2);
-	cursor: pointer;
 	flex: none;
 	font-family: inherit;
 	font-size: .8125rem;
 	font-weight: 600;
-	height: 26px;
+	height: 1.625rem;
 	line-height: 1;
 	padding: 0;
-	width: 26px;
+	width: 1.625rem;
 	}
 
 .help:hover {
@@ -647,7 +660,7 @@ th button {
 	font-size: .875rem;
 	line-height: 1.45;
 	max-width: min(22rem, 90vw);
-	padding: 16px 18px;
+	padding: 1rem 1.125rem;
 	}
 
 .pop p:last-child {
@@ -658,7 +671,7 @@ th button {
 @supports (position-area: top) {
 	.pop {
 		inset: auto;
-		margin: 8px 0;
+		margin: .5rem 0;
 		position-area: top span-left;
 		position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
 		}

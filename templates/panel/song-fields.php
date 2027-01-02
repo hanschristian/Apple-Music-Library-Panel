@@ -39,7 +39,7 @@ $control = function (string $field) use ($inputs, $form, $limits, $suggestions):
         foreach ($options as $option => $text) {
             $html .= "<option value=\"$option\"" . ((string) $option === $current ? ' selected' : '') . ">$text</option>";
         }
-        return "<select $common>$html</select>";
+        return "<select $common>$html</select>$error";
     }
     if (in_array($field, ['comments', 'lyrics'], true)) {
         return "<textarea $common rows=\"" . ($field === 'lyrics' ? 14 : 3) . "\" placeholder=\"$mixed\">\n" . self::e($current) . "</textarea>$error";
@@ -58,18 +58,18 @@ $control = function (string $field) use ($inputs, $form, $limits, $suggestions):
 <?php endif ?></div>
 <?php endforeach ?>
 <?php if ($group === 'kinds' && $country !== null): ?>
-<div class="field"><label for="song-country"><?= $form->t('songs.country', ['name' => $country['artist']]) ?></label><input id="song-country" name="country" value="<?= self::e($country['value']) ?>" type="text" maxlength="100" list="song-list-country"<?= $form->error('country') === '' ? '' : ' aria-invalid="true"' ?> aria-describedby="song-country-hint">
+<div class="field"><label for="song-country"><?= $form->t('songs.country', ['name' => $country['artist']]) ?></label><input id="song-country" name="country" value="<?= self::e($country['value']) ?>" type="text" maxlength="100" list="song-list-country"<?= $form->error('country') === '' ? '' : ' aria-invalid="true"' ?> aria-describedby="song-country-hint<?= $form->error('country') === '' ? '' : ' form-error' ?>">
 <p class="hint" id="song-country-hint"><?= $form->t('songs.country_hint') ?></p><?= $form->error('country') ?></div>
 <?php endif ?>
 </div></fieldset>
 <?php endforeach ?>
 <?php if ($rows): ?>
 <section<?= $class ?> aria-labelledby="song_rows-h"><?= $form->head('song_rows') ?>
-<div class="scroll"><table class="entry">
+<div class="scroll"><table class="entry"><caption class="spoken"><?= $form->t('cards.song_rows.title') ?></caption>
 <thead><tr><?php foreach (Songs::ROW as $field): ?><th scope="col"><?= self::e($label($field)) ?></th><?php endforeach ?></tr></thead>
 <tbody>
 <?php foreach ($songs as $song): ?>
-<tr><?php foreach (Songs::ROW as $field): ?><td><input name="row[<?= $song['id'] ?>][<?= $field ?>]" value="<?= self::e($sentRows[$song['id']][$field] ?? $song[$field]) ?>"<?= $limits($field) ?><?= in_array($field, OrderStore::REQUIRED, true) ? ' required' : '' ?> aria-label="<?= $form->t('songs.field_of', ['field' => $label($field), 'title' => $song['title']]) ?>"><?= $form->error("row[{$song['id']}][$field]") ?></td><?php endforeach ?></tr>
+<tr><?php foreach (Songs::ROW as $field): ?><?php $error = $form->error("row[{$song['id']}][$field]") ?><td><input name="row[<?= $song['id'] ?>][<?= $field ?>]" value="<?= self::e($sentRows[$song['id']][$field] ?? $song[$field]) ?>"<?= $limits($field) ?><?= in_array($field, OrderStore::REQUIRED, true) ? ' required' : '' ?> aria-label="<?= $form->t('songs.field_of', ['field' => $label($field), 'title' => $song['title']]) ?>"<?= $error === '' ? '' : ' aria-invalid="true" aria-describedby="form-error"' ?>><?= $error ?></td><?php endforeach ?></tr>
 <?php endforeach ?>
 </tbody></table></div>
 </section>

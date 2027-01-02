@@ -7,14 +7,14 @@ return [
         $cover = $this->playlistImage($playlist); ?>
 <section <?= $this->highlight() ?> aria-labelledby="playlist-h">
 <?php if ($cover !== null || $this->editor !== null): ?>
-<div class="cvn show"><?= $this->replaceable($cover === null
-    ? '<span class="cover nocover small"></span>'
-    : "<img class=\"cover small\" src=\"{$this->image($cover)}\" alt=\"{$this->t('alt.playlist', ['name' => $playlist['name']])}\" width=\"300\" height=\"300\">", $playlist['own_image'] !== null) ?></div>
+<div class="art-head always"><?= $this->replaceable($cover === null
+    ? '<span class="cover nocover"></span>'
+    : "<img class=\"cover\" src=\"{$this->image($cover)}\" alt=\"{$this->t('alt.playlist', ['name' => $playlist['name']])}\" width=\"300\" height=\"300\">", $playlist['own_image'] !== null) ?></div>
 <?php endif ?>
 <div class="htext"><p class="kicker"><?= $this->t($kinds[$playlist['kind']]) ?></p>
-<h1 id="playlist-h" class="cl2"><?= self::e($playlist['name']) ?></h1>
+<h1 id="playlist-h" class="long-title"><?= self::e($playlist['name']) ?></h1>
 <?= $playlist['description'] ? '<div class="lead">' . $this->paragraphs($playlist['description']) . '</div>' : '' ?>
-<p class="m"><?= $this->facts(
+<p class="note"><?= $this->facts(
     $playlist['songs'] ? $this->n('units.song', $playlist['songs']) : '',
     $playlist['songs'] ? self::e($this->text->totalLength($playlist['length'])) : '',
     $page['stations'] ? $this->n('units.radio_station', count($page['stations'])) : '',

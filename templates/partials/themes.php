@@ -10,8 +10,8 @@ $icons = [
     'system' => '<rect x="2" y="3.2" width="16" height="10.6" rx="1.8"/><path d="M7 17h6M10 13.8V17"/>',
 ];
 ?>
-<div class="themes" role="group" aria-label="<?= $this->t('preferences.theme') ?>">
+<ul class="themes" aria-label="<?= $this->t('preferences.theme') ?>">
 <?php foreach ($icons as $theme => $icon): ?>
-<button name="theme" value="<?= $theme ?>" title="<?= $this->t("preferences.{$theme}_title") ?>" aria-label="<?= $this->t("preferences.$theme") ?>"<?= $theme === $chosen ? ' aria-pressed="true"' : '' ?>><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $icon ?></svg></button>
+<li><button type="submit" name="theme" value="<?= $theme ?>" title="<?= $this->t("preferences.{$theme}_title") ?>" aria-label="<?= $this->t("preferences.$theme") ?>"<?= $theme === $chosen ? ' aria-pressed="true"' : '' ?>><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?= $icon ?></svg></button></li>
 <?php endforeach ?>
-</div>
+</ul>

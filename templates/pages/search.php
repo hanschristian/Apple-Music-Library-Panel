@@ -9,27 +9,27 @@ $tab = fn (string $kind, string $name, string $title, int $total): string => '<l
     "$name ({$this->text->number($total)})",
     $title,
     $kind === $page['kind'] ? ' aria-current="page"' : ''
-) . "\n";
+) . "</li>\n";
 ?>
 <section class="card highlight head" aria-labelledby="page-h"><div class="htext"><h1 id="page-h"><?= $this->t('search.title') ?></h1>
-<form class="search big" role="search" action="<?= $this->url('search/') ?>"><label for="sq" class="vh"><?= $this->t('search.label') ?></label><input id="sq" type="search" name="q" value="<?= self::e($query) ?>" placeholder="<?= $this->t('search.placeholder') ?>" maxlength="100" autocomplete="off"><button type="submit" class="btn primary" title="<?= $this->t('search.button_title') ?>"><?= $this->t('search.button') ?></button></form>
+<search><form class="search main-search" action="<?= $this->url('search/') ?>"><label for="sq"><?= $this->t('search.title') ?></label><input id="sq" type="search" name="q" value="<?= self::e($query) ?>" placeholder="<?= $this->t('search.placeholder') ?>" maxlength="100" autocomplete="off"><button type="submit" class="btn primary" title="<?= $this->t('search.button_title') ?>"><?= $this->t('search.button') ?></button></form></search>
 <?php if ($query === ''): ?>
-<p class="m"><?= $this->t('search.hint') ?> <?= $this->t('search.tip') ?> <?= $this->t('search.privacy') ?></p>
+<p class="note"><?= $this->t('search.hint') ?> <?= $this->t('search.tip') ?> <?= $this->t('search.privacy') ?></p>
 <?php elseif ($page['total']): ?>
-<p class="m" role="status"><?= $page['corrected'] !== null
+<p class="note" role="status"><?= $page['corrected'] !== null
     ? $this->t('search.corrected', ['q' => $query, 'other' => $page['corrected']])
     : ($page['partial'] ? $this->t('search.partial') : $this->t('search.results_for', ['results' => $this->text->n('units.result', $page['total']), 'q' => $query])) ?></p>
 <?php endif ?>
 <?php if ($names !== ''): ?>
-<p class="actions"><?= $this->link('combine/?' . $page['combination']->query(), $this->text->t('search.combine', ['names' => $names]), $this->text->t('search.combine_title'), ' class="btn small"') ?></p>
+<p class="actions"><?= $this->link('combine/?' . $page['combination']->query(), $this->text->t('search.combine', ['names' => $names]), $this->text->t('search.combine_title'), ' class="btn minor"') ?></p>
 <?php endif ?>
 </div></section>
 <?php if ($query === ''): ?>
-<section class="card" data-recent hidden aria-labelledby="recent-h"><h2 id="recent-h" class="label"><?= $this->t('search.recent') ?></h2><ul class="pills"></ul><p class="more"><button type="button" class="btn small" title="<?= $this->t('search.clear_title') ?>"><?= $this->t('search.clear') ?></button></p></section>
+<section class="card" data-recent hidden aria-labelledby="recent-h"><h2 id="recent-h" class="label"><?= $this->t('search.recent') ?></h2><ul class="pills"></ul><p class="more"><button type="button" class="btn minor" title="<?= $this->t('search.clear_title') ?>"><?= $this->t('search.clear') ?></button></p></section>
 <?php elseif (!$page['total']): ?>
-<section class="card"><h2><?= $this->t('search.none', ['q' => $query]) ?></h2><p><?= $this->t('search.none_hint') ?></p></section>
+<section class="card" aria-labelledby="none-h"><h2 id="none-h"><?= $this->t('search.none', ['q' => $query]) ?></h2><p><?= $this->t('search.none_hint') ?></p></section>
 <?php elseif (count($page['totals']) > 1): ?>
-<nav aria-label="<?= $this->t('search.filter') ?>"><ul class="seg wrap">
+<nav aria-label="<?= $this->t('search.filter') ?>"><ul class="seg long">
 <?= $tab('', $this->text->t('search.everything'), $this->text->t('search.everything_title'), $page['total']) ?>
 <?php foreach ($page['totals'] as $kind => $total): ?>
 <?php $name = $this->text->t("search.kinds.$kind") ?>
@@ -50,7 +50,7 @@ $tab = fn (string $kind, string $name, string $title, int $total): string => '<l
 ?>
 <section class="card" aria-labelledby="r-<?= $kind ?>"><div class="sechead"><h2 id="r-<?= $kind ?>"><?= $isAll && $total > count($rows)
     ? $this->link(SearchPage::address($query, $kind), $name, $this->text->t('search.only_title', ['kind' => $name]))
-    : self::e($name) ?></h2><span class="m"><?= $this->number($total) ?></span></div>
+    : self::e($name) ?></h2><span class="note"><?= $this->number($total) ?></span></div>
 <?= $kind === 'album' && $isAll
     ? $this->partial('gallery', ['albums' => array_column($rows, 'item')])
     : $this->partial('results', ['rows' => $rows, 'mixed' => false]) ?>

@@ -1,12 +1,12 @@
 /* @group Elements */
 
-.panel .bl a, .panel .card p a:not(.btn, .pill), .panel .lines a, .panel .name a, .panel td a, .panel .tiles a, .site-map a {
+.panel .bar-text a, .panel .card p a:not(.btn, .pill), .panel :is(td, tbody th) a, .panel .lines a, .panel .name a, .panel .tiles a, .site-map a {
 	text-decoration: underline;
 	text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent);
 	text-underline-offset: 2px;
 	}
 
-.panel .card a:not(.btn, .pill, [aria-current]), .panel td {
+.panel .card a:not(.btn, .pill, [aria-current]), .panel :is(td, tbody th) {
 	overflow-wrap: anywhere;
 	}
 
@@ -19,13 +19,13 @@
 	}
 
 .panel details form {
-	padding: 6px 0 18px;
+	padding: .375rem 0 1.125rem;
 	}
 
 .panel h1 {
-	font-size: 2.125rem;
+	font-size: 1.75rem;
 	line-height: 1.15;
-	margin: 6px 4px 14px;
+	margin: .375rem .25rem .875rem;
 	overflow-wrap: anywhere;
 	}
 
@@ -39,25 +39,24 @@
 	white-space: pre-wrap;
 	}
 
-.panel small {
+.panel .detail {
 	color: var(--muted);
 	font-size: .8125rem;
 	}
 
 .panel summary {
-	cursor: pointer;
 	font-size: .9375rem;
 	overflow-wrap: anywhere;
-	padding: 12px 2px;
+	padding: .75rem 2px;
 	}
 
-.panel summary .m {
+.panel summary .note {
 	font-size: .8125rem;
-	margin-left: 6px;
+	margin-left: .375rem;
 	}
 
 .up {
-	margin: 0 0 6px;
+	margin: 0 0 .375rem;
 	}
 
 /* @end */
@@ -67,26 +66,26 @@
 meter {
 	background: color-mix(in srgb, var(--muted) 25%, transparent);
 	border: 0;
-	border-radius: 999px;
-	height: 10px;
+	border-radius: 62.4375rem;
+	height: .625rem;
 	width: 100%;
 	}
 
 meter::-moz-meter-bar {
 	background: var(--meter);
-	border-radius: 999px;
+	border-radius: 62.4375rem;
 	}
 
 meter::-webkit-meter-bar {
 	background: color-mix(in srgb, var(--muted) 25%, transparent);
 	border: 0;
-	border-radius: 999px;
-	height: 10px;
+	border-radius: 62.4375rem;
+	height: .625rem;
 	}
 
 meter::-webkit-meter-optimum-value {
 	background: var(--meter);
-	border-radius: 999px;
+	border-radius: 62.4375rem;
 	}
 
 /* @end */

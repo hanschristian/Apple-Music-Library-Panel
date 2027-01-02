@@ -40,9 +40,10 @@ $places = function (array $page, array $block, string $list, string $heading, ar
         array_values($places)
     )], $ids, $names($ids));
     $more = $page['type'] === 'stats' ? null : $this->more('stats/', 'nav_titles.stats');
-    $card($page, strtr($list, '_', '-'), $list, $more, "<p class=\"m\">{$this->t("modules.$list.intro")}</p>"
+    $card($page, strtr($list, '_', '-'), $list, $more, "<p class=\"note\">{$this->t("modules.$list.intro")}</p>"
         . $this->crossForm($page, $this->partial('by-year', [
             'page' => $page, 'years' => array_keys($plays), 'rows' => $rows, 'heading' => $heading, 'kind' => 'place',
+            'caption' => $this->text->t("modules.$list.title"),
         ])));
 };
 
@@ -112,7 +113,7 @@ return [
             return;
         } ?>
 <section class="card" aria-labelledby="listening-year"><?= $this->head('listening-year', $this->titleOf($page, $this->text->t('modules.listening_year.title_year', ['year' => $year])), isset($page['scope']) ? null : $this->more('stats/', 'nav_titles.stats'), 'listening_year') ?>
-<p class="m"><?= $this->t('modules.listening_year.total', ['scrobbles' => $this->text->n('units.scrobble', $total)]) ?></p>
+<p class="note"><?= $this->t('modules.listening_year.total', ['scrobbles' => $this->text->n('units.scrobble', $total)]) ?></p>
 <?= $this->partial('months', ['months' => $months]) ?>
 </section>
 <?php },
@@ -120,7 +121,7 @@ return [
     'on_this_day' => function (array $page, array $block) use ($card): void {
         if ($songs = $this->insights->onThisDay($block['limit'], $page['scope'] ?? null)) {
             $intro = $this->t('modules.on_this_day.intro', ['date' => $this->text->dayMonth(time())]);
-            $card($page, 'on-this-day', 'on_this_day', null, "<p class=\"m\">$intro</p>"
+            $card($page, 'on-this-day', 'on_this_day', null, "<p class=\"note\">$intro</p>"
                 . $this->partial('songs', ['songs' => $songs, 'kind' => 'year']));
         }
     },
@@ -128,7 +129,7 @@ return [
     'rediscover' => function (array $page, array $block): void {
         if ($albums = $this->insights->rediscover($block['limit'], $page['scope'] ?? null)): ?>
 <section class="card highlight" aria-labelledby="rediscover"><?= $this->head('rediscover', $this->titleOf($page, $this->text->t('modules.rediscover.title')), null, 'rediscover') ?>
-<p class="m"><?= $this->t('modules.rediscover.intro') ?></p>
+<p class="note"><?= $this->t('modules.rediscover.intro') ?></p>
 <?= $this->albumsAs($block['view'], $albums) ?>
 </section>
 <?php endif;
@@ -140,8 +141,7 @@ return [
 <?php ob_start() ?>
 <ul class="pills">
 <?php foreach (array_keys($decades) as $decade): ?>
-<li><?= $this->cross($page, ['kind' => 'decade', 'name' => $decade, 'path' => "date/$decade/"]) ?>
-
+<li><?= $this->cross($page, ['kind' => 'decade', 'name' => $decade, 'path' => "date/$decade/"]) ?></li>
 <?php endforeach ?>
 </ul>
 <?= $this->crossForm($page, (string) ob_get_clean()) ?>
@@ -178,8 +178,8 @@ return [
         }
         $terms = $this->catalog->albumGenres($album['id'], 3);
         ob_start(); ?>
-<div class="pick"><a href="<?= $this->url($album['path']) ?>" title="<?= self::e($album['title']) ?>"><img class="cov" src="<?= $this->image($cover) ?>" alt="<?= $this->t('alt.cover', ['title' => $album['title']]) ?>" width="300" height="300" loading="lazy" decoding="async"></a>
-<div><p class="t cl2"><?= $this->album($album) ?></p><p class="s"><?= $this->facts($this->artist($album), $this->year($album['year'])) ?></p>
+<div class="pick"><a href="<?= $this->url($album['path']) ?>" title="<?= self::e($album['title']) ?>"><img class="thumbnail" src="<?= $this->image($cover) ?>" alt="<?= $this->t('alt.cover', ['title' => $album['title']]) ?>" width="300" height="300" loading="lazy" decoding="async"></a>
+<div><p class="title long-title"><?= $this->album($album) ?></p><p class="detail"><?= $this->facts($this->artist($album), $this->year($album['year'])) ?></p>
 <p class="chips"><?= $this->terms($terms) ?></p></div></div>
 <?php
         $card($page, 'random-album', 'random_album', null, (string) ob_get_clean());
@@ -227,8 +227,9 @@ return [
         }
         if ($rows && count($totals) > 1) {
             $more = $page['type'] === 'stats' ? null : $this->more('stats/', 'nav_titles.stats');
-            $card($page, 'genres-by-year', 'genres_by_year', $more, "<p class=\"m\">{$this->t('modules.genres_by_year.intro')}</p>"
-                . $this->crossForm($page, $this->partial('by-year', ['page' => $page, 'years' => array_keys($totals), 'rows' => $rows, 'heading' => 'table.genre', 'kind' => 'part'])));
+            $card($page, 'genres-by-year', 'genres_by_year', $more, "<p class=\"note\">{$this->t('modules.genres_by_year.intro')}</p>"
+                . $this->crossForm($page, $this->partial('by-year', ['page' => $page, 'years' => array_keys($totals), 'rows' => $rows, 'heading' => 'table.genre', 'kind' => 'part',
+                    'caption' => $this->text->t('modules.genres_by_year.title')])));
         }
     },
 
@@ -245,7 +246,7 @@ return [
         $places($page, $block, 'albums_by_year', 'table.album', $plays, function (array $ids): array {
             $albums = $this->catalog->albumsById($ids);
             return array_map(fn (int $id): string => isset($albums[$id])
-                ? "{$this->album($albums[$id])} <span class=\"m\">{$this->artist($albums[$id])}</span>" : '', $ids);
+                ? "{$this->album($albums[$id])} <span class=\"note\">{$this->artist($albums[$id])}</span>" : '', $ids);
         });
     },
 
@@ -265,7 +266,7 @@ return [
 <ol class="yearly">
 <?php foreach (array_reverse($totals, true) as $year => $plays): ?>
 <?php $heard = ['crossing' => Combination::from(['heard' => (string) $year], $this->catalog, $this->years)] ?>
-<li class="inner"><h3><?= $this->history($year) ?> <span class="m"><?= $this->n('units.play', $plays) ?></span></h3>
+<li class="inner"><h3><?= $this->history($year) ?> <span class="note"><?= $this->n('units.play', $plays) ?></span></h3>
 <?php ob_start() ?>
 <dl class="meta">
 <?= $this->fact('year_artists', $names($heard, array_keys($artists[$year] ?? []))) ?>
@@ -275,8 +276,7 @@ return [
 <?= $this->fact('year_new', $names($heard, array_keys($this->years->firstHeard($year)))) ?>
 
 </dl>
-<?= $this->crossForm($heard, (string) ob_get_clean()) ?>
-
+<?= $this->crossForm($heard, (string) ob_get_clean()) ?></li>
 <?php endforeach ?>
 </ol></section>
 <?php },
@@ -285,7 +285,7 @@ return [
         $songs = $this->votes->waiting($this->catalog, $block['limit']);
         if ($songs || $this->takes('votes')): ?>
 <section class="card" aria-labelledby="votes-h"><?= $this->head('votes-h', $this->text->t('modules.votes.title'), $this->more('votes/', 'nav_titles.votes'), 'votes') ?>
-<?= $songs ? $this->partial('votes', ['songs' => $songs, 'isRanked' => true]) : '<p class="m">' . $this->t('votes.none') . '</p>' ?>
+<?= $songs ? $this->partial('votes', ['songs' => $songs, 'isRanked' => true]) : '<p class="note">' . $this->t('votes.none') . '</p>' ?>
 </section>
 <?php endif;
     },
@@ -294,9 +294,9 @@ return [
         if ($song = $this->insights->lastPlayed(self::scope($page))): ?>
 <section class="card np" aria-labelledby="last-played"><?= $this->playable($song, 0) ?>
 <div class="main"><h2 class="kicker" id="last-played"><?= $this->t('nowplaying.last') ?></h2>
-<p class="t"><?= $this->song($song) ?></p>
-<p class="s"><?= $this->facts($this->artist($song), $this->album($song)) ?></p>
-<p class="np-when m"><?= $this->time($song['value'], true) ?></p></div></section>
+<p class="title"><?= $this->song($song) ?></p>
+<p class="detail"><?= $this->facts($this->artist($song), $this->album($song)) ?></p>
+<p class="np-when note"><?= $this->time($song['value'], true) ?></p></div></section>
 <?php endif;
     },
 ];

@@ -38,7 +38,7 @@
       (focus[1] === null ? same[0] : same.find((e) => e.value === focus[1]) || block?.querySelector('button'))?.focus();
     }
     if (text) say(text, 'good');
-    else if (next.textContent) say(next.textContent, next.className);
+    else if (next.textContent) say(next.textContent, next.classList.contains('bad') ? 'bad' : 'good');
     return undefined;
   }
 
@@ -46,7 +46,6 @@
     const data = new FormData(form);
     if (name) data.set(name, value);
     say(TEXTS.saving, 'wait');
-    message.className = message.textContent = '';
     await show(await fetch(location.href, { method: 'POST', body: data }));
   });
 

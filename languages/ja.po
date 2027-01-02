@@ -530,9 +530,9 @@ msgstr "ラジオ局のページへ"
 msgid "titles.listen"
 msgstr "{service}で探す"
 
-#. Open the stream in a new tab
+#. Open the stream
 msgid "titles.stream"
-msgstr "ストリームを新しいタブで開く"
+msgstr "ストリームを開く"
 
 #. Official website of the station
 msgid "titles.website"
@@ -848,9 +848,9 @@ msgstr "{name}を再生"
 msgid "radio.open_stream"
 msgstr "ストリームを開く"
 
-#. (plain HTTP: opens in its own tab)
+#. (plain HTTP)
 msgid "radio.http_note"
-msgstr "（暗号化されていないHTTP：別のタブで開きます）"
+msgstr "（暗号化されていないHTTP）"
 
 #. {time}, counted since {date}
 msgid "radio.listened_since"
@@ -2556,10 +2556,6 @@ msgstr "すべてに当てはまる曲を統計とともに見る"
 msgid "js.title"
 msgstr "検索"
 
-#. Search songs, albums, artists, genres and playlists
-msgid "js.label"
-msgstr "曲、アルバム、アーティスト、ジャンル、プレイリストを検索"
-
 #. Songs, albums, artists, genres, playlists
 msgid "js.placeholder"
 msgstr "曲、アルバム、アーティスト、ジャンル、プレイリスト"
@@ -2671,6 +2667,10 @@ msgstr "現在ライブラリを表示できません。数分後にもう一度
 #. Control panel
 msgid "panel.name"
 msgstr "管理パネル"
+
+#. Management of the website: library, appearance and settings.
+msgid "panel.description"
+msgstr "サイトの管理：ライブラリ、外観、設定。"
 
 #. Sections of the panel
 msgid "panel.nav_label"
@@ -4522,17 +4522,17 @@ msgstr "カードの角丸（px）"
 msgid "panel.settings.theme.font_size"
 msgstr "文字の大きさ"
 
-#. A number with its unit, such as 16px or 1rem.
+#. A share of the size that each browser has, such as 100% or 110%.
 msgid "panel.settings.theme.font_size_hint"
-msgstr "単位付きの数値。例：16px、1rem"
+msgstr "各ブラウザーの文字の大きさに対する割合。例：100%、110%"
 
 #. Width of the page
 msgid "panel.settings.theme.measure"
 msgstr "ページの幅"
 
-#. A number with its unit, such as 74rem or 1200px.
+#. A number with its unit, such as 74rem.
 msgid "panel.settings.theme.measure_hint"
-msgstr "単位付きの数値。例：74rem、1200px"
+msgstr "単位付きの数値。例：74rem"
 
 #. Keep the visits for
 msgid "panel.settings.analytics.retention_months"
@@ -4926,6 +4926,14 @@ msgstr "候補にない場合のみ。"
 msgid "panel.discogs.address_none"
 msgstr "Discogsのレコードのアドレスまたは番号"
 
+#. Main record
+msgid "panel.discogs.master"
+msgstr "マスター"
+
+#. Release
+msgid "panel.discogs.release"
+msgstr "リリース"
+
 #. Open it on Discogs
 msgid "panel.discogs.open"
 msgstr "Discogsで開く"
@@ -5230,9 +5238,9 @@ msgstr "選択肢にありません。"
 msgid "panel.errors.zone"
 msgstr "一覧にないタイムゾーンです。"
 
-#. It is not a size with its unit, such as 16px.
+#. It is not a size with its unit, such as 74rem or 100%.
 msgid "panel.errors.length"
-msgstr "16pxのような単位付きの大きさではありません。"
+msgstr "74remや100%のような単位付きの大きさではありません。"
 
 #. It is not a colour such as #5b4ee8.
 msgid "panel.errors.colour"

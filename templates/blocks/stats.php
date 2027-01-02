@@ -21,7 +21,7 @@ return $blocks + [
     'header' => function (array $page): void {
         $totals = $this->catalog->totals(); ?>
 <section <?= $this->highlight() ?> aria-labelledby="page-h"><div class="htext"><h1 id="page-h"><?= self::e($page['name']) ?></h1>
-<p class="m"><?= $this->facts(
+<p class="note"><?= $this->facts(
     $this->n('units.song', $totals['songs']),
     $this->n('units.album', $totals['albums']),
     $this->n('units.artist', $totals['artists'])

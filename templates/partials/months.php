@@ -9,6 +9,6 @@ $most = max(1, ...array_values($months));
 <ol class="months">
 <?php foreach ($months as $month => $plays): ?>
 <?php $label = $this->n('units.scrobble', $plays) ?>
-<li title="<?= $label ?>"><span class="col"><span style="height:<?= round(100 * $plays / $most, 1) ?>%"></span></span><span class="mon"><?= self::e($this->text->month($month, false)) ?></span><span class="vh"><?= $label ?></span>
+<li title="<?= $label ?>"><span class="column" style="--part:<?= round(100 * $plays / $most, 1) ?>%"></span><span class="month"><?= self::e($this->text->month($month, false)) ?></span><span class="spoken"><?= $label ?></span></li>
 <?php endforeach ?>
 </ol>

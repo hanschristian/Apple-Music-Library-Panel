@@ -10,7 +10,7 @@ return [
                 $this->n('units.album', $page['album_total']),
                 $this->pageOf($page['pager'])
             ),
-            'text' => '<p class="m">' . $this->t($total['lastfm'] ? 'loved.sources' : 'loved.apple_only') . '</p>',
+            'text' => '<p class="note">' . $this->t($total['lastfm'] ? 'loved.sources' : 'loved.apple_only') . '</p>',
         ]);
     },
 ];

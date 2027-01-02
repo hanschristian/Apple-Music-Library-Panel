@@ -31,7 +31,7 @@ return [
 <nav aria-label="<?= $this->t('radio_map.parts') ?>"><ul class="seg">
 <?php foreach ([null, ...$continents] as $continent): ?>
 <?php $text = $this->text->t($continent === null ? 'radio_map.all' : "continents.$continent") ?>
-<li><?= $this->link('radio/' . ($continent === null ? '' : "?map=$continent") . '#map', $text, $this->text->t('radio_map.part_title', ['name' => $text]), $continent === $chosen ? ' aria-current="true"' : '') ?>
+<li><?= $this->link('radio/' . ($continent === null ? '' : "?map=$continent") . '#map', $text, $this->text->t('radio_map.part_title', ['name' => $text]), $continent === $chosen ? ' aria-current="true"' : '') ?></li>
 <?php endforeach ?>
 </ul></nav>
 <?php endif ?>
@@ -42,15 +42,15 @@ return [
 </svg>
 <?php foreach ($map->cities as $n => $city): ?>
 <?php if (count($city['stations']) > 1): ?>
-<div id="city-<?= $n + 1 ?>" class="inner"><strong><?= self::e($name($city)) ?></strong><ul>
+<div id="city-<?= $n + 1 ?>" class="inner"><h3><?= self::e($name($city)) ?></h3><ul>
 <?php foreach ($city['stations'] as $station): ?>
-<li><?= $this->link($station['path'], $station['name'], $this->text->t('titles.radio')) ?>
+<li><?= $this->link($station['path'], $station['name'], $this->text->t('titles.radio')) ?></li>
 <?php endforeach ?>
-</ul><a class="btn small" href="#map" title="<?= $this->t('radio_map.close_title') ?>"><?= $this->t('radio_map.close') ?></a></div>
+</ul><a class="btn minor" href="#map" title="<?= $this->t('radio_map.close_title') ?>"><?= $this->t('radio_map.close') ?></a></div>
 <?php endif ?>
 <?php endforeach ?>
 </div>
-<p class="m"><?= strtr($this->t('radio_map.credit'), [
+<p class="note"><?= strtr($this->t('radio_map.credit'), [
     '{map}' => $this->external('https://www.naturalearthdata.com/', 'Natural Earth', $this->text->t('radio_map.map_title')),
     '{cities}' => $this->external('https://www.geonames.org/', 'GeoNames', $this->text->t('radio_map.cities_title')),
     '{license}' => $this->external('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0', $this->text->t('radio_map.license_title')),

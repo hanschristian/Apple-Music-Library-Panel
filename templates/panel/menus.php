@@ -13,7 +13,7 @@ foreach ($menus[0]->targets() as $group => $targets) {
     $groups[$form->text("menus.$group")] = $targets;
 }
 $known = array_replace(...array_values($groups));
-$button = static fn (string $do, string $at, string $sign, string $name): string => '<button class="mini" name="do" value="'
+$button = static fn (string $do, string $at, string $sign, string $name): string => '<button type="submit" class="mini" name="do" value="'
     . "$do:$at\" title=\"{$form->t("block_buttons.$do", ['name' => $name])}\" aria-label=\"{$form->t("block_buttons.$do", ['name' => $name])}\">$sign</button>";
 $list = function (Menu $menu, string $list, array $links) use ($groups, $known, $form, $button): string {
     $html = "<ul class=\"links\" data-column=\"$list\" data-form=\"menu-{$menu->place}\">";
@@ -27,7 +27,7 @@ $list = function (Menu $menu, string $list, array $links) use ($groups, $known, 
             . $form->select("to[$list][$j]", 'menus.to', (isset($known[$to]) ? [] : [$to => $default]) + $groups, $to)
             . $form->input("text[$list][$j]", 'menus.text', $link['texts'][$this->text->language] ?? '', ['placeholder' => $default, 'maxlength' => 100])
             . '<span>' . $button('up', "$list.$j", '↑', $name) . $button('down', "$list.$j", '↓', $name) . $button('remove', "$list.$j", '×', $name)
-            . '</span>' . ($problem === null ? '' : "<small>{$form->t("menus.$problem")}</small>") . '</li>';
+            . '</span>' . ($problem === null ? '' : "<p class=\"error\">{$form->t("menus.$problem")}</p>") . '</li>';
     }
     return "$html</ul>";
 };
@@ -49,7 +49,7 @@ $list = function (Menu $menu, string $list, array $links) use ($groups, $known, 
     $line_place = [MenuEditor::LINE => $form->text("menus.line_$place")];
 ?>
 <section class="card" aria-labelledby="menu_<?= $place ?>-h"><?= $form->head("menu_$place") ?>
-<?= $form->open('links', "id=\"menu-$place\" data-live data-change") ?><?= $form->hidden('menu', $place) ?><button name="do" value="save" hidden><?= $form->t('buttons.save') ?></button>
+<?= $form->open('links', "id=\"menu-$place\" data-live data-change") ?><?= $form->hidden('menu', $place) ?><button type="submit" name="do" value="save" title="<?= $form->t('buttons.save_title') ?>" hidden><?= $form->t('buttons.save') ?></button>
 <div class="menu-lists">
 <?= $place === Menu::HEADER ? $line . implode('', $columns) : implode('', $columns) . $line ?>
 
@@ -62,10 +62,10 @@ $list = function (Menu $menu, string $list, array $links) use ($groups, $known, 
 <?= $form->input('address', 'menus.address', '', ['maxlength' => 500, 'placeholder' => 'https://']) ?>
 <?= $form->input('text', 'menus.text', '', ['maxlength' => 100]) ?>
 <?= $form->select('list', 'menus.place', $place === Menu::HEADER ? $line_place + $places : $places + $line_place, '') ?>
-<p><?= $form->button('add', 'small') ?></p></form>
+<p><?= $form->button('add', 'minor') ?></p></form>
 </details>
 <details><summary title="<?= $form->t("menus.new_{$place}_title") ?>"><?= $form->t("menus.new_$place") ?></summary>
-<?= $form->open('column-add', 'data-live', 'inline') ?><?= $form->hidden('menu', $place) ?><?= $form->input('title', 'menus.column_title', '', ['maxlength' => 100]) ?><?= $form->button('add', 'small') ?></form>
+<?= $form->open('column-add', 'data-live', 'inline') ?><?= $form->hidden('menu', $place) ?><?= $form->input('title', 'menus.column_title', '', ['maxlength' => 100]) ?><?= $form->button('add', 'minor') ?></form>
 </details>
 </section>
 <?php endforeach ?>

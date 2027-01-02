@@ -3,6 +3,7 @@
 html {
 	background: var(--bg-gradient) fixed;
 	background-color: var(--glass);
+	color: var(--fg);
 	font-size: var(--font-size);
 	min-height: 100%;
 	-webkit-text-size-adjust: 100%;
@@ -36,7 +37,6 @@ a:hover {
 
 abbr[title] {
 	border-bottom: 1px dotted var(--muted);
-	cursor: help;
 	text-decoration: none;
 	}
 
@@ -45,7 +45,7 @@ body {
 	font: 1rem/1.45 var(--font-body);
 	margin: 0;
 	overflow-x: hidden;
-	padding: 26px 26px 40px;
+	padding: 1.125rem .875rem 2rem;
 	}
 
 :focus-visible {
@@ -59,18 +59,18 @@ h1, h2, h3 {
 	}
 
 h1 {
-	font-size: 3rem;
+	font-size: 1.875rem;
 	font-weight: 700;
 	letter-spacing: -.03em;
 	line-height: 1.02;
-	margin: 0 0 10px;
+	margin: 0 0 .625rem;
 	}
 
 h2 {
 	font-size: 1.375rem;
 	font-weight: 600;
 	letter-spacing: -.01em;
-	margin: 0 0 16px;
+	margin: 0 0 1rem;
 	}
 
 h3, .label {
@@ -78,7 +78,7 @@ h3, .label {
 	font-size: .75rem;
 	font-weight: 600;
 	letter-spacing: .08em;
-	margin: 0 0 12px;
+	margin: 0 0 .75rem;
 	text-transform: uppercase;
 	}
 
@@ -94,24 +94,24 @@ li, section {
 
 mark {
 	background: color-mix(in srgb, var(--accent2) 40%, transparent);
-	border-radius: 4px;
+	border-radius: .25rem;
 	color: inherit;
 	}
 
 p {
-	margin: 0 0 10px;
+	margin: 0 0 .625rem;
 	}
 
 /* @end */
 
 /* @group Tables */
 
-.n {
+.number {
 	text-align: right;
 	}
 
 .scroll {
-	margin: 0 -8px;
+	margin: 0 -.5rem;
 	overflow-x: auto;
 	}
 
@@ -122,22 +122,22 @@ table {
 	width: 100%;
 	}
 
-tbody td:first-child {
-	border-radius: 14px 0 0 14px;
+tbody :is(td, th):first-child {
+	border-radius: .875rem 0 0 .875rem;
 	}
 
-tbody td:last-child {
-	border-radius: 0 14px 14px 0;
+tbody :is(td, th):last-child {
+	border-radius: 0 .875rem .875rem 0;
 	}
 
-tbody tr:nth-child(odd) td {
+tbody tr:nth-child(odd) :is(td, th) {
 	background: color-mix(in srgb, var(--inner) var(--row-a), transparent);
 	}
 
 td {
 	max-width: 22rem;
 	overflow: hidden;
-	padding: 9px 10px;
+	padding: .5625rem .375rem;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	}
@@ -147,13 +147,26 @@ th {
 	font-size: .75rem;
 	font-weight: 600;
 	letter-spacing: .06em;
-	padding: 6px 10px;
+	padding: .375rem;
 	text-align: left;
 	text-transform: uppercase;
 	}
 
-th.n {
+th.number {
 	text-align: right;
+	}
+
+tbody th {
+	color: var(--fg);
+	font-size: inherit;
+	font-weight: 400;
+	letter-spacing: 0;
+	max-width: 11.5rem;
+	overflow: hidden;
+	padding: .5625rem .375rem;
+	text-overflow: ellipsis;
+	text-transform: none;
+	white-space: nowrap;
 	}
 
 /* @end */
@@ -177,7 +190,7 @@ th.n {
 .prose blockquote {
 	border-left: 3px solid var(--accent-mid);
 	color: var(--text2);
-	padding-left: 18px;
+	padding-left: 1.125rem;
 	}
 
 .prose h3 {
@@ -188,16 +201,16 @@ th.n {
 	}
 
 .prose :is(h2, h3):not(:first-child) {
-	margin-top: 26px;
+	margin-top: 1.625rem;
 	}
 
 .prose :is(p, ul, ol, blockquote) {
 	line-height: 1.6;
-	margin: 0 0 14px;
+	margin: 0 0 .875rem;
 	}
 
 .prose :is(ul, ol) {
-	padding-left: 22px;
+	padding-left: 1.375rem;
 	}
 
 .prose > :last-child {
@@ -208,7 +221,7 @@ th.n {
 
 /* @group Helpers */
 
-.cl2 {
+.long-title {
 	-webkit-box-orient: vertical;
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
@@ -216,20 +229,20 @@ th.n {
 	}
 
 /* Two lines at most. The line is high enough for the letters that go below it. */
-h1.cl2 {
+h1.long-title {
 	line-height: 1.18;
 	}
 
 .love {
 	color: var(--love);
-	margin-left: 4px;
+	margin-left: .25rem;
 	}
 
-.m {
+.note {
 	color: var(--muted);
 	}
 
-.n {
+.number {
 	font-variant-numeric: tabular-nums;
 	}
 
@@ -237,18 +250,18 @@ h1.cl2 {
 	background: var(--fg);
 	border-radius: var(--r-ctl);
 	color: var(--glass);
-	left: -999px;
+	left: -62.4375rem;
 	padding: .6rem 1.1rem;
 	position: absolute;
-	top: 8px;
+	top: .5rem;
 	z-index: 30;
 	}
 
 .skip:focus {
-	left: 8px;
+	left: .5rem;
 	}
 
-.vh {
+.spoken {
 	clip: rect(0 0 0 0);
 	height: 1px;
 	overflow: hidden;

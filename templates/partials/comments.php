@@ -27,23 +27,23 @@ $comment = function (array $comment): string {
 <?php foreach ($comments as $item): ?>
 <li id="comment-<?= $item['id'] ?>"><?= $comment($item) ?>
 <?php if ($isOpen): ?>
-<p><button class="btn small" form="comment-on" name="to" value="<?= $item['id'] ?>" title="<?= $this->t('comments.reply_to', ['name' => $item['name']]) ?>"><?= $this->t('comments.reply') ?></button></p>
+<p><button type="submit" class="btn minor" form="comment-on" name="to" value="<?= $item['id'] ?>" title="<?= $this->t('comments.reply_to', ['name' => $item['name']]) ?>"><?= $this->t('comments.reply') ?></button></p>
 <?php endif ?>
 <?php if ($item['replies']): ?>
 <ol>
 <?php foreach ($item['replies'] as $reply): ?>
-<li id="comment-<?= $reply['id'] ?>"><?= $comment($reply) ?>
-
+<li id="comment-<?= $reply['id'] ?>"><?= $comment($reply) ?></li>
 <?php endforeach ?>
 </ol>
 <?php endif ?>
+</li>
 <?php endforeach ?>
 </ol>
 <?php elseif ($isOpen): ?>
-<p class="m"><?= $this->t('comments.none') ?></p>
+<p class="note"><?= $this->t('comments.none') ?></p>
 <?php endif ?>
 <?php if ($isOpen): ?>
-<p class="more"><button class="btn primary" form="comment-on" title="<?= $this->t('comments.write_about', ['name' => $page['name'] ?: $this->custom('title')]) ?>"><?= $this->t('comments.write') ?></button></p>
+<p class="more"><button type="submit" class="btn primary" form="comment-on" title="<?= $this->t('comments.write_about', ['name' => $page['name'] ?: $this->custom('title')]) ?>"><?= $this->t('comments.write') ?></button></p>
 <?php endif ?>
 <?php if ($isOpen): ?>
 <form id="comment-on" action="<?= $this->url('comments/') ?>"><input type="hidden" name="on" value="<?= self::e($page['pager']['base'] ?? $page['path']) ?>"></form>

@@ -179,7 +179,7 @@
     const target = event.target.closest(movable);
     const box = target?.getBoundingClientRect();
     // Blocks that share a row go one beside the other.
-    const isRow = target?.parentElement.matches('.duo');
+    const isRow = target?.parentElement.matches('.parts');
     const isAfter = Boolean(box) && (isRow ? event.clientX > box.left + box.width / 2 : event.clientY > box.top + box.height / 2);
     return { column, target, isAfter };
   }

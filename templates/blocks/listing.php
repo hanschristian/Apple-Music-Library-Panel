@@ -18,7 +18,7 @@ $blocks['top_genres'] = function (array $page, array $block) use ($bars): void {
 return $blocks + [
     'mix' => function (array $page): void { ?>
 <section class="card" aria-labelledby="mix-h"><h2 id="mix-h"><?= $this->t('panel.blocks.mix') ?></h2>
-<p class="m"><?= $this->t('combine.mix_intro') ?></p>
+<p class="note"><?= $this->t('combine.mix_intro') ?></p>
 <?= $this->partial('combine', ['id' => 'mix', 'choices' => $page['choices'], 'chosen' => $page['mix']->slugs()]) ?>
 </section>
 <?php },
@@ -31,7 +31,7 @@ return $blocks + [
     },
 
     'table' => function (array $page): void {
-        $columns = array_diff_key(['country' => '', 'albums' => 'n', 'songs' => 'n', 'plays' => 'n'], array_flip($page['without']));
+        $columns = array_diff_key(['country' => '', 'albums' => 'number', 'songs' => 'number', 'plays' => 'number'], array_flip($page['without']));
         $cell = fn (string $column, array $artist): string => match ($column) {
             'country' => $artist['path'] === null ? '' : $this->term($artist),
             'plays' => $artist['plays'] ? $this->number($artist['plays']) : '',
@@ -39,13 +39,11 @@ return $blocks + [
         }; ?>
 <section class="card" aria-labelledby="all-h"><h2 id="all-h"><?= $this->t('headings.all_artists') ?></h2>
 <?php ob_start() ?>
-<div class="scroll"><table>
+<div class="scroll"><table><caption class="spoken"><?= $this->t('headings.artists') ?></caption>
 <thead><tr><?php foreach (['artist' => ''] + $columns as $name => $class): ?><?= $this->column($name, "table.$name", $page['sort'], $class) ?><?php endforeach ?></tr></thead>
 <tbody>
 <?php foreach ($page['artists'] as $artist): ?>
-<tr><td><?= $this->artist($artist) ?><?php foreach ($columns as $name => $class): ?><td<?= $class === '' ? '' : " class=\"$class\"" ?>><?= $cell($name, $artist) ?><?php endforeach ?>
-
-
+<tr><th scope="row"><?= $this->artist($artist) ?></th><?php foreach ($columns as $name => $class): ?><td<?= $class === '' ? '' : " class=\"$class\"" ?>><?= $cell($name, $artist) ?></td><?php endforeach ?></tr>
 <?php endforeach ?>
 </tbody></table></div>
 <?php $table = (string) ob_get_clean() ?>
@@ -59,7 +57,7 @@ return $blocks + [
 <?php ob_start() ?>
 <ul class="cols">
 <?php foreach ($page['terms'] as $term): ?>
-<li><?= $this->term($term) ?> <span class="m n"><?= $isByPlays ? $this->n('units.play', $term['plays']) : $this->number($term['songs']) ?></span>
+<li><?= $this->term($term) ?> <span class="note number"><?= $isByPlays ? $this->n('units.play', $term['plays']) : $this->number($term['songs']) ?></span></li>
 <?php endforeach ?>
 </ul>
 <?php $list = (string) ob_get_clean() ?>

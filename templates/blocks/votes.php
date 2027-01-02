@@ -8,7 +8,7 @@ return [
 <p class="notice" id="voted" role="status"><?= $this->t("votes.results.{$page['result']}") ?></p>
 <?php endif ?>
 <?php if ($this->takes('votes')): ?>
-<form class="search big" role="search" action="<?= $this->url('votes/') ?>"><label for="vq" class="vh"><?= $this->t('votes.search_label') ?></label><input id="vq" type="search" name="q" value="<?= self::e($page['asked']) ?>" placeholder="<?= $this->t('votes.search_label') ?>" maxlength="100" autocomplete="off" required><button class="btn primary" title="<?= $this->t('votes.search_title') ?>"><?= $this->t('search.button') ?></button></form>
+<search><form class="search main-search" action="<?= $this->url('votes/') ?>"><label for="vq"><?= $this->t('votes.search_label') ?></label><input id="vq" type="search" name="q" value="<?= self::e($page['asked']) ?>" maxlength="100" autocomplete="off" required><button type="submit" class="btn primary" title="<?= $this->t('votes.search_title') ?>"><?= $this->t('search.button') ?></button></form></search>
 <?php endif ?>
 <?php if ($this->takes('recommend')): ?>
 <p><?= $this->link('recommend/', $this->text->t('votes.other'), $this->text->t('nav_titles.recommend')) ?></p>
@@ -27,7 +27,7 @@ return [
     'ranking' => function (array $page, array $block): void {
         $songs = $this->votes->waiting($this->catalog, $block['limit']); ?>
 <section class="card" aria-labelledby="ranking-h"><?= $this->head('ranking-h', $this->text->t('modules.votes.title'), null, 'votes') ?>
-<?= $songs ? $this->partial('votes', ['songs' => $songs, 'isRanked' => true]) : '<p class="m">' . $this->t('votes.none') . '</p>' ?>
+<?= $songs ? $this->partial('votes', ['songs' => $songs, 'isRanked' => true]) : '<p class="note">' . $this->t('votes.none') . '</p>' ?>
 </section>
 <?php },
 

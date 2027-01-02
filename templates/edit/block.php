@@ -26,7 +26,7 @@ $version = $text['versions'][$this->text->language] ?? [];
 <div class="edit" id="edit-<?= $id ?>" data-id="<?= $id ?>">
 <div class="edit-tools own" role="group" aria-label="<?= self::e($name) ?>"><strong><?= self::e($name) ?></strong>
 <?php if (isset($block['limit'])): ?>
-<label class="limit"><?= $form->t('items') ?> <input type="number" form="<?= PageEditor::FORM ?>" name="limit[<?= $id ?>]" value="<?= $block['limit'] ?>" min="1" max="<?= $most ?>" required aria-label="<?= $form->t('items_of', ['name' => $name]) ?>"></label>
+<label class="limit"><?= $form->t('items') ?> <input type="number" form="<?= PageEditor::FORM ?>" name="limit[<?= $id ?>]" value="<?= $block['limit'] ?>" min="1" max="<?= $most ?>" required title="<?= $form->t('items_of', ['name' => $name]) ?>"></label>
 <?php endif ?>
 <span><?= $editor->button('up', $id, '↑', $name) ?><?= $editor->button('down', $id, '↓', $name) ?><?= $canCross ? $editor->button('cross', $id, '⇄', $name) : '' ?><?= $canShare ? $editor->button('half', $id, isset($block['half']) ? '1' : '½', $name, isset($block['half']) ? 'whole' : 'half') : '' ?><?= $editor->button('remove', $id, '×', $name) ?></span></div>
 <?php if ($columns || $orders || $views || isset($block['periods']) || $options): ?>
@@ -56,7 +56,7 @@ $version = $text['versions'][$this->text->language] ?? [];
 </fieldset>
 <?php endif ?>
 <?php if ($columns || $orders || $views || isset($block['periods'])): ?>
-<p class="save"><button class="btn small" form="<?= PageEditor::FORM ?>" name="do" value="save" title="<?= $form->t('buttons.save_title') ?>"><?= $form->t('buttons.save') ?></button></p>
+<p class="save"><button type="submit" class="btn minor" form="<?= PageEditor::FORM ?>" name="do" value="save" title="<?= $form->t('buttons.save_title') ?>"><?= $form->t('buttons.save') ?></button></p>
 <?php endif ?>
 <?php if ($options): ?>
 <?= $editor->open('settings', 'data-autosave data-refresh') ?>

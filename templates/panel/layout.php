@@ -30,6 +30,7 @@ $item = function (string $name, string $address) use ($path, $waiting, $form): s
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= self::e($page['title']) ?> · <?= $form->t('name') ?></title>
+<meta name="description" content="<?= $form->t('description') ?>">
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="<?= $this->url($frame['stylesheet']) ?>">
 <link rel="icon" href="<?= $this->url($this->icon()[32] ?? 'favicon.svg') ?>">
@@ -43,8 +44,8 @@ $item = function (string $name, string $address) use ($path, $waiting, $form): s
 <p class="version"><?= $form->t('version', ['number' => App::VERSION]) ?> · <?= $this->license() ?></p>
 <nav aria-label="<?= $form->t('nav_label') ?>">
 <?php foreach (Panel::MENU as $group => $sections): ?>
-<h2><?= $form->t("nav_groups.$group") ?></h2>
-<ul>
+<p class="label" id="nav-<?= $group ?>"><?= $form->t("nav_groups.$group") ?></p>
+<ul aria-labelledby="nav-<?= $group ?>">
 <?php foreach ($sections as $name => $address): ?>
 <li><?= $item($name, $address) ?></li>
 <?php endforeach ?>
@@ -52,18 +53,18 @@ $item = function (string $name, string $address) use ($path, $waiting, $form): s
 <?php endforeach ?>
 </nav>
 </header>
-<nav class="me" aria-label="<?= $form->t('nav.account') ?>">
-<a class="btn small" href="<?= $this->url() ?>" title="<?= $form->t('view_site_title') ?>"><?= $form->t('view_site') ?></a>
-<a class="btn small" href="<?= $this->url('admin/account/') ?>" title="<?= $form->t('nav_titles.account') ?>"<?= $path === 'account/' ? ' aria-current="page"' : '' ?>><?= $form->t('nav.account') ?></a>
-<form method="post" action="<?= $this->url('admin/logout') ?>"><?= $form->hidden('token', $token) ?><?= $form->button('leave', 'small') ?></form>
-</nav>
+<nav class="me" aria-label="<?= $form->t('nav.account') ?>"><ul>
+<li><a class="btn minor" href="<?= $this->url() ?>" title="<?= $form->t('view_site_title') ?>"><?= $form->t('view_site') ?></a></li>
+<li><a class="btn minor" href="<?= $this->url('admin/account/') ?>" title="<?= $form->t('nav_titles.account') ?>"<?= $path === 'account/' ? ' aria-current="page"' : '' ?>><?= $form->t('nav.account') ?></a></li>
+<li><form method="post" action="<?= $this->url('admin/logout') ?>"><?= $form->hidden('token', $token) ?><?= $form->button('leave', 'minor') ?></form></li>
+</ul></nav>
 <?php endif ?>
 <main id="main">
 <?php if (isset($page['parent'])): ?>
 <p class="up"><a class="pill" href="<?= $this->url("admin/{$page['parent'][0]}") ?>" title="<?= $form->t('back_title', ['name' => $page['parent'][1]]) ?>">← <?= self::e($page['parent'][1]) ?></a></p>
 <?php endif ?>
 <h1><?= self::e($page['title']) ?></h1>
-<p id="message" role="status"<?= $message === null ? '' : ' class="' . ($message['error'] ? 'bad' : 'good') . '"' ?>><?= self::e($message['text'] ?? '') ?></p>
+<p id="message" class="message<?= $message === null ? '' : ($message['error'] ? ' bad' : ' good') ?>" role="status"><?= self::e($message['text'] ?? '') ?></p>
 <div class="cards">
 <?= $content ?>
 </div>
@@ -71,11 +72,11 @@ $item = function (string $name, string $address) use ($path, $waiting, $form): s
 <footer class="foot">
 <form class="prefs" method="post" action="<?= $this->url('preferences') ?>">
 <input type="hidden" name="page" value="<?= $this->url($here) ?>">
-<div class="seg" role="group" aria-label="<?= $this->t('preferences.language') ?>">
+<ul class="seg" aria-label="<?= $this->t('preferences.language') ?>">
 <?php foreach ($frame['languages'] as $code => $name): ?>
-<button name="lang" value="<?= $code ?>" lang="<?= $code ?>" title="<?= $form->t('language_title', ['name' => $name]) ?>"<?= $code === $this->text->language ? ' aria-pressed="true"' : '' ?>><?= $name ?></button>
+<li><button type="submit" name="lang" value="<?= $code ?>" lang="<?= $code ?>" title="<?= $form->t('language_title', ['name' => $name]) ?>"<?= $code === $this->text->language ? ' aria-pressed="true"' : '' ?>><?= $name ?></button></li>
 <?php endforeach ?>
-</div>
+</ul>
 <?= $this->partial('themes', ['chosen' => $frame['theme']]) ?>
 </form>
 </footer>

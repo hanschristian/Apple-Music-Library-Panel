@@ -5,7 +5,7 @@ return [
         echo $this->partial('header', [
             'title' => $page['name'],
             'facts' => $this->facts($this->n('units.song', $page['total']), $this->pageOf($page['pager'])),
-            'text' => $page['total'] === 0 ? "<p class=\"m\">{$this->t('recent.empty')}</p>" : '',
+            'text' => $page['total'] === 0 ? "<p class=\"note\">{$this->t('recent.empty')}</p>" : '',
         ]);
     },
 ];

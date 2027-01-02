@@ -29,11 +29,13 @@ $wrong = static fn (string $name): string => $field === $name ? "<p class=\"erro
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $plain($field === '' && $problem === '' ? 'install.title' : 'install.title_error') ?></title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="description" content="<?= $plain('install.title') ?>">
 <link rel="stylesheet" href="<?= View::e($base) ?>install/style.css">
 <link rel="icon" href="data:,">
 </head>
 <body class="own panel door">
-<main>
+<a class="skip" href="#main" title="<?= $plain('titles.skip') ?>"><?= $plain('skip') ?></a>
+<main id="main">
 <h1><?= $plain('install.title') ?></h1>
 <div class="cards">
 <?php if ($problem !== ''): ?>
@@ -63,7 +65,7 @@ $wrong = static fn (string $name): string => $field === $name ? "<p class=\"erro
 </select><p class="hint" id="lang-hint"><?= $plain('install.language_hint') ?></p></div>
 <div class="field"><label for="email"><?= $plain('panel.account.email') ?></label><input id="email" name="email" type="email" value="<?= View::e($email) ?>" required autocomplete="username"<?= $about('email') ?>><p class="hint" id="email-hint"><?= $plain('install.email_hint') ?></p><?= $wrong('email') ?></div>
 <div class="field"><label for="new"><?= $plain('panel.account.password') ?></label><input id="new" name="new" type="password" required autocomplete="new-password" minlength="<?= Access::SHORTEST_PASSWORD ?>"<?= $about('new') ?>><p class="hint" id="new-hint"><?= $plain('panel.account.new_password_hint') ?></p><?= $wrong('new') ?></div>
-<p><button class="btn primary" title="<?= $plain('install.button_title') ?>"><?= $plain('install.button') ?></button></p>
+<p><button type="submit" class="btn primary" title="<?= $plain('install.button_title') ?>"><?= $plain('install.button') ?></button></p>
 </form>
 </section>
 <?php endif ?>
@@ -71,11 +73,11 @@ $wrong = static fn (string $name): string => $field === $name ? "<p class=\"erro
 </main>
 <footer class="foot">
 <form class="prefs" method="get" action="<?= View::e($base) ?>install/">
-<div class="seg" role="group" aria-label="<?= $plain('preferences.language') ?>">
+<ul class="seg" aria-label="<?= $plain('preferences.language') ?>">
 <?php foreach (Languages::ALL as $language => $name): ?>
-<button name="lang" value="<?= $language ?>" lang="<?= $language ?>" title="<?= $plain('install.language_title', ['name' => $name]) ?>"<?= $language === $text->language ? ' aria-pressed="true"' : '' ?>><?= $name ?></button>
+<li><button type="submit" name="lang" value="<?= $language ?>" lang="<?= $language ?>" title="<?= $plain('install.language_title', ['name' => $name]) ?>"<?= $language === $text->language ? ' aria-pressed="true"' : '' ?>><?= $name ?></button></li>
 <?php endforeach ?>
-</div>
+</ul>
 </form>
 </footer>
 </body>

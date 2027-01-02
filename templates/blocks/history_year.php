@@ -41,7 +41,7 @@ return [
                 (string) $year,
                 $this->text->t('titles.history_year', ['year' => $year]),
                 $year === $page['year'] ? ' aria-current="page"' : ''
-            );
+            ) . '</li>';
         }
         echo $this->partial('header', [
             'title' => $page['name'],

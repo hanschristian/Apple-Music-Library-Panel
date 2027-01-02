@@ -42,19 +42,19 @@ $text = function (string $list, string $name) use ($form): string {
 <?php else: ?>
 <ul class="tiles"><li class="inner"><span><?= $form->t('now_visitors', ['minutes' => Now::MINUTES]) ?></span> <strong><?= $this->number(count($now)) ?></strong></li></ul>
 <?php if ($now): ?>
-<div class="scroll"><table><thead><tr><th scope="col"><?= $form->t('now_page') ?></th><th scope="col"><?= $form->t('now_source') ?></th><th scope="col"><?= $form->t('now_country') ?></th></tr></thead><tbody>
+<div class="scroll"><table><caption class="spoken"><?= $form->t('cards.now.title') ?></caption><thead><tr><th scope="col"><?= $form->t('now_page') ?></th><th scope="col"><?= $form->t('now_source') ?></th><th scope="col"><?= $form->t('now_country') ?></th></tr></thead><tbody>
 <?php foreach ($now as $visitor): ?>
-<tr><td><?= $text('pages', $visitor['page']) ?></td><td><?= $visitor['source'] === null ? $text('channels', 'direct') : $text('referrers', $visitor['source']) ?></td><td><?= $text('countries', (string) $visitor['country']) ?></td></tr>
+<tr><th scope="row"><?= $text('pages', $visitor['page']) ?></th><td><?= $visitor['source'] === null ? $text('channels', 'direct') : $text('referrers', $visitor['source']) ?></td><td><?= $text('countries', (string) $visitor['country']) ?></td></tr>
 <?php endforeach ?>
 </tbody></table></div>
 <?php endif ?>
 <?php endif ?>
 </section>
-<nav class="seg wrap" aria-label="<?= $form->t('period') ?>">
+<nav aria-label="<?= $form->t('period') ?>"><ul class="seg long">
 <?php foreach (array_keys(Reports::PERIODS) as $name): ?>
-<a href="<?= $this->url("admin/analytics/?period=$name") ?>" title="<?= $form->t('period_title', ['name' => $this->text->t("panel.periods.$name")]) ?>"<?= $name === $period ? ' aria-current="page"' : '' ?>><?= $form->t("periods.$name") ?></a>
+<li><a href="<?= $this->url("admin/analytics/?period=$name") ?>" title="<?= $form->t('period_title', ['name' => $this->text->t("panel.periods.$name")]) ?>"<?= $name === $period ? ' aria-current="page"' : '' ?>><?= $form->t("periods.$name") ?></a></li>
 <?php endforeach ?>
-</nav>
+</ul></nav>
 <section class="card" aria-labelledby="visits-h"><?= $form->head('visits', $totals === null ? '' : '<a class="pill" href="' . $this->url("admin/analytics/?period=$period&file=csv") . '" title="' . $form->t('csv_title') . '" download>' . $this->abbr($this->text->t('panel.csv')) . '</a>') ?>
 <?php if ($totals === null || $lastDay === null): ?>
 <p><?= $form->t('no_visits') ?></p>
@@ -69,9 +69,9 @@ $text = function (string $list, string $name) use ($form): string {
 <?= $this->render('panel/chart', ['series' => $series, 'label' => $label]) ?>
 <?php endif ?>
 <details><summary title="<?= $form->t('as_table_title') ?>"><?= $form->t('as_table') ?></summary>
-<div class="scroll"><table><thead><tr><th scope="col"><?= $form->t('date') ?></th><?php foreach (['pageviews', 'visitors', 'sessions'] as $name): ?><th scope="col" class="n"><?= $form->t("visits.$name") ?></th><?php endforeach ?></tr></thead><tbody>
+<div class="scroll"><table><caption class="spoken"><?= $form->t('cards.visits.title') ?></caption><thead><tr><th scope="col"><?= $form->t('date') ?></th><?php foreach (['pageviews', 'visitors', 'sessions'] as $name): ?><th scope="col" class="number"><?= $form->t("visits.$name") ?></th><?php endforeach ?></tr></thead><tbody>
 <?php foreach (array_reverse($series) as $name => $values): ?>
-<tr><th scope="row"><?= self::e($label($name)) ?></th><?php foreach ($values as $value): ?><td class="n"><?= $this->number($value) ?></td><?php endforeach ?></tr>
+<tr><th scope="row"><?= self::e($label($name)) ?></th><?php foreach ($values as $value): ?><td class="number"><?= $this->number($value) ?></td><?php endforeach ?></tr>
 <?php endforeach ?>
 </tbody></table></div></details>
 <p class="hint"><?= $form->t('visits_until', ['date' => $this->text->date((int) strtotime("$lastDay 12:00"))]) ?></p>

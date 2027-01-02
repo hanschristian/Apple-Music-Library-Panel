@@ -11,7 +11,7 @@ final class Minify
 {
     /** Elements that start and end a line: the spaces beside their tags are never seen. */
     private const BLOCKS = 'html|head|body|title|meta|link|header|footer|main|nav|section|article|aside|div|p|h[1-6]|ul|ol|li'
-        . '|dl|dt|dd|table|thead|tbody|tr|th|td|form|fieldset|legend|blockquote|figure|figcaption|details|option|pre';
+        . '|dl|dt|dd|table|thead|tbody|tr|th|td|form|fieldset|legend|blockquote|figure|figcaption|details|option|pre|caption|search|summary';
 
     /** Elements whose spaces count, or that are not text. */
     private const WHOLE = ['pre', 'textarea', 'script', 'style'];

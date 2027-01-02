@@ -7,12 +7,10 @@
  */
 $columns = array_diff(['songs', 'plays'], $without);
 ?>
-<div class="scroll"><table>
-<thead><tr><th scope="col"><?= $this->t('table.artist') ?></th><?php foreach ($columns as $column): ?><th scope="col" class="n"><?= $this->t("table.$column") ?></th><?php endforeach ?></tr></thead>
+<div class="scroll"><table><caption class="spoken"><?= $this->t('headings.artists') ?></caption>
+<thead><tr><th scope="col"><?= $this->t('table.artist') ?></th><?php foreach ($columns as $column): ?><th scope="col" class="number"><?= $this->t("table.$column") ?></th><?php endforeach ?></tr></thead>
 <tbody>
 <?php foreach ($artists as $artist): ?>
-<tr><td><?= $this->artist($artist) ?><?php foreach ($columns as $column): ?><td class="n"><?= $this->number($artist[$column]) ?><?php endforeach ?>
-
-
+<tr><th scope="row"><?= $this->artist($artist) ?></th><?php foreach ($columns as $column): ?><td class="number"><?= $this->number($artist[$column]) ?></td><?php endforeach ?></tr>
 <?php endforeach ?>
 </tbody></table></div>

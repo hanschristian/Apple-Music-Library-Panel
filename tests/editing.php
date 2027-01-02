@@ -117,7 +117,7 @@ change($artist, ['do' => 'add:radios:9:9']);
 same('not in a column that does not exist', false, (new Layout($settings->all()))->has('artist', 'radios'));
 $columns = static function (string $path, string $block): array {
     preg_match('~<table>.*?</thead>~s', substr($html = visit($path)->body, (int) strpos($html, "id=\"$block\"")), $head);
-    preg_match_all('~<th.*?>([^<>]+)(?:</button>)?</th>~s', $head[0] ?? '', $match);
+    preg_match_all('~<th[^>]*>(?:<button[^>]*>)?([^<>]+?)(?: <span.*?</span>)?(?:</button>)?</th>~s', $head[0] ?? '', $match);
     return $match[1];
 };
 $all = $columns('songs/', 'songs-h');
@@ -135,7 +135,7 @@ same('all of them again', $all, $columns('songs/', 'songs-h'));
 restart('songs');
 foreach (['artists/' => ['artists', 'table'], 'loved/' => ['loved', 'songs'], 'albums/' => ['albums', 'albums'], $artist => ['artist', 'songs']] as $path => [$type, $block]) {
     change($path, ['do' => 'save', 'columns' => [$block => ['']]] + ($block === 'albums' ? ['view' => ['albums' => 'list']] : []));
-    preg_match_all('~<th ~', visit($path)->body, $match);
+    preg_match_all('~<th scope="col"~', visit($path)->body, $match);
     same("a table with only its first column: $path", 1, count($match[0]));
     restart($type);
 }
@@ -292,15 +292,15 @@ $settings->edit('nowplaying.pages', null);
 // Rows
 $settings->edit('blocks.songs', ['left' => [['block' => 'table']], 'right' => [['block' => 'header'], ['block' => 'top_songs', 'limit' => 5], ['block' => 'last_songs']]]);
 same('blocks of 0.11.0', [['left'], [[['songs'], ['header', 'top_songs', 'last_songs']]]], [sizes('songs'), blocks('songs')]);
-same('those of the same width are together', 1, substr_count(visit('songs/')->body, '<div class="duo">'));
+same('those of the same width are together', 1, substr_count(visit('songs/')->body, '<div class="parts">'));
 change('songs/', ['do' => 'place:songs:new:1:0']);
 same('a block with a row of its own', [['left', 'full'], [['songs']]], [sizes('songs'), blocks('songs')[1]]);
 change('songs/', ['do' => 'row-size:0:full']);
 same('a row of one column', [['header', 'top_songs', 'last_songs']], blocks('songs')[0]);
 change('songs/', ['do' => 'half:top_songs']);
-same('a block with the whole width', 1, substr_count(visit('songs/')->body, '<div class="duo">'));
+same('a block with the whole width', 1, substr_count(visit('songs/')->body, '<div class="parts">'));
 change('songs/', ['do' => 'half:last_songs']);
-same('both', 0, substr_count(visit('songs/')->body, '<div class="duo">'));
+same('both', 0, substr_count(visit('songs/')->body, '<div class="parts">'));
 same('limits stay', 5, $settings->get('blocks.songs')['rows'][0]['columns'][0][1]['limit']);
 change('songs/', ['do' => 'row-size:0:half']);
 same('its blocks are dealt out', [['header', 'last_songs'], ['top_songs']], blocks('songs')[0]);
@@ -338,7 +338,7 @@ $scope = MusicLibrary\Storage\Scope::playlist($playlist['id']);
 $inside = array_column($library->rows("SELECT DISTINCT t.path FROM songs s JOIN song_terms l ON l.song_id = s.id JOIN terms t ON t.id = l.term_id
     WHERE t.kind = 'genre' AND s.plays > 0 AND $scope->condition", $scope->values), 'path');
 preg_match('~<section[^>]*aria-labelledby="top-genres".*?</section>~s', $body($playlist['path']), $card);
-preg_match_all('~<button name="genre" value="([^"]+)"~', $card[0] ?? '', $links);
+preg_match_all('~<button type="submit" name="genre" value="([^"]+)"~', $card[0] ?? '', $links);
 $inside = array_map(basename(...), $inside);
 sort($inside);
 sort($links[1]);
@@ -553,7 +553,7 @@ same('a page has its title in each language', true, str_contains($foot('es'), '>
 $footer('links', ['do' => 'save', 'title' => [2 => 'Yo'], 'text' => [2 => [1 => 'Mi otra web']]], 'es');
 same('texts by language', [true, true], [str_contains($foot('es'), '>Mi otra web</a>'), str_contains($foot(), '>My other website</a>')]);
 $footer('links', ['do' => 'place:2.1:line:0']);
-same('a link is placed in the last line', 1, preg_match('~foot-line"><a href="https://example.com/x"~', $foot()));
+same('a link is placed in the last line', 1, preg_match('~foot-line">\s*<ul><li><a href="https://example.com/x"~', $foot()));
 $footer('settings', ['s' => ['site.footer_languages' => '0', 'site.footer_themes' => '0']]);
 same('without choices', false, str_contains($foot(), 'class="prefs"'));
 $footer('settings', ['s' => ['site.footer_languages' => '1', 'site.footer_themes' => '1']]);
@@ -571,7 +571,7 @@ $settings->edit('site.footer_links', null);
 (new MusicLibrary\Render\PageCache("$folder/cache"))->clear();
 same('original footer', $before, $foot());
 $head = static function (string $path = 'songs/', string $language = 'en'): string {
-    preg_match('~<nav class="mainnav".*?</nav>\s*<form~s', visit($path, ['lang' => $language])->body, $match);
+    preg_match('~<nav class="mainnav".*?</nav>\s*<search~s', visit($path, ['lang' => $language])->body, $match);
     return $match[0];
 };
 $before = $head();

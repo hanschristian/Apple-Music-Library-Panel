@@ -9,5 +9,5 @@
  */
 ?>
 <section <?= $this->highlight() ?> aria-labelledby="page-h"><div class="htext"><h1 id="page-h"<?= isset($lang) ? " lang=\"$lang\"" : '' ?>><?= self::e($title) ?></h1>
-<?= ($facts ?? '') === '' ? '' : "<p class=\"m\">$facts</p>" ?><?= $text ?? '' ?>
+<?= ($facts ?? '') === '' ? '' : "<p class=\"note\">$facts</p>" ?><?= $text ?? '' ?>
 </div></section>

@@ -10,6 +10,6 @@ $ranked ??= false;
 ?>
 <ol class="rows<?= $ranked ? ' ranked' : '' ?>">
 <?php foreach ($songs as $i => $song): ?>
-<li><?= $ranked ? '<span class="i n">' . $i + 1 . '</span>' : '' ?><?= $this->playable($song) ?><span class="main"><span class="t"><?= $this->song($song) ?></span><span class="s"><?= $this->artist($song) ?></span></span><span class="v"><?= $this->value($song['value'], $kind) ?></span>
+<li><?= $ranked ? '<span class="place number">' . $i + 1 . '</span> ' : '' ?><?= $this->playable($song) ?> <span class="main"><span class="title"><?= $this->song($song) ?></span> <span class="detail"><?= $this->artist($song) ?></span></span> <span class="value"><?= $this->value($song['value'], $kind) ?></span></li>
 <?php endforeach ?>
 </ol>

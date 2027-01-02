@@ -154,7 +154,7 @@ final class View
     /** Blocks that share the width of a column. */
     private static function pair(string $html): string
     {
-        return trim($html) === '' ? '' : "<div class=\"duo\">$html</div>";
+        return trim($html) === '' ? '' : "<div class=\"parts\">$html</div>";
     }
 
     /** HTML of a block, which can be nothing. @param array<string, mixed> $page @param array<string, mixed> $block */
@@ -372,6 +372,15 @@ final class View
             : self::e($text);
     }
 
+    /** Name of a website, for the text of its link: Wikipedia, and not its address. */
+    public static function siteName(string $url): string
+    {
+        $parts = explode('.', (string) preg_replace('~^www\.~', '', strtolower((string) parse_url($url, PHP_URL_HOST))));
+        // In co.uk and the like, the name is before both.
+        $last = count($parts) > 2 && strlen($parts[count($parts) - 2]) <= 3 ? 3 : 2;
+        return mb_convert_case(strtr($parts[max(0, count($parts) - $last)], '-', ' '), MB_CASE_TITLE, 'UTF-8');
+    }
+
     /** A link to a section, with the text and title it has in the menu. */
     public function section(string $name, string $path): string
     {
@@ -496,7 +505,7 @@ final class View
             'artist' => $this->cut($name),
             default => $name,
         };
-        return "<button $attributes title=\"$title\">" . self::e($label) . '</button>';
+        return "<button type=\"submit\" $attributes title=\"$title\">" . self::e($label) . '</button>';
     }
 
     /** An artist in those blocks: see cross(). @param array<string, mixed> $page @param array<string, mixed> $item as in artist() */
@@ -576,8 +585,8 @@ final class View
     public function head(string $id, string $title, ?array $more = null, string $help = ''): string
     {
         $text = $more === null ? self::e($title) : $this->link($more[0], $title, $more[1]);
-        return "<div class=\"sechead\"><h2 id=\"$id\">$text</h2>"
-            . ($help === '' ? '' : $this->help($help)) . '</div>';
+        $heading = "<h2 id=\"$id\">$text</h2>";
+        return $help === '' ? $heading : "<div class=\"sechead\">$heading{$this->help($help)}</div>";
     }
 
     public function help(string $module): string
@@ -600,7 +609,7 @@ final class View
     {
         $title = $this->text->t('votes.vote_title', ['title' => $song['title']]);
         $count = $votes === null ? '' : $this->text->n('units.vote', $votes);
-        return '<button class="btn small" name="song" value="' . self::e($song['uid']) . '" title="' . self::e($title) . '" aria-label="'
+        return '<button type="submit" class="btn minor" name="song" value="' . self::e($song['uid']) . '" title="' . self::e($title) . '" aria-label="'
             . self::e($title . ($count === '' ? '' : " ($count)")) . '"><span aria-hidden="true">▲</span> '
             . ($votes === null ? $this->t('votes.vote') : $this->number($votes)) . '</button>';
     }
@@ -647,6 +656,14 @@ final class View
         return $this->images->own($playlist['own_image']) ?? $this->images->cover($playlist['path']);
     }
 
+    /** Attributes with the real size of an image of the website, which keep its place while it loads. */
+    public function dimensions(string $image): string
+    {
+        $file = $this->images->find($image)['file'] ?? null;
+        $size = $file === null ? false : @getimagesize($file);
+        return $size ? " width=\"$size[0]\" height=\"$size[1]\"" : '';
+    }
+
     /** Small cover of a list. */
     public function cover(?string $folder): string
     {
@@ -663,8 +680,8 @@ final class View
     public function playable(array $item, int $size = ImageCopies::SMALL): string
     {
         $folder = array_key_exists('album_path', $item) ? $item['album_path'] : $item['path'];
-        $cover = $this->thumbnail($folder === null ? null : $this->images->cover($folder), $size);
-        return $this->player($item, $cover) ?? $cover;
+        $cover = $folder === null ? null : $this->images->cover($folder);
+        return $this->player($item, fn (string $title): string => $this->thumbnail($cover, $size, $title)) ?? $this->thumbnail($cover, $size);
     }
 
     /**
@@ -685,28 +702,30 @@ final class View
      */
     public function playableStation(array $station, int $size = ImageCopies::SMALL): string
     {
-        $logo = $this->thumbnail($this->stationLogo($station), $size);
+        $logo = $this->stationLogo($station);
+        $title = $this->t('radio.play', ['name' => $station['name']]);
         return $this->isPlayable($station)
-            ? "<a class=\"play\" href=\"{$this->url($station['path'])}\" title=\"{$this->t('radio.play', ['name' => $station['name']])}\">$logo</a>"
-            : $logo;
+            ? "<a class=\"play\" href=\"{$this->url($station['path'])}\" title=\"$title\">{$this->thumbnail($logo, $size, $title)}</a>"
+            : $this->thumbnail($logo, $size);
     }
 
     /**
-     * Button before the title of a row without a cover. What cannot be played leaves its place, so the titles stay in line.
+     * Button before the title of a row without a cover, when it can be played. The styles leave its place in the others.
      *
      * @param array<string, mixed> $item song or album
      */
     public function playButton(array $item): string
     {
-        return $this->player($item) ?? '<span class="play"></span>';
+        return $this->player($item) ?? '';
     }
 
     /**
      * Link to the page with the player of a song or album, which the script plays without going there. Null when there is none.
      *
      * @param array<string, mixed> $item
+     * @param (callable(string): string)|null $cover HTML of the cover, with the title of the link. Null: it is a button
      */
-    private function player(array $item, string $cover = ''): ?string
+    private function player(array $item, ?callable $cover = null): ?string
     {
         $isAlbum = !array_key_exists('album_path', $item);
         if ($item['path'] === null
@@ -714,8 +733,8 @@ final class View
             return null;
         }
         $title = $this->t('titles.play', ['title' => $item['title'], 'artist' => $item['artist']]);
-        return "<a class=\"play\" href=\"{$this->url($item['path'])}" . ($this->listening === null ? '' : '?play=1')
-            . "\" title=\"$title\">$cover</a>";
+        return '<a class="play' . ($cover === null ? ' button' : '') . "\" href=\"{$this->url($item['path'])}" . ($this->listening === null ? '' : '?play=1')
+            . "\" title=\"$title\">" . ($cover === null ? "<span class=\"spoken\">$title </span>" : $cover($title)) . '</a>';
     }
 
     /** Address of an image, whose light copy is what the page gets. @param int $size 0: the one that it has */
@@ -724,12 +743,16 @@ final class View
         return $this->url($this->images->light($file, $size));
     }
 
-    /** @param int $size 0 when it is larger than in a list */
-    public function thumbnail(?string $file, int $size = ImageCopies::SMALL): string
+    /**
+     * @param int $size 0 when it is larger than in a list
+     * @param string $title HTML of what its link does, when it is all that the link has
+     */
+    public function thumbnail(?string $file, int $size = ImageCopies::SMALL, string $title = ''): string
     {
+        $pixels = $size ?: 300;
         return $file === null
-            ? '<span class="cov nocover"></span>'
-            : "<img class=\"cov\" src=\"{$this->image($file, $size)}\" alt=\"\" width=\"46\" height=\"46\" loading=\"lazy\""
+            ? '<span class="thumbnail nocover">' . ($title === '' ? '' : "<span class=\"spoken\">$title </span>") . '</span>'
+            : "<img class=\"thumbnail\" src=\"{$this->image($file, $size)}\" alt=\"$title\" width=\"$pixels\" height=\"$pixels\" loading=\"lazy\""
                 . ' decoding="async">';
     }
 
@@ -827,7 +850,7 @@ final class View
     {
         $page = ($page['lists']['songs'] ?? []) + $page;
         if (empty($page['songs'])) {
-            return $page['type'] === 'loved' ? "<section class=\"card\"><p class=\"m\">{$this->t('loved.empty')}</p></section>" : '';
+            return $page['type'] === 'loved' ? "<section class=\"card\"><p class=\"note\">{$this->t('loved.empty')}</p></section>" : '';
         }
         // All the songs of an artist can be only by them.
         $isByOne = $page['type'] === 'artist' && !$page['artist']['is_various']
@@ -899,7 +922,9 @@ final class View
         $title = $this->t('sort.title', [
             'column' => $this->text->t($text), 'direction' => $this->text->t("sort.{$next->kind}_{$next->direction()}"),
         ]);
-        return "<button name=\"{$sort['name']}\" value=\"$next\" title=\"$title\"$attributes>{$this->t($text)}</button>";
+        $sign = $sort['order']?->column !== $name ? ''
+            : ' <span aria-hidden="true">' . ($sort['order']->descending ? '↓' : '↑') . '</span>';
+        return "<button type=\"submit\" name=\"{$sort['name']}\" value=\"$next\" title=\"$title\"$attributes>{$this->t($text)}$sign</button>";
     }
 
     /** Name of a column that sorts a list, in the languages. */
@@ -940,10 +965,10 @@ final class View
     {
         $buttons = '';
         foreach (array_keys($sort['columns']) as $name) {
-            $state = $name === $sort['order']?->column ? " aria-pressed=\"true\" data-order=\"{$sort['order']->direction()}\"" : '';
-            $buttons .= $this->sortButton($name, self::sortName($name), $sort, $state);
+            $state = $name === $sort['order']?->column ? ' aria-pressed="true"' : '';
+            $buttons .= "<li>{$this->sortButton($name, self::sortName($name), $sort, $state)}</li>";
         }
-        return "<div class=\"sort\"><div class=\"seg\" role=\"group\" aria-label=\"{$this->t('sort.label')}\">$buttons</div></div>";
+        return "<ul class=\"seg sort\" aria-label=\"{$this->t('sort.label')}\">$buttons</ul>";
     }
 
     /**
@@ -981,7 +1006,7 @@ final class View
         $more = $scope !== null || count($items) <= $block['limit'] ? null
             : [Discoveries::path($list), $this->text->t('titles.see_all_n', ['n' => $this->text->number(count($items))])];
         return "<section class=\"card\" aria-labelledby=\"$id\">" . $this->head($id, $this->titleOf($page, $title), $more, $list)
-            . "<p class=\"m\">{$this->t("modules.$list.intro")}</p>"
+            . "<p class=\"note\">{$this->t("modules.$list.intro")}</p>"
             . $this->discovered($list, array_slice($items, 0, $block['limit']), $block['view'] ?? 'list', $page['without']) . '</section>';
     }
 
@@ -1011,7 +1036,7 @@ final class View
             $n === 0 => '=',
             default => ($n > 0 ? '↑' : '↓') . $this->text->number(abs($n)),
         };
-        return "<span class=\"v\" title=\"$text\"><span aria-hidden=\"true\">$mark</span><span class=\"vh\">$text</span></span>";
+        return "<span class=\"value\" title=\"$text\"><span aria-hidden=\"true\">$mark</span><span class=\"spoken\">$text</span></span>";
     }
 
     /** Card with the last plays of the page, or of the library. @param array<string, mixed> $page @param array<string, mixed> $block */

@@ -30,15 +30,15 @@ $value = function (string $field, mixed $value) use ($form, $folders): string {
     'playlist-removal' => $form->t('songs.playlist_removal', ['name' => $first['new']['name']]),
     default => $form->t("songs.$batch[kind]", ['name' => $first['new']['name']]),
 } ?></h2>
-<p><?php foreach (['waiting', 'failed', 'done', 'cancelled'] as $state): ?><?php if ($batch[$state]): ?><strong><?= $form->t("songs.states.$state") ?><?= $batch['total'] > 1 ? ': ' . $this->number($batch[$state]) : '' ?></strong> <?php endif ?><?php endforeach ?><?= $batch['undone'] ? $form->t('songs.undone') . ' ' : '' ?><small><?= $this->time($batch['at']) ?></small></p>
+<p><?php foreach (['waiting', 'failed', 'done', 'cancelled'] as $state): ?><?php if ($batch[$state]): ?><strong><?= $form->t("songs.states.$state") ?><?= $batch['total'] > 1 ? ': ' . $this->number($batch[$state]) : '' ?></strong> <?php endif ?><?php endforeach ?><?= $batch['undone'] ? $form->t('songs.undone') . ' ' : '' ?><span class="detail"><?= $this->time($batch['at']) ?></span></p>
 <?php if ($isCorrection = in_array($batch['kind'], ['song', 'list', 'station'], true)): ?>
 <details<?= $batch['failed'] ? ' open' : '' ?>><summary title="<?= $form->t('songs.see_title') ?>"><?= $form->t('songs.see') ?></summary>
-<div class="scroll"><table>
+<div class="scroll"><table><caption class="spoken"><?= $form->t('songs.see') ?></caption>
 <thead><tr><th scope="col"><?= $this->t('table.title') ?></th><th scope="col"><?= $form->t('songs.field') ?></th><th scope="col"><?= $form->t('songs.before') ?></th><th scope="col"><?= $form->t('songs.after') ?></th></tr></thead>
 <tbody>
 <?php foreach ($batch['orders'] as $order): ?>
 <?php foreach (array_keys($order['new']) as $i => $field): ?>
-<tr><?php if ($i === 0): ?><td rowspan="<?= count($order['new']) ?>"><?= $this->link($order['path'], (string) $order['title'], $this->text->t('panel.view_page')) ?><?php if ($order['problem']): ?><br><span class="error"><?= $form->t($this->text->has("panel.songs.problems.{$order['problem']['code']}") ? "songs.problems.{$order['problem']['code']}" : 'songs.problems.unexpected', ['message' => $order['problem']['message']]) ?></span><?php endif ?></td><?php endif ?><td><?= self::e($label($field)) ?></td><td><?= $batch['kind'] === 'station' && !array_key_exists($field, $order['old']) ? $form->t('songs.same') : $value($field, $order['old'][$field] ?? null) ?></td><td><?= $value($field, $order['new'][$field]) ?></td></tr>
+<tr><?php if ($i === 0): ?><th scope="row" rowspan="<?= count($order['new']) ?>"><?= $this->link($order['path'], (string) $order['title'], $this->text->t('panel.view_page')) ?><?php if ($order['problem']): ?><p class="error"><?= $form->t($this->text->has("panel.songs.problems.{$order['problem']['code']}") ? "songs.problems.{$order['problem']['code']}" : 'songs.problems.unexpected', ['message' => $order['problem']['message']]) ?></p><?php endif ?></th><?php endif ?><td><?= self::e($label($field)) ?></td><td><?= $batch['kind'] === 'station' && !array_key_exists($field, $order['old']) ? $form->t('songs.same') : $value($field, $order['old'][$field] ?? null) ?></td><td><?= $value($field, $order['new'][$field]) ?></td></tr>
 <?php endforeach ?>
 <?php endforeach ?>
 </tbody></table></div>
@@ -54,10 +54,10 @@ $value = function (string $field, mixed $value) use ($form, $folders): string {
 <?php endif ?>
 <div class="inline">
 <?php if ($batch['failed']): ?>
-<?= $form->open('retry', 'data-live') ?><?= $form->hidden('batch', $batch['id']) ?><?= $form->button('retry', 'small') ?></form>
+<?= $form->open('retry', 'data-live') ?><?= $form->hidden('batch', $batch['id']) ?><?= $form->button('retry', 'minor') ?></form>
 <?php endif ?>
 <?php if ($batch['canUndo']): ?>
-<?= $form->open('undo', 'data-live') ?><?= $form->hidden('batch', $batch['id']) ?><?= $form->button('undo_order', 'small') ?></form>
+<?= $form->open('undo', 'data-live') ?><?= $form->hidden('batch', $batch['id']) ?><?= $form->button('undo_order', 'minor') ?></form>
 <?php endif ?>
 </div>
 </section>

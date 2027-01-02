@@ -23,18 +23,18 @@ $addresses = ['songs' => 'songs/', 'albums' => 'albums/', 'album_artists' => 'ar
 </ul>
 <p class="hint"><?= $updated ? $form->t('updated', ['date' => $this->text->dateTime($updated)]) : $form->t('never_updated') ?></p>
 <?php if ($isConnected): ?>
-<?= $form->open('refresh', 'data-live') . $form->button('sync', 'small primary') ?></form>
+<?= $form->open('refresh', 'data-live') . $form->button('sync', 'minor primary') ?></form>
 <?php if ($isWaiting): ?>
 <p class="hint"><?= $form->t('agent.waiting') ?></p>
 <?php endif ?>
 <?php endif ?>
 </section>
-<div class="duo">
+<div class="parts">
 <section class="card" aria-labelledby="attention-h"><?= $form->head('attention') ?>
 <?php if ($attention): ?>
 <ul class="lines">
 <?php foreach ($attention as $name => $total): ?>
-<li><a href="<?= $this->url("admin/?list=$name") ?>" title="<?= $form->t('see_list') ?>"><?= $form->t("attention.$name") ?></a><?= in_array($name, Dashboard::WARNINGS, true) ? ' <span class="chip warn">' . $form->t('warning') . '</span>' : '' ?> <strong class="n"><?= $this->number($total) ?></strong></li>
+<li><a href="<?= $this->url("admin/?list=$name") ?>" title="<?= $form->t('see_list') ?>"><?= $form->t("attention.$name") ?></a><?= in_array($name, Dashboard::WARNINGS, true) ? ' <span class="chip warn">' . $form->t('warning') . '</span>' : '' ?> <strong class="number"><?= $this->number($total) ?></strong></li>
 <?php endforeach ?>
 </ul>
 <?php else: ?>
@@ -47,14 +47,14 @@ $addresses = ['songs' => 'songs/', 'albums' => 'albums/', 'album_artists' => 'ar
     ['plays', $plays['matched'], $plays['plays']], ['photos', $photos, $figures['album_artists']],
     ['discogs', $discogs['matched'] + $discogs['chosen'], $figures['albums']],
 ] as [$name, $part, $whole]): ?>
-<li><span><?= $form->t("coverage.$name") ?></span> <strong><?= $form->t('percent', ['n' => $percent($part, $whole)]) ?></strong><meter min="0" max="<?= max(1, $whole) ?>" value="<?= $part ?>"><?= $percent($part, $whole) ?></meter><small><?= $form->t('part_of', ['n' => $this->text->number($part), 'total' => $this->text->number($whole)]) ?></small></li>
+<li><span><?= $form->t("coverage.$name") ?></span> <strong><?= $form->t('percent', ['n' => $percent($part, $whole)]) ?></strong> <meter min="0" max="<?= max(1, $whole) ?>" value="<?= $part ?>"><?= $percent($part, $whole) ?></meter> <span class="detail"><?= $form->t('part_of', ['n' => $this->text->number($part), 'total' => $this->text->number($whole)]) ?></span></li>
 <?php endforeach ?>
 </ul>
 <?php if ($discogs['review']): ?>
-<p><a class="btn small" href="<?= $this->url('admin/discogs/') ?>" title="<?= $form->t('nav_titles.discogs') ?>"><?= $this->n('panel.to_review', $discogs['review']) ?></a></p>
+<p><a class="btn minor" href="<?= $this->url('admin/discogs/') ?>" title="<?= $form->t('nav_titles.discogs') ?>"><?= $this->n('panel.to_review', $discogs['review']) ?></a></p>
 <?php endif ?>
 </section>
 </div>
 <?php if ($access->user()['totp'] === null && !$access->passkeys()): ?>
-<div class="card"><p><?= $form->t('safer') ?></p><p><a class="btn small" href="<?= $this->url('admin/account/') ?>" title="<?= $form->t('nav_titles.account') ?>"><?= $form->t('nav.account') ?></a></p></div>
+<div class="card"><p><?= $form->t('safer') ?></p><p><a class="btn minor" href="<?= $this->url('admin/account/') ?>" title="<?= $form->t('nav_titles.account') ?>"><?= $form->t('nav.account') ?></a></p></div>
 <?php endif ?>

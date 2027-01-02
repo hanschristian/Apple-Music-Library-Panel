@@ -1,29 +1,38 @@
+/* @group Colours of the chart */
+
+/* The lines also have different strokes, for who does not tell the colours apart */
+:root {
+	--chart-1: light-dark(#5b4ee8, #8b7cf6);
+	--chart-2: light-dark(#c05a06, #d9822b);
+	--chart-3: light-dark(#007a8c, #12a5a0);
+	}
+
+/* @end */
+
 /* @group Visits */
 
 /* Lists and charts */
 
 .chart {
-	--c1: #5b4ee8;
-	--c2: #d0630a;
-	--c3: #0092a8;
-	margin: 22px 0 14px;
+	margin: 1.375rem 0 .875rem;
 	}
 
-.chart circle.s1 {
-	fill: var(--c1);
+.chart circle.pageviews {
+	fill: var(--chart-1);
 	}
 
-.chart circle.s2 {
-	fill: var(--c2);
+.chart circle.visitors {
+	fill: var(--chart-2);
 	}
 
-.chart circle.s3 {
-	fill: var(--c3);
+.chart circle.sessions {
+	fill: var(--chart-3);
 	}
 
 .chart .day circle {
 	opacity: 0;
 	stroke: var(--glass);
+	stroke-dasharray: none;
 	stroke-width: 2;
 	}
 
@@ -35,12 +44,14 @@
 	fill: color-mix(in srgb, var(--muted) 12%, transparent);
 	}
 
-.chart figcaption {
+.chart ul {
 	display: flex;
 	flex-wrap: wrap;
 	font-size: .8125rem;
-	gap: 6px 18px;
-	margin-bottom: 8px;
+	gap: .375rem 1.125rem;
+	list-style: none;
+	margin: 0 0 .5rem;
+	padding: 0;
 	}
 
 .chart .grid {
@@ -60,19 +71,21 @@
 	fill: transparent;
 	}
 
-.chart .s1 {
-	stroke: var(--c1);
+.chart .pageviews {
+	stroke: var(--chart-1);
 	}
 
-.chart .s2 {
-	stroke: var(--c2);
+.chart .visitors {
+	stroke: var(--chart-2);
+	stroke-dasharray: 8 5;
 	}
 
-.chart .s3 {
-	stroke: var(--c3);
+.chart .sessions {
+	stroke: var(--chart-3);
+	stroke-dasharray: 1 5;
 	}
 
-.chart svg {
+.chart > svg {
 	display: block;
 	height: auto;
 	overflow: visible;
@@ -81,43 +94,18 @@
 
 .chart text {
 	fill: var(--muted);
-	font-size: 11px;
+	font-size: .6875rem;
 	font-variant-numeric: tabular-nums;
 	}
 
-.key::before {
-	background: var(--c1);
-	border-radius: 2px;
-	content: "";
-	display: inline-block;
-	height: 3px;
-	margin-right: 6px;
-	vertical-align: middle;
-	width: 14px;
-	}
-
-.key.s2::before {
-	background: var(--c2);
-	}
-
-.key.s3::before {
-	background: var(--c3);
-	}
-
 .lists {
-	column-gap: 20px;
-	columns: 2 340px;
+	column-gap: 1.25rem;
+	columns: 2 21.25rem;
 	}
 
 .lists .card {
 	break-inside: avoid;
-	margin: 0 0 20px;
-	}
-
-:root[data-theme=dark] .chart {
-	--c1: #8b7cf6;
-	--c2: #d9822b;
-	--c3: #12a5a0;
+	margin: 0 0 1.25rem;
 	}
 
 /* @end */

@@ -38,7 +38,7 @@ same('a wrong code is nobody', false, $has(visit($songPath, $cookie(substr($adaC
 
 // Lists
 $albumPage = visit('album/the-lanterns/harbour-lights/', $cookie($adaCode), query: ['play' => '2'])->body;
-same('second song of an album', 1, preg_match('/autoplay/', $albumPage));
+same('second song of an album, which waits to be played', [1, false], [preg_match('/rel="prev"/', $albumPage), str_contains($albumPage, 'autoplay')]);
 same('with the one before', 1, preg_match('/rel="prev" href="[^"]*\?play=1"/', $albumPage));
 $found = visit('search/', $cookie($adaCode), query: ['q' => 'paper boats'])->body;
 same('the image of a list plays the song', true, str_contains($found, '<a class="play" href="/music/song/the-lanterns/paper-boats/?play=1"'));

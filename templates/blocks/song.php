@@ -13,7 +13,7 @@ $cover = function (array $song, string $class = ''): string {
 
 return [
     'cover' => function (array $page) use ($cover): void { ?>
-<section class="card art cvc" aria-label="<?= $this->t('alt.cover', ['title' => $page['song']['album']]) ?>"><?= $this->replaceable($cover($page['song']), $this->images->isChosen($page['song']['album_path'])) ?></section>
+<section class="card art art-aside" aria-label="<?= $this->t('alt.cover', ['title' => $page['song']['album']]) ?>"><?= $this->replaceable($cover($page['song']), $this->images->isChosen($page['song']['album_path'])) ?></section>
 <?php },
 
     'vote' => function (array $page): void {
@@ -58,7 +58,7 @@ return [
 <?= $this->fact('last_played', $date($song['last_played_at'])) ?>
 <?= $this->fact('added', $date($song['added_at'])) ?>
 <?= $this->fact('loved', $song['loved'] ? '<span class="love" aria-hidden="true">♥</span> ' . $this->t('affirmative') : '') ?>
-<?= $this->fact('rating', $stars ? '<span aria-hidden="true">' . str_repeat('★', $stars) . '</span><span class="vh">' . $this->t('rating_of', ['n' => $stars]) . '</span>' : '') ?>
+<?= $this->fact('rating', $stars ? '<span aria-hidden="true">' . str_repeat('★', $stars) . '</span><span class="spoken">' . $this->t('rating_of', ['n' => $stars]) . '</span>' : '') ?>
 <?= $this->fact('playlists', implode(', ', $playlists)) ?>
 <?= $this->fact('comments', self::e($song['comments'])) ?>
 </dl></section>
@@ -69,13 +69,13 @@ return [
         $terms = $song['terms']; ?>
 <section <?= $this->highlight() ?> aria-labelledby="song-h" data-song>
 <?php if ($this->layout->has('song', 'cover')): ?>
-<div class="cvn"><?= $this->replaceable($cover($song, ' small'), $this->images->isChosen($song['album_path'])) ?></div>
+<div class="art-head"><?= $this->replaceable($cover($song, ' small'), $this->images->isChosen($song['album_path'])) ?></div>
 <?php endif ?>
 <div class="htext"><p class="kicker"><?= $this->t('kind.song') ?></p>
-<h1 id="song-h" class="cl2"><?= self::e($song['title']) ?><?= $song['loved'] ? $this->heart() : '' ?></h1>
+<h1 id="song-h" class="long-title"><?= self::e($song['title']) ?><?= $song['loved'] ? $this->heart() : '' ?></h1>
 <p class="by"><?= $this->facts($this->artist($song), $this->album($song)) ?></p>
 <p class="chips"><?= $this->year($song['year']) ?> <?= $this->terms([...$terms['genre'], ...$terms['language'], ...$terms['country']]) ?></p>
-<p class="m"><?= $this->facts($this->text->length($song['length']), $song['plays'] ? $this->n('units.play', $song['plays']) : '') ?></p></div></section>
+<p class="note"><?= $this->facts($this->text->length($song['length']), $song['plays'] ? $this->n('units.play', $song['plays']) : '') ?></p></div></section>
 <?php },
 
     // Who can listen to the songs of the Mac has that player, or YouTube's while the Mac is off.
@@ -97,7 +97,7 @@ return [
         $lyrics = trim($page['song']['lyrics'] ?? '');
         if ($lyrics !== ''): ?>
 <section class="card" aria-labelledby="lyrics-h"><h2 id="lyrics-h"><?= $this->t('headings.lyrics') ?></h2>
-<?= $lyrics === '[Instrumental]' ? '<p class="m">' . $this->t('instrumental') . '</p>' : '<div class="lyrics inner" tabindex="0" role="region" aria-labelledby="lyrics-h">' . $this->paragraphs($lyrics) . '</div>' ?>
+<?= $lyrics === '[Instrumental]' ? '<p class="note">' . $this->t('instrumental') . '</p>' : '<div class="lyrics inner" tabindex="0" role="region" aria-labelledby="lyrics-h">' . $this->paragraphs($lyrics) . '</div>' ?>
 </section>
 <?php endif;
     },
@@ -112,7 +112,7 @@ return [
 <section class="card" aria-labelledby="related-h"><?= $this->head('related-h', $this->text->t('modules.related_songs.title'), null, 'related_songs') ?>
 <ol class="rows">
 <?php foreach ($songs as $song): ?>
-<li><?= $this->playable($song) ?><span class="main"><span class="t"><?= $this->song($song) ?></span><span class="s"><?= $this->artist($song) ?></span></span><span class="v why"><?= $why($song['why']) ?></span>
+<li><?= $this->playable($song) ?> <span class="main"><span class="title"><?= $this->song($song) ?></span> <span class="detail"><?= $this->artist($song) ?></span></span> <span class="value why"><?= $why($song['why']) ?></span></li>
 <?php endforeach ?>
 </ol></section>
 <?php endif;
@@ -123,7 +123,7 @@ return [
 <section class="card" aria-labelledby="versions-h"><h2 id="versions-h"><?= $this->t('headings.other_versions') ?></h2>
 <ol class="rows">
 <?php foreach ($page['song']['versions'] as $song): ?>
-<li><?= $this->playable($song) ?><span class="main"><span class="t"><?= $this->song($song) ?></span><span class="s"><?= $this->facts($this->album($song), $this->year($song['year'])) ?></span></span><span class="v"><?= $this->text->length($song['length']) ?></span>
+<li><?= $this->playable($song) ?> <span class="main"><span class="title"><?= $this->song($song) ?></span> <span class="detail"><?= $this->facts($this->album($song), $this->year($song['year'])) ?></span></span> <span class="value"><?= $this->text->length($song['length']) ?></span></li>
 <?php endforeach ?>
 </ol></section>
 <?php endif;

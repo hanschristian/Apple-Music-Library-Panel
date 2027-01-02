@@ -156,7 +156,7 @@ final class PageEditor
     public function button(string $do, string $block, string $sign, string $name, ?string $text = null): string
     {
         $title = $this->form->t('block_buttons.' . ($text ?? $do), ['name' => $name]);
-        return '<button class="mini" form="' . self::FORM . "\" name=\"do\" value=\"$do:$block\" title=\"$title\""
+        return '<button type="submit" class="mini" form="' . self::FORM . "\" name=\"do\" value=\"$do:$block\" title=\"$title\""
             . " aria-label=\"$title\">$sign</button>";
     }
 
@@ -169,7 +169,7 @@ final class PageEditor
     public function rowButton(string $do, string $text, string $sign, int $number, ?bool $isPressed = null, string $attributes = ''): string
     {
         $title = $this->form->t("rows.$text", ['n' => $number]);
-        return '<button class="mini" form="' . self::FORM . "\" name=\"do\" value=\"$do\" title=\"$title\" aria-label=\"$title\""
+        return '<button type="submit" class="mini" form="' . self::FORM . "\" name=\"do\" value=\"$do\" title=\"$title\" aria-label=\"$title\""
             . ($isPressed === null ? '' : ' aria-pressed="' . ($isPressed ? 'true' : 'false') . '"') . "$attributes>$sign</button>";
     }
 

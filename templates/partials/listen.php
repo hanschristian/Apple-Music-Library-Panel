@@ -15,8 +15,7 @@ $player ??= '';
 <ul class="pills">
 <?php foreach ($links as $service => $url): ?>
 <?php $name = $this->text->t("listen_services.$service") ?>
-<li><?= $this->external($url, $name, $this->text->t('titles.listen', ['service' => $name])) ?>
-
+<li><?= $this->external($url, $name, $this->text->t('titles.listen', ['service' => $name])) ?></li>
 <?php endforeach ?>
 </ul>
 <?php endif ?>

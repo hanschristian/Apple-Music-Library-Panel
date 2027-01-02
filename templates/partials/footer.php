@@ -23,8 +23,7 @@ $hasThemes = $this->settings['site.footer_themes'] ?? true;
 <?php $title = $footer->title($column) ?>
 <?= $title === '' ? '<div>' : "<section aria-labelledby=\"fn-$i\"><h2 id=\"fn-$i\">" . self::e($title) . '</h2>' ?><ul>
 <?php foreach ($links($column['links']) as $link): ?>
-<li><?= $link ?>
-
+<li><?= $link ?></li>
 <?php endforeach ?>
 </ul><?= $title === '' ? '</div>' : '</section>' ?>
 
@@ -35,23 +34,25 @@ $hasThemes = $this->settings['site.footer_themes'] ?? true;
 <form class="prefs" method="post" action="<?= $this->url('preferences') ?>">
 <input type="hidden" name="page" value="<?= $this->url($here) ?>">
 <?php if ($hasLanguages): ?>
-<div class="seg" role="group" aria-label="<?= $this->t('preferences.language') ?>">
+<ul class="seg" aria-label="<?= $this->t('preferences.language') ?>">
 <?php foreach ($site['languages'] as $code => $name): ?>
 <?php if ($hasLinks): ?>
-<a href="<?= $this->url(self::inLanguage($here, $code)) ?>" hreflang="<?= $code ?>" lang="<?= $code ?>" title="<?= $this->t('preferences.language_title', ['name' => $name]) ?>"<?= $code === $this->text->language ? ' aria-current="true"' : '' ?>><?= $name ?></a>
+<li><a href="<?= $this->url(self::inLanguage($here, $code)) ?>" hreflang="<?= $code ?>" lang="<?= $code ?>" title="<?= $this->t('preferences.language_title', ['name' => $name]) ?>"<?= $code === $this->text->language ? ' aria-current="true"' : '' ?>><?= $name ?></a></li>
 <?php else: ?>
-<button name="lang" value="<?= $code ?>" lang="<?= $code ?>" title="<?= $this->t('preferences.language_title', ['name' => $name]) ?>"<?= $code === $this->text->language ? ' aria-pressed="true"' : '' ?>><?= $name ?></button>
+<li><button type="submit" name="lang" value="<?= $code ?>" lang="<?= $code ?>" title="<?= $this->t('preferences.language_title', ['name' => $name]) ?>"<?= $code === $this->text->language ? ' aria-pressed="true"' : '' ?>><?= $name ?></button></li>
 <?php endif ?>
 <?php endforeach ?>
-</div>
+</ul>
 <?php endif ?>
 <?php if ($hasThemes): ?>
 <?= $this->partial('themes', ['chosen' => $site['theme']]) ?>
 <?php endif ?>
 </form>
 <?php endif ?>
-<div class="foot-line"><?= implode(' ', $links($data['line'])) ?>
-
+<div class="foot-line">
+<?php if ($line = $links($data['line'])): ?>
+<ul><li><?= implode('</li><li>', $line) ?></li></ul>
+<?php endif ?>
 <?php if ($this->custom('footer') !== ''): ?>
 <div class="foot-text"><?= $this->customHtml('footer') ?></div>
 <?php else: ?>

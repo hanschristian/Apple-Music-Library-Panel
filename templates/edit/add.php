@@ -9,10 +9,10 @@
  */
 use MusicLibrary\Panel\PageEditor;
 
-$button = static fn (string $do, string $title, string $name): string => '<li><button class="pill" form="' . PageEditor::FORM
-    . "\" name=\"do\" value=\"$do:$place\" title=\"$title\">$name</button>";
+$button = static fn (string $do, string $title, string $name): string => '<li><button type="submit" class="pill" form="' . PageEditor::FORM
+    . "\" name=\"do\" value=\"$do:$place\" title=\"$title\">$name</button></li>";
 ?>
-<details class="edit-add own" name="edit-add"><summary class="btn small" title="<?= $form->t('edit.add_title') ?>">+ <?= $form->t('edit.add') ?></summary>
+<details class="edit-add own" name="edit-add"><summary class="btn minor" title="<?= $form->t('edit.add_title') ?>">+ <?= $form->t('edit.add') ?></summary>
 <ul class="pills">
 <?= $button('add:text', $form->t('edit.add_text_title'), $form->t('edit.add_text')) ?>
 

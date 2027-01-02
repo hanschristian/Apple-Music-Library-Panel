@@ -35,17 +35,17 @@ $news = function (?array $job) use ($form): string {
         default => $form->t('agent.running'),
     };
     return ($job['state'] === 'running' ? '<strong>' . $form->t('agent.running') . '</strong> ' : '')
-        . $this->abbr(html_entity_decode($text, ENT_QUOTES)) . ' <small>' . $this->time($job['updated_at']) . '</small>';
+        . $this->abbr(html_entity_decode($text, ENT_QUOTES)) . ' <span class="detail">' . $this->time($job['updated_at']) . '</span>';
 };
 $button = fn (string $action, string $text, array $fields = [], string $class = ''): string => $form->open($action, 'data-live')
-    . implode('', array_map($form->hidden(...), array_keys($fields), $fields)) . $form->button($text, trim("small $class")) . '</form>';
+    . implode('', array_map($form->hidden(...), array_keys($fields), $fields)) . $form->button($text, trim("minor $class")) . '</form>';
 ?>
 <section class="card" aria-labelledby="agent_state-h"><?= $form->head('agent_state') ?>
 <?php if ($seen === null): ?>
 <p><?= $form->t('agent.never') ?></p>
-<p><a class="btn small" href="<?= $this->url('admin/help/') ?>" title="<?= $form->t('nav_titles.help') ?>"><?= $form->t('nav.help') ?></a></p>
+<p><a class="btn minor" href="<?= $this->url('admin/help/') ?>" title="<?= $form->t('nav_titles.help') ?>"><?= $form->t('nav.help') ?></a></p>
 <?php else: ?>
-<p><strong><?= $isPaused ? $form->t('agent.paused') : ($isHere ? $form->t('agent.connected') : $form->t('agent.away', ['date' => $this->text->dateTime($seen['at'])])) ?></strong> <small><?= $form->t('agent.version', ['version' => $seen['version']]) ?></small></p>
+<p><strong><?= $isPaused ? $form->t('agent.paused') : ($isHere ? $form->t('agent.connected') : $form->t('agent.away', ['date' => $this->text->dateTime($seen['at'])])) ?></strong> <span class="detail"><?= $form->t('agent.version', ['version' => $seen['version']]) ?></span></p>
 <?php if ($isOld): ?>
 <p><?= $form->t('agent.old') ?></p>
 <?php endif ?>
@@ -79,8 +79,8 @@ $button = fn (string $action, string $text, array $fields = [], string $class = 
 <section class="card" aria-labelledby="agent_jobs-h"><?= $form->head('agent_jobs') ?>
 <ul class="jobs">
 <?php foreach (array_diff(AgentStore::JOBS, ['sync']) as $kind): ?>
-<li><p><strong><?= $form->t("agent.jobs.$kind") ?></strong><br><?= $news($jobs[$kind] ?? null) ?></p><?= $button('job', 'run_job', ['kind' => $kind]) ?></li>
+<li><div><h3><?= $form->t("agent.jobs.$kind") ?></h3><p><?= $news($jobs[$kind] ?? null) ?></p></div><?= $button('job', 'run_job', ['kind' => $kind]) ?></li>
 <?php endforeach ?>
 </ul>
-<?= $form->open('fanart', 'data-live', 'inline') ?><?= $form->input('key', 'agent.fanart', $fanart, ['maxlength' => 32, 'autocomplete' => 'off', 'spellcheck' => 'false']) ?><?= $form->button('save', 'small') ?></form>
+<?= $form->open('fanart', 'data-live', 'inline') ?><?= $form->input('key', 'agent.fanart', $fanart, ['maxlength' => 32, 'autocomplete' => 'off', 'spellcheck' => 'false']) ?><?= $form->button('save', 'minor') ?></form>
 </section>

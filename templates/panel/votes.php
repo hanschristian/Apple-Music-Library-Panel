@@ -8,7 +8,7 @@
 <?php if ($songs): ?>
 <ul class="lines">
 <?php foreach ($songs as $song): ?>
-<li><strong><?= $this->n('units.vote', $song['value']) ?></strong> <span><?= $this->song($song) ?> · <?= $this->artist($song) ?></span><?= $form->open('forget', 'data-live') ?><?= $form->hidden('id', $song['uid']) ?><button class="btn small" title="<?= $form->t('votes.forget_title', ['title' => $song['title']]) ?>"><?= $form->t('buttons.remove') ?></button></form></li>
+<li><strong><?= $this->n('units.vote', $song['value']) ?></strong> <span><?= $this->song($song) ?> · <?= $this->artist($song) ?></span><?= $form->open('forget', 'data-live') ?><?= $form->hidden('id', $song['uid']) ?><button type="submit" class="btn minor" title="<?= $form->t('votes.forget_title', ['title' => $song['title']]) ?>"><?= $form->t('buttons.remove') ?></button></form></li>
 <?php endforeach ?>
 </ul>
 <?php else: ?>
@@ -19,7 +19,7 @@
 <section class="card" aria-labelledby="voted_played-h"><?= $form->head('voted_played') ?>
 <ul class="lines">
 <?php foreach ($played as $song): ?>
-<li><span><?= $this->song($song) ?> · <?= $this->artist($song) ?></span><small><?= $this->time($song['value']) ?></small></li>
+<li><span><?= $this->song($song) ?> · <?= $this->artist($song) ?></span> <span class="detail"><?= $this->time($song['value']) ?></span></li>
 <?php endforeach ?>
 </ul></section>
 <?php endif ?>

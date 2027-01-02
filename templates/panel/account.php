@@ -31,7 +31,7 @@ $browser = static function (string $agent): string {
 <?php if ($passkeys): ?>
 <ul class="lines">
 <?php foreach ($passkeys as $passkey): ?>
-<li><span><strong><?= self::e($passkey['name']) ?></strong> <small><?= $form->t('account.added', ['date' => $this->text->date($passkey['created_at'])]) ?><?= $passkey['used_at'] ? ' · ' . $form->t('account.used', ['date' => $this->text->dateTime($passkey['used_at'])]) : '' ?></small></span><?= $form->open('passkey-delete') ?><?= $form->hidden('id', $passkey['id']) ?><?= $form->button('remove', 'small') ?></form></li>
+<li><span><strong><?= self::e($passkey['name']) ?></strong> <span class="detail"><?= $form->t('account.added', ['date' => $this->text->date($passkey['created_at'])]) ?><?= $passkey['used_at'] ? ' · ' . $form->t('account.used', ['date' => $this->text->dateTime($passkey['used_at'])]) : '' ?></span></span><?= $form->open('passkey-delete') ?><?= $form->hidden('id', $passkey['id']) ?><?= $form->button('remove', 'minor') ?></form></li>
 <?php endforeach ?>
 </ul>
 <?php endif ?>
@@ -64,6 +64,6 @@ $browser = static function (string $agent): string {
 <?php endforeach ?>
 </ul>
 <?php if (count($sessions) > 1): ?>
-<?= $form->open('sessions') ?><p><?= $form->button('close_sessions', 'small') ?></p></form>
+<?= $form->open('sessions') ?><p><?= $form->button('close_sessions', 'minor') ?></p></form>
 <?php endif ?>
 </section>

@@ -2,13 +2,18 @@
 
 /* Behind the page, where it fades out downwards, and behind the first card */
 
+/* The glass is thicker over a photo, so that its texts are read */
+.backed {
+	--panel: linear-gradient(160deg, color-mix(in srgb, var(--glass) 82%, transparent), color-mix(in srgb, var(--glass) 70%, transparent));
+	}
+
 .backed::before {
-	background: var(--back) top/cover no-repeat;
+	background: var(--back-small) top/cover no-repeat;
 	content: "";
-	height: clamp(560px, 62vw, 100vh);
+	height: clamp(35rem, 62vw, 100vh);
 	inset: 0 0 auto;
-	-webkit-mask: linear-gradient(#000, transparent);
-	mask: linear-gradient(#000, transparent);
+	-webkit-mask: linear-gradient(var(--black), transparent);
+	mask: linear-gradient(var(--black), transparent);
 	pointer-events: none;
 	position: absolute;
 	z-index: -1;
@@ -20,37 +25,36 @@
 	justify-self: start;
 	margin: 0;
 	max-width: 100%;
-	padding: 6px 14px;
+	padding: .375rem .875rem;
 	}
 
 .photo {
-	--accent-ink: #fff;
+	--accent-ink: var(--white);
 	--btn-a: 26%;
 	--btn-b: 14%;
 	--btn-glow: 10%;
 	--btn-hi: 35%;
-	--fg: #fff;
+	--fg: var(--white);
 	--gloss-a: 12%;
-	--inner-bg: rgba(20, 14, 40, .45);
-	--link: #fff;
-	--muted: #e2dfef;
-	--pill: rgba(255, 255, 255, .18);
+	--inner-bg: color-mix(in srgb, var(--night) 45%, transparent);
+	--link: var(--white);
+	--muted: var(--on-photo-soft);
+	--pill: color-mix(in srgb, var(--white) 18%, transparent);
 	--search-a: 24%;
-	--teal-ink: #fff;
-	--text2: #f0eef8;
-	align-items: flex-end;
-	background: linear-gradient(to top, rgba(16, 11, 34, .86), rgba(16, 11, 34, .5) 60%, rgba(16, 11, 34, .25)), var(--photo) center/cover no-repeat;
+	--teal-ink: var(--white);
+	--text2: var(--on-photo);
+	background: var(--veil), var(--photo-small) center/cover no-repeat;
 	color: var(--fg);
-	min-height: clamp(260px, 32vw, 400px);
+	min-height: clamp(16.25rem, 32vw, 25rem);
 	}
 
-.photo .cvn.show .cover {
+.photo .art-head .cover {
 	height: auto;
-	width: clamp(140px, 20vw, 230px);
+	width: clamp(8.75rem, 20vw, 14.375rem);
 	}
 
 .photo .htext {
-	text-shadow: 0 1px 10px rgba(10, 6, 24, .6);
+	text-shadow: 0 1px 10px color-mix(in srgb, var(--night) 60%, transparent);
 	}
 
 /* @end */
