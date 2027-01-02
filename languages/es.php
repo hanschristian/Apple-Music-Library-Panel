@@ -860,6 +860,7 @@ return array (
   'panel.figures.album_artists' => 'Artistas de álbum',
   'panel.figures.countries' => 'Países',
   'panel.figures.playlists' => 'Listas',
+  'panel.figures.plays' => 'Reproducciones',
   'panel.figures.pages' => 'Páginas',
   'panel.attention.songs_language' => 'Canciones sin idioma',
   'panel.attention.songs_language_help' => 'El idioma es una etiqueta del archivo de audio.',

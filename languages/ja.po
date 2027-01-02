@@ -3100,6 +3100,10 @@ msgstr "国"
 msgid "panel.figures.playlists"
 msgstr "プレイリスト"
 
+#. Plays
+msgid "panel.figures.plays"
+msgstr "再生回数"
+
 #. Pages
 msgid "panel.figures.pages"
 msgstr "ページ"

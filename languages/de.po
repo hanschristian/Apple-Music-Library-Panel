@@ -3120,6 +3120,10 @@ msgstr "Länder"
 msgid "panel.figures.playlists"
 msgstr "Playlists"
 
+#. Plays
+msgid "panel.figures.plays"
+msgstr "Wiedergaben"
+
 #. Pages
 msgid "panel.figures.pages"
 msgstr "Seiten"

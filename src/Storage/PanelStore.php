@@ -84,6 +84,7 @@ final class PanelStore
                  (SELECT COUNT(*) FROM artists WHERE path IS NOT NULL AND albums > 0) AS album_artists,
                  (SELECT COUNT(*) FROM terms WHERE kind = 'country') AS countries,
                  (SELECT COUNT(*) FROM playlists WHERE path IS NOT NULL AND kind <> 'folder') AS playlists,
+                 (SELECT COUNT(*) FROM plays WHERE duplicate = 0) AS plays,
                  (SELECT COUNT(*) FROM urls WHERE state = 'current') AS pages"
         )[0]);
     }
