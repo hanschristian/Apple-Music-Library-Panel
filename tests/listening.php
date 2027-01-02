@@ -104,6 +104,13 @@ $growing = static fn (int $seconds): int => $heard(['station' => $stationUid, 'a
 same('a station that grows', [204, 204, 204], [$growing(20), $growing(40), $growing(100)]);
 same('is one play', [$stationPlays + 1, $start], $counted('stations', $stationUid));
 same('and keeps the longest time', 100, $library->value('SELECT seconds FROM station_time WHERE station = ? AND at = ?', [$stationUid, $start]));
+$isLast = static fn (int $at): bool => str_contains(visit('nowplaying')->body, gmdate('Y-m-d\TH:i:s\Z', $at));
+$recent = time() - 45;
+$library->run('INSERT INTO station_time (station, at, seconds) VALUES (?, ?, 40)', [$stationUid, $recent]);
+same('it is the last one played', [true, true], [$isLast($recent + 40), str_contains(visit('nowplaying')->body, "href=\"/music/$stationPath\"")]);
+$library->run('UPDATE station_time SET seconds = 29 WHERE station = ? AND at = ?', [$stationUid, $recent]);
+same('but not before it counts', false, $isLast($recent + 29));
+$library->run('DELETE FROM station_time WHERE station = ? AND seconds = 29', [$stationUid]);
 same('what cannot be', [422, 422, 422, 422], [
     $growing(5000), $heard(['song' => 'x', 'at' => $start])->status,
     $heard(['song' => $songUid, 'at' => time() + 9999])->status, $heard(['song' => $songUid, 'at' => 5])->status,

@@ -33,6 +33,11 @@ final class NowPlaying
             if ($played !== null && $played['value'] > (int) ($song['ts'] ?? 0)) {
                 $song = ['ts' => $played['value']] + $played;
             }
+            // The agent only says what plays in Music, and the owner can have listened to a station on the website.
+            $heard = $view->catalog->lastStation();
+            if ($heard !== null && $heard['ended'] > (int) ($song['ts'] ?? 0)) {
+                $song = ['ts' => min($heard['ended'], $now), 'pid' => $heard['uid']];
+            }
             $idle = 60 * (int) ($view->settings['nowplaying.idle_minutes'] ?? 30);
             if ($song !== null && $idle > 0 && $now - (int) $song['ts'] > $idle) {
                 $song = null;

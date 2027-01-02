@@ -537,6 +537,20 @@ final class CatalogStore
         );
     }
 
+    /**
+     * The last station that counts as played, in Music or on the website.
+     *
+     * @return array<string, mixed>|null with ended, when it stopped
+     */
+    public function lastStation(): ?array
+    {
+        return $this->row(
+            'SELECT s.*, t.at + t.seconds AS ended FROM station_time t JOIN stations s ON s.uid = t.station
+             WHERE s.path IS NOT NULL AND t.seconds >= ? ORDER BY ended DESC LIMIT 1',
+            [PlayerStore::STATION_PLAY]
+        );
+    }
+
     /** @return iterable<string> addresses of every page that exists */
     public function paths(): iterable
     {

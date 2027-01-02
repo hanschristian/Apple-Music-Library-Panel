@@ -2,6 +2,11 @@
 
 All notable changes to Apple Music Library Panel. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.60.1 · 2 Jan 2027
+
+### Fixed
+- **Now playing** did not show as the last one a radio station that the owner had listened to on the website: it only knew the ones of Music. It now has it after 30 seconds, without loading the page again.
+
 ## 0.60.0 · 2 Jan 2027
 
 ### Added

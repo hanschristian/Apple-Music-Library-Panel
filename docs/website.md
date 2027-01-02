@@ -119,7 +119,7 @@ With the session of the control panel open, what is played on the website counts
 - **A song** counts once it has played for 30 seconds and, besides, half of it or 4 minutes. It is the rule of the [agent](agent.md). Jumps and pauses do not add time. The songs of the Mac and the player of YouTube count in the same way.
 - **A radio station** counts as played after 30 seconds, and its time counts from the start. The website gets it every minute and when it stops. After a pause of half an hour, it is another play.
 
-The plays, the history and the statistics have it at once. The pages that the visitors see can take up to one hour. The plays wait on the website, in the table `plays_for_music`, until the agent 0.17.0 or later [adds them to Music](agent.md#what-it-does). The time of the stations is only on the website, because Music has no field for it. A station that was added in the panel is not in Music, so its plays are only on the website too.
+The plays, the history and the statistics have it at once. **Now playing** shows it as the last one played, also to the visitors. The other pages that they see can take up to one hour. The plays wait on the website, in the table `plays_for_music`, until the agent 0.17.0 or later [adds them to Music](agent.md#what-it-does). The time of the stations is only on the website, because Music has no field for it. A station that was added in the panel is not in Music, so its plays are only on the website too.
 
 A browser only says what it plays with a script. Without JavaScript, the player has a button, **Count this play**, and a station also asks for the minutes. The player of YouTube does not exist without JavaScript.
 

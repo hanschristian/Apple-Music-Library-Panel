@@ -703,6 +703,7 @@
     try {
       const answer = await fetch(`${BASE}heard/`, { method: 'POST', body, keepalive: true });
       if (!answer.ok) throw new Error(answer.status);
+      refresh();
     } catch { play.sent = before; }
   }
 
